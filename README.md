@@ -88,7 +88,7 @@ The suite targets Gemini 3.5 Flash Lite and takes up to five minutes. It allows 
 
 ## Assistance under development
 
-The internal session service supports linked tasks, standalone folders and general questions. It can carry student instructions separately from published requirements. The conversational CLI and validated findings are still planned.
+The internal session service supports linked tasks, standalone folders and general questions. It can carry student instructions separately from published requirements. Internal assessments validate reported source passages and file ranges, and calculate optional estimates from published rubric levels. The conversational CLI is still planned.
 
 ## Review privacy
 

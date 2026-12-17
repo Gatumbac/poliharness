@@ -69,7 +69,7 @@ Requires Phases 2 and 3. Select the task and confirm inherited or unscoped roots
 #### 4D. Review and follow-up
 
 - [x] 4D.1. Resolve academic, local and general contexts, embed tutor instructions and compose isolated sessions with explicit capabilities.
-- [ ] 4D.2. Produce structured findings with validated references, next steps and optional deterministic estimates for scored rubrics.
+- [x] 4D.2. Produce structured findings with validated references, next steps and optional deterministic estimates for scored rubrics.
 - [ ] 4D.3. Implement `poli review`, targeted questions, temporary model selection, activity display and follow-up with refreshed evidence.
 - [ ] 4D.4. Validate the complete experience and stabilize review behavior.
 

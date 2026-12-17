@@ -8,7 +8,7 @@ Phase 4B tests the [native tools](architecture.md#native-review-tools) with a sc
 
 The session retains exact delivered excerpts separately from chat history. Repeated identical evidence is stored once. Changed text at the same location is retained separately. Evidence capture does not validate academic conclusions. Review commands and follow-up evaluation remain planned for Phase 4D.
 
-Phase 4D.1 adds internal context resolution and conversation sessions. An academic session selects one task with an optional reader. A local session uses only an approved reader. A general conversation needs neither. With no unambiguous default, the caller must select a task or explicitly choose standalone assistance. Student instructions stay distinct from published requirements. Automated grading and interactive commands are not available.
+Phase 4D.1 adds internal context resolution and conversation sessions. An academic session selects one task with an optional reader. A local session uses only an approved reader. A general conversation needs neither. With no unambiguous default, the caller must select a task or explicitly choose standalone assistance. Student instructions stay distinct from published requirements. Phase 4D.2 adds internal structured evaluation. The interactive command remains planned.
 
 ## Starting a conversation
 
@@ -61,6 +61,14 @@ Each finding includes the `criterion`, its `source` and source reference, a `sta
 The model interprets instructions, requests evidence and proposes conclusions. Poli controls access, limits, disclosure and presentation. Keep a session evidence record separate from compacted messages. Identify each excerpt by workspace, relative path, inclusive line range and the exact inspected text. Reject unknown criteria, invalid statuses, invented paths and unseen ranges. Withhold invalid findings and explain what could not be validated. A valid citation does not establish that the interpretation is correct.
 
 A failed search, unreadable file or truncated result cannot establish absence. On follow-up, explain the original finding using its recorded evidence. On a request to review changes, refresh requirements and affected evidence, invalidate stale findings and repeat applicable permission checks.
+
+## Assessment validation
+
+Evaluate refreshes the selected task and starts a fresh evidence pass under the same grant. Callers identify reference documents with explicit relative paths. Findings cite published IDs or exact passages from the selected source. Unknown criteria, conflicting duplicate IDs, invalid states and unverifiable citations are withheld. Omitted rubric criteria in full assessments become unknown. General advice stays separate. Conflict interpretation and semantic relevance still require judgment.
+
+Missing is limited to a cited document spanning all lines read from a single version. Search results can support positive findings only. No project-wide absence is inferred. An unreadable or changed document invalidates dependent citations.
+
+The model may propose a rating ID. Go checks the published level and sums points on the original scale only for a full graded rubric. Complete, partial and missing findings require maximum, interior and zero levels respectively. Unknown, unverified and targeted assessments never produce an overall estimate. Never present estimates as official grades.
 
 ## Acceptance conversation
 

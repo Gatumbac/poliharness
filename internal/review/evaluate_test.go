@@ -32,3 +32,19 @@ func TestEvaluateGeneral(t *testing.T) {
 		t.Fatal("shared report")
 	}
 }
+
+func TestNoRubric(t *testing.T) {
+	text := "Describe la muestra. Incluye un cronograma."
+	r := requirements{}
+	r.task.Instructions = &text
+	r.task.RubricStatus = "absent"
+	p, e := decodeProposal(`{"findings":[{"criterion":"sample","source":"assignment","passage":"Describe la muestra.","status":"partial","explanation":"Falta el reclutamiento.","next_step":"Explica la selección.","evidence":[{"path":"draft.md","start_line":1,"end_line":1}]},{"criterion":"schedule","source":"assignment","passage":"Incluye un cronograma.","status":"missing","explanation":"Falta el cronograma.","next_step":"Añade fechas.","evidence":[{"path":"draft.md","start_line":1,"end_line":1}]},{"criterion":"invalid","points":10}]}`)
+	if e != nil {
+		t.Fatal(e)
+	}
+	c := coverage{"draft.md": {total: 1, lines: map[int]string{1: "30 estudiantes"}, read: map[int]bool{1: true}}}
+	out := consolidate(r, p, c)
+	if out.Estimate != nil || out.Counts[Partial] != 1 || out.Counts[Missing] != 1 || len(out.Limitations) != 1 {
+		t.Fatal("invalid report")
+	}
+}

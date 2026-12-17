@@ -39,6 +39,10 @@ The internal review service resolves link metadata before opening a session. Res
 
 The engine prepends the optional system prompt to each completion outside the stored conversation. The embedded Poli instructions are application-owned. Manual requirements enter the first user message with user provenance. No task content, filenames or model output can replace the system prompt.
 
+## Structured assessment
+
+Session.Evaluate runs the real agent with isolated history and a fresh evidence ledger, preserving the existing grant. Session.Send remains conversational. Only the latest validated report is retained in memory and LastReport returns a copy. Reassessment invalidates the previous report. Structured responses are limited to 128 KiB and 128 findings. Invalid envelopes fail without repair calls. Independent valid findings survive rejected items.
+
 ## Development provider
 
 The internal Chat Completions adapter implements agent.Provider over non-streaming HTTP. Its constructor accepts a base URL, model, API key and optional HTTP client. The opt-in development factory resolves credentials separately and maps Gemini to the fixed Google v1beta OpenAI-compatible endpoint. Direct commands never initialize this factory.

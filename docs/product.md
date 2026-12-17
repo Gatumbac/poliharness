@@ -84,7 +84,7 @@ The complete sample folder contains three files. The numbered descriptions below
 | R4 Passing tests | `unverified` | `inventory_test.go:1–12` establishes presence only. Obtain a test result. |
 | R5 Appendix compliance | `unknown` | The assignment omits the appendix. Request it before evaluating compliance. |
 
-A finding needs a criterion, status, explanation, available evidence and next step. Use `missing` only when the inspected scope establishes an omission. A truncated or inaccessible file cannot establish absence. If the rubric is unavailable, label requirements inferred from the assignment separately. Never predict a grade.
+A finding needs a criterion, status, explanation, available evidence and next step. Use `missing` only when the inspected scope establishes an omission. A truncated or inaccessible file cannot establish absence. If the rubric is unavailable, label requirements inferred from the assignment separately. Show an unofficial point estimate only for a full assessment with a complete graded rubric and supported levels for every criterion. Keep the original scale. A missing estimate is distinct from zero.
 
 ## MVP boundaries and evaluation
 

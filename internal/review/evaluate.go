@@ -1,6 +1,7 @@
 package review
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -26,7 +27,26 @@ func decodeProposal(raw string) (proposal, error) {
 	}
 	d := json.NewDecoder(strings.NewReader(raw))
 	d.DisallowUnknownFields()
-	if d.Decode(&p) != nil || d.Decode(new(any)) != io.EOF || len(p.Findings) == 0 || len(p.Findings) > 128 {
+	var envelope struct {
+		Findings []json.RawMessage `json:"findings"`
+	}
+	if d.Decode(&envelope) != nil || d.Decode(new(any)) != io.EOF || len(envelope.Findings) == 0 || len(envelope.Findings) > 128 {
+		return proposal{}, ErrAssessment
+	}
+	valid := false
+	for _, item := range envelope.Findings {
+		dec := json.NewDecoder(bytes.NewReader(item))
+		dec.DisallowUnknownFields()
+		var f Finding
+		if dec.Decode(&f) != nil || f.Criterion == "" {
+			// Keep a rejected slot so consolidation reports incomplete coverage.
+			p.Findings = append(p.Findings, Finding{})
+			continue
+		}
+		valid = true
+		p.Findings = append(p.Findings, f)
+	}
+	if !valid {
 		return proposal{}, ErrAssessment
 	}
 	return p, nil
@@ -36,7 +56,7 @@ func safeFinding(f Finding) bool {
 		return false
 	}
 	b, _ := json.Marshal(f)
-	if workspace.Sensitive(string(b)) {
+	if workspace.Sensitive(string(b)) || f.Reference != nil && absolute.MatchString(f.Reference.Path) {
 		return false
 	}
 	values := []string{f.Criterion, f.Explanation, f.Next, f.Passage, f.Rating}
@@ -70,6 +90,13 @@ func consolidate(r requirements, p proposal, c coverage) Report {
 		}
 		switch f.Source {
 		case "rubric":
+			if f.Rating != "" {
+				item, _ := r.criterion(f.Criterion)
+				if _, ok := points(item, f); !ok || !r.task.Rubric.Graded {
+					f.Rating = ""
+					out.Limitations = append(out.Limitations, "No pude validar un nivel de la rúbrica.")
+				}
+			}
 			valid[f.Criterion] = f
 		case "general":
 			out.Advice = append(out.Advice, f)
@@ -93,6 +120,7 @@ func consolidate(r requirements, p proposal, c coverage) Report {
 	for _, f := range out.Findings {
 		out.Counts[f.Status]++
 	}
+	out.Estimate = estimate(r.task, out)
 	return out
 }
 func (s *Session) LastReport() (Report, bool) {

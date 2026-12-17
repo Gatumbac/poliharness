@@ -36,6 +36,10 @@ Tools reject unexpected fields, nulls, invalid ranges and attempts to change con
 
 The session allows 2 MiB of evidence, counting relative paths and excerpt bytes plus one byte per entry. Refuse over-budget batches. Keep absolute workspace identity internal. Treat missing, partial and denied results as distinct from proof of absence.
 
+## Assessment evidence
+
+Per-file SHA-256 fingerprints stay local. Before accepting citations, the validator rechecks content through the same authorized reader. This read can invalidate prior evidence but cannot add coverage. Raw model assessments never become presentation output. The validator checks structured references and cannot establish semantic correctness.
+
 ## Controls and acceptance checks
 
 - **Filesystem.** Use rooted operations, exclude credentials and repository metadata, bound individual and aggregate reads before buffering. Test absolute paths, parent traversal, escaping symlinks, special files, oversized inputs and synthetic secrets.
