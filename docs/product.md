@@ -19,7 +19,7 @@ Show only available integrations during onboarding. Explain missing capabilities
 | Requirements engineering | Can we verify each requirement? | Identify ambiguous wording and suggest acceptance criteria. |
 | Software engineering | What is left before the milestone? | Compare the design document, test evidence and course checklist. |
 
-Reuse the assignment link, refresh the instructions and ask before sharing new excerpts. Start with readable text and Markdown. Treat PDFs, slides and photos as future input formats. Identify unreadable material explicitly so it never counts as evidence of missing work. Support existing AI subscriptions only through authorized integrations.
+Reuse assignment links and ask once per external review session before sharing in-scope material, including changes and personal information. Start with readable text and Markdown. Defer PDFs, slides and photos. Identify unreadable material explicitly. Support subscriptions only through authorized integrations.
 
 ## Semester projects
 

@@ -64,7 +64,7 @@ Requires Phases 2 and 3. Select the task and confirm inherited or unscoped roots
 - [x] 4C.1. Implement the reusable Chat Completions adapter and explicit development configuration. Verify protocol handling, retries and synthetic tool calls on loopback.
 - [x] 4C.2. Verify Gemini with synthetic prompts and tools after checking privacy, cost and quota. Require explicit opt-in for live tests.
 - [x] 4C.3. Add CLI authentication, protected credential storage and user model selection without requiring an environment file.
-- [ ] 4C.4. Gate every external request on consent before enabling real workspace tools. Retain the deterministic provider for offline tests.
+- [x] 4C.4. Require session consent and check every generation attempt. Verify autonomous follow-ups with synthetic loopback tests.
 
 #### 4D. Review and follow-up
 

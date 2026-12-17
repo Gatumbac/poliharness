@@ -43,6 +43,10 @@ Phase 4C.3 separates provider management from credential storage. The CLI builds
 
 The private directory holds config.json for preferences, credentials.json for optional plaintext keys and links.json for independent workspace links. The credential interface allows future OS keyring integration. The CLI uses Go's BSD-licensed x/term with x/sys to control echo and restore terminal state on Linux and macOS without CGO. Environment files remain development-only.
 
+## Session disclosure control
+
+Phase 4C.4 adds an internal external-session constructor. The caller supplies the selected academic reader, workspace reader and trusted approval callback. Each session owns one revocable grant. Bind it only around the provider call after compaction. The Chat Completions adapter requires matching authorization for every POST, including loopback and retries. It checks the serialized payload without rewriting opaque fields. Commit pending excerpts to the evidence record only after a successful completion. Authentication and catalog requests have no review content and remain separate. The CLI review flow is planned for 4D.
+
 ## Target system
 
 Target runtime flow. The demo substitutes local data and scripted model responses for external services.
@@ -139,9 +143,10 @@ sequenceDiagram
     Review->>Academic: Read requirements
     Review->>Student: Confirm inherited or unscoped access
     Review->>Workspace: Gather permitted excerpts
-    loop Each external request including new tool results
-    Review->>Student: Preview excerpts and destination
-    Student-->>Review: Approve limited transfer
+    Review->>Student: Explain scope and destination
+    Student-->>Review: Authorize session
+    loop Each external request including retries
+    Review->>Review: Check grant and final payload
     Review->>Agent: Analyze approved evidence
     end
     Agent-->>Review: Proposed findings

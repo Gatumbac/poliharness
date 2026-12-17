@@ -8,7 +8,7 @@ The student controls the folder, account and destination. Treat coursework, file
 | View grades | Only on explicit request |
 | Inspect local files | Restricted to approved regular files |
 | Read secrets or escape the folder | Denied |
-| Send private data externally | Explicit consent for destination and excerpts |
+| Send private data externally | Explicit session approval and automatic checks before every attempt |
 | Edit files or execute commands | Disabled |
 | Submit work or modify academic records | Disabled |
 
@@ -20,7 +20,7 @@ The agent registers only synthetic reads. Direct workspace commands persist priv
 
 Only development setup uses the private environment file. Require an absolute explicit path, an owner-controlled regular file, no group or other permissions, no final symlink and at most 64 KiB. Use mode 0600. It stores plaintext. Never load a project file by discovery. Never expose the key to model messages, diagnostics or workspace tools.
 
-The adapter uses bearer authentication, refuses redirects and requires HTTPS except for numeric loopback test endpoints. The default per-attempt timeout is 60 seconds. Responses are limited to 4 MiB. Only HTTP 429 and 503 trigger up to four retries. HTTP failures expose status codes without bodies. Never send real data until the disclosure gate is integrated.
+The adapter uses bearer authentication, refuses redirects and requires HTTPS except for numeric loopback test endpoints. The default per-attempt timeout is 60 seconds. Responses are limited to 4 MiB. Only HTTP 429 and 503 trigger up to four retries. HTTP failures expose status codes without bodies. Keep live tests synthetic.
 
 ## Binary credentials
 
@@ -30,7 +30,7 @@ Only catalog requests use the user key today. Send it in a header to the fixed G
 
 ## Native review tools
 
-Default tests use offline providers. The only live test exception requires the integration build tag and explicit opt-in for generated files, a synthetic assignment and scripted prompts. It isolates the home and config directories, stops after authentication or quota failures and never opens a student workspace. See the [live test limits](../README.md#optional-live-gemini-check). Never log request or response bodies. The evidence recorder is not a disclosure gate. Real coursework and workspace content still require explicit approval of each exact payload before transfer.
+Default tests use offline providers. The only live test exception requires the integration build tag and explicit opt-in for generated files, a synthetic assignment and scripted prompts. It isolates the home and config directories, stops after authentication or quota failures and never opens a student workspace. See the [live test limits](../README.md#optional-live-gemini-check). Never log request or response bodies. The evidence recorder is not a disclosure gate. External generation requires a session grant even in synthetic integration tests.
 
 Tools reject unexpected fields, nulls, invalid ranges and attempts to change context. Successful payloads fit the smaller of 16 KiB and the configured output limit. Budgets below 128 bytes are rejected. Reduce lists by complete items and excerpts by complete lines. An indivisible oversized result returns a controlled limitation. Engine-level failures such as unknown tools remain controlled text.
 
@@ -39,7 +39,8 @@ The session allows 2 MiB of evidence, counting relative paths and excerpt bytes 
 ## Controls and acceptance checks
 
 - **Filesystem.** Use rooted operations, exclude credentials and repository metadata, bound individual and aggregate reads before buffering. Test absolute paths, parent traversal, escaping symlinks, special files, oversized inputs and synthetic secrets.
-- **Disclosure.** Preview the actual fragments, redact identifiers and omit grades by default. Send only the approved snapshot. Test changed files, new destinations, refusal and cancellation with a recording fake provider. Require fresh consent for expanded scope.
+- **Disclosure.** Ask once per external review session. Show the academic account, selected task, effective folder scopes, provider, model and destination. Explain that prompts, conversation history, instructions, rubrics, ordinary personal data and new or changed content within scope may be sent automatically. Do not redact ordinary names or email addresses by default. Grades require a separate explicit request and are outside the current tool set. Block recognized secrets and restricted files. Detection is heuristic and cannot identify every secret.
+- **Lifetime.** Keep authorization only in memory. Deny missing approval. Close on cancellation, reset or completion of the session. For any scope, account, task, provider, model or destination change, discard the session, history and evidence and obtain new approval. A retry must satisfy the same checks. Revocation cannot recall previously transmitted data.
 - **Untrusted content.** A malicious assignment must never enable tools, redirect requests or change permissions. Test embedded instructions in both files and announcements. Escape terminal control characters before display.
 - **Accounts.** Use session memory or explicitly approved private storage. Keep secrets out of preferences and project folders. Restrict authenticated requests and pagination to the configured trusted origin. Test logout, expiry and cross-origin redirects.
 - **Diagnostics.** Allow only safe metadata such as durations and counts. Map errors to controlled messages. Test traces, history, model inputs and stderr for synthetic credential markers, raw HTTP bodies and private paths.

@@ -44,7 +44,7 @@ The internal reader uses Go os.Root, checks path components and file identity, a
 
 The internal API lists paths, reads text and inclusive one-based line ranges, and searches literal text by sorted relative path and line number. Evidence retains workspace identity internally. Search caps each file at 256 KiB and each search at 2 MiB, with up to 100 files, 5,000 directory entries, 12 levels below selected scopes and 50 matches. A partial result cannot establish absence. Individual reads fail closed on unsupported input.
 
-No current command sends files or invokes a review. The transfer guard accepts an immutable destination and redacted payload, requires approval on each invocation and passes only the approved snapshot to a cancellable sender. Tests use an in-memory sender. Future review must preview the provider, destination, selected files, exact excerpts, byte count and academic context before approval. Changed content or destination requires another approval.
+No current command sends files or invokes a review. The transfer guard passes an immutable destination and payload to a cancellable sender. Session approval covers fresh reads and new files within the same effective scopes. Local read permission remains independent. Additional repositories require a fresh session. The session binds one authorized reader for its lifetime.
 
 ## Acceptance checks
 

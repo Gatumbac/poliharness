@@ -3,6 +3,8 @@ package chatcompletions
 import (
 	"context"
 	"github.com/Gatumbac/poliharness/internal/agent"
+	"github.com/Gatumbac/poliharness/internal/consent"
+	"github.com/Gatumbac/poliharness/internal/workspace"
 	"io"
 	"net/http"
 	"slices"
@@ -47,5 +49,24 @@ func TestDisabledRetries(t *testing.T) {
 		if err != (StatusError{Code: status}) || calls.Load() != 1 {
 			t.Fatalf("unexpected result: %v", err)
 		}
+	}
+}
+
+func TestRevokeBeforeRetry(t *testing.T) {
+	var calls atomic.Int32
+	c := local(t, func(w http.ResponseWriter, r *http.Request) { calls.Add(1); w.WriteHeader(503) })
+	scope := consent.Scope{Task: workspace.Key{Source: "demo", Account: "demo", Course: "c", Assignment: "a"}, Target: c.Target()}
+	g, e := consent.Authorize(t.Context(), scope, func(consent.Scope) bool { return true })
+	if e != nil {
+		t.Fatal(e)
+	}
+	ctx, done, e := g.Bind(t.Context(), scope)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer done()
+	c.wait = func(context.Context, time.Duration) error { g.Revoke(); return nil }
+	if _, e = c.Complete(ctx, agent.CompletionRequest{}); e == nil || calls.Load() != 1 {
+		t.Fatal("retry after revocation")
 	}
 }
