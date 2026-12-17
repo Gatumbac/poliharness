@@ -86,6 +86,10 @@ POLI_ENV_FILE="$PWD/.env" POLI_LIVE_TESTS=1 go test -tags=integration -count=1 -
 
 The suite targets Gemini 3.5 Flash Lite and takes up to five minutes. It allows at most 15 requests per execution, with seven seconds between request starts and no automatic retries. To isolate follow-up behavior replace the run pattern with `^TestLive$/^Conversation$` (up to six requests). Stop and check quota after HTTP 429. Timing includes pacing. Missing usage is unknown.
 
+## Assistance under development
+
+The internal session service supports linked tasks, standalone folders and general questions. It can carry student instructions separately from published requirements. The conversational CLI and validated findings are still planned.
+
 ## Review privacy
 
 The internal review engine checks session authorization before every generation request and retry. The planned review command will ask once per session before sending coursework, conversation history and files to a provider. This includes ordinary personal information and updated files within the approved scope. Secret detection has limits. Choose narrow scopes. No review command is available yet.

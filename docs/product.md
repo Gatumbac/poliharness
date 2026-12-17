@@ -10,6 +10,10 @@ Students choose an academic connection independently of their AI provider. Start
 
 Show only available integrations during onboarding. Explain missing capabilities and let students skip either connection. Follow the [brand guide](brand.md) for the welcome screen.
 
+## Academic assistance
+
+Poli is a flexible tutor. Prioritize understanding, explain choices and provide complete worked solutions when requested. Support course tasks, independent projects with optional student instructions and general study questions. Sessions are read-only. The internal foundation is available in Phase 4D.1. Interactive review is planned for 4D.3.
+
 ## Across courses
 
 | Course | Question | Useful action |

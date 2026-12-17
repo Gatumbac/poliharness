@@ -40,6 +40,10 @@ An empty scope list records only the association. Opening a reader then requires
 
 The internal reader uses Go os.Root, checks path components and file identity, and rejects device changes, special files and multiply linked regular files. It skips repository metadata, common dependency and build directories, common credential names and selected unsupported formats. Reads reject invalid UTF-8, NUL bytes and recognizable secret patterns. These checks are conservative heuristics. Use narrow scopes in trusted local projects. They cannot detect every secret, same-device bind mount or concurrent hostile filesystem change.
 
+## Temporary readers
+
+An unlinked folder requires explicit local approval even for a single command. Opening it never writes an association. Without an academic account, the local workspace service checks the nearest links across sources. Existing restrictions still apply. Select one link when several apply. Temporary readers use the same exclusions and limits as persistent associations.
+
 ## Evidence and disclosure
 
 The internal API lists paths, reads text and inclusive one-based line ranges, and searches literal text by sorted relative path and line number. Evidence retains workspace identity internally. Search caps each file at 256 KiB and each search at 2 MiB, with up to 100 files, 5,000 directory entries, 12 levels below selected scopes and 50 matches. A partial result cannot establish absence. Individual reads fail closed on unsupported input.

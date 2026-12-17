@@ -8,6 +8,8 @@ Phase 4B tests the [native tools](architecture.md#native-review-tools) with a sc
 
 The session retains exact delivered excerpts separately from chat history. Repeated identical evidence is stored once. Changed text at the same location is retained separately. Evidence capture does not validate academic conclusions. Review commands and follow-up evaluation remain planned for Phase 4D.
 
+Phase 4D.1 adds internal context resolution and conversation sessions. An academic session selects one task with an optional reader. A local session uses only an approved reader. A general conversation needs neither. With no unambiguous default, the caller must select a task or explicitly choose standalone assistance. Student instructions stay distinct from published requirements. Automated grading and interactive commands are not available.
+
 ## Starting a conversation
 
 When a student opens Poli, show the nearest linked project, its assignments and available capabilities. Resolve associations from metadata before reading file contents. Keep direct commands such as `poli week` independent of the model.

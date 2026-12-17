@@ -261,3 +261,17 @@ func (s *Service) OpenTemporary(ctx context.Context, selected *Key, confirm Conf
 	}
 	return &Reader{root, Key{Workspace: s.root}, []string{"."}}, nil
 }
+
+// OpenForTask attaches an unlinked selection only to this temporary reader.
+func (s *Service) OpenForTask(ctx context.Context, k Key, confirm Confirm) (*Reader, error) {
+	if k.Course == "" || k.Assignment == "" || k != s.Selection(k.Course, k.Assignment) {
+		return nil, ErrDenied
+	}
+	r, e := s.OpenTemporary(ctx, nil, confirm)
+	if e != nil {
+		return nil, e
+	}
+	k.Workspace = r.key.Workspace
+	r.key = k
+	return r, nil
+}

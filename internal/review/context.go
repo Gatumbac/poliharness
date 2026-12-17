@@ -42,7 +42,6 @@ type Context struct {
 	Task         *academic.Detail
 	Instructions string
 	key          workspace.Key
-	owner        *Service
 }
 
 // Resolve uses only link metadata until a single academic task is selected.
@@ -56,7 +55,7 @@ func (s *Service) Resolve(ctx context.Context, q Request) (Context, error) {
 	if explicit && (q.Course == "" || q.Assignment == "" || q.Mode != "" && q.Mode != Academic) {
 		return empty, ErrSelection
 	}
-	c := Context{owner: s, Mode: q.Mode, Instructions: q.Instructions}
+	c := Context{Mode: q.Mode, Instructions: q.Instructions}
 	if q.Mode == General {
 		return c, nil
 	}
@@ -72,6 +71,7 @@ func (s *Service) Resolve(ctx context.Context, q Request) (Context, error) {
 	}
 	c.Inherited = inherited
 	if q.Mode == Local {
+		c.Choices = links
 		return c, nil
 	}
 	if q.Mode != "" && q.Mode != Academic {
@@ -90,6 +90,9 @@ func (s *Service) Resolve(ctx context.Context, q Request) (Context, error) {
 	}
 	c.Mode = Academic
 	c.key = s.workspace.Selection(q.Course, q.Assignment)
+	if c.key.Source == "" || c.key.Account == "" {
+		return empty, ErrSelection
+	}
 	for _, l := range links {
 		if l.Course == q.Course && l.Assignment == q.Assignment {
 			c.Link = &l

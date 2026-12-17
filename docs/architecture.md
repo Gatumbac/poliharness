@@ -18,7 +18,7 @@ Course and assignment readers form the required source. Only task detail checks 
 
 ## Implemented workspace
 
-The CLI validates links with the academic assignment reader. The workspace service owns directory resolution, per-link scopes, the LinkStore interface, bounded readers and the snapshot consent guard. Config implements LinkStore. The executable wires both lazily. See [workspace contracts](workspace.md). Review and tool integration remain planned.
+The CLI validates links with the academic assignment reader. The workspace service owns directory resolution, per-link scopes, the LinkStore interface, bounded readers and the snapshot consent guard. Config implements LinkStore. The executable wires both lazily. See [workspace contracts](workspace.md). The internal review service owns the reader for each session.
 
 ## Native review tools
 
@@ -31,7 +31,13 @@ Phase 4B provides an internal session for offline integration tests. The caller 
 | `read_file` | Relative path and optional pair of inclusive line numbers | One workspace snapshot with total line count |
 | `search_files` | Literal query | Matching lines from the reader |
 
-Only the first capability is registered without a reader. File tools require an exact match with the authorized link. A provider wrapper records complete excerpts present in the completion request after agent compaction. Each session owns its own evidence collection. Discard it when changing context.
+Only academic sessions register get_assignment. File tools require a matching authorized reader. General sessions register no tools. A provider wrapper records complete excerpts present in the completion request after agent compaction. Each session owns its own evidence collection. Discard it when changing context.
+
+## Assistance sessions
+
+The internal review service resolves link metadata before opening a session. Resolve returns choices when selection is pending. Open rechecks metadata, obtains the optional local reader and requires an external provider with a target and a session approval callback by default. Offline mode is reserved for trusted scripted providers. Always close the session and use a new one for context changes.
+
+The engine prepends the optional system prompt to each completion outside the stored conversation. The embedded Poli instructions are application-owned. Manual requirements enter the first user message with user provenance. No task content, filenames or model output can replace the system prompt.
 
 ## Development provider
 

@@ -3,8 +3,11 @@ package review
 import (
 	"context"
 	"github.com/Gatumbac/poliharness/internal/academic"
+	"github.com/Gatumbac/poliharness/internal/config"
 	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/Gatumbac/poliharness/internal/workspace"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -57,5 +60,50 @@ func TestTemporary(t *testing.T) {
 	defer r.Close()
 	if r.Key() != (workspace.Key{Workspace: root}) {
 		t.Fatal("unexpected task")
+	}
+}
+
+func TestInheritedLocalLimits(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	root := t.TempDir()
+	child := filepath.Join(root, "child")
+	if e := os.Mkdir(child, 0700); e != nil {
+		t.Fatal(e)
+	}
+	for _, name := range []string{"draft.md", "other.md"} {
+		if e := os.WriteFile(filepath.Join(root, name), []byte("text"), 0600); e != nil {
+			t.Fatal(e)
+		}
+	}
+	store, e := config.New(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	w, e := workspace.New(store, root, "demo", "demo")
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = w.Link(t.Context(), "research", "proposal-01", []string{"draft.md"}, false); e != nil {
+		t.Fatal(e)
+	}
+	local, e := workspace.NewLocal(store, child)
+	if e != nil {
+		t.Fatal(e)
+	}
+	c, e := New(local, nil).Resolve(t.Context(), Request{Mode: Local})
+	if e != nil || !c.Inherited {
+		t.Fatal("expected inherited scope")
+	}
+	r, e := local.OpenTemporary(t.Context(), nil, func(_ string, paths []string) bool { return len(paths) == 1 && paths[0] == "draft.md" })
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer r.Close()
+	if _, e = r.Read(t.Context(), "other.md"); e == nil {
+		t.Fatal("expanded scope")
+	}
+	if _, e = r.Read(t.Context(), "draft.md"); e != nil {
+		t.Fatal(e)
 	}
 }

@@ -47,18 +47,31 @@ type Service struct {
 }
 
 func New(store LinkStore, path, source, account string) (*Service, error) {
+	if source == "" || account == "" {
+		return nil, ErrDenied
+	}
+	s, e := NewLocal(store, path)
+	if e != nil {
+		return nil, e
+	}
+	s.source, s.account = source, account
+	return s, nil
+}
+
+// NewLocal checks existing scope restrictions without requiring an LMS account.
+func NewLocal(store LinkStore, path string) (*Service, error) {
 	p, e := filepath.Abs(path)
 	if e != nil {
 		return nil, ErrDenied
 	}
 	p, e = filepath.EvalSymlinks(p)
-	if e != nil || source == "" || account == "" {
+	if e != nil || store == nil {
 		return nil, ErrDenied
 	}
-	return &Service{store, p, source, account}, nil
+	return &Service{store: store, root: p}, nil
 }
 func (s *Service) Link(ctx context.Context, course, id string, paths []string, replace bool) error {
-	if course == "" || id == "" {
+	if s.source == "" || course == "" || id == "" {
 		return ErrDenied
 	}
 	root, e := os.OpenRoot(s.root)
@@ -93,6 +106,9 @@ func (s *Service) Link(ctx context.Context, course, id string, paths []string, r
 	})
 }
 func (s *Service) Unlink(ctx context.Context, course, id string) error {
+	if s.source == "" {
+		return ErrDenied
+	}
 	return s.store.Update(ctx, func(all []Link) ([]Link, error) {
 		for i, v := range all {
 			if v.Key == (Key{s.root, s.source, s.account, course, id}) {
@@ -110,7 +126,7 @@ func (s *Service) Status(ctx context.Context) ([]Link, bool, error) {
 	for p := s.root; ; p = filepath.Dir(p) {
 		links := []Link{}
 		for _, v := range all {
-			if v.Workspace == p && v.Source == s.source && v.Account == s.account {
+			if v.Workspace == p && (s.source == "" || v.Source == s.source && v.Account == s.account) {
 				links = append(links, v)
 			}
 		}
