@@ -165,3 +165,33 @@ func (s *Service) Client(ctx context.Context) (*chatcompletions.Client, error) {
 	}
 	return chatcompletions.New(chatcompletions.Config{Provider: "gemini", BaseURL: config.GeminiBaseURL, Model: p.Model, APIKey: key})
 }
+
+var ErrUnavailableModel = errors.New("model not listed")
+
+// ReviewClient validates overrides without changing preferences or storing the key.
+func (s *Service) ReviewClient(ctx context.Context, override, key string) (*chatcompletions.Client, error) {
+	if override == "" && key == "" {
+		return s.Client(ctx)
+	}
+	p, e := s.preferences(ctx)
+	if e != nil {
+		return nil, e
+	}
+	if key == "" {
+		key, e = s.store(p).Get(ctx, p.Provider)
+		if e != nil {
+			return nil, e
+		}
+	}
+	if override != "" {
+		p.Model = override
+	}
+	models, e := s.catalog.List(ctx, key)
+	if e != nil {
+		return nil, e
+	}
+	if !slices.Contains(models, p.Model) {
+		return nil, ErrUnavailableModel
+	}
+	return chatcompletions.New(chatcompletions.Config{Provider: p.Provider, BaseURL: config.GeminiBaseURL, Model: p.Model, APIKey: key})
+}

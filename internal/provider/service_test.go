@@ -39,3 +39,17 @@ func TestRollback(t *testing.T) {
 		t.Fatal("still connected")
 	}
 }
+
+func TestReviewOverride(t *testing.T) {
+	s := New(fake{true}, &credentials.MemoryStore{}, fake{})
+	c, e := s.ReviewClient(t.Context(), "flash", "temporary")
+	if e != nil || c.Target().Model != "flash" {
+		t.Fatal(e)
+	}
+	if _, ok, e := s.Status(t.Context()); ok || e != nil {
+		t.Fatal("persisted")
+	}
+	if _, e = s.ReviewClient(t.Context(), "missing", "temporary"); e != ErrUnavailableModel {
+		t.Fatal(e)
+	}
+}
