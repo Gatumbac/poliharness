@@ -31,6 +31,7 @@ func (s *stub) Schema() json.RawMessage {
 	}
 	return []byte(`{"type":"object"}`)
 }
+
 func (s *stub) Permission() Permission { return s.perm }
 func (s *stub) Run(context.Context, json.RawMessage) (string, error) {
 	s.calls++
@@ -53,6 +54,7 @@ func TestValidation(t *testing.T) {
 		}
 	}
 }
+
 func TestPermissions(t *testing.T) {
 	for _, tc := range []struct {
 		p    Permission
@@ -70,6 +72,7 @@ func TestPermissions(t *testing.T) {
 		}
 	}
 }
+
 func TestSession(t *testing.T) {
 	s := &stub{perm: Read}
 	reg, _ := NewRegistry(s)
@@ -99,6 +102,7 @@ func TestSession(t *testing.T) {
 		t.Fatal("reset")
 	}
 }
+
 func TestBounds(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
@@ -114,6 +118,7 @@ func TestBounds(t *testing.T) {
 		}
 	}
 }
+
 func TestLimitsAndErrors(t *testing.T) {
 	ms := make([]Message, 5)
 	for i := range ms {
@@ -139,5 +144,33 @@ func TestLimitsAndErrors(t *testing.T) {
 	a := Agent{Config{Registry: reg}}
 	if out, _ := a.execute(t.Context(), ToolCall{Name: "lookup", Arguments: []byte("{}")}, 1); out != "tool failed" {
 		t.Fatal(out)
+	}
+}
+
+type broken struct{}
+
+func (broken) Complete(context.Context, CompletionRequest) (CompletionResponse, error) {
+	return CompletionResponse{Usage: &Usage{2, 3}}, errors.New("SECRET")
+}
+
+func TestFailedTurn(t *testing.T) {
+	a, _ := New(Config{Provider: model(func(CompletionRequest) Message { return Message{Role: Assistant, Content: "ok"} })})
+	s := a.NewSession()
+	if _, err := s.Send(t.Context(), "first"); err != nil {
+		t.Fatal(err)
+	}
+	a.cfg.Provider = broken{}
+	r, err := s.Send(t.Context(), "second")
+	if err == nil || strings.Contains(err.Error(), "SECRET") || r.Usage.Output != 3 || s.Stats().Usage.Output != 5 || len(s.Messages()) != 2 {
+		t.Fatal("failure was not isolated")
+	}
+}
+
+type unnamed struct{ stub }
+
+func (unnamed) Name() string { return "" }
+func TestEmptyName(t *testing.T) {
+	if _, err := NewRegistry(&unnamed{}); err == nil {
+		t.Fatal("empty name accepted")
 	}
 }

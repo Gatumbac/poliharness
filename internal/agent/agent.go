@@ -13,6 +13,7 @@ type Config struct {
 	Pricing                             *Pricing
 	MaxTurns, OutputBytes, ContextBytes int
 }
+
 type Agent struct{ cfg Config }
 
 func New(c Config) (*Agent, error) {
@@ -42,11 +43,13 @@ type Result struct {
 func (a *Agent) Run(ctx context.Context, prompt string) (Result, error) {
 	return a.NewSession().Send(ctx, prompt)
 }
+
 func (a *Agent) emit(kind string, n int) {
 	if a.cfg.Trace != nil {
 		a.cfg.Trace(Event{kind, n})
 	}
 }
+
 func (s *Session) Send(ctx context.Context, prompt string) (r Result, err error) {
 	a := s.agent
 	ms := append(clone(s.history), Message{Role: User, Content: prompt})

@@ -20,6 +20,7 @@ type ToolCall struct {
 	ID, Name       string
 	Arguments, Raw json.RawMessage
 }
+
 type Message struct {
 	Role            Role
 	Content, CallID string
@@ -49,17 +50,21 @@ type Definition struct {
 	Name, Description string
 	Schema            json.RawMessage
 }
+
 type CompletionRequest struct {
 	Messages []Message
 	Tools    []Definition
 }
+
 type CompletionResponse struct {
 	Message Message
 	Usage   *Usage
 }
+
 type Provider interface {
 	Complete(context.Context, CompletionRequest) (CompletionResponse, error)
 }
+
 type Permission string
 
 const (
@@ -75,18 +80,22 @@ type Tool interface {
 	Permission() Permission
 	Run(context.Context, json.RawMessage) (string, error)
 }
+
 type ApprovalRequest struct {
 	Name       string
 	Permission Permission
 	Arguments  json.RawMessage
 }
+
 type Approver interface {
 	Approve(context.Context, ApprovalRequest) (bool, error)
 }
+
 type Event struct {
 	Kind string
 	Turn int
 }
+
 type Usage struct{ Input, Output int64 }
 type Pricing struct{ InputPerMillion, OutputPerMillion float64 }
 type Stats struct {

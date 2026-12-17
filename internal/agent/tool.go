@@ -34,6 +34,7 @@ func NewRegistry(ts ...Tool) (*Registry, error) {
 	}
 	return r, nil
 }
+
 func (r *Registry) definitions() []Definition {
 	d := slices.Clone(r.defs)
 	for i := range d {
@@ -41,6 +42,7 @@ func (r *Registry) definitions() []Definition {
 	}
 	return d
 }
+
 func (a *Agent) execute(ctx context.Context, c ToolCall, turn int) (string, error) {
 	deny := func() (string, error) { a.emit("denied", turn); return "permission denied", nil }
 	t := a.cfg.Registry.tools[c.Name]
