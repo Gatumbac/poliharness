@@ -1,8 +1,16 @@
 # Architecture
 
-Use one module, `github.com/Gatumbac/poliharness`, and one executable, `poli`. Select a maintained stable Go release supporting [os.Root](https://go.dev/blog/osroot) in Phase 1. Follow the [Go module layout guide](https://go.dev/doc/modules/layout). Internal packages allow changes without a public library compatibility commitment.
+Use one module, `github.com/Gatumbac/poliharness`, and one executable, `poli`. Go 1.26 supports [os.Root](https://go.dev/blog/osroot) for future workspace operations. Follow the [Go module layout guide](https://go.dev/doc/modules/layout). Internal packages allow changes without a public library compatibility commitment.
 
-## System
+## Implemented engine
+
+The command wires the CLI to a lazy demo factory. Help and version need no agent. The demo builds a scripted provider and registers two read-only tools. The engine imports only standard packages.
+
+Each session runs sequentially in memory. Each send allows ten provider calls by default. The final call must return a reply before any further tools can run. Failed sends preserve prior history and count reported usage. Missing prices or incomplete usage leave cost unknown.
+
+Successful tool payloads default to 16 KiB before the truncation marker. Above an approximate 120,000-byte threshold, compact older tool results while keeping the last four messages intact. This threshold does not guarantee a token limit. Trace callbacks receive event kinds and turn numbers only.
+
+## Target system
 
 Target runtime flow. The demo substitutes local data and scripted model responses for external services.
 

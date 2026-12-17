@@ -12,6 +12,10 @@ The student controls the folder, account and destination. Treat coursework, file
 | Edit files or execute commands | Disabled |
 | Submit work or modify academic records | Disabled |
 
+## Current enforcement
+
+The offline executable registers only synthetic reads. The engine rejects unknown permissions, requires approval for write and execution, checks JSON object arguments and returns controlled failure messages. Each tool must validate its own fields before acting. No credentials, external requests or persistent logs are used. The following checks also cover future integrations.
+
 ## Controls and acceptance checks
 
 - **Filesystem.** Use rooted operations, exclude credentials and repository metadata, bound individual and aggregate reads before buffering. Test absolute paths, parent traversal, escaping symlinks, special files, oversized inputs and synthetic secrets.

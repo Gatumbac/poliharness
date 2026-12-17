@@ -40,7 +40,7 @@ Use deterministic fixtures and local HTTP servers. Keep live and potentially bil
 
 ## Validation
 
-Once the Go module exists, run:
+Run from the module root:
 
 ```sh
 go build ./...

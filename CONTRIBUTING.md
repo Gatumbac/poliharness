@@ -4,7 +4,7 @@ Start with the [product scenario](docs/product.md), then read the [roadmap](docs
 
 ## Workflow
 
-1. Use Git and a Markdown editor for documentation. Go will be needed from Phase 1 onward. Use a maintained stable release supporting `os.Root`.
+1. Use Git and a Markdown editor for documentation. Use Go 1.26 for development. Follow the [local build instructions](README.md). Race tests require a supported platform and a C compiler on Linux.
 2. Branch from `main` with a short name such as `docs/review-example` or `feat/task-list`.
 3. Keep changes focused. Write Markdown, code, comments, tests, issues, commits and pull requests in English. User-facing application messages are in Spanish.
 4. Add deterministic tests for behavior changes. Use synthetic data and the [validation instructions](AGENTS.md). Check links and examples for documentation changes.

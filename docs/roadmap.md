@@ -16,10 +16,10 @@ Check the documentation inventory, links, English text and consistency of the [e
 
 Requires Phase 0. Keep the engine independent of application packages.
 
-- [ ] Initialize the module and support `poli --help` and `poli version`.
-- [ ] Build a bounded agent loop with sessions, tools, permissions and a scripted provider.
+- [x] Initialize the module and support `poli --help` and `poli version`.
+- [x] Build a bounded agent loop with sessions, tools, permissions and a scripted provider.
 
-Verify builds, vet, race tests and import boundaries. Test multi-call turns, reset, denied actions, cancellation and turn exhaustion without network access.
+Run `poli demo` for two scripted research questions. Verify builds, vet, race tests and import boundaries. Test multi-call turns, reset, denied actions, cancellation and turn exhaustion without network access.
 
 ## Academic MVP
 
