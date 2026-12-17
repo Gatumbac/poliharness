@@ -43,3 +43,19 @@ func TestResolve(t *testing.T) {
 		t.Fatal("missing task")
 	}
 }
+
+func TestTemporary(t *testing.T) {
+	root := t.TempDir()
+	w, _ := workspace.New(links{}, root, "demo", "demo")
+	if _, e := w.OpenTemporary(t.Context(), nil, nil); e == nil {
+		t.Fatal("missing permission")
+	}
+	r, e := w.OpenTemporary(t.Context(), nil, func(p string, s []string) bool { return p == root && len(s) == 1 && s[0] == "." })
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer r.Close()
+	if r.Key() != (workspace.Key{Workspace: root}) {
+		t.Fatal("unexpected task")
+	}
+}

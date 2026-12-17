@@ -14,7 +14,16 @@ var ErrRequired = errors.New("session authorization required")
 var ErrDenied = errors.New("disclosure denied")
 
 type Target struct{ Provider, Model, Endpoint string }
+type Mode string
+
+const (
+	Academic Mode = "academic"
+	Local    Mode = "local"
+	General  Mode = "general"
+)
+
 type Scope struct {
+	Mode   Mode
 	Task   workspace.Key
 	Target Target
 	Paths  []string
@@ -32,7 +41,23 @@ func Authorize(ctx context.Context, scope Scope, approve Approve) (*Grant, error
 		return nil, ctx.Err()
 	}
 	k, t := scope.Task, scope.Target
-	if k.Source == "" || k.Account == "" || k.Course == "" || k.Assignment == "" || t.Provider == "" || t.Model == "" || t.Endpoint == "" || len(scope.Paths) > 0 && k.Workspace == "" {
+	switch scope.Mode {
+	case "", Academic:
+		if k.Source == "" || k.Account == "" || k.Course == "" || k.Assignment == "" {
+			return nil, ErrDenied
+		}
+	case Local:
+		if k.Workspace == "" || len(scope.Paths) == 0 || k != (workspace.Key{Workspace: k.Workspace}) {
+			return nil, ErrDenied
+		}
+	case General:
+		if k != (workspace.Key{}) || len(scope.Paths) != 0 {
+			return nil, ErrDenied
+		}
+	default:
+		return nil, ErrDenied
+	}
+	if t.Provider == "" || t.Model == "" || t.Endpoint == "" || len(scope.Paths) > 0 && k.Workspace == "" {
 		return nil, ErrDenied
 	}
 	if approve == nil {
@@ -54,7 +79,7 @@ func (g *Grant) Revoke() { g.revoke() }
 
 // Bind checks the session's fixed inputs and links revocation to in-flight HTTP.
 func (g *Grant) Bind(ctx context.Context, s Scope) (context.Context, func(), error) {
-	if g == nil || g.lifetime == nil || g.lifetime.Err() != nil || g.scope.Task != s.Task || g.scope.Target != s.Target || !slices.Equal(g.scope.Paths, s.Paths) {
+	if g == nil || g.lifetime == nil || g.lifetime.Err() != nil || g.scope.Mode != s.Mode || g.scope.Task != s.Task || g.scope.Target != s.Target || !slices.Equal(g.scope.Paths, s.Paths) {
 		return nil, nil, ErrRequired
 	}
 	child, cancel := context.WithCancel(context.WithValue(ctx, contextKey{}, g))

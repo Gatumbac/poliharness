@@ -220,3 +220,44 @@ func (r *Reader) ReadWindow(ctx context.Context, p string, start, end, limit int
 // Scopes returns the effective local authorization without exposing mutable state.
 func (r *Reader) Scopes() []string { return slices.Clone(r.scopes) }
 func Sensitive(text string) bool   { return sensitive.MatchString(text) }
+
+// OpenTemporary never persists a link. Existing links remain an upper bound.
+func (s *Service) OpenTemporary(ctx context.Context, selected *Key, confirm Confirm) (*Reader, error) {
+	links, _, err := s.Status(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if confirm == nil {
+		return nil, ErrDenied
+	}
+	if len(links) > 0 {
+		if selected == nil {
+			if len(links) != 1 {
+				return nil, ErrConflict
+			}
+			selected = &links[0].Key
+		}
+		r, e := s.Open(ctx, *selected, func(string, []string) bool { return true })
+		if e != nil {
+			return nil, e
+		}
+		if !confirm(r.key.Workspace, r.Scopes()) || ctx.Err() != nil {
+			r.Close()
+			return nil, ErrDenied
+		}
+		r.key = Key{Workspace: r.key.Workspace}
+		return r, nil
+	}
+	if selected != nil {
+		return nil, ErrMissing
+	}
+	root, e := os.OpenRoot(s.root)
+	if e != nil {
+		return nil, ErrDenied
+	}
+	if ctx.Err() != nil || !confirm(s.root, []string{"."}) || ctx.Err() != nil {
+		root.Close()
+		return nil, ErrDenied
+	}
+	return &Reader{root, Key{Workspace: s.root}, []string{"."}}, nil
+}

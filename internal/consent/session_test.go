@@ -8,7 +8,7 @@ import (
 
 func TestScope(t *testing.T) {
 	c := t.Context()
-	s := Scope{workspace.Key{Source: "demo", Account: "demo", Course: "c", Assignment: "a", Workspace: "/private/project"}, Target{"gemini", "flash", "https://example.org"}, []string{"src"}}
+	s := Scope{Academic, workspace.Key{Source: "demo", Account: "demo", Course: "c", Assignment: "a", Workspace: "/private/project"}, Target{"gemini", "flash", "https://example.org"}, []string{"src"}}
 	if _, e := Authorize(c, s, nil); e != ErrRequired {
 		t.Fatal(e)
 	}
@@ -44,5 +44,25 @@ func TestScope(t *testing.T) {
 	g.Revoke()
 	if Transfer(ctx, s.Target, `"ok"`, "", send) == nil || calls != 1 {
 		t.Fatal("revoked")
+	}
+}
+
+func TestStandalone(t *testing.T) {
+	for _, mode := range []Mode{General, Local} {
+		s := Scope{Mode: mode, Target: Target{"provider", "model", "https://example.org"}}
+		if mode == Local {
+			s.Task.Workspace = "/project"
+			s.Paths = []string{"src"}
+		}
+		approve := func(Scope) bool { return true }
+		g, e := Authorize(t.Context(), s, approve)
+		if e != nil {
+			t.Fatal(e)
+		}
+		defer g.Revoke()
+		s.Task.Account = "unexpected"
+		if _, e = Authorize(t.Context(), s, approve); e == nil {
+			t.Fatal("mixed context")
+		}
 	}
 }

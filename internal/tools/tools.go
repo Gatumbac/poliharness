@@ -1,4 +1,4 @@
-// Package tools binds read-only agent capabilities to one selected assignment.
+// Package tools binds read-only agent capabilities to one selected context.
 package tools
 
 import (
@@ -104,7 +104,13 @@ func NewExternalSession(ctx context.Context, cfg agent.Config, tasks TaskReader,
 	if e != nil {
 		return nil, e
 	}
-	s.scope = consent.Scope{Task: key, Target: p.Target()}
+	s.scope = consent.Scope{Mode: consent.Academic, Task: key, Target: p.Target()}
+	if tasks == nil {
+		s.scope.Mode = consent.General
+		if r != nil {
+			s.scope.Mode = consent.Local
+		}
+	}
 	if r != nil {
 		s.scope.Paths = r.Scopes()
 	}
@@ -125,7 +131,14 @@ func (s *Session) Close() {
 // NewSession owns a fresh registry and record. The caller owns the reader lifetime.
 // Use NewExternalSession for network providers.
 func NewSession(cfg agent.Config, tasks TaskReader, key workspace.Key, r *workspace.Reader) (*Session, error) {
-	if cfg.Provider == nil || tasks == nil || key.Course == "" || key.Assignment == "" || r != nil && r.Key() != key {
+	if tasks == nil {
+		if key != (workspace.Key{Workspace: key.Workspace}) || (r == nil) != (key.Workspace == "") {
+			return nil, errors.New("invalid standalone context")
+		}
+	} else if key.Course == "" || key.Assignment == "" {
+		return nil, errors.New("invalid assignment")
+	}
+	if cfg.Provider == nil || r != nil && r.Key() != key {
 		return nil, errors.New("invalid review context")
 	}
 	s := &Session{pending: make(map[string][]workspace.Evidence), seen: make(map[workspace.Evidence]bool)}
@@ -152,7 +165,10 @@ func NewSession(cfg agent.Config, tasks TaskReader, key workspace.Key, r *worksp
 		}
 		return string(data), e
 	}}
-	ts := []agent.Tool{assignment}
+	var ts []agent.Tool
+	if tasks != nil {
+		ts = append(ts, assignment)
+	}
 	if r != nil {
 		ts = append(ts,
 			tool{"list_files", "List authorized relative paths.", emptySchema, b.list},
