@@ -1,0 +1,143 @@
+package agent
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strings"
+	"testing"
+	"unicode/utf8"
+)
+
+type model func(CompletionRequest) Message
+
+func (f model) Complete(_ context.Context, r CompletionRequest) (CompletionResponse, error) {
+	return CompletionResponse{f(r), &Usage{1, 2}}, nil
+}
+
+type stub struct {
+	perm   Permission
+	calls  int
+	fail   bool
+	schema string
+}
+
+func (*stub) Name() string        { return "lookup" }
+func (*stub) Description() string { return "lookup" }
+func (s *stub) Schema() json.RawMessage {
+	if s.schema != "" {
+		return []byte(s.schema)
+	}
+	return []byte(`{"type":"object"}`)
+}
+func (s *stub) Permission() Permission { return s.perm }
+func (s *stub) Run(context.Context, json.RawMessage) (string, error) {
+	s.calls++
+	if s.fail {
+		return "", errors.New("SECRET")
+	}
+	return "éééé", nil
+}
+
+type approval bool
+
+func (b approval) Approve(context.Context, ApprovalRequest) (bool, error) { return bool(b), nil }
+func TestValidation(t *testing.T) {
+	if _, e := New(Config{}); e == nil {
+		t.Fatal("missing provider")
+	}
+	for _, tools := range [][]Tool{{nil}, {(*stub)(nil)}, {&stub{}, &stub{}}, {&stub{schema: "bad"}}} {
+		if _, e := NewRegistry(tools...); e == nil {
+			t.Fatal("invalid registry")
+		}
+	}
+}
+func TestPermissions(t *testing.T) {
+	for _, tc := range []struct {
+		p    Permission
+		gate Approver
+		args string
+		want int
+	}{
+		{Write, nil, "{}", 0}, {Write, approval(false), "{}", 0}, {Exec, approval(true), "{}", 1}, {"other", approval(true), "{}", 0}, {Read, nil, "[]", 0}, {Read, nil, "{}", 1}} {
+		s := &stub{perm: tc.p}
+		reg, _ := NewRegistry(s)
+		a := Agent{Config{Registry: reg, Approver: tc.gate}}
+		a.execute(t.Context(), ToolCall{Name: "lookup", Arguments: []byte(tc.args)}, 1)
+		if s.calls != tc.want {
+			t.Fatal(tc)
+		}
+	}
+}
+func TestSession(t *testing.T) {
+	s := &stub{perm: Read}
+	reg, _ := NewRegistry(s)
+	var events []Event
+	m := model(func(r CompletionRequest) Message {
+		if len(r.Messages) == 1 {
+			return Message{Role: Assistant, Metadata: map[string]json.RawMessage{"opaque": []byte("1")}, Calls: []ToolCall{{"a", "lookup", []byte("{}"), []byte("42")}, {"b", "unknown", nil, nil}}}
+		}
+		if len(r.Messages) < 4 || string(r.Messages[1].Calls[0].Raw) != "42" || string(r.Messages[1].Metadata["opaque"]) != "1" || r.Messages[2].CallID != "a" || r.Messages[3].Content != "unknown tool" || !utf8.ValidString(r.Messages[2].Content) || r.Messages[2].Content != "é [truncated]" {
+			t.Fatal(r)
+		}
+		return Message{Role: Assistant, Content: "done"}
+	})
+	a, _ := New(Config{Provider: m, Registry: reg, OutputBytes: 3, Pricing: &Pricing{1, 2}, Trace: func(e Event) { events = append(events, e) }})
+	sess := a.NewSession()
+	for range 2 {
+		r, e := sess.Send(t.Context(), "SECRET")
+		if e != nil || r.Reply != "done" {
+			t.Fatal(e)
+		}
+	}
+	if s.calls != 1 || sess.Stats().Turns != 3 || *sess.Stats().CostUSD != 15e-6 || len(a.NewSession().Messages()) != 0 || strings.Contains(fmt.Sprint(events), "SECRET") {
+		t.Fatal("session state")
+	}
+	sess.Reset()
+	if len(sess.Messages()) != 0 || sess.Stats().Turns != 0 {
+		t.Fatal("reset")
+	}
+}
+func TestBounds(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	a, _ := New(Config{Provider: model(func(CompletionRequest) Message { return Message{Role: Assistant, Calls: []ToolCall{{Name: "missing"}}} })})
+	s := a.NewSession()
+	if r, e := s.Send(ctx, "x"); !errors.Is(e, ErrMaxTurns) || r.Turns != 10 || len(s.Messages()) != 0 || s.Stats().Turns != 10 {
+		t.Fatal(e)
+	}
+	a.cfg.Provider = model(func(CompletionRequest) Message { cancel(); return Message{Role: Assistant} })
+	for i := 1; i >= 0; i-- {
+		if r, e := s.Send(ctx, "x"); e != context.Canceled || r.Turns != i {
+			t.Fatal(e)
+		}
+	}
+}
+func TestLimitsAndErrors(t *testing.T) {
+	ms := make([]Message, 5)
+	for i := range ms {
+		ms[i] = Message{Role: ToolResult, Content: strings.Repeat("x", 50)}
+	}
+	if !compact(ms, 1) || ms[0].Content != "[compacted]" || len(ms[1].Content) != 50 {
+		t.Fatal("compact")
+	}
+	var v Stats
+	v.add(&Usage{}, nil)
+	if v.CostUSD != nil {
+		t.Fatal("unknown price")
+	}
+	v.add(&Usage{}, &Pricing{})
+	if *v.CostUSD != 0 {
+		t.Fatal("free")
+	}
+	v.add(nil, &Pricing{})
+	if v.Usage != nil || v.CostUSD != nil {
+		t.Fatal("unknown usage")
+	}
+	reg, _ := NewRegistry(&stub{fail: true, perm: Read})
+	a := Agent{Config{Registry: reg}}
+	if out, _ := a.execute(t.Context(), ToolCall{Name: "lookup", Arguments: []byte("{}")}, 1); out != "tool failed" {
+		t.Fatal(out)
+	}
+}
