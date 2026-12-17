@@ -106,16 +106,21 @@ sequenceDiagram
 
 Initialize only the requested services. Send diagnostics to stderr. Avoid prompts and colors in automation. Native tools call the same services directly. Handle missing dates and configurable time zones. Compute grades only with complete rules and weights.
 
-### Review
+### Planned review
+
+The [review protocol](review.md) defines the boundary between model interpretation and application enforcement. The model can request additional evidence through native tools. Poli scopes every read and validates proposed findings against the session evidence record. The following interaction shows an external provider. Offline execution skips the transfer step.
 
 ```mermaid
 sequenceDiagram
     Student->>Review: Select assignment and folder
     Review->>Academic: Read requirements
+    Review->>Student: Confirm inherited or unscoped access
     Review->>Workspace: Gather permitted excerpts
+    loop Each external request including new tool results
     Review->>Student: Preview excerpts and destination
     Student-->>Review: Approve limited transfer
     Review->>Agent: Analyze approved evidence
+    end
     Agent-->>Review: Proposed findings
     Review->>Review: Check criteria and cited ranges
     Review-->>Student: Findings and uncertainties

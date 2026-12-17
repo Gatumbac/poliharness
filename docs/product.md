@@ -25,6 +25,10 @@ Reuse the assignment link, refresh the instructions and ask before sharing new e
 
 Use [workspace links](workspace.md) to track several assignments in one project, including milestones from different courses. Link the same assignment from separate application and documentation repositories when needed. Future review starts from the nearest linked workspace and lets the student explicitly select additional roots.
 
+## Planned conversational experience
+
+Conversation will be the primary way to ask Poli for help. Follow the [review protocol](review.md) to resolve ambiguous tasks, request access and answer follow-up questions. Direct commands remain available independently of AI. Today, running `poli` displays help and `poli demo` runs a scripted example.
+
 ## First session
 
 Install a prebuilt binary with one command. Open Poli, choose a demo or configure connections, confirm the working folder and review permissions. All connections are optional and can be changed later. Keep folder associations outside the student's repository. Ask the student to choose when several assignments match.

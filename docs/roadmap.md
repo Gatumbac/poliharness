@@ -50,7 +50,21 @@ Run the [security scenarios](security.md) in temporary folders. Verify no projec
 
 Requires Phases 2 and 3. Select the task and confirm inherited or unscoped roots before reading. Include other repositories only by explicit selection. A plausible citation can still support a wrong conclusion.
 
-- [ ] Connect native tools and `poli review` to the synthetic course.
+#### 4A. Conversation and review design
+
+- [x] Document the [review protocol](review.md), responsibility boundaries, evidence rules and follow-up behavior. Cover the research draft with and without a rubric.
+
+#### 4B. Native tools
+
+- [ ] Connect read-only academic and workspace tools to the agent. Test scope enforcement, cancellation and evidence capture offline.
+
+#### 4C. First model provider
+
+- [ ] Compare authorized providers and integrate one after evaluating tool support, privacy and cost. Keep live checks opt-in and retain a deterministic provider for tests.
+
+#### 4D. Review and follow-up
+
+- [ ] Implement `poli review` and conversational follow-up with refreshed evidence and explicit transfer consent.
 - [ ] Produce structured findings with validated references and next steps.
 
 Run both the research proposal and inventory scenarios offline. Confirm that reviewing a standalone draft requires no programming tools and that unreadable materials are flagged. Compare all five statuses and manually check reasoning. Reject invented ranges and handle absent rubrics and malicious content.
@@ -70,7 +84,7 @@ Test narrow terminals, keyboard navigation, plain output and a first run with bo
 
 Both tracks require Phase 4 and can proceed independently. Risks include billing, credential disclosure and unavailable institutional authorization.
 
-- [ ] Add a supported API-key provider and verify a second compatible provider. Evaluate subscription access only through authorized mechanisms.
+- [ ] Verify a second provider against the integration introduced in Phase 4C. Evaluate subscription access only through authorized mechanisms.
 - [ ] Run the same reader contracts against `internal/lms/canvas` with local HTTP fixtures, including nested `assignment.due_at`. Gate real multiuser access on [authorization](research/canvas-authentication.md).
 
 Test pagination, 401, 403, 429, 503, expired credentials and logout. Verify opaque model fields survive round trips. Separate opt-in live tests from offline validation. Never switch billing methods silently.

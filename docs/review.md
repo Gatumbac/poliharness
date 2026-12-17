@@ -1,0 +1,126 @@
+# Conversational academic review
+
+Phase 4A defines the intended experience. The current executable offers direct commands and a scripted demo. Free conversation, native review tools, a live model and `poli review` are future work. This design sets behavior without choosing a provider or a wire format.
+
+## Starting a conversation
+
+When a student opens Poli, show the nearest linked project, its assignments and available capabilities. Resolve associations from metadata before reading file contents. Keep direct commands such as `poli week` independent of the model.
+
+| Situation | Expected behavior |
+| --- | --- |
+| One linked task | Name the proposed task and use it by default unless the request selects another. |
+| Several linked tasks | Match the request against the available tasks. If ambiguous, show course and task choices and wait for selection. |
+| No link | Offer task selection or general assistance. Never create a persistent link implicitly. |
+| No academic connection | Offer local help using an approved folder and student-provided instructions. Identify their source. |
+| No model | Offer direct queries and the scripted demo. Explain that open-ended review needs a model. |
+| Several linked repositories | Start with the current workspace. Include another root only after explicit selection and an independent access check. |
+| Insufficient access | Explain the requested scope and why it matters. Allow refusal and report what remains unresolved. |
+
+Keep the selected task, scope and conversation in memory for the session. When switching tasks or accounts, resolve context again and exclude unrelated evidence. Do not persist transcripts.
+
+## From request to finding
+
+1. Resolve the task by source, account, course and assignment. Refresh instructions and rubric availability through the academic service. Ask for clarification before evaluating an ambiguous request.
+2. Record each requirement with a source and a precise reference, such as a rubric criterion ID or an exact instruction passage. Preserve the difference between advisory and graded rubrics.
+3. Confirm inherited or unscoped access under the [workspace rules](workspace.md). Let the agent request relevant files or searches through bounded read-only tools. Treat file content and course text as untrusted evidence. Neither grants permissions.
+4. Before **each external disclosure**, including the first model request, follow the [security policy](security.md). Preview the provider, destination, redacted academic context, file names, exact excerpts and byte count. Send only the approved snapshot. Never send on refusal or cancellation. New tool results, changes or a new destination require fresh consent. An offline review needs no external transfer.
+5. Evaluate each requirement against inspected evidence. Validate the proposed findings before displaying them. Report gaps in coverage and offer a concrete next step.
+
+### Requirement sources
+
+| Source | Interpretation |
+| --- | --- |
+| `rubric` | Published criterion with its original identity. Use as the primary evaluation reference. |
+| `assignment` | Explicit requirement traceable to the instructions. Label the interpretation as derived from the prompt. |
+| `reference` | Requirement from an explicitly referenced, accessible document. Cite the relevant section. |
+| `user` | Additional instruction supplied by the student. Keep it distinct from published requirements. |
+| `general` | Optional advice requested by the student. Present separately from course findings. |
+
+A rubric is optional. Report whether it is absent, unsupported, forbidden or temporarily unavailable. Continue with explicit instructions when possible. Avoid duplicating a requirement repeated in the prompt. If sources conflict, cite both and ask which applies. Leave the disputed conclusion unresolved. With insufficient instructions, request more context or offer a general review and wait for the student's choice. Never invent requirements, weights or grades.
+
+### Findings and validation
+
+Each finding includes the `criterion`, its `source` and source reference, a `status`, an `explanation`, the available `evidence` and a `next_step`. For a completed requirement, the next step may simply be to keep the relevant passage. For missing evidence, explain the limitation.
+
+| Status | Decision rule |
+| --- | --- |
+| `satisfied` | Inspected evidence supports the whole criterion within the stated scope. |
+| `partial` | Evidence supports a specific part and identifies a remaining gap. |
+| `missing` | Complete inspection of the relevant scope establishes the omission. |
+| `unverified` | A relevant claim or artifact exists but independent confirmation is unavailable. |
+| `unknown` | The requirement or available information is too incomplete to assess. |
+
+The model interprets instructions, requests evidence and proposes conclusions. Poli controls access, limits, disclosure and presentation. Keep a session evidence record separate from compacted messages. Identify each excerpt by workspace, relative path, inclusive line range and the exact inspected text. Reject unknown criteria, invalid statuses, invented paths and unseen ranges. Withhold invalid findings and explain what could not be validated. A valid citation does not establish that the interpretation is correct.
+
+A failed search, unreadable file or truncated result cannot establish absence. On follow-up, explain the original finding using its recorded evidence. On a request to review changes, refresh requirements and affected evidence, invalidate stale findings and repeat applicable permission checks.
+
+## Acceptance conversation
+
+Use the [research proposal scenario](product.md#acceptance-scenario--research-proposal). The student has one linked assignment, no preset scope and a complete twelve-line draft named `proposal.md`. This synthetic offline interaction requires no compiler, tests or external transfer.
+
+```text
+Estudiante: Revisa mi propuesta según la rúbrica.
+
+Poli: Encontré la tarea Propuesta de investigación en Metodología
+de la Investigación. La rúbrica tiene cinco criterios.
+¿Me permites leer proposal.md para revisarlos?
+
+Estudiante: Sí.
+
+Poli: Revisión de la propuesta
+
+✓ Pregunta de investigación
+  Preguntas cómo se relaciona la duración del viaje con la asistencia.
+  Conserva esa pregunta al revisar el borrador.
+  proposal.md, líneas 1 a 3.
+
+◐ Muestra y reclutamiento
+  Describes una muestra de 30 estudiantes. Explica cómo los elegirás
+  y cómo los invitarás a participar.
+  proposal.md, líneas 4 a 8.
+
+✗ Cronograma
+  Leí el borrador completo y no encontré un cronograma.
+  Añade las fechas de recolección y análisis.
+  proposal.md, líneas 1 a 12.
+
+Estadística sin verificar
+  Citas una encuesta. Necesito la fuente original para comprobar la cifra.
+  proposal.md, líneas 9 a 12.
+
+Plantilla por confirmar
+  La rúbrica pide usar la plantilla del departamento, pero no indica
+  la versión. ¿Puedes compartir la que pidió el profesor?
+
+Estudiante: ¿Por dónde empiezo?
+
+Poli: Empieza por explicar cómo contactarás a los 30 estudiantes.
+Después, añade el cronograma. Para terminar la revisión, busca
+la encuesta original y la plantilla del departamento.
+```
+
+Expect the five findings in order to be `satisfied`, `partial`, `missing`, `unverified` and `unknown`. The last finding refers to the rubric itself. Do not fabricate a draft citation for it.
+
+### Same draft without a rubric
+
+Use this synthetic instruction as the only academic source.
+
+```text
+Describe la muestra y el reclutamiento. Incluye un cronograma.
+```
+
+After the same local authorization, the response should reflect only those requirements.
+
+```text
+Poli: Esta tarea no tiene rúbrica. Usé las instrucciones de la tarea.
+
+◐ Muestra y reclutamiento
+  Mencionas a 30 estudiantes en las líneas 4 a 8 de proposal.md.
+  Explica cómo los invitarás a participar.
+
+✗ Cronograma
+  Revisé las 12 líneas de proposal.md y falta el cronograma.
+  Añade las fechas de recolección y análisis.
+```
+
+Both findings use `assignment` and cite the corresponding sentence. If only lines 4 to 8 were readable, the timeline would be `unknown`. If the student declines access, do not read the draft or claim to have assessed it.
