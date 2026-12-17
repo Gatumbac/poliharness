@@ -61,7 +61,9 @@ Requires Phases 2 and 3. Select the task and confirm inherited or unscoped roots
 
 #### 4C. First model provider
 
-- [ ] Compare authorized providers and integrate one after evaluating tool support, privacy and cost. Keep live checks opt-in and retain a deterministic provider for tests.
+- [x] 4C.1. Implement the reusable Chat Completions adapter and explicit development configuration. Verify protocol handling, retries and synthetic tool calls on loopback.
+- [ ] 4C.2. Verify Gemini with synthetic prompts and tools after checking privacy, cost and quota. Require explicit opt-in for live tests.
+- [ ] 4C.3. Gate every external request on consent before enabling real workspace tools. Retain the deterministic provider for offline tests.
 
 #### 4D. Review and follow-up
 
@@ -77,6 +79,7 @@ Run both the research proposal and inventory scenarios offline. Confirm that rev
 Requires Phase 4. Avoid making the interactive UI mandatory for scripts.
 
 - [ ] Apply the [brand guide](brand.md) to the welcome screen and independent LMS and model selectors.
+- [ ] Support hidden credential entry from CLI and TUI, session-only access and optional protected storage under the [security policy](security.md).
 - [ ] Implement onboarding, accessible themes, selection, consent and cancellation.
 
 Test narrow terminals, keyboard navigation, plain output and a first run with both connections skipped. A new student should reach the demo without editing files.

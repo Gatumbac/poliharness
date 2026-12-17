@@ -1,0 +1,22 @@
+package config
+
+import (
+	"errors"
+	"github.com/Gatumbac/poliharness/internal/credentials"
+	"github.com/Gatumbac/poliharness/internal/provider/chatcompletions"
+)
+
+// DevelopmentProvider is opt-in. Never initialize it from direct commands.
+func DevelopmentProvider() (*chatcompletions.Client, error) {
+	name, model, key, e := credentials.Environment()
+	if e != nil {
+		return nil, e
+	}
+	if name != "gemini" {
+		return nil, errors.New("unsupported provider")
+	}
+	return chatcompletions.New(chatcompletions.Config{
+		BaseURL: "https://generativelanguage.googleapis.com/v1beta/openai",
+		Model:   model, APIKey: key,
+	})
+}

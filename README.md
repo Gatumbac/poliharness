@@ -42,6 +42,23 @@ poli unlink --course programming --id inventory-01
 
 A folder can track several tasks. Without explicit scopes, linking stores only the association. See [secure workspace](docs/workspace.md) for multiple repositories, optional scopes, JSON and permissions. Local review is planned for Phase 4.
 
+## Optional provider development setup
+
+Phase 4C.1 adds an internal Chat Completions adapter. Existing commands and tests need no API key. No current CLI command sends requests to Gemini.
+
+For future live development, create a private file from the template only if it does not exist. Run from this checkout on Linux or macOS.
+
+```sh
+if [ ! -e .env ] && [ ! -L .env ]; then
+  (umask 077 && set -C && cat .env.example > .env)
+fi
+export POLI_ENV_FILE="$PWD/.env"
+```
+
+Edit the private file locally and fill in `POLI_API_KEY`. Never paste a key into a command, commit, issue or log. Keep it out of student projects. The template selects `POLI_PROVIDER=gemini` and `POLI_MODEL=gemini-4-hydrogen`. Only Gemini is configured. No live model compatibility or quota is established by local tests.
+
+The development loader accepts only these three assignments, blank lines and full-line comments. Use unquoted values. There is no shell evaluation or automatic file discovery. Process variables override the explicitly selected file, including empty values. Without a file, the provider and model default to the template values. A key is always required to construct the development client.
+
 ## Planned experience
 
 Asking AI for help with an assignment often starts with copying instructions, uploading files and explaining the course all over again. Poli aims to gather the relevant material from your learning platform and an authorized folder, then let you choose what to share with your AI provider.

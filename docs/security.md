@@ -16,6 +16,14 @@ The student controls the folder, account and destination. Treat coursework, file
 
 The agent registers only synthetic reads. Direct workspace commands persist private associations outside the project. See [local access and disclosure controls](workspace.md) for the internal reader, exclusions, limits and residual risks. The engine rejects unknown permissions, requires approval for write and execution, checks JSON object arguments and returns controlled failure messages. Each tool must validate its own fields before acting. No credentials, external requests or persistent logs are used. The following checks also cover future integrations.
 
+## Development API keys
+
+Only development setup uses the private environment file. Require an absolute explicit path, an owner-controlled regular file, no group or other permissions, no final symlink and at most 64 KiB. Use mode 0600. It stores plaintext. Never load a project file by discovery. Never expose the key to model messages, diagnostics or workspace tools.
+
+The adapter uses bearer authentication, refuses redirects and requires HTTPS except for numeric loopback test endpoints. The default per-attempt timeout is 60 seconds. Responses are limited to 4 MiB. Only HTTP 429 and 503 trigger up to four retries. HTTP failures expose status codes without bodies. Never send real data until the disclosure gate is integrated.
+
+Future CLI and TUI entry should hide input and offer session memory or the OS credential store. An explicit plaintext fallback would require a private 0700 directory outside projects, a 0600 credentials file, owner checks, symlink rejection, atomic updates and account-specific removal. Explain the absence of encryption before saving.
+
 ## Native review tools
 
 Use only an offline provider for the current integration. The recorder is not a disclosure gate. Before enabling any remote request, enforce explicit approval of the exact payload including academic context and tool results.

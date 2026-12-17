@@ -33,6 +33,12 @@ Phase 4B provides an internal session for offline integration tests. The caller 
 
 Only the first capability is registered without a reader. File tools require an exact match with the authorized link. A provider wrapper records complete excerpts present in the completion request after agent compaction. Each session owns its own evidence collection. Discard it when changing context.
 
+## Development provider
+
+The internal Chat Completions adapter implements agent.Provider over non-streaming HTTP. Its constructor accepts a base URL, model, API key and optional HTTP client. The opt-in development factory resolves credentials separately and maps Gemini to the fixed Google v1beta OpenAI-compatible endpoint. Direct commands never initialize this factory.
+
+The adapter preserves opaque assistant fields and original function calls across turns. Only complete token counts become usage. Pricing remains unset. Loopback HTTP tests exercise the agent and selected assignment tool. Actual provider compatibility is pending.
+
 ## Target system
 
 Target runtime flow. The demo substitutes local data and scripted model responses for external services.
