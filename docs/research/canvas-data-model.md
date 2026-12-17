@@ -48,6 +48,7 @@ Record where a requirement came from, including course, assignment, criterion an
 | No inline module items, repeated page link, locked file | Fetch the permitted item list once and identify unavailable evidence |
 | Partial pagination, cyclic next link or foreign origin | Stop safely and identify incomplete results |
 | Rate-limit 403 vs permission 403 | Retry only confirmed transient throttling |
+| Feedback on an earlier attempt, a missing attempt number and a null edit timestamp | Preserve optional comment-level `attempt`. Label unassociated feedback separately. Do not infer instructor status from a display name. |
 | Malicious HTML or a sensitive URL in a description | No automatic navigation, permission changes or secret disclosure |
 
 ## Open checks for an authorized student session

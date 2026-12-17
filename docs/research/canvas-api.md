@@ -27,6 +27,12 @@ A targeted student GET to `/api/v1/courses/:course_id/assignments/:id` returned 
 
 In this case criterion maxima summed to the assignment maximum. Do not enforce equality globally. No standalone rubric endpoint or rubric assessment access was tested.
 
+### Follow-up on submission comments
+
+A separate student GET to `/api/v1/courses/:course_id/assignments/:assignment_id/submissions/:user_id` with `include[]=submission_comments` returned HTTP 200. The numeric user path matched the connected student's own submission. The returned comment text and author name matched the UI after normalization. Converting `created_at` to `America/Guayaquil` reproduced the displayed date and minute.
+
+The `submission_comments` array contained one object with string `id`, `author_id`, `author_name`, `comment` and `created_at`, null `edited_at` and integer `attempt`. The public field example omits `attempt`. One match does not establish author roles, completeness across attempts, attachment access or availability of inline document annotations.
+
 ## What the snapshot covers
 
 The [ESPOL resource index](https://aulavirtual.espol.edu.ec/doc/api/all_resources.html) contains 715 method headings and 974 route declarations. A method can have several routes.
