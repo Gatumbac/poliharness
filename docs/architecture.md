@@ -19,8 +19,9 @@ flowchart LR
     Agent --> Tools
     Tools --> Academic
     Tools --> Workspace
-    Academic --> Canvas
-    Academic --> Demo
+    Academic --> Source[Academic capabilities]
+    Source --> Canvas
+    Source --> Demo
     Agent --> Provider
 ```
 
@@ -33,7 +34,7 @@ Create packages only when a working feature needs them. Start with `cmd/poli` fo
 | `agent` | Bounded loop, sessions, tool registry, permissions, context, usage and trace events |
 | `provider/chatcompletions` | HTTP protocol, serialization, retries and provider-specific metadata |
 | `academic` | Courses, tasks, rubrics, weekly deadlines and deterministic calculations |
-| `canvas` | Authenticated requests, pagination and translation into academic types |
+| `lms/canvas` | Authenticated requests, pagination and translation into academic types |
 | `demo` | Synthetic academic data and scripted completions |
 | `workspace` | Authorized local reads, search and resource limits |
 | `review` | Review orchestration, evidence records and report validation |
@@ -45,7 +46,7 @@ Create packages only when a working feature needs them. Start with `cmd/poli` fo
 
 ### Import direction
 
-Arrows show allowed dependencies for the core packages. Define small interfaces at the consumer and inject implementations at startup. The engine knows neither academic types nor concrete providers. The academic service knows neither Canvas transport nor the agent.
+Arrows show allowed dependencies for the core packages. Define small interfaces at the consumer and inject implementations at startup. The engine knows neither academic types nor concrete providers. The academic service is independent of LMS adapters and the agent.
 
 ```mermaid
 flowchart TD
@@ -59,11 +60,19 @@ flowchart TD
     tools --> agent
     tools --> academic
     tools --> workspace
-    canvas --> academic
+    canvas[lms/canvas] --> academic
     chatcompletions --> agent
     demo --> agent
     demo --> academic
 ```
+
+### Interchangeable learning platforms
+
+Compose the AI provider and academic source independently in `cmd/poli`. Define small consumer interfaces in `academic` as features need them. Start with `CourseReader` and `AssignmentReader`. Keep `RubricReader` and `GradeReader` optional. Use neutral types and opaque IDs. Keep platform JSON, authentication, pagination and nested deadline fields inside each `internal/lms/<platform>` adapter.
+
+When rubric access is unsupported, offer an assignment-only review and label inferred requirements. Distinguish unsupported access from an absent rubric, denied permission or a temporary failure. Never infer missing student work from unavailable data.
+
+Add future adapters through explicit wiring and shared contract tests. No dynamic plugin loader or simultaneous account routing is needed.
 
 ### Direct command
 
@@ -77,7 +86,7 @@ sequenceDiagram
     CLI-->>Student: JSON on stdout
 ```
 
-Initialize only the requested services. Send diagnostics to stderr. Avoid prompts and colors in automation. Native tools call the same services directly. Handle nested `assignment.due_at`, missing dates and configurable time zones. Compute grades only with complete rules and weights.
+Initialize only the requested services. Send diagnostics to stderr. Avoid prompts and colors in automation. Native tools call the same services directly. Handle missing dates and configurable time zones. Compute grades only with complete rules and weights.
 
 ### Review
 

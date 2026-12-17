@@ -23,4 +23,6 @@ The student controls the folder, account and destination. Treat coursework, file
 - **Costs.** Show unavailable prices explicitly. Never fall back to a paid API automatically. Test exhausted access without a second provider call.
 - **Distribution.** Verify signed artifacts before replacing the executable. Test corrupt downloads and recovery. Offer independent verification because the installer itself is part of the trust boundary.
 
-Use synthetic fixtures by default. Review [Canvas authentication](research/canvas-authentication.md) before any live integration.
+Use synthetic fixtures by default. Review authentication, scopes, revocation and institutional authorization separately for each LMS. Isolate credentials and folder links by platform, trusted instance and account. Test that switching platforms never forwards tokens or reuses another account’s assignment. Authorizing an LMS never grants permission to send its data to an AI provider.
+
+See [Canvas authentication](research/canvas-authentication.md) for the first planned adapter.

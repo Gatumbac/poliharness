@@ -14,6 +14,8 @@ Keep the engine domain-independent. Register tools explicitly, cap turns, honor 
 
 ## Academic services
 
+Keep concrete LMS imports and wire types out of the academic domain, tools and presentation. Inject capabilities independently of the AI provider. Follow the [brand guide](docs/brand.md) for public copy.
+
 Share services between commands and native tools. Calculate dates and grades deterministically. Never invoke the CLI through a shell from the agent.
 
 ## Security and privacy

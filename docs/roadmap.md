@@ -10,7 +10,7 @@ Requires only the product decisions. Risk of confusing planned features with shi
 
 - [x] Publish the product scenario, architecture, security model, research and contribution rules.
 
-Check the eleven-file inventory, links, English text and consistency of the [example review](product.md) with the design.
+Check the documentation inventory, links, English text and consistency of the [example review](product.md) with the design.
 
 ### Phase 1 · P0 · Go foundation and agent engine
 
@@ -28,6 +28,7 @@ Verify builds, vet, race tests and import boundaries. Test multi-call turns, res
 Requires Phase 1. Incorrect deadline normalization can hide overdue work.
 
 - [ ] Implement synthetic courses, assignments and rubrics.
+- [ ] Test academic reader contracts against the demo and a second fake without rubric support. Verify assignment-only fallback without changing CLI or tool code.
 - [ ] Expose `courses`, `tasks` and `week` through shared services.
 
 Compare human and JSON output with a fixed clock. Cover nested, missing and overdue dates across time zones. Assert zero model calls.
@@ -56,6 +57,7 @@ Run both the research proposal and inventory scenarios offline. Confirm that rev
 
 Requires Phase 4. Avoid making the interactive UI mandatory for scripts.
 
+- [ ] Apply the [brand guide](brand.md) to the welcome screen and independent LMS and model selectors.
 - [ ] Implement onboarding, accessible themes, selection, consent and cancellation.
 
 Test narrow terminals, keyboard navigation, plain output and a first run with both connections skipped. A new student should reach the demo without editing files.
@@ -65,7 +67,7 @@ Test narrow terminals, keyboard navigation, plain output and a first run with bo
 Both tracks require Phase 4 and can proceed independently. Risks include billing, credential disclosure and unavailable institutional authorization.
 
 - [ ] Add a supported API-key provider and verify a second compatible provider. Evaluate subscription access only through authorized mechanisms.
-- [ ] Implement the Canvas adapter against local HTTP fixtures. Gate real multiuser access on [authorization](research/canvas-authentication.md).
+- [ ] Run the same reader contracts against `internal/lms/canvas` with local HTTP fixtures, including nested `assignment.due_at`. Gate real multiuser access on [authorization](research/canvas-authentication.md).
 
 Test pagination, 401, 403, 429, 503, expired credentials and logout. Verify opaque model fields survive round trips. Separate opt-in live tests from offline validation. Never switch billing methods silently.
 
@@ -73,6 +75,7 @@ Test pagination, 401, 403, 429, 503, expired credentials and logout. Verify opaq
 
 Requires Phase 5 and checks for each enabled integration. A compromised installer can bypass application safeguards.
 
+- [ ] Use the [website headline](brand.md) on the installation page.
 - [ ] Produce signed Linux and macOS binaries, a one-command installer and manual recovery instructions.
 
 Verify installation without Go or elevated privileges, tamper rejection, atomic update, rollback and removal on clean machines. Ship demo-only builds if integrations remain unavailable.
