@@ -216,3 +216,7 @@ func (r *Reader) ReadWindow(ctx context.Context, p string, start, end, limit int
 	}
 	return Evidence{r.key.Workspace, p, start, end, strings.Join(l[start-1:end], "\n")}, len(l), nil
 }
+
+// Scopes returns the effective local authorization without exposing mutable state.
+func (r *Reader) Scopes() []string { return slices.Clone(r.scopes) }
+func Sensitive(text string) bool   { return sensitive.MatchString(text) }
