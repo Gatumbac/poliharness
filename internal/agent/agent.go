@@ -75,6 +75,12 @@ func (s *Session) Send(ctx context.Context, prompt string) (r Result, err error)
 			return r, ctx.Err()
 		}
 		if e != nil {
+			if classified, ok := e.(interface{ Failure() Failure }); ok {
+				return r, classified.Failure()
+			}
+			if errors.Is(e, context.DeadlineExceeded) {
+				return r, TimedOut
+			}
 			return r, errors.New("provider failed")
 		}
 		msg := resp.Message

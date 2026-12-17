@@ -8,6 +8,7 @@ import (
 	"github.com/Gatumbac/poliharness/internal/agent"
 	"github.com/Gatumbac/poliharness/internal/consent"
 	"github.com/Gatumbac/poliharness/internal/provider"
+	"github.com/Gatumbac/poliharness/internal/provider/gemini"
 	"github.com/Gatumbac/poliharness/internal/review"
 	"github.com/Gatumbac/poliharness/internal/tools"
 	"github.com/Gatumbac/poliharness/internal/workspace"
@@ -44,7 +45,19 @@ func reviewError(e error) string {
 	switch e {
 	case errChoice:
 		return "Esa opción no está disponible."
-	case provider.ErrUnavailableModel:
+	case agent.AccessRejected, gemini.Status(400), gemini.Status(401), gemini.Status(403):
+		return "Gemini rechazó el acceso. Revisa tu clave con poli auth login."
+	case agent.RateLimited, gemini.Status(429):
+		return "Alcanzaste el límite de solicitudes. Revisa tu cuota."
+	case agent.Unavailable, gemini.Status(503):
+		return "El proveedor no está disponible. Inténtalo más tarde."
+	case agent.TimedOut:
+		return "Se agotó el tiempo de espera. Vuelve a intentarlo."
+	case review.ErrSelection:
+		return "No pude identificar la actividad. Consulta poli tasks."
+	case io.ErrShortBuffer:
+		return "La entrada supera el límite de 4096 bytes."
+	case agent.UnknownModel, provider.ErrUnavailableModel:
 		return "El modelo no aparece en el catálogo. Consulta poli models."
 	case review.ErrModel:
 		return "Conecta Gemini con poli auth login."
@@ -82,6 +95,9 @@ func (u *reviewUI) client(ctx context.Context) (agent.Provider, error) {
 	return service.ReviewClient(ctx, u.model, key)
 }
 func (u *reviewUI) start(ctx context.Context) error {
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
 	if e := u.resolve(ctx); e != nil {
 		return e
 	}
@@ -102,7 +118,7 @@ func (u *reviewUI) start(ctx context.Context) error {
 	if p.err != nil {
 		return p.err
 	}
-	if e != nil && p.asked && !p.accepted && p.root != "" && u.req.Mode == review.Academic {
+	if e != nil && p.asked && !p.accepted && p.root != "" && u.req.Mode == review.Academic && ctx.Err() == nil {
 		fmt.Fprintln(u.diag, "Puedes continuar solo con la actividad.")
 		p = permission{ui: u, target: t.Target()}
 		o.Files = false

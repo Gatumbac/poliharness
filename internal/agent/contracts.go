@@ -124,3 +124,16 @@ func (s *Stats) add(u *Usage, p *Pricing) {
 }
 
 var ErrMaxTurns = errors.New("turn limit reached")
+
+// Failure is a closed set of presentation-safe provider conditions.
+type Failure uint8
+
+const (
+	AccessRejected Failure = iota + 1
+	RateLimited
+	Unavailable
+	TimedOut
+	UnknownModel
+)
+
+func (Failure) Error() string { return "provider failed" }

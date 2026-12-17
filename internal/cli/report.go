@@ -37,6 +37,9 @@ func (p *permission) confirm(root string, paths []string) bool {
 	p.paths = slices.Clone(paths)
 	u := p.ui
 	u.summary(u.diag, p.target)
+	if u.info.Task != nil {
+		fmt.Fprintln(u.diag, "Se incluirán las instrucciones y la rúbrica disponibles.")
+	}
 	if root != "" {
 		fmt.Fprintln(u.diag, "Proyecto:", clean(filepath.Base(root)))
 		fmt.Fprintln(u.diag, "Poli podrá leer y compartir archivos nuevos o modificados de este alcance:")
@@ -69,7 +72,7 @@ func safeText(s string) string {
 	return clean(s)
 }
 func number(v float64) string {
-	return strings.ReplaceAll(strconv.FormatFloat(v, 'f', -1, 64), ".", ",")
+	return strings.ReplaceAll(strings.TrimRight(strings.TrimRight(strconv.FormatFloat(v, 'f', 2, 64), "0"), "."), ".", ",")
 }
 func (u *reviewUI) report(r review.Report) {
 	w := u.out

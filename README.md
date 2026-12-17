@@ -2,7 +2,7 @@
 
 Bring your coursework, files, and AI together in one terminal.
 
-**Status — offline coursework and optional Gemini configuration.** Build with Go 1.26 from the repository root. The demo needs no credentials. Building downloads the Go terminal dependencies.
+**Status — offline coursework and interactive Gemini review.** Build with Go 1.26 from the repository root. The demo needs no credentials. Building downloads the Go terminal dependencies.
 
 ```sh
 go build -o bin/poli ./cmd/poli
@@ -40,7 +40,7 @@ poli status
 poli unlink --course programming --id inventory-01
 ```
 
-A folder can track several tasks. Without explicit scopes, linking stores only the association. See [secure workspace](docs/workspace.md) for multiple repositories, optional scopes, JSON and permissions. Local review is planned for Phase 4.
+A folder can track several tasks. Without explicit scopes, linking stores only the association. See [secure workspace](docs/workspace.md) for multiple repositories, optional scopes, JSON and permissions. Use `poli review` for an interactive assessment.
 
 ## Connect Gemini from the binary
 
@@ -61,7 +61,7 @@ Private file storage requires confirmation and saves **unencrypted** credentials
 
 ## Optional provider development setup
 
-Phase 4C.1 adds an internal Chat Completions adapter. Existing commands and the default test suite need no API key. Only provider setup and model discovery contact Gemini.
+Phase 4C.1 adds an internal Chat Completions adapter. Offline commands and the default test suite need no API key. Provider setup, model discovery and interactive review can contact Gemini.
 
 For future live development, create a private file from the template only if it does not exist. Run from this checkout on Linux or macOS.
 
@@ -86,13 +86,27 @@ POLI_ENV_FILE="$PWD/.env" POLI_LIVE_TESTS=1 go test -tags=integration -count=1 -
 
 The suite targets Gemini 3.5 Flash Lite and takes up to five minutes. It allows at most 15 requests per execution, with seven seconds between request starts and no automatic retries. To isolate follow-up behavior replace the run pattern with `^TestLive$/^Conversation$` (up to six requests). Stop and check quota after HTTP 429. Timing includes pacing. Missing usage is unknown.
 
-## Assistance under development
+## Interactive review
 
-The internal session service supports linked tasks, standalone folders and general questions. It can carry student instructions separately from published requirements. Internal assessments validate reported source passages and file ranges, and calculate optional estimates from published rubric levels. The conversational CLI is still planned.
+Run from an interactive terminal. Use a synthetic project first. Review sends data to Gemini and can incur charges. Check your account limits and data terms. Put options before the optional question. Avoid sensitive content in shell arguments since the shell may retain them.
+
+```sh
+poli review --help
+poli review
+poli review "Which requirements are still missing?"
+poli review --local
+poli review --general
+poli review --course programming --id inventory-01
+poli review --model gemini-3.5-flash-lite
+```
+
+The nearest linked task is selected automatically when unique. Academic tasks are examples. Without links, choose a standalone folder, an example task or general chat. Local mode accepts optional student instructions. General chat never opens a workspace. Use a saved key or enter one for this command. Temporary keys and model overrides require a catalog lookup before generation consent. They do not change saved preferences.
+
+After the initial report, ask follow-up questions. Use `/review` for fresh evidence, `/review <question>` for a targeted check, `/status` for session details and `/help` for commands. Leave with `/exit`, `/quit` or Ctrl+D. Ctrl+C cancels the session. Prompts and activity go to stderr. Responses and reports go to stdout. Input is limited to 4096 bytes per line.
 
 ## Review privacy
 
-The internal review engine checks session authorization before every generation request and retry. The planned review command will ask once per session before sending coursework, conversation history and files to a provider. This includes ordinary personal information and updated files within the approved scope. Secret detection has limits. Choose narrow scopes. No review command is available yet.
+Approve the provider, destination and scope once per session. Approval includes conversation history, instructions, rubrics, ordinary personal information and new or changed files within scope. Secret detection has limits. Choose narrow scopes. Reports can contain private information. Redirect output only to a trusted location. Review is read-only. Live assessment quality remains to be verified.
 
 ## Planned experience
 
@@ -102,7 +116,6 @@ Imagine revising a research proposal. You ask what still needs work. Poli should
 
 | Planned command | What a student can do |
 | --- | --- |
-| `poli review` | Check a draft, report or code against a rubric |
 | `poli` | Open an interactive session with optional connections |
 
 Canvas LMS is the first planned integration. The demo uses synthetic coursework.

@@ -1,14 +1,14 @@
 # Conversational academic review
 
-Phase 4A defines the intended experience. The current executable offers direct commands and a scripted demo. Free conversation, a live model and `poli review` are future work. This design sets behavior without choosing a provider or a wire format.
+Phase 4D.3 exposes interactive review with optional targeted questions. Use `poli review --general` for conversation without file access. See the [CLI examples](../README.md#interactive-review).
 
 ## Available internally
 
 Phase 4B tests the [native tools](architecture.md#native-review-tools) with a scripted local provider. The agent can fetch a selected task, list scoped paths, search literal text and read up to 100 lines per request. With no range it reads the first page. Check the returned line range, total and partial flag before requesting more. An oversized line cannot establish an omission.
 
-The session retains exact delivered excerpts separately from chat history. Repeated identical evidence is stored once. Changed text at the same location is retained separately. Evidence capture does not validate academic conclusions. Review commands and follow-up evaluation remain planned for Phase 4D.
+The session retains exact delivered excerpts separately from chat history. Repeated identical evidence is stored once. Changed text at the same location is retained separately. Evidence capture does not validate academic conclusions. Use `/review` to inspect changes under the existing grant.
 
-Phase 4D.1 adds internal context resolution and conversation sessions. An academic session selects one task with an optional reader. A local session uses only an approved reader. A general conversation needs neither. With no unambiguous default, the caller must select a task or explicitly choose standalone assistance. Student instructions stay distinct from published requirements. Phase 4D.2 adds internal structured evaluation. The interactive command remains planned.
+Phase 4D.1 adds internal context resolution and conversation sessions. An academic session selects one task with an optional reader. A local session uses only an approved reader. A general conversation needs neither. With no unambiguous default, the caller must select a task or explicitly choose standalone assistance. Student instructions stay distinct from published requirements. Phase 4D.2 adds internal structured evaluation. Follow-up messages receive the latest validated report as data. Explicit reevaluation replaces that report. Short Spanish requests such as “revisa los cambios” also start a new assessment.
 
 ## Starting a conversation
 

@@ -14,7 +14,7 @@ The student controls the folder, account and destination. Treat coursework, file
 
 ## Current enforcement
 
-The agent registers only synthetic reads. Direct workspace commands persist private associations outside the project. See [local access and disclosure controls](workspace.md) for the internal reader, exclusions, limits and residual risks. The engine rejects unknown permissions, requires approval for write and execution, checks JSON object arguments and returns controlled failure messages. Each tool must validate its own fields before acting. Offline commands use no credentials or external requests. Provider setup uses no persistent logs. The following checks also cover future integrations.
+The review command can register restricted local reads and synthetic academic reads. Direct workspace commands persist private associations outside the project. See [local access and disclosure controls](workspace.md) for the internal reader, exclusions, limits and residual risks. The engine rejects unknown permissions, requires approval for write and execution, checks JSON object arguments and returns controlled failure messages. Each tool must validate its own fields before acting. Offline commands use no credentials or external requests. Provider setup uses no persistent logs. The following checks also cover future integrations.
 
 ## Development API keys
 
@@ -26,7 +26,7 @@ The adapter uses bearer authentication, refuses redirects and requires HTTPS exc
 
 Use memory for a single command or explicitly confirm unencrypted local storage. Other programs running as the same user and backups may expose the key. Keep the user configuration directory outside projects. Poli checks ownership, private permissions, file type and link count, rejects symlinks and uses directory locking and atomic replacement. New directories use 0700 and files 0600. Never pass keys in command arguments. An OS keyring adapter is future work.
 
-Only catalog requests use the user key today. Send it in a header to the fixed Google HTTPS endpoint. Reject redirects, bound pagination and discard raw errors. Local status reports presence only. Logout removes the local key without revoking it remotely.
+Catalog queries and authorized generation use the user key. Send it in a header to the fixed Google HTTPS endpoint. Reject redirects, bound pagination and discard raw errors. Local status reports presence only. Logout removes the local key without revoking it remotely.
 
 ## Native review tools
 

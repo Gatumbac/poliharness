@@ -55,7 +55,7 @@ The private directory holds config.json for preferences, credentials.json for op
 
 ## Session disclosure control
 
-Phase 4C.4 adds an internal external-session constructor. The caller supplies the selected academic reader, workspace reader and trusted approval callback. Each session owns one revocable grant. Bind it only around the provider call after compaction. The Chat Completions adapter requires matching authorization for every POST, including loopback and retries. It checks the serialized payload without rewriting opaque fields. Commit pending excerpts to the evidence record only after a successful completion. Authentication and catalog requests have no review content and remain separate. The CLI review flow is planned for 4D.
+Phase 4C.4 adds an internal external-session constructor. The caller supplies the selected academic reader, workspace reader and trusted approval callback. Each session owns one revocable grant. Bind it only around the provider call after compaction. The Chat Completions adapter requires matching authorization for every POST, including loopback and retries. It checks the serialized payload without rewriting opaque fields. Commit pending excerpts to the evidence record only after a successful completion. Authentication and catalog requests have no review content and remain separate. The review CLI combines local and transfer approval for matching scopes. It rechecks the actual scope before activation. Follow-up calls attach the latest validated report to the current request without duplicating it in history. Activity events expose operation names, outcomes and approved relative read paths only.
 
 ## Target system
 
@@ -143,7 +143,7 @@ sequenceDiagram
 
 Initialize only the requested services. Send diagnostics to stderr. Avoid prompts and colors in automation. Native tools call the same services directly. Handle missing dates and configurable time zones. Compute grades only with complete rules and weights.
 
-### Planned review
+### Interactive review
 
 The [review protocol](review.md) defines the boundary between model interpretation and application enforcement. The model can request additional evidence through native tools. Poli scopes every read and validates proposed findings against the session evidence record. The following interaction shows an external provider. Offline execution skips the transfer step.
 

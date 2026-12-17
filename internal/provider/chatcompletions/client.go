@@ -110,6 +110,9 @@ func (c *Client) post(ctx context.Context, s workspace.Snapshot) ([]byte, error)
 	req.Header.Set("Authorization", "Bearer "+c.key)
 	req.Header.Set("Content-Type", "application/json")
 	resp, e := c.http.Do(req)
+	if errors.Is(e, context.DeadlineExceeded) {
+		return nil, context.DeadlineExceeded
+	}
 	if e != nil {
 		return nil, errTransport
 	}
@@ -126,3 +129,18 @@ func (c *Client) post(ctx context.Context, s workspace.Snapshot) ([]byte, error)
 
 // OnRetry installs a notification before this session starts.
 func (c *Client) OnRetry(f func()) { c.retry = f }
+
+func (e StatusError) Failure() agent.Failure {
+	switch e.Code {
+	case 401, 403:
+		return agent.AccessRejected
+	case 429:
+		return agent.RateLimited
+	case 404:
+		return agent.UnknownModel
+	case 408, 504:
+		return agent.TimedOut
+	default:
+		return agent.Unavailable
+	}
+}
