@@ -13,12 +13,14 @@ import (
 
 	a "github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/agent"
+	"github.com/Gatumbac/poliharness/internal/workspace"
 )
 
 type Dependencies struct {
-	NewDemo func() (*agent.Agent, error)
-	Source  func(time.Time) a.Source
-	Now     func() time.Time
+	Workspace func() (*workspace.Service, error)
+	NewDemo   func() (*agent.Agent, error)
+	Source    func(time.Time) a.Source
+	Now       func() time.Time
 }
 
 func coursework(ctx context.Context, args []string, out, diag io.Writer, deps Dependencies) int {

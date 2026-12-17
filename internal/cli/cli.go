@@ -12,13 +12,15 @@ func Run(ctx context.Context, args []string, out, diag io.Writer, deps Dependenc
 		args = []string{"--help"}
 	}
 	switch args[0] {
+	case "link", "unlink", "status":
+		return links(ctx, args, out, diag, deps)
 	case "courses", "tasks", "week":
 		return coursework(ctx, args, out, diag, deps)
 	}
 	if len(args) == 1 {
 		switch args[0] {
 		case "-h", "--help":
-			fmt.Fprintln(out, "Uso: poli [comando]\n  courses   Listar materias [--json]\n  tasks     Consultar tareas [--course ID [--id ID]] [--timezone ZONA] [--json]\n  week      Consultar la semana [--timezone ZONA] [--json]\n  version   Mostrar la versión\n  demo      Probar una revisión local")
+			fmt.Fprintln(out, "Uso: poli [comando]\n  link      Vincular tarea --course ID --id ID [--scope RUTA] [--replace] [--json]\n  unlink    Desvincular tarea --course ID --id ID [--json]\n  status    Consultar vínculos [--json]\n  courses   Listar materias [--json]\n  tasks     Consultar tareas [--course ID [--id ID]] [--timezone ZONA] [--json]\n  week      Consultar la semana [--timezone ZONA] [--json]\n  version   Mostrar la versión\n  demo      Probar una revisión local")
 			return 0
 		case "demo":
 			return runDemo(ctx, out, diag, deps)
