@@ -1,0 +1,29 @@
+# Go builds and tests
+/poli
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+/coverage/
+go.work
+go.work.sum
+
+# Private configuration and runtime data
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+credentials.json
+/.poli/
+/.poliharness/
+*.jsonl
+!**/testdata/*.jsonl
+!**/fixtures/*.jsonl
+
+# Local tools
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

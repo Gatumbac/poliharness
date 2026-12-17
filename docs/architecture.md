@@ -1,0 +1,103 @@
+# Architecture
+
+Use one module, `github.com/Gatumbac/poliharness`, and one executable, `poli`. Select a maintained stable Go release supporting [os.Root](https://go.dev/blog/osroot) in Phase 1. Follow the [Go module layout guide](https://go.dev/doc/modules/layout). Internal packages allow changes without a public library compatibility commitment.
+
+## System
+
+Target runtime flow. The demo substitutes local data and scripted model responses for external services.
+
+```mermaid
+flowchart LR
+    Student --> Poli
+    Poli --> CLI
+    Poli --> TUI
+    CLI --> Academic
+    TUI --> Academic
+    CLI --> Review
+    TUI --> Review
+    Review --> Agent
+    Agent --> Tools
+    Tools --> Academic
+    Tools --> Workspace
+    Academic --> Canvas
+    Academic --> Demo
+    Agent --> Provider
+```
+
+## Package boundaries
+
+Create packages only when a working feature needs them. Start with `cmd/poli` for composition and `internal/cli` for argument handling. Add the engine with a scripted provider before introducing network clients.
+
+| Internal package | Owns |
+| --- | --- |
+| `agent` | Bounded loop, sessions, tool registry, permissions, context, usage and trace events |
+| `provider/chatcompletions` | HTTP protocol, serialization, retries and provider-specific metadata |
+| `academic` | Courses, tasks, rubrics, weekly deadlines and deterministic calculations |
+| `canvas` | Authenticated requests, pagination and translation into academic types |
+| `demo` | Synthetic academic data and scripted completions |
+| `workspace` | Authorized local reads, search and resource limits |
+| `review` | Review orchestration, evidence records and report validation |
+| `tools` | Native adapters for academic and workspace services |
+| `cli` | Commands, JSON, diagnostics and exit codes |
+| `tui` | Terminal state, events, navigation and consent prompts |
+| `config` | Nonsecret preferences and folder associations |
+| `credentials` | Secure storage and session-only fallback |
+
+### Import direction
+
+Arrows show allowed dependencies for the core packages. Define small interfaces at the consumer and inject implementations at startup. The engine knows neither academic types nor concrete providers. The academic service knows neither Canvas transport nor the agent.
+
+```mermaid
+flowchart TD
+    cli --> academic
+    tui --> academic
+    cli --> review
+    tui --> review
+    review --> agent
+    review --> academic
+    review --> workspace
+    tools --> agent
+    tools --> academic
+    tools --> workspace
+    canvas --> academic
+    chatcompletions --> agent
+    demo --> agent
+    demo --> academic
+```
+
+### Direct command
+
+```mermaid
+sequenceDiagram
+    Student->>CLI: poli tasks --json
+    CLI->>Academic: List assignments
+    Academic->>Source: Read authorized pages
+    Source-->>Academic: Assignment data
+    Academic-->>CLI: Normalized assignments
+    CLI-->>Student: JSON on stdout
+```
+
+Initialize only the requested services. Send diagnostics to stderr. Avoid prompts and colors in automation. Native tools call the same services directly. Handle nested `assignment.due_at`, missing dates and configurable time zones. Compute grades only with complete rules and weights.
+
+### Review
+
+```mermaid
+sequenceDiagram
+    Student->>Review: Select assignment and folder
+    Review->>Academic: Read requirements
+    Review->>Workspace: Gather permitted excerpts
+    Review->>Student: Preview excerpts and destination
+    Student-->>Review: Approve limited transfer
+    Review->>Agent: Analyze approved evidence
+    Agent-->>Review: Proposed findings
+    Review->>Review: Check criteria and cited ranges
+    Review-->>Student: Findings and uncertainties
+```
+
+Apply the [security policy](security.md) before each transfer. Keep the evidence record separate from compacted conversation history. Check citations against the exact excerpts inspected. A valid reference alone cannot establish semantic correctness.
+
+## Engine and dependencies
+
+Support multiple tool calls per turn, explicit registration, cancellation, bounded output and session reset. Preserve raw tool calls and opaque provider fields across requests. For Chat Completions, test bounded retries on 429 and 503 with cancellable delays of 2, 4, 8 and 16 seconds. Report unknown usage and prices as unavailable.
+
+Prefer standard Go packages for HTTP, JSON and testing. Evaluate Cobra for commands, Bubble Tea for interactive state, Lip Gloss for styles, Bubbles for controls, Glamour for Markdown and GoReleaser for releases. Review maintenance, licensing, vulnerabilities and transitive dependencies before adoption. No candidates have been installed.

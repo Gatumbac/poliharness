@@ -1,0 +1,86 @@
+# Roadmap
+
+Each checklist item is a deliverable. Advance after the corresponding acceptance check passes. P0 covers the academic MVP, P1 prepares real use and P2 evaluates the beta.
+
+## Foundation
+
+### Phase 0 · P0 · Documentation
+
+Requires only the product decisions. Risk of confusing planned features with shipped behavior.
+
+- [x] Publish the product scenario, architecture, security model, research and contribution rules.
+
+Check the eleven-file inventory, links, English text and consistency of the [example review](product.md) with the design.
+
+### Phase 1 · P0 · Go foundation and agent engine
+
+Requires Phase 0. Keep the engine independent of application packages.
+
+- [ ] Initialize the module and support `poli --help` and `poli version`.
+- [ ] Build a bounded agent loop with sessions, tools, permissions and a scripted provider.
+
+Verify builds, vet, race tests and import boundaries. Test multi-call turns, reset, denied actions, cancellation and turn exhaustion without network access.
+
+## Academic MVP
+
+### Phase 2 · P0 · Simulated coursework
+
+Requires Phase 1. Incorrect deadline normalization can hide overdue work.
+
+- [ ] Implement synthetic courses, assignments and rubrics.
+- [ ] Expose `courses`, `tasks` and `week` through shared services.
+
+Compare human and JSON output with a fixed clock. Cover nested, missing and overdue dates across time zones. Assert zero model calls.
+
+### Phase 3 · P0 · Secure workspace
+
+Requires Phase 1 and can run alongside Phase 2. Guard against directory escapes and accidental disclosure.
+
+- [ ] Implement restricted reads, evidence search and folder associations.
+- [ ] Add `link`, `unlink` and transfer consent.
+
+Run the [security scenarios](security.md) in temporary folders. Verify no project files change and cancellation prevents transmission.
+
+### Phase 4 · P0 · Evidence-based review
+
+Requires Phases 2 and 3. A plausible citation can still support a wrong conclusion.
+
+- [ ] Connect native tools and `poli review` to the synthetic course.
+- [ ] Produce structured findings with validated references and next steps.
+
+Run the inventory scenario offline. Compare all five statuses and manually check reasoning. Reject invented ranges and handle absent rubrics and malicious content.
+
+## Student beta
+
+### Phase 5 · P1 · Interactive terminal
+
+Requires Phase 4. Avoid making the interactive UI mandatory for scripts.
+
+- [ ] Implement onboarding, accessible themes, selection, consent and cancellation.
+
+Test narrow terminals, keyboard navigation, plain output and a first run with both connections skipped. A new student should reach the demo without editing files.
+
+### Phase 6 · P1 · Independent integrations
+
+Both tracks require Phase 4 and can proceed independently. Risks include billing, credential disclosure and unavailable institutional authorization.
+
+- [ ] Add a supported API-key provider and verify a second compatible provider. Evaluate subscription access only through authorized mechanisms.
+- [ ] Implement the Canvas adapter against local HTTP fixtures. Gate real multiuser access on [authorization](research/canvas-authentication.md).
+
+Test pagination, 401, 403, 429, 503, expired credentials and logout. Verify opaque model fields survive round trips. Separate opt-in live tests from offline validation. Never switch billing methods silently.
+
+### Phase 7 · P1 · Distribution
+
+Requires Phase 5 and checks for each enabled integration. A compromised installer can bypass application safeguards.
+
+- [ ] Produce signed Linux and macOS binaries, a one-command installer and manual recovery instructions.
+
+Verify installation without Go or elevated privileges, tamper rejection, atomic update, rollback and removal on clean machines. Ship demo-only builds if integrations remain unavailable.
+
+### Phase 8 · P2 · Student beta
+
+Requires Phase 7. Volunteer feedback may contain private coursework.
+
+- [ ] Run consent-based sessions and prioritize reproducible failures.
+
+Compare first-use time, installation success and finding accuracy against the [product measures](product.md). Review aggregated results without retaining student files.

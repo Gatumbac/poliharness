@@ -1,0 +1,26 @@
+# Security model
+
+The student controls the folder, account and destination. Treat coursework, filenames, local text, tool results and model output as untrusted data. Enforce policy in services and tool registration even when a model requests more access.
+
+| Operation | MVP default |
+| --- | --- |
+| List authorized courses, assignments and rubrics | Allowed within the selected account |
+| View grades | Only on explicit request |
+| Inspect local files | Restricted to approved regular files |
+| Read secrets or escape the folder | Denied |
+| Send private data externally | Explicit consent for destination and excerpts |
+| Edit files or execute commands | Disabled |
+| Submit work or modify academic records | Disabled |
+
+## Controls and acceptance checks
+
+- **Filesystem.** Use rooted operations, exclude credentials and repository metadata, bound individual and aggregate reads before buffering. Test absolute paths, parent traversal, escaping symlinks, special files, oversized inputs and synthetic secrets.
+- **Disclosure.** Preview the actual fragments, redact identifiers and omit grades by default. Send only the approved snapshot. Test changed files, new destinations, refusal and cancellation with a recording fake provider. Require fresh consent for expanded scope.
+- **Untrusted content.** A malicious assignment must never enable tools, redirect requests or change permissions. Test embedded instructions in both files and announcements. Escape terminal control characters before display.
+- **Accounts.** Use the operating system credential store or memory for the current session. Keep secrets out of preferences and project folders. Restrict authenticated requests and pagination to the configured trusted origin. Test logout, expiry and cross-origin redirects.
+- **Diagnostics.** Allow only safe metadata such as durations and counts. Map errors to controlled messages. Test traces, history, model inputs and stderr for synthetic credential markers, raw HTTP bodies and private paths.
+- **Evidence.** Reject unknown criteria and unseen line ranges. Distinguish missing data from failed requirements. Test truncated excerpts and tests that have never run.
+- **Costs.** Show unavailable prices explicitly. Never fall back to a paid API automatically. Test exhausted access without a second provider call.
+- **Distribution.** Verify signed artifacts before replacing the executable. Test corrupt downloads and recovery. Offer independent verification because the installer itself is part of the trust boundary.
+
+Use synthetic fixtures by default. Review [Canvas authentication](research/canvas-authentication.md) before any live integration.

@@ -1,0 +1,27 @@
+# Canvas authentication research
+
+**Status — design and observations only.** The MVP uses synthetic coursework. There is currently no institutional OAuth registration available to the club.
+
+## Observations
+
+Two trials on one account and one instance checked the current user endpoint every five minutes. A successful response followed by HTTP 401 placed loss of access near one hour after creation. Regular use did not appear to extend access.
+
+A token created during the second trial remained usable for roughly ten minutes after its parent stopped working. The displayed expiration and API expiration field did not predict the observed lifetime. The experiment did not establish a general lifetime, the cause of expiry or reliable renewal across generations.
+
+An automatic renewal proposal at 45 minutes remains experimental. Do not assume that extending access is authorized. The default response to an expired personal session is manual reconnection.
+
+## Personal testing design
+
+1. Open the configured Canvas profile page in the browser.
+2. Generate a personal token for the developer's own test account.
+3. Enter it through a hidden prompt. Never request an institutional password.
+4. Validate the account against the configured HTTPS origin.
+5. Store the token in the system keychain or offer a temporary session.
+
+Keep credential retrieval separate from academic operations. Planned `poli auth status` reports connection state without the token. On logout, clear local credentials and distinguish local removal from server-side revocation. Keep local work available after disconnection.
+
+## Multiuser access
+
+[Canvas OAuth guidance](https://developerdocs.instructure.com/services/canvas/oauth2/file.oauth) requires OAuth for multiuser applications and prohibits asking other users to generate and paste personal tokens. Local storage does not resolve authorization. Keep club demonstrations synthetic while institutional requirements remain unresolved.
+
+Confirm desktop client support, permitted redirect URIs, minimum read scopes, refresh and revocation behavior, student rubric visibility and permission to share coursework externally. Never embed a confidential client secret in a distributed binary.

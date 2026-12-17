@@ -1,0 +1,46 @@
+# Product
+
+PoliHarness helps university students answer one question from their project folder. What still needs work according to the assignment rubric?
+
+Poli is the assistant. `poli` is the executable. The first audience is students working on programming assignments. The core experience connects each recommendation to a course requirement and evidence the student can inspect.
+
+## First session
+
+Install a prebuilt binary with one command. Open Poli, choose a demo or configure connections, confirm the working folder and review permissions. All connections are optional and can be changed later. Keep folder associations outside the student's repository. Ask the student to choose when several assignments match.
+
+| Available access | Intended experience |
+| --- | --- |
+| Neither connection | Synthetic coursework, sample review and help |
+| Model only | Local assistance within an approved folder |
+| Coursework only | Courses, tasks and weekly deadlines without AI |
+| Both | Review a selected assignment against local work |
+
+The interactive home screen should show upcoming work, folder, connection state and data freshness. Hide grades by default. Use blue and cyan accents, text labels for status, keyboard navigation, light and dark themes, compact layouts and plain output with `NO_COLOR` support. Application text is Spanish. Keep machine-readable fields in English.
+
+## Acceptance scenario — Inventory manager
+
+Use a synthetic programming course and assignment `inventory-01`. The student must reject negative quantities, save and reload inventory, document installation in the README and pass automated tests. A fifth criterion refers to an unavailable appendix.
+
+The complete sample folder contains three files. The numbered descriptions below specify the fixture for the [review milestone](roadmap.md). Line numbers are relative to each file.
+
+| File | Contents |
+| --- | --- |
+| `inventory.go` | Lines 1–9 declare the inventory. Lines 10–14 reject negative quantities. Lines 15–22 save records. Line 23 starts each session with an empty inventory. |
+| `inventory_test.go` | Lines 1–12 define a negative quantity test. No execution result is available. |
+| `README.md` | Lines 1–2 contain only the title and project description. |
+
+| Rubric criterion | Expected status | Evidence and next step |
+| --- | --- | --- |
+| R1 Reject negative quantities | `satisfied` | `inventory.go:10–14` rejects the specified input. Limit the claim to this case. |
+| R2 Save and restore | `partial` | `inventory.go:15–23` saves but starts empty. Load saved records on startup. |
+| R3 README installation steps | `missing` | The complete `README.md:1–2` lacks instructions. Add prerequisites and a run command. |
+| R4 Passing tests | `unverified` | `inventory_test.go:1–12` establishes presence only. Obtain a test result. |
+| R5 Appendix compliance | `unknown` | The assignment omits the appendix. Request it before evaluating compliance. |
+
+A finding needs a criterion, status, explanation, available evidence and next step. Use `missing` only when the inspected scope establishes an omission. A truncated or inaccessible file cannot establish absence. If the rubric is unavailable, label requirements inferred from the assignment separately. Never predict a grade.
+
+## MVP boundaries and evaluation
+
+Start with synthetic coursework, read-only local inspection and a deterministic provider. Defer editing, shell execution, submissions, background sync, hosted sessions, plugins and additional learning platforms.
+
+Measure time to first useful review, unsupported conclusions, valid citations, deadline accuracy and installation success. Record cost only when pricing and usage are known. Collect feedback with consent and exclude private content.

@@ -1,0 +1,59 @@
+# AGENTS.md
+
+## Project
+
+Read the [product](docs/product.md) and [current milestone](docs/roadmap.md) before changing behavior. Keep documentation accurate about availability.
+
+## Architecture
+
+Follow the [package boundaries](docs/architecture.md). Keep one Go module and one executable. Introduce packages only for concrete responsibilities.
+
+## Agent engine
+
+Keep the engine domain-independent. Register tools explicitly, cap turns, honor cancellation and preserve raw tool calls and opaque provider fields.
+
+## Academic services
+
+Share services between commands and native tools. Calculate dates and grades deterministically. Never invoke the CLI through a shell from the agent.
+
+## Security and privacy
+
+Apply the [security model](docs/security.md). Deny unauthorized actions, restrict reads and require consent before external disclosure. Never log credentials or private content.
+
+## Dependencies
+
+Prefer the standard library. Justify dependencies and review maintenance, licenses, vulnerabilities and transitive costs. Commit module checksums when applicable.
+
+## Language
+
+Use English for all Markdown, technical examples, code, identifiers, comments, tests, commits, issues and pull requests. Localize application messages into Spanish. Keep machine-readable keys in English.
+
+## Go conventions
+
+Use gofmt, small consumer-defined interfaces and explicit constructors. Pass context first for cancellable operations. Explain non-obvious decisions in comments.
+
+## Testing
+
+Use deterministic fixtures and local HTTP servers. Keep live and potentially billable tests opt-in.
+
+## Validation
+
+Once the Go module exists, run:
+
+```sh
+go build ./...
+go vet ./...
+go test -race ./...
+```
+
+## Documentation
+
+Update affected guides and milestone checks alongside changes. Keep examples synthetic and label future behavior.
+
+## Git
+
+Use focused Conventional Commits. Review staged files and run `git diff --cached --check` before committing.
+
+## Project memory
+
+When Engram is available, use project `poliharness`. Search before writing, update matching topics and verify durable decisions by reading them back. Exclude secrets and student data.
