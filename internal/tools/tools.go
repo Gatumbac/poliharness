@@ -27,14 +27,15 @@ type TaskReader interface {
 	Task(context.Context, string, string) (academic.Detail, error)
 }
 type Session struct {
-	engine  *agent.Agent
-	grant   *consent.Grant
-	scope   consent.Scope
-	session *agent.Session
-	pending map[string][]workspace.Evidence
-	record  []workspace.Evidence
-	seen    map[workspace.Evidence]bool
-	used    int
+	supplement string
+	engine     *agent.Agent
+	grant      *consent.Grant
+	scope      consent.Scope
+	session    *agent.Session
+	pending    map[string][]workspace.Evidence
+	record     []workspace.Evidence
+	seen       map[workspace.Evidence]bool
+	used       int
 }
 
 func (s *Session) Evidence() []workspace.Evidence { return slices.Clone(s.record) }
@@ -200,4 +201,11 @@ func (s *Session) Assess(ctx context.Context, prompt string) (agent.Result, erro
 	s.used = 0
 	defer clear(s.pending)
 	return s.engine.Run(ctx, prompt)
+}
+
+// FollowUp attaches a replaceable report without putting it into persistent turn history.
+func (s *Session) FollowUp(ctx context.Context, prompt, report string) (agent.Result, error) {
+	s.supplement = report
+	defer func() { s.supplement = "" }()
+	return s.Send(ctx, prompt)
 }

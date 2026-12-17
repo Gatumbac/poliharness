@@ -103,7 +103,7 @@ func (s *Session) Send(ctx context.Context, prompt string) (agent.Result, error)
 		b, _ := json.Marshal(map[string]string{"source": "user", "instructions": s.instructions, "request": prompt})
 		prompt = string(b)
 	}
-	r, e := s.conversation.Send(child, prompt)
+	r, e := s.conversation.FollowUp(child, prompt, string(s.last))
 	if e == nil {
 		s.instructions = ""
 	}

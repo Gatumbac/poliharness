@@ -16,3 +16,15 @@ func TestReviewArgs(t *testing.T) {
 		t.Fatal("question")
 	}
 }
+func TestReviewRouting(t *testing.T) {
+	if !reevaluate("Ya terminé, revísalo otra vez") || reevaluate("¿Por dónde empiezo?") {
+		t.Fatal("routing")
+	}
+	var b strings.Builder
+	if Run(t.Context(), []string{"review", "--help"}, &b, &b, Dependencies{}) != 0 || !strings.Contains(b.String(), "--model") {
+		t.Fatal("help")
+	}
+	if Run(t.Context(), []string{"review"}, &b, &b, Dependencies{}) != 1 {
+		t.Fatal("interactive only")
+	}
+}

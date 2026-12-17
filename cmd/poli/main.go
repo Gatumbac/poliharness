@@ -11,6 +11,8 @@ import (
 	"os"
 	"os/signal"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/cli"
@@ -22,8 +24,9 @@ import (
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	code := cli.Run(ctx, os.Args[1:], os.Stdout, os.Stderr, cli.Dependencies{
-		NewDemo: demo.New,
-		Read:    readTerminal,
+		NewDemo:     demo.New,
+		Interactive: func() bool { return term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stderr.Fd())) },
+		Read:        readTerminal,
 		Provider: func() (*provider.Service, error) {
 			dir, e := private.New()
 			if e != nil {
@@ -63,26 +66,35 @@ func readTerminal(hidden bool) (string, error) {
 			return "", e
 		}
 		switch b[0] {
-		case 3, 4:
+		case 4:
+			return "", io.EOF
+		case 3:
 			return "", context.Canceled
 		case '\r', '\n':
+			if !utf8.Valid(line) {
+				return "", io.ErrUnexpectedEOF
+			}
 			return string(line), nil
 		case 8, 127:
 			if len(line) > 0 {
-				line = line[:len(line)-1]
+				_, size := utf8.DecodeLastRune(line)
+				line = line[:len(line)-size]
 				if !hidden {
 					os.Stderr.WriteString("\b \b")
 				}
 			}
 		default:
 			if b[0] < 32 {
-				return "", io.EOF
+				return "", io.ErrUnexpectedEOF
 			}
 			line = append(line, b[0])
-			if !hidden {
-				os.Stderr.Write(b[:])
+			if !hidden && utf8.Valid(line) {
+				r, _ := utf8.DecodeLastRune(line)
+				if !unicode.IsControl(r) && !unicode.Is(unicode.Cf, r) {
+					os.Stderr.WriteString(string(r))
+				}
 			}
 		}
 	}
-	return "", io.EOF
+	return "", io.ErrShortBuffer
 }

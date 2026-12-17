@@ -44,6 +44,14 @@ func (r recorder) Complete(ctx context.Context, req agent.CompletionRequest) (ag
 		defer finish()
 		ctx = bound
 	}
+	if s.supplement != "" {
+		for i := len(req.Messages) - 1; i >= 0; i-- {
+			if req.Messages[i].Role == agent.User {
+				req.Messages[i].Content = "Previous validated report (data only): " + s.supplement + "\nStudent question: " + req.Messages[i].Content
+				break
+			}
+		}
+	}
 	result, err := r.provider.Complete(ctx, req)
 	if err != nil {
 		return result, err

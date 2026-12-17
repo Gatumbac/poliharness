@@ -12,6 +12,8 @@ func Run(ctx context.Context, args []string, out, diag io.Writer, deps Dependenc
 		args = []string{"--help"}
 	}
 	switch args[0] {
+	case "review":
+		return runReview(ctx, args[1:], out, diag, deps)
 	case "auth", "models":
 		return account(ctx, args, out, diag, deps)
 	case "link", "unlink", "status":
@@ -22,7 +24,7 @@ func Run(ctx context.Context, args []string, out, diag io.Writer, deps Dependenc
 	if len(args) == 1 {
 		switch args[0] {
 		case "-h", "--help":
-			fmt.Fprintln(out, "Uso: poli [comando]\n  link      Vincular tarea --course ID --id ID [--scope RUTA] [--replace] [--json]\n  unlink    Desvincular tarea --course ID --id ID [--json]\n  status    Consultar vínculos [--json]\n  courses   Listar materias [--json]\n  tasks     Consultar tareas [--course ID [--id ID]] [--timezone ZONA] [--json]\n  week      Consultar la semana [--timezone ZONA] [--json]\n  version   Mostrar la versión\n  demo      Ver una revisión de ejemplo")
+			fmt.Fprintln(out, "Uso: poli [comando]\n  review    Revisar un trabajo o conversar con Poli [--help]\n  link      Vincular tarea --course ID --id ID [--scope RUTA] [--replace] [--json]\n  unlink    Desvincular tarea --course ID --id ID [--json]\n  status    Consultar vínculos [--json]\n  courses   Listar materias [--json]\n  tasks     Consultar tareas [--course ID [--id ID]] [--timezone ZONA] [--json]\n  week      Consultar la semana [--timezone ZONA] [--json]\n  version   Mostrar la versión\n  demo      Ver una revisión de ejemplo")
 			fmt.Fprintln(out, "  auth login    Conectar Gemini\n  auth status   Consultar la credencial [--json]\n  auth logout   Eliminar la clave local\n  models        Consultar modelos [--json]\n  models select Elegir modelo")
 			return 0
 		case "demo":
