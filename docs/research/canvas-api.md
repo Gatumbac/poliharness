@@ -14,7 +14,18 @@ A limited single-account check returned HTTP 200 for active student courses, TOD
 | Assignment lists and detail with `include[]=submission` | String workflow state and submission timestamp, boolean missing and late flags, nullable assignment lock time | Test embedded submissions and null locks |
 | Assignment detail | Description contained an HTML link | Treat destinations as untrusted. File access was not tested |
 
-TODO, planner and some assignment lists advertised next pages. One list was empty. No sampled assignment exposed `rubric`, `rubric_settings` or `use_rubric_for_grading`. Check an assignment with a known visible rubric before drawing conclusions about permissions. The separate rubric endpoint was not called.
+TODO, planner and some assignment lists advertised next pages. One list was empty. No assignment in the initial sample exposed `rubric`, `rubric_settings` or `use_rubric_for_grading`. Absence alone cannot establish a permissions issue.
+
+### Follow-up with a known rubric
+
+A targeted student GET to `/api/v1/courses/:course_id/assignments/:id` returned HTTP 200 with an embedded rubric, without query parameters or a separate rubric call. No submission data was requested. The response included:
+
+- `use_rubric_for_grading` set to true and numeric assignment `points_possible`.
+- `rubric_settings` with string ID and title, numeric points possible and boolean `hide_points` and `free_form_criterion_comments`.
+- A `rubric` array with distinct string criterion IDs, short and long descriptions, fractional point values, boolean `criterion_use_range` and variable-length `ratings` arrays.
+- Ratings with string IDs, descriptions, long descriptions and numeric points.
+
+In this case criterion maxima summed to the assignment maximum. Do not enforce equality globally. No standalone rubric endpoint or rubric assessment access was tested.
 
 ## What the snapshot covers
 

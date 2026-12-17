@@ -52,4 +52,4 @@ Record where a requirement came from, including course, assignment, criterion an
 
 ## Open checks for an authorized student session
 
-Compare one visible assignment with and without a rubric, one dated and one undated task, and one submitted attempt against the UI. Verify the effective student deadline, visibility of rubric criteria, supported identity aliases, embedded submission fields, file access and planner behavior. Record only field names, types, status categories and discrepancies. Keep the [authentication constraints](canvas-authentication.md) in effect. Never commit a browser session, HAR, signed URL or real coursework.
+Embedded criteria were confirmed on one assignment. Test fractional points and unequal rating counts alongside absent rubric fields. Compare dated and undated tasks and a submitted attempt against the UI. Verify effective deadlines, advisory rubric behavior, identity aliases, file access and planner behavior. Record only field names, types, status categories and discrepancies. Keep the [authentication constraints](canvas-authentication.md) in effect. Never commit a browser session, HAR, signed URL or real coursework.
