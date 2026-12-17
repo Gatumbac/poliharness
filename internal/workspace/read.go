@@ -33,7 +33,7 @@ type Result struct {
 }
 type Reader struct {
 	root   *os.Root
-	path   string
+	key    Key
 	scopes []string
 }
 type Confirm func(root string, scopes []string) bool
@@ -67,7 +67,7 @@ func (s *Service) Open(ctx context.Context, key Key, confirm Confirm) (*Reader, 
 			root.Close()
 			return nil, ErrConflict
 		}
-		return &Reader{root, l.Workspace, scopes}, nil
+		return &Reader{root, l.Key, scopes}, nil
 	}
 	return nil, ErrDenied
 }
@@ -113,15 +113,11 @@ func lines(text string) []string {
 	return strings.Split(strings.TrimSuffix(text, "\n"), "\n")
 }
 func (r *Reader) ReadLines(ctx context.Context, p string, start, end int) (Evidence, error) {
-	text, e := r.Read(ctx, p)
-	if e != nil {
-		return Evidence{}, e
-	}
-	l := lines(text)
-	if start < 1 || end < start || end > len(l) {
+	if start < 1 {
 		return Evidence{}, ErrDenied
 	}
-	return Evidence{r.path, p, start, end, strings.Join(l[start-1:end], "\n")}, nil
+	ev, _, err := r.ReadWindow(ctx, p, start, end, maxFile)
+	return ev, err
 }
 func (r *Reader) List(ctx context.Context) (Result, error) {
 	var res Result
@@ -191,9 +187,32 @@ func (r *Reader) Search(ctx context.Context, query string) (Result, error) {
 					res.Partial = true
 					return res, ctx.Err()
 				}
-				res.Evidence = append(res.Evidence, Evidence{r.path, p, i + 1, i + 1, line})
+				res.Evidence = append(res.Evidence, Evidence{r.key.Workspace, p, i + 1, i + 1, line})
 			}
 		}
 	}
 	return res, ctx.Err()
+}
+
+// Key identifies the authorized link without exposing the filesystem handle.
+func (r *Reader) Key() Key { return r.key }
+
+// ReadWindow returns an inclusive range and the line count from one snapshot.
+// A zero range requests the first page. Explicit ranges must exist.
+func (r *Reader) ReadWindow(ctx context.Context, p string, start, end, limit int) (Evidence, int, error) {
+	text, e := r.Read(ctx, p)
+	if e != nil {
+		return Evidence{}, 0, e
+	}
+	l := lines(text)
+	if start == 0 && end == 0 {
+		start, end = 1, min(len(l), limit)
+		if len(l) == 0 {
+			return Evidence{Path: p}, 0, nil
+		}
+	}
+	if start < 1 || end < start || end > len(l) || end-start >= limit {
+		return Evidence{}, 0, ErrDenied
+	}
+	return Evidence{r.key.Workspace, p, start, end, strings.Join(l[start-1:end], "\n")}, len(l), nil
 }

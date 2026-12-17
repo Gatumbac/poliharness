@@ -1,0 +1,172 @@
+package tools
+
+import (
+	"context"
+	"encoding/json"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/Gatumbac/poliharness/internal/agent"
+	"github.com/Gatumbac/poliharness/internal/workspace"
+)
+
+type binding struct {
+	s     *Session
+	r     *workspace.Reader
+	limit int
+}
+type excerpt struct {
+	Path  string `json:"path"`
+	Start int    `json:"start_line"`
+	End   int    `json:"end_line"`
+	Text  string `json:"excerpt"`
+}
+
+func public(e workspace.Evidence) excerpt { return excerpt{e.Path, e.StartLine, e.EndLine, e.Excerpt} }
+
+// Stage only complete results. Compaction can remove a tool result before the
+// next completion, so commit only excerpts present in the actual request.
+type recorder struct {
+	session  *Session
+	provider agent.Provider
+}
+
+func (r recorder) Complete(ctx context.Context, req agent.CompletionRequest) (agent.CompletionResponse, error) {
+	s := r.session
+	if ctx.Err() != nil {
+		return agent.CompletionResponse{}, ctx.Err()
+	}
+	for _, msg := range req.Messages {
+		if msg.Role != agent.ToolResult {
+			continue
+		}
+		for _, e := range s.pending[msg.Content] {
+			if !s.seen[e] {
+				// A match may be a substring backed by a much larger file.
+				e.Excerpt = strings.Clone(e.Excerpt)
+				s.seen[e] = true
+				s.record = append(s.record, e)
+				s.used += cost(e)
+			}
+		}
+	}
+	clear(s.pending)
+	return r.provider.Complete(ctx, req)
+}
+func cost(e workspace.Evidence) int { return len(e.Path) + len(e.Excerpt) + 1 }
+func (b binding) stage(data []byte, entries []workspace.Evidence) string {
+	out := string(data)
+	remaining := evidenceLimit - b.s.used
+	reserved := make(map[workspace.Evidence]bool)
+	reserve := func(batch []workspace.Evidence) {
+		for _, ev := range batch {
+			if !b.s.seen[ev] && !reserved[ev] {
+				remaining -= cost(ev)
+				reserved[ev] = true
+			}
+		}
+	}
+	for _, batch := range b.s.pending {
+		reserve(batch)
+	}
+	reserve(entries)
+	if remaining < 0 {
+		return `{"partial":true,"error":"evidence_limit"}`
+	}
+	if len(entries) > 0 {
+		b.s.pending[out] = entries
+	}
+	return out
+}
+func (b binding) list(ctx context.Context, _ map[string]json.RawMessage) (string, error) {
+	res, e := b.r.List(ctx)
+	if e != nil {
+		return "", e
+	}
+	paths := []string{}
+	for _, p := range res.Files {
+		if utf8.ValidString(p) {
+			paths = append(paths, p)
+		} else {
+			res.Partial = true
+		}
+	}
+	for {
+		data, _ := json.Marshal(map[string]any{"files": paths, "partial": res.Partial})
+		if len(data) <= b.limit {
+			return string(data), nil
+		}
+		paths = paths[:len(paths)-1]
+		res.Partial = true
+	}
+}
+func (b binding) read(ctx context.Context, args map[string]json.RawMessage) (string, error) {
+	p := value(args["path"])
+	if p == "" {
+		return invalid, nil
+	}
+	var start, end int
+	if args["start_line"] != nil || args["end_line"] != nil {
+		if json.Unmarshal(args["start_line"], &start) != nil || json.Unmarshal(args["end_line"], &end) != nil || start < 1 || end < start || end-start >= 100 {
+			return invalid, nil
+		}
+	}
+	ev, total, e := b.r.ReadWindow(ctx, p, start, end, 100)
+	if e != nil {
+		return "", e
+	}
+	// Avoid repeatedly encoding an oversized first line.
+	if len(ev.Excerpt) > b.limit {
+		cut := strings.LastIndexByte(ev.Excerpt[:b.limit], '\n')
+		if cut < 0 {
+			return tooLarge, nil
+		}
+		ev.Excerpt = ev.Excerpt[:cut]
+		ev.EndLine = ev.StartLine + strings.Count(ev.Excerpt, "\n")
+	}
+	for {
+		data, _ := json.Marshal(struct {
+			excerpt
+			Total   int  `json:"total_lines"`
+			Partial bool `json:"partial"`
+		}{public(ev), total, ev.StartLine > 1 || ev.EndLine < total})
+		if len(data) <= b.limit {
+			if total == 0 {
+				return string(data), nil
+			}
+			return b.stage(data, []workspace.Evidence{ev}), nil
+		}
+		i := strings.LastIndexByte(ev.Excerpt, '\n')
+		if i < 0 {
+			return tooLarge, nil
+		}
+		ev.Excerpt = ev.Excerpt[:i]
+		ev.EndLine--
+	}
+}
+func (b binding) search(ctx context.Context, args map[string]json.RawMessage) (string, error) {
+	query := value(args["query"])
+	if query == "" {
+		return invalid, nil
+	}
+	res, e := b.r.Search(ctx, query)
+	if e != nil {
+		return "", e
+	}
+	matches := []excerpt{}
+	entries := []workspace.Evidence{}
+	size := len(`{"matches":[],"partial":false}`)
+	for _, ev := range res.Evidence {
+		item := public(ev)
+		data, _ := json.Marshal(item)
+		if !utf8.ValidString(ev.Path) || size+len(data)+1 > b.limit {
+			res.Partial = true
+			continue
+		}
+		size += len(data) + 1
+		matches = append(matches, item)
+		entries = append(entries, ev)
+	}
+	data, _ := json.Marshal(map[string]any{"matches": matches, "partial": res.Partial})
+	return b.stage(data, entries), nil
+}

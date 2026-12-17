@@ -1,0 +1,138 @@
+// Package tools binds read-only agent capabilities to one selected assignment.
+package tools
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"slices"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/Gatumbac/poliharness/internal/academic"
+	"github.com/Gatumbac/poliharness/internal/agent"
+	"github.com/Gatumbac/poliharness/internal/workspace"
+)
+
+const (
+	outputLimit   = 16 << 10
+	evidenceLimit = 2 << 20
+	emptySchema   = `{"type":"object","properties":{},"additionalProperties":false}`
+	readSchema    = `{"type":"object","properties":{"path":{"type":"string","minLength":1},"start_line":{"type":"integer","minimum":1},"end_line":{"type":"integer","minimum":1}},"required":["path"],"dependentRequired":{"start_line":["end_line"],"end_line":["start_line"]},"additionalProperties":false}`
+	searchSchema  = `{"type":"object","properties":{"query":{"type":"string","minLength":1}},"required":["query"],"additionalProperties":false}`
+)
+
+type TaskReader interface {
+	Task(context.Context, string, string) (academic.Detail, error)
+}
+type Session struct {
+	session *agent.Session
+	pending map[string][]workspace.Evidence
+	record  []workspace.Evidence
+	seen    map[workspace.Evidence]bool
+	used    int
+}
+
+func (s *Session) Evidence() []workspace.Evidence { return slices.Clone(s.record) }
+func (s *Session) Send(ctx context.Context, prompt string) (agent.Result, error) {
+	defer clear(s.pending)
+	return s.session.Send(ctx, prompt)
+}
+
+type tool struct {
+	name, description, schema string
+	run                       func(context.Context, map[string]json.RawMessage) (string, error)
+}
+
+func (t tool) Name() string                 { return t.name }
+func (t tool) Description() string          { return t.description }
+func (t tool) Permission() agent.Permission { return agent.Read }
+func (t tool) Schema() json.RawMessage      { return json.RawMessage(t.schema) }
+
+const invalid = `{"error":"invalid_arguments"}`
+const tooLarge = `{"partial":true,"error":"result_too_large"}`
+
+func (t tool) Run(ctx context.Context, raw json.RawMessage) (string, error) {
+	if ctx.Err() != nil {
+		return "", ctx.Err()
+	}
+	var args map[string]json.RawMessage
+	if !utf8.Valid(raw) || json.Unmarshal(raw, &args) != nil || args == nil {
+		return invalid, nil
+	}
+	var spec struct{ Properties map[string]json.RawMessage }
+	if json.Unmarshal(t.Schema(), &spec) != nil {
+		return invalid, nil
+	}
+	for k, v := range args {
+		if spec.Properties[k] == nil || string(v) == "null" {
+			return invalid, nil
+		}
+	}
+	out, e := t.run(ctx, args)
+	if ctx.Err() != nil {
+		return "", ctx.Err()
+	}
+	if e != nil {
+		return `{"error":"unavailable"}`, nil
+	}
+	return out, nil
+}
+func value(raw json.RawMessage) string {
+	var v string
+	if json.Unmarshal(raw, &v) != nil || strings.TrimSpace(v) == "" {
+		return ""
+	}
+	return v
+}
+
+// NewSession owns a fresh registry and record. The caller owns the reader lifetime.
+// The provider must be local until a disclosure gate is wired into every request.
+func NewSession(cfg agent.Config, tasks TaskReader, key workspace.Key, r *workspace.Reader) (*Session, error) {
+	if cfg.Provider == nil || tasks == nil || key.Course == "" || key.Assignment == "" || r != nil && r.Key() != key {
+		return nil, errors.New("invalid review context")
+	}
+	s := &Session{pending: make(map[string][]workspace.Evidence), seen: make(map[workspace.Evidence]bool)}
+	limit := cfg.OutputBytes
+	if limit <= 0 || limit > outputLimit {
+		limit = outputLimit
+	}
+	if limit < 128 {
+		return nil, errors.New("tool budget too small")
+	}
+	cfg.OutputBytes = limit
+	b := binding{s, r, limit}
+	assignment := tool{"get_assignment", "Read the selected assignment, instructions and optional rubric.", emptySchema, func(ctx context.Context, _ map[string]json.RawMessage) (string, error) {
+		d, e := tasks.Task(ctx, key.Course, key.Assignment)
+		if e != nil {
+			return "", e
+		}
+		if d.ID != key.Assignment || d.CourseID != key.Course {
+			return "", errors.New("unexpected assignment")
+		}
+		data, e := json.Marshal(d)
+		if len(data) > limit {
+			return tooLarge, nil
+		}
+		return string(data), e
+	}}
+	ts := []agent.Tool{assignment}
+	if r != nil {
+		ts = append(ts,
+			tool{"list_files", "List authorized relative paths.", emptySchema, b.list},
+			tool{"read_file", "Read up to 100 lines. Supply both inclusive endpoints or neither for the first page.", readSchema, b.read},
+			tool{"search_files", "Search authorized text for a literal substring.", searchSchema, b.search})
+	}
+	registry, e := agent.NewRegistry(ts...)
+	if e != nil {
+		return nil, e
+	}
+	cfg.Registry = registry
+	cfg.Provider = recorder{s, cfg.Provider}
+	a, e := agent.New(cfg)
+	if e != nil {
+		return nil, e
+	}
+	s.session = a.NewSession()
+	return s, nil
+}
