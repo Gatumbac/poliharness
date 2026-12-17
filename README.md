@@ -1,16 +1,18 @@
 # PoliHarness
 
-A terminal AI assistant that connects coursework with local projects.
+A terminal assistant that brings Canvas assignments, your files and your AI provider together across courses.
 
 **Status — planning and documentation.** There is no executable or installer yet. The commands below illustrate the intended experience.
 
-Imagine opening your programming project the evening before a deadline. Your assignment requires automated tests. Poli should point to the tests it found, explain which requirements they cover and flag that nobody has verified a passing run.
+Asking AI for help with an assignment often starts with copying instructions, uploading files and explaining the course all over again. Poli aims to gather the relevant material from Canvas and an authorized folder, then let you choose what to share with your AI provider.
+
+Imagine revising a research proposal. You ask what still needs work. Poli should match your draft to the rubric, point to the section where you describe your sample and flag that you still need to explain how you will recruit participants.
 
 | Planned command | What a student can do |
 | --- | --- |
 | `poli week` | Check deadlines without configuring AI |
 | `poli link` | Choose the assignment associated with this folder |
-| `poli review` | Compare local evidence with rubric criteria |
+| `poli review` | Check a draft, report or code against a rubric |
 | `poli` | Open an interactive session with optional connections |
 
 The goal is a single-command installation of a prebuilt binary and a guided first run. Students should be able to explore a synthetic course without Go, credentials or a paid model.

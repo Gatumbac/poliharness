@@ -1,8 +1,19 @@
 # Product
 
-PoliHarness helps university students answer one question from their project folder. What still needs work according to the assignment rubric?
+PoliHarness aims to connect Canvas LMS, local course materials and the student's chosen AI provider. Students should be able to return to an assignment without repeatedly uploading documents, sharing screenshots or explaining the course from scratch.
 
-Poli is the assistant. `poli` is the executable. The first audience is students working on programming assignments. The core experience connects each recommendation to a course requirement and evidence the student can inspect.
+The first audience is students in computing and other technology programs. Every course in their degree is in scope. Poli is the assistant and `poli` is the executable.
+
+## Across courses
+
+| Course | Question | Useful action |
+| --- | --- | --- |
+| Research methods | What is missing from my proposal? | Compare the methods section with the rubric and cite gaps. |
+| Sustainability science | Which conclusions lack support? | Match claims in a report to observations in field notes. |
+| Requirements engineering | Can we verify each requirement? | Identify ambiguous wording and suggest acceptance criteria. |
+| Software engineering | What is left before the milestone? | Compare the design document, test evidence and course checklist. |
+
+Reuse the assignment link, refresh the instructions and ask before sharing new excerpts. Start with readable text and Markdown. Treat PDFs, slides and photos as future input formats. Identify unreadable material explicitly so it never counts as evidence of missing work. Support existing AI subscriptions only through authorized integrations.
 
 ## First session
 
@@ -16,6 +27,18 @@ Install a prebuilt binary with one command. Open Poli, choose a demo or configur
 | Both | Review a selected assignment against local work |
 
 The interactive home screen should show upcoming work, folder, connection state and data freshness. Hide grades by default. Use blue and cyan accents, text labels for status, keyboard navigation, light and dark themes, compact layouts and plain output with `NO_COLOR` support. Application text is Spanish. Keep machine-readable fields in English.
+
+## Acceptance scenario — Research proposal
+
+Use a synthetic research methods assignment asking how commuting affects attendance. The complete submission is a Markdown draft. Review it without a source tree, build tools or test runner.
+
+| Criterion | Expected status | Evidence and next step |
+| --- | --- | --- |
+| State a research question | `satisfied` | `proposal.md:1–3` asks how commute duration relates to attendance. |
+| Describe sample and recruitment | `partial` | `proposal.md:4–8` describes 30 students. Explain how they will be recruited. |
+| Include a timeline in the draft | `missing` | The entire draft, lines 1–12, contains no schedule. Add dates for collection and analysis. |
+| Verify the cited statistic | `unverified` | Lines 9–12 cite a survey. Check the figure against the unavailable original. |
+| Follow the department template | `unknown` | The required template is unspecified. Ask which version applies. |
 
 ## Acceptance scenario — Inventory manager
 

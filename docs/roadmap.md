@@ -48,7 +48,7 @@ Requires Phases 2 and 3. A plausible citation can still support a wrong conclusi
 - [ ] Connect native tools and `poli review` to the synthetic course.
 - [ ] Produce structured findings with validated references and next steps.
 
-Run the inventory scenario offline. Compare all five statuses and manually check reasoning. Reject invented ranges and handle absent rubrics and malicious content.
+Run both the research proposal and inventory scenarios offline. Confirm that reviewing a standalone draft requires no programming tools and that unreadable materials are flagged. Compare all five statuses and manually check reasoning. Reject invented ranges and handle absent rubrics and malicious content.
 
 ## Student beta
 
