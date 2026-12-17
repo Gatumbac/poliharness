@@ -27,6 +27,7 @@ type EvaluationRequest struct {
 	References []string `json:"references,omitempty"`
 }
 type Finding struct {
+	Description string     `json:"description,omitempty"`
 	Criterion   string     `json:"criterion"`
 	Source      string     `json:"source"`
 	Passage     string     `json:"passage,omitempty"`

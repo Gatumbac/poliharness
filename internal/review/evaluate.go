@@ -38,7 +38,7 @@ func decodeProposal(raw string) (proposal, error) {
 		dec := json.NewDecoder(bytes.NewReader(item))
 		dec.DisallowUnknownFields()
 		var f Finding
-		if dec.Decode(&f) != nil || f.Criterion == "" {
+		if dec.Decode(&f) != nil || f.Criterion == "" || f.Description != "" {
 			// Keep a rejected slot so consolidation reports incomplete coverage.
 			p.Findings = append(p.Findings, Finding{})
 			continue
@@ -113,6 +113,7 @@ func consolidate(r requirements, p proposal, c coverage) Report {
 				}
 				f = unresolved(item.ID)
 			}
+			f.Description = item.Description
 			out.Findings = append(out.Findings, f)
 		}
 	}
