@@ -39,6 +39,7 @@ The project grew out of an AI club at ESPOL. Building a small agent engine lets 
 - [Architecture and diagrams](docs/architecture.md)
 - [Roadmap and acceptance criteria](docs/roadmap.md)
 - [Security model](docs/security.md)
+- [Canvas API research](docs/research/canvas-api.md) and [academic data mapping](docs/research/canvas-data-model.md)
 - [Canvas authentication research](docs/research/canvas-authentication.md)
 - [Contributing](CONTRIBUTING.md) and [agent instructions](AGENTS.md)
 

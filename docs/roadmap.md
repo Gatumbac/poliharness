@@ -25,6 +25,8 @@ Run `poli demo` for two scripted research questions. Verify builds, vet, race te
 
 ### Phase 2 · P0 · Simulated coursework
 
+Research input: [documented Canvas reads](research/canvas-api.md) and [synthetic test matrix](research/canvas-data-model.md). Keep the service contracts independent of Canvas.
+
 Requires Phase 1. Incorrect deadline normalization can hide overdue work.
 
 - [ ] Implement synthetic courses, assignments and rubrics.
