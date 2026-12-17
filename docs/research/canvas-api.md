@@ -1,6 +1,20 @@
 # Canvas API at ESPOL — read reference
 
-Public documentation snapshot, 2026-12-17. Start here for the [academic roadmap](../roadmap.md), then use the [data mapping and fixture plan](canvas-data-model.md). No authenticated requests, account records, API responses or permission tests were involved. The instance version is unknown.
+Public documentation snapshot, 2026-12-17. Start here for the [academic roadmap](../roadmap.md), then use the [data mapping and fixture plan](canvas-data-model.md). The catalogs below derive exclusively from public HTML. A separate personal read check is summarized below. The instance version is unknown.
+
+## Personal read check — 2026-12-17
+
+A limited single-account check returned HTTP 200 for active student courses, TODO, planner, assignment lists and one assignment detail. Only first pages were sampled. No response bodies, identifiers, course names or credentials are stored here. This does not establish access for other accounts or authorize multiuser distribution.
+
+| Query | Observed shape | Implication for fixtures |
+| --- | --- | --- |
+| Courses with active student filters | String IDs, names, course codes and workflow states with the string-ID Accept header | Preserve opaque keys |
+| TODO | No top-level `due_at`. Nested `assignment.due_at` was a string | Test deadline fallback |
+| Planner | String `plannable_date` and nested `plannable.due_at`, object `submissions`, null `planner_override` | Keep agenda date distinct from due date |
+| Assignment lists and detail with `include[]=submission` | String workflow state and submission timestamp, boolean missing and late flags, nullable assignment lock time | Test embedded submissions and null locks |
+| Assignment detail | Description contained an HTML link | Treat destinations as untrusted. File access was not tested |
+
+TODO, planner and some assignment lists advertised next pages. One list was empty. No sampled assignment exposed `rubric`, `rubric_settings` or `use_rubric_for_grading`. Check an assignment with a known visible rubric before drawing conclusions about permissions. The separate rubric endpoint was not called.
 
 ## What the snapshot covers
 

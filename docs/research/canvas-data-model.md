@@ -1,6 +1,6 @@
 # Translating Canvas coursework into PoliHarness
 
-Use this design with the [ESPOL read reference](canvas-api.md) and [field inventory](canvas-fields.json). The mapping is a proposal for synthetic tests. Field names come from documentation examples, not captured traffic. Presence, nullability, permissions and effective dates still require confirmation.
+Use this design with the [ESPOL read reference](canvas-api.md) and [field inventory](canvas-fields.json). The mapping is a proposal for synthetic tests. Field names come from documentation examples, not captured traffic. See the [limited student read check](canvas-api.md) for observed shapes. Permissions and effective dates still require broader confirmation.
 
 ## Boundaries
 
