@@ -19,11 +19,13 @@ import (
 type Config struct {
 	BaseURL, APIKey, Model string
 	HTTPClient             *http.Client
+	DisableRetries         bool
 }
 type Client struct {
 	endpoint, key, model string
 	http                 *http.Client
 	wait                 func(context.Context, time.Duration) error
+	disableRetries       bool
 }
 
 var _ agent.Provider = (*Client)(nil)
@@ -53,7 +55,7 @@ func New(cfg Config) (*Client, error) {
 		h.Timeout = 60 * time.Second
 	}
 	h.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
-	return &Client{strings.TrimRight(u.String(), "/") + "/chat/completions", cfg.APIKey, cfg.Model, &h, wait}, nil
+	return &Client{strings.TrimRight(u.String(), "/") + "/chat/completions", cfg.APIKey, cfg.Model, &h, wait, cfg.DisableRetries}, nil
 }
 func (c *Client) Complete(ctx context.Context, in agent.CompletionRequest) (agent.CompletionResponse, error) {
 	var zero agent.CompletionResponse
@@ -73,7 +75,7 @@ func (c *Client) Complete(ctx context.Context, in agent.CompletionRequest) (agen
 			return decode(data)
 		}
 		status, ok := e.(StatusError)
-		if !ok || attempt >= len(delays) || (status.Code != 429 && status.Code != 503) {
+		if c.disableRetries || !ok || attempt >= len(delays) || (status.Code != 429 && status.Code != 503) {
 			return zero, e
 		}
 		if e = c.wait(ctx, delays[attempt]); e != nil {

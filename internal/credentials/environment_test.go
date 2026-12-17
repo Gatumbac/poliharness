@@ -18,7 +18,7 @@ func TestEnvironment(t *testing.T) {
 		t.Fatal(e)
 	}
 	_, model, key, e := Environment()
-	if e != nil || key != "" || model != "gemini-4-hydrogen" {
+	if e != nil || key != "" || model != "gemini-3.5-flash-lite" {
 		t.Fatal("unexpected ambient configuration")
 	}
 	t.Setenv("POLI_ENV_FILE", path)

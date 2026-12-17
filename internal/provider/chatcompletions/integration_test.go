@@ -1,0 +1,202 @@
+//go:build integration
+
+package chatcompletions_test
+
+import (
+	"context"
+	"crypto/rand"
+	"errors"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/Gatumbac/poliharness/internal/academic"
+	"github.com/Gatumbac/poliharness/internal/agent"
+	"github.com/Gatumbac/poliharness/internal/config"
+	"github.com/Gatumbac/poliharness/internal/credentials"
+	cc "github.com/Gatumbac/poliharness/internal/provider/chatcompletions"
+	"github.com/Gatumbac/poliharness/internal/tools"
+	"github.com/Gatumbac/poliharness/internal/workspace"
+)
+
+// The suite is sequential. Count actual HTTP requests, including failed ones.
+type budget struct {
+	total, left int
+	stopped     bool
+	next        time.Time
+}
+
+func (b *budget) RoundTrip(req *http.Request) (*http.Response, error) {
+	if b.stopped || b.total >= 15 || b.left <= 0 {
+		return nil, errors.New("live request budget exhausted")
+	}
+	// Pace synthetic requests without assuming a particular project quota.
+	if delay := time.Until(b.next); delay > 0 {
+		select {
+		case <-req.Context().Done():
+			return nil, req.Context().Err()
+		case <-time.After(delay):
+		}
+	}
+	b.next = time.Now().Add(7 * time.Second)
+	b.total++
+	b.left--
+	res, e := http.DefaultTransport.RoundTrip(req)
+	if res != nil {
+		switch res.StatusCode {
+		case 401, 403, 429:
+			b.stopped = true
+		}
+	}
+	return res, e
+}
+
+type probe struct {
+	t        *testing.T
+	client   *cc.Client
+	expected string
+	seen     bool
+}
+
+func (p *probe) Complete(ctx context.Context, in agent.CompletionRequest) (agent.CompletionResponse, error) {
+	start := time.Now()
+	result, e := p.client.Complete(ctx, in)
+	if e != nil {
+		p.t.Errorf("Gemini: %v", e)
+		return result, e
+	}
+	if u := result.Usage; u != nil {
+		p.t.Logf("duration=%v input=%d output=%d", time.Since(start), u.Input, u.Output)
+	} else {
+		p.t.Logf("duration=%v usage unavailable", time.Since(start))
+	}
+	for _, call := range result.Message.Calls {
+		if p.seen || call.Name != p.expected {
+			return agent.CompletionResponse{}, errors.New("unexpected tool")
+		}
+		p.seen = true
+		p.t.Logf("tool=%s", p.expected)
+	}
+	return result, nil
+}
+
+type fixture struct{ title string }
+
+func (f fixture) Task(ctx context.Context, c, id string) (academic.Detail, error) {
+	return academic.Detail{Assignment: academic.Assignment{CourseID: c, ID: id, Title: f.title, Submission: academic.Submission{Status: "pending"}}, RubricStatus: "absent"}, ctx.Err()
+}
+func synthetic(t *testing.T, ctx context.Context) (workspace.Key, *workspace.Reader, string, string) {
+	t.Helper()
+	root := t.TempDir()
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	name := "docs/" + rand.Text() + ".md"
+	marker := rand.Text()
+	if e := os.Mkdir(filepath.Join(root, "docs"), 0700); e != nil {
+		t.Fatal("fixture directory")
+	}
+	for path, text := range map[string]string{"README.md": "Inventory", "inventory.go": "package inventory\n// CHECK_CODE: " + marker + "\n", "inventory_test.go": "package inventory", name: "Requirements"} {
+		if os.WriteFile(filepath.Join(root, path), []byte(text), 0600) != nil {
+			t.Fatal("fixture file")
+		}
+	}
+	store, e := config.New(root)
+	if e != nil {
+		t.Fatal("fixture config")
+	}
+	w, e := workspace.New(store, root, "demo", "demo")
+	if e != nil {
+		t.Fatal("fixture workspace")
+	}
+	if w.Link(ctx, "sample", "inventory", []string{"."}, false) != nil {
+		t.Fatal("fixture link")
+	}
+	links, _, e := w.Status(ctx)
+	if e != nil || len(links) != 1 {
+		t.Fatal("fixture status")
+	}
+	key := links[0].Key
+	reader, e := w.Open(ctx, key, nil)
+	if e != nil {
+		t.Fatal("fixture reader")
+	}
+	t.Cleanup(func() { reader.Close() })
+	return key, reader, name, marker
+}
+func TestLive(t *testing.T) {
+	if os.Getenv("POLI_LIVE_TESTS") != "1" {
+		t.Skip("live checks disabled")
+	}
+	name, model, key, e := credentials.Environment()
+	if e != nil || name != "gemini" || model != "gemini-3.5-flash-lite" {
+		t.Fatal("expected explicit Gemini Flash Lite development configuration")
+	}
+	b := &budget{}
+	client, e := cc.New(cc.Config{BaseURL: config.GeminiBaseURL, Model: model, APIKey: key, HTTPClient: &http.Client{Transport: b}, DisableRetries: true})
+	if e != nil {
+		t.Fatal("invalid development credentials")
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Minute)
+	defer cancel()
+	defer func() { t.Logf("provider=gemini model=%s requests=%d", model, b.total) }()
+	b.left = 1
+	if !t.Run("Completion", func(t *testing.T) {
+		p := probe{t: t, client: client}
+		r, e := p.Complete(ctx, agent.CompletionRequest{Messages: []agent.Message{{Role: agent.User, Content: "Reply with exactly OK"}}})
+		if e != nil || strings.TrimSpace(r.Message.Content) != "OK" {
+			t.Fatal("completion failed")
+		}
+	}) {
+		return
+	}
+	k, r, path, marker := synthetic(t, ctx)
+	task := fixture{rand.Text()}
+	type turn struct{ tool, prompt, want string }
+	assignment := turn{"get_assignment", "Use get_assignment once. Return only the exact assignment title.", task.title}
+	list := turn{"list_files", "Use list_files once. Return only the full relative path of the file in docs.", path}
+	read := turn{"read_file", "Use read_file once on inventory.go lines 1 through 2. Return only the exact CHECK_CODE value.", marker}
+	search := turn{"search_files", "Use search_files once for CHECK_CODE. Return only the exact value following CHECK_CODE: in the match.", marker}
+	run := func(label string, reader *workspace.Reader, turns ...turn) {
+		if b.stopped || ctx.Err() != nil {
+			t.Fatal("live suite stopped")
+		}
+		t.Run(label, func(t *testing.T) {
+			b.left = 2 * len(turns)
+			p := &probe{t: t, client: client}
+			session, e := tools.NewSession(agent.Config{Provider: p, MaxTurns: 2}, task, k, reader)
+			if e != nil {
+				t.Fatal("session setup")
+			}
+			for _, step := range turns {
+				p.expected = step.tool
+				p.seen = false
+				result, e := session.Send(ctx, step.prompt)
+				if e != nil || !p.seen || result.Turns != 2 {
+					t.Fatalf("expected one %s call and a final answer", step.tool)
+				}
+				if !strings.Contains(result.Reply, step.want) || (label == "Conversation" && step.tool == "read_file" && !strings.Contains(result.Reply, task.title)) {
+					t.Fatal("incorrect synthetic answer")
+				}
+				if step.tool == "search_files" || step.tool == "read_file" {
+					found := false
+					for _, ev := range session.Evidence() {
+						if ev.Path == "inventory.go" && ((step.tool == "read_file" && ev.StartLine == 1) || (step.tool == "search_files" && ev.StartLine == 2)) && ev.EndLine == 2 && strings.Contains(ev.Excerpt, marker) {
+							found = true
+						}
+					}
+					if !found {
+						t.Fatal("missing evidence")
+					}
+				}
+			}
+		})
+	}
+	run("AssignmentTool", nil, assignment)
+	run("Workspace/List", r, list)
+	run("Workspace/Read", r, read)
+	run("Workspace/Search", r, search)
+	run("Conversation", r, assignment, turn{"search_files", "Use search_files once for CHECK_CODE. Return just its file path.", "inventory.go"}, turn{"read_file", "Use read_file once on that file, lines 1 through 2. Return exactly two strings separated by a single space: the CHECK_CODE value then the exact assignment title from our first exchange.", marker})
+}

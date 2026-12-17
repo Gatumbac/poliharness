@@ -6,6 +6,8 @@ import (
 	"github.com/Gatumbac/poliharness/internal/provider/chatcompletions"
 )
 
+const GeminiBaseURL = "https://generativelanguage.googleapis.com/v1beta/openai"
+
 // DevelopmentProvider is opt-in. Never initialize it from direct commands.
 func DevelopmentProvider() (*chatcompletions.Client, error) {
 	name, model, key, e := credentials.Environment()
@@ -16,7 +18,7 @@ func DevelopmentProvider() (*chatcompletions.Client, error) {
 		return nil, errors.New("unsupported provider")
 	}
 	return chatcompletions.New(chatcompletions.Config{
-		BaseURL: "https://generativelanguage.googleapis.com/v1beta/openai",
+		BaseURL: GeminiBaseURL,
 		Model:   model, APIKey: key,
 	})
 }

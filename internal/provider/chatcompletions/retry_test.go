@@ -36,3 +36,16 @@ func TestRetry(t *testing.T) {
 		}
 	}
 }
+
+func TestDisabledRetries(t *testing.T) {
+	for _, status := range []int{429, 503} {
+		var calls atomic.Int32
+		c := local(t, func(w http.ResponseWriter, r *http.Request) { calls.Add(1); w.WriteHeader(status) })
+		c.disableRetries = true
+		c.wait = func(context.Context, time.Duration) error { t.Fatal("unexpected retry"); return nil }
+		_, err := c.Complete(t.Context(), agent.CompletionRequest{})
+		if err != (StatusError{Code: status}) || calls.Load() != 1 {
+			t.Fatalf("unexpected result: %v", err)
+		}
+	}
+}

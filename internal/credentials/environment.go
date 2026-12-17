@@ -14,7 +14,7 @@ var errFile = errors.New("invalid or insecure development configuration")
 
 // Environment never searches the current workspace or evaluates shell syntax.
 func Environment() (provider, model, key string, err error) {
-	values := map[string]string{"POLI_PROVIDER": "gemini", "POLI_MODEL": "gemini-4-hydrogen", "POLI_API_KEY": ""}
+	values := map[string]string{"POLI_PROVIDER": "gemini", "POLI_MODEL": "gemini-3.5-flash-lite", "POLI_API_KEY": ""}
 	if path, ok := os.LookupEnv("POLI_ENV_FILE"); ok {
 		if !filepath.IsAbs(path) {
 			return "", "", "", errFile
