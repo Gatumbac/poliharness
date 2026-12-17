@@ -4,22 +4,24 @@ import (
 	"context"
 	"fmt"
 	"io"
-
-	"github.com/Gatumbac/poliharness/internal/agent"
 )
 
-func Run(ctx context.Context, args []string, out, diag io.Writer, newDemo func() (*agent.Agent, error)) int {
+func Run(ctx context.Context, args []string, out, diag io.Writer, deps Dependencies) int {
 	if len(args) == 0 {
 		fmt.Fprintln(out, "Bienvenido a PoliHarness")
 		args = []string{"--help"}
 	}
+	switch args[0] {
+	case "courses", "tasks", "week":
+		return coursework(ctx, args, out, diag, deps)
+	}
 	if len(args) == 1 {
 		switch args[0] {
 		case "-h", "--help":
-			fmt.Fprintln(out, "Uso: poli [comando]\n  version   Mostrar la versión\n  demo      Probar una revisión local")
+			fmt.Fprintln(out, "Uso: poli [comando]\n  courses   Listar materias [--json]\n  tasks     Consultar tareas [--course ID [--id ID]] [--timezone ZONA] [--json]\n  week      Consultar la semana [--timezone ZONA] [--json]\n  version   Mostrar la versión\n  demo      Probar una revisión local")
 			return 0
 		case "demo":
-			return runDemo(ctx, out, diag, newDemo)
+			return runDemo(ctx, out, diag, deps)
 		case "version":
 			fmt.Fprintln(out, "poli dev")
 			return 0
@@ -29,8 +31,8 @@ func Run(ctx context.Context, args []string, out, diag io.Writer, newDemo func()
 	return 2
 }
 
-func runDemo(ctx context.Context, out, diag io.Writer, newDemo func() (*agent.Agent, error)) int {
-	a, e := newDemo()
+func runDemo(ctx context.Context, out, diag io.Writer, deps Dependencies) int {
+	a, e := deps.NewDemo()
 	if e != nil {
 		fmt.Fprintln(diag, "No se pudo iniciar la demostración.")
 		return 1

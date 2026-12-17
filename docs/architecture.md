@@ -10,6 +10,12 @@ Each session runs sequentially in memory. Each send allows ten provider calls by
 
 Successful tool payloads default to 16 KiB before the truncation marker. Above an approximate 120,000-byte threshold, compact older tool results while keeping the last four messages intact. This threshold does not guarantee a token limit. Trace callbacks receive event kinds and turn numbers only.
 
+## Implemented academic queries
+
+Direct commands construct an academic service for one invocation using a single time snapshot. The demo source anchors deadlines in America/Guayaquil. The service converts instants into the requested zone and groups tasks by local calendar boundaries. Readers supply effective deadlines and unique assignments per course.
+
+Course and assignment readers form the required source. Only task detail checks for an optional rubric reader. The result distinguishes available, absent, unsupported, forbidden and temporarily unavailable rubrics while preserving the assignment. The CLI renders these results without constructing an agent.
+
 ## Target system
 
 Target runtime flow. The demo substitutes local data and scripted model responses for external services.

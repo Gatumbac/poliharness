@@ -3,8 +3,11 @@ package cli
 import (
 	"bytes"
 	"context"
+	"encoding/json"
+	a "github.com/Gatumbac/poliharness/internal/academic"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/Gatumbac/poliharness/internal/demo"
 )
@@ -16,7 +19,7 @@ func TestCommands(t *testing.T) {
 		code int
 	}{{"", "Bienvenido", 0}, {"-h", "Uso", 0}, {"--help", "Uso", 0}, {"version", "poli dev", 0}, {"bad", "", 2}, {"version extra", "", 2}} {
 		var out, diag bytes.Buffer
-		if Run(t.Context(), strings.Fields(tc.args), &out, &diag, nil) != tc.code || !strings.Contains(out.String(), tc.want) || (diag.Len() > 0) != (tc.code != 0) || tc.code != 0 && out.Len() != 0 {
+		if Run(t.Context(), strings.Fields(tc.args), &out, &diag, Dependencies{}) != tc.code || !strings.Contains(out.String(), tc.want) || (diag.Len() > 0) != (tc.code != 0) || tc.code != 0 && out.Len() != 0 {
 			t.Errorf("unexpected output for %q", tc.args)
 		}
 	}
@@ -26,11 +29,67 @@ func TestDemo(t *testing.T) {
 	var out, diag bytes.Buffer
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
-	if Run(ctx, []string{"demo"}, &out, &diag, demo.New) != 0 || !strings.Contains(out.String(), "participantes") || diag.Len() != 0 {
+	if Run(ctx, []string{"demo"}, &out, &diag, Dependencies{NewDemo: demo.New}) != 0 || !strings.Contains(out.String(), "participantes") || diag.Len() != 0 {
 		t.Fatal(out.String())
 	}
 	cancel()
-	if Run(ctx, []string{"demo"}, &out, &diag, demo.New) != 130 {
+	if Run(ctx, []string{"demo"}, &out, &diag, Dependencies{NewDemo: demo.New}) != 130 {
 		t.Fatal("expected cancellation")
+	}
+}
+
+type limited struct{ a.Source }
+
+func TestDirect(t *testing.T) {
+	deps := Dependencies{Now: func() time.Time { return time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC) }, Source: func(now time.Time) a.Source { return demo.NewCoursework(now) }}
+	// A nil agent factory makes any accidental initialization fail the test.
+	for _, tc := range []struct{ args, key, label string }{
+		{"courses", "courses", "Programación"},
+		{"tasks", "tasks", "Gestor de inventario"},
+		{"tasks --course research", "tasks", "Propuesta de investigación"},
+		{"tasks --course research --id proposal-01", "task", "Cronograma"},
+		{"week", "week", "13/12/2026 23:59"},
+		{"week --timezone UTC", "week", "14/12/2026 04:59"},
+	} {
+		for _, machine := range []bool{false, true} {
+			args := strings.Fields(tc.args)
+			if machine {
+				args = append(args, "--json")
+			}
+			var out, diag bytes.Buffer
+			if Run(t.Context(), args, &out, &diag, deps) != 0 || diag.Len() != 0 {
+				t.Fatal(tc, diag.String())
+			}
+			if machine {
+				var data map[string]json.RawMessage
+				if json.Unmarshal(out.Bytes(), &data) != nil || data[tc.key] == nil || string(data["source"]) != "\"demo\"" {
+					t.Fatal(out.String())
+				}
+				if tc.args == "week" && !strings.Contains(out.String(), "2026-12-13T23:59:00-05:00") {
+					t.Fatal(out.String())
+				}
+			} else if !strings.Contains(out.String(), tc.label) {
+				t.Fatal(out.String())
+			}
+		}
+	}
+	for args, want := range map[string]int{"tasks --id draft": 2, "tasks --course missing": 1, "courses --bad": 2, "week --timezone invalid": 2, "tasks --course research --id missing": 1} {
+		var out, diag bytes.Buffer
+		if Run(t.Context(), strings.Fields(args), &out, &diag, deps) != want || out.Len() != 0 || diag.Len() == 0 {
+			t.Fatal(args)
+		}
+	}
+	deps.Source = func(now time.Time) a.Source { return limited{demo.NewCoursework(now)} }
+	var out, diag bytes.Buffer
+	if Run(t.Context(), strings.Fields("tasks --course research --id proposal-01"), &out, &diag, deps) != 0 || !strings.Contains(out.String(), "Solo se muestra el enunciado") {
+		t.Fatal(out.String())
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if Run(ctx, []string{"week"}, &out, &diag, deps) != 130 {
+		t.Fatal("expected cancellation")
+	}
+	if clean("a\x1b\nb") != "a  b" {
+		t.Fatal("control characters")
 	}
 }

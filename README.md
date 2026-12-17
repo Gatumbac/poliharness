@@ -13,6 +13,23 @@ go build -o bin/poli ./cmd/poli
 
 The Spanish demo runs two scripted questions about a research proposal. The engine calls two in-memory tools and uses the conversation history for the follow-up. It cannot yet read your files, contact a model or connect to a course. Run `go test ./...` to check the prototype.
 
+## Offline coursework
+
+These commands read synthetic data in memory without starting the agent. No account or model is required.
+
+```sh
+poli courses
+poli tasks
+poli tasks --course research
+poli tasks --course research --id proposal-01
+poli tasks --course programming --id inventory-01 --json
+poli week --timezone UTC
+```
+
+Use the course and task IDs from the lists. Details include instructions and rubric levels when available. All three commands accept `--json`. The output identifies the demo source and contains `courses`, `tasks`, `task` or `week`. Diagnostics go to stderr. Exit codes are 0 for success, 1 for operational failures, 2 for invalid arguments and 130 for cancellation.
+
+The demo refreshes each Monday in America/Guayaquil. Both `tasks` and `week` accept an IANA time zone from the system database. The week starts Monday at midnight and excludes the following Monday. Overdue pending work and requested resubmissions appear separately, including earlier weeks. Undated tasks retain any closing date. Use `tasks` for the full list.
+
 ## Planned experience
 
 Asking AI for help with an assignment often starts with copying instructions, uploading files and explaining the course all over again. Poli aims to gather the relevant material from your learning platform and an authorized folder, then let you choose what to share with your AI provider.
@@ -21,7 +38,6 @@ Imagine revising a research proposal. You ask what still needs work. Poli should
 
 | Planned command | What a student can do |
 | --- | --- |
-| `poli week` | Check deadlines without configuring AI |
 | `poli link` | Choose the assignment associated with this folder |
 | `poli review` | Check a draft, report or code against a rubric |
 | `poli` | Open an interactive session with optional connections |

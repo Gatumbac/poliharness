@@ -29,9 +29,9 @@ Research input: [documented Canvas reads](research/canvas-api.md) and [synthetic
 
 Requires Phase 1. Incorrect deadline normalization can hide overdue work.
 
-- [ ] Implement synthetic courses, assignments and rubrics.
-- [ ] Test academic reader contracts against the demo and a second fake without rubric support. Verify assignment-only fallback without changing CLI or tool code.
-- [ ] Expose `courses`, `tasks` and `week` through shared services.
+- [x] Implement synthetic courses, assignments and rubrics.
+- [x] Test academic reader contracts against the demo and a second fake without rubric support. Verify assignment-only fallback without changing CLI or tool code.
+- [x] Expose `courses`, `tasks` and `week` through shared services, including course filtering and task details with optional rubrics.
 
 Compare human and JSON output with a fixed clock. Cover nested, missing and overdue dates across time zones. Assert zero model calls.
 
