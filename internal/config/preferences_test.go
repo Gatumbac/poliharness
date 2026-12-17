@@ -1,0 +1,30 @@
+package config
+
+import (
+	"github.com/Gatumbac/poliharness/internal/private"
+	"os"
+	"testing"
+)
+
+func TestPreferences(t *testing.T) {
+	d := t.TempDir() + "/p"
+	s := Settings{private.Dir(d)}
+	p, e := s.Load(t.Context())
+	if e != nil || p.Model == "" {
+		t.Fatal(e)
+	}
+	if _, e = os.Stat(d); !os.IsNotExist(e) {
+		t.Fatal("unexpected write")
+	}
+	p.Model = "other"
+	if e = s.Save(t.Context(), p); e != nil {
+		t.Fatal(e)
+	}
+	if got, e := s.Load(t.Context()); e != nil || got != p {
+		t.Fatal(e)
+	}
+	os.WriteFile(d+"/config.json", []byte("{}"), 0600)
+	if s.Save(t.Context(), p) == nil {
+		t.Fatal("overwrote corrupt settings")
+	}
+}
