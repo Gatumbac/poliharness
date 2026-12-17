@@ -30,6 +30,18 @@ Use the course and task IDs from the lists. Details include instructions and rub
 
 The demo refreshes each Monday in America/Guayaquil. Both `tasks` and `week` accept an IANA time zone from the system database. The week starts Monday at midnight and excludes the following Monday. Overdue pending work and requested resubmissions appear separately, including earlier weeks. Undated tasks retain any closing date. Use `tasks` for the full list.
 
+## Local project links
+
+Run from a project directory after rebuilding the executable. Use the IDs from `poli tasks`.
+
+```sh
+poli link --course programming --id inventory-01
+poli status
+poli unlink --course programming --id inventory-01
+```
+
+A folder can track several tasks. Without explicit scopes, linking stores only the association. See [secure workspace](docs/workspace.md) for multiple repositories, optional scopes, JSON and permissions. Local review is planned for Phase 4.
+
 ## Planned experience
 
 Asking AI for help with an assignment often starts with copying instructions, uploading files and explaining the course all over again. Poli aims to gather the relevant material from your learning platform and an authorized folder, then let you choose what to share with your AI provider.
@@ -38,7 +50,6 @@ Imagine revising a research proposal. You ask what still needs work. Poli should
 
 | Planned command | What a student can do |
 | --- | --- |
-| `poli link` | Choose the assignment associated with this folder |
 | `poli review` | Check a draft, report or code against a rubric |
 | `poli` | Open an interactive session with optional connections |
 

@@ -21,6 +21,10 @@ Show only available integrations during onboarding. Explain missing capabilities
 
 Reuse the assignment link, refresh the instructions and ask before sharing new excerpts. Start with readable text and Markdown. Treat PDFs, slides and photos as future input formats. Identify unreadable material explicitly so it never counts as evidence of missing work. Support existing AI subscriptions only through authorized integrations.
 
+## Semester projects
+
+Use [workspace links](workspace.md) to track several assignments in one project, including milestones from different courses. Link the same assignment from separate application and documentation repositories when needed. Future review starts from the nearest linked workspace and lets the student explicitly select additional roots.
+
 ## First session
 
 Install a prebuilt binary with one command. Open Poli, choose a demo or configure connections, confirm the working folder and review permissions. All connections are optional and can be changed later. Keep folder associations outside the student's repository. Ask the student to choose when several assignments match.

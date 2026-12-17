@@ -20,7 +20,7 @@ Share services between commands and native tools. Calculate dates and grades det
 
 ## Security and privacy
 
-Apply the [security model](docs/security.md). Deny unauthorized actions, restrict reads and require consent before external disclosure. Never log credentials or private content.
+Apply the [security model](docs/security.md) and [workspace rules](docs/workspace.md). Deny unauthorized actions, restrict reads and require consent before external disclosure. Never log credentials or private content.
 
 ## Dependencies
 

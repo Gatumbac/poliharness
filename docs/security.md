@@ -14,7 +14,7 @@ The student controls the folder, account and destination. Treat coursework, file
 
 ## Current enforcement
 
-The offline executable registers only synthetic reads. The engine rejects unknown permissions, requires approval for write and execution, checks JSON object arguments and returns controlled failure messages. Each tool must validate its own fields before acting. No credentials, external requests or persistent logs are used. The following checks also cover future integrations.
+The agent registers only synthetic reads. Direct workspace commands persist private associations outside the project. See [local access and disclosure controls](workspace.md) for the internal reader, exclusions, limits and residual risks. The engine rejects unknown permissions, requires approval for write and execution, checks JSON object arguments and returns controlled failure messages. Each tool must validate its own fields before acting. No credentials, external requests or persistent logs are used. The following checks also cover future integrations.
 
 ## Controls and acceptance checks
 

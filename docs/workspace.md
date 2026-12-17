@@ -1,0 +1,51 @@
+# Secure workspace
+
+A workspace is a local directory. A link identifies one assignment in one workspace. Each link has its own optional scope. A semester project can have several milestones across courses, and a single milestone can span several repositories.
+
+```mermaid
+erDiagram
+    WORKSPACE ||--o{ LINK : contains
+    COURSE ||--o{ ASSIGNMENT : contains
+    ASSIGNMENT ||--o{ LINK : references
+    LINK ||--o{ SCOPE : restricts
+```
+
+## Direct commands
+
+From a synthetic project with an existing src directory and README.md, run:
+
+```sh
+poli link --course programming --id inventory-01 --scope src --scope README.md
+poli link --course programming --id tests
+poli status --json
+poli link --course programming --id tests --scope src --replace
+poli unlink --course programming --id tests
+```
+
+All three commands accept `--json`. Link and unlink act on the exact current directory. Link checks the assignment through the active academic reader. Repeating the same link is safe. Changing scopes requires an explicit replacement. Each replacement supplies the entire new scope list. Omitting scopes removes prior read authorization. Unlink works offline without academic lookup.
+
+Status resolves the nearest linked directory from the current location upward for the active source and account. It reports inherited context, paths, scopes, IDs and available task titles. It preserves unavailable links and never reads project content. Treat this output as private. No matches produce an empty list. A nested workspace wins over its parent. Permissions never merge.
+
+## Storage
+
+On Linux and macOS the application stores version 1 JSON in poliharness/links.json beneath the Go user configuration directory. Keep this directory outside your project. Each record includes a canonical path, device and inode identity, source, account, course, assignment and relative scopes. The demo uses the fixed demo source and account. Future connections must include the trusted instance in source identity.
+
+The store uses private permissions, advisory directory locking and atomic file replacement. Invalid data blocks updates. Preserve a backup before repairing a damaged file. Unlink before moving a project, then link at its new location. Old paths are not automatically migrated. A detected identity change blocks reads until the link is replaced. Filesystem identity can be reused and is not proof of ownership.
+
+## Local access
+
+An explicit scope grants local access for requested operations at the linked root. Repeat the flag for individual files and directories. A dot selects the entire permitted tree. Absolute paths, parent traversal, missing targets and symlinks are rejected. There is no glob expansion by Poli.
+
+An empty scope list records only the association. Opening a reader then requires explicit confirmation of the permitted tree. Inherited contexts always require confirmation. Only the nearest workspace is selected. Future review will require explicit selection of any additional repositories and confirmation for each applicable root.
+
+The internal reader uses Go os.Root, checks path components and file identity, and rejects device changes, special files and multiply linked regular files. It skips repository metadata, common dependency and build directories, common credential names and selected unsupported formats. Reads reject invalid UTF-8, NUL bytes and recognizable secret patterns. These checks are conservative heuristics. Use narrow scopes in trusted local projects. They cannot detect every secret, same-device bind mount or concurrent hostile filesystem change.
+
+## Evidence and disclosure
+
+The internal API lists paths, reads text and inclusive one-based line ranges, and searches literal text by sorted relative path and line number. Evidence retains workspace identity internally. Search caps each file at 256 KiB and each search at 2 MiB, with up to 100 files, 5,000 directory entries, 12 levels below selected scopes and 50 matches. A partial result cannot establish absence. Individual reads fail closed on unsupported input.
+
+No current command sends files or invokes a review. The transfer guard accepts an immutable destination and redacted payload, requires approval on each invocation and passes only the approved snapshot to a cancellable sender. Tests use an in-memory sender. Future review must preview the provider, destination, selected files, exact excerpts, byte count and academic context before approval. Changed content or destination requires another approval.
+
+## Acceptance checks
+
+Use temporary directories and isolated user configuration. Verify two tasks in one folder, one task in two folders, nearest-root resolution, scoped reads, selective unlink and persistence. Exercise corrupt stores, concurrent updates, denied paths, oversized files, incomplete search, refusal and cancellation. Confirm the project tree stays unchanged and no model is initialized.

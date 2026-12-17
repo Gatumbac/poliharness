@@ -37,16 +37,18 @@ Compare human and JSON output with a fixed clock. Cover nested, missing and over
 
 ### Phase 3 · P0 · Secure workspace
 
-Requires Phase 1 and can run alongside Phase 2. Guard against directory escapes and accidental disclosure.
+Direct links use Phase 2 academic readers. See [workspace design](workspace.md). Guard against directory escapes and accidental disclosure.
 
-- [ ] Implement restricted reads, evidence search and folder associations.
-- [ ] Add `link`, `unlink` and transfer consent.
+- [x] Persist many-to-many links with per-assignment scopes and nearest-root resolution.
+- [x] Add `link`, `unlink` and `status` with JSON support.
+- [x] Implement restricted reads, bounded evidence search and local authorization.
+- [x] Test snapshot consent with a simulated sender.
 
 Run the [security scenarios](security.md) in temporary folders. Verify no project files change and cancellation prevents transmission.
 
 ### Phase 4 · P0 · Evidence-based review
 
-Requires Phases 2 and 3. A plausible citation can still support a wrong conclusion.
+Requires Phases 2 and 3. Select the task and confirm inherited or unscoped roots before reading. Include other repositories only by explicit selection. A plausible citation can still support a wrong conclusion.
 
 - [ ] Connect native tools and `poli review` to the synthetic course.
 - [ ] Produce structured findings with validated references and next steps.
