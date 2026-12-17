@@ -1,0 +1,38 @@
+package chatcompletions
+
+import (
+	"context"
+	"github.com/Gatumbac/poliharness/internal/agent"
+	"io"
+	"net/http"
+	"slices"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+func TestRetry(t *testing.T) {
+	for _, status := range []int{429, 503} {
+		var calls atomic.Int32
+		c := local(t, func(w http.ResponseWriter, r *http.Request) {
+			if calls.Add(1) == 5 && status == 503 {
+				io.WriteString(w, answer)
+				return
+			}
+			w.WriteHeader(status)
+		})
+		var got []time.Duration
+		c.wait = func(ctx context.Context, d time.Duration) error { got = append(got, d/time.Second); return nil }
+		_, e := c.Complete(t.Context(), agent.CompletionRequest{})
+		if (e == nil) != (status == 503) || calls.Load() != 5 || !slices.Equal(got, []time.Duration{2, 4, 8, 16}) {
+			t.Fatal(e, got)
+		}
+		ctx, cancel := context.WithCancel(t.Context())
+		c.wait = func(ctx context.Context, d time.Duration) error { cancel(); return wait(ctx, d) }
+		_, e = c.Complete(ctx, agent.CompletionRequest{})
+		cancel()
+		if e != context.Canceled || calls.Load() != 6 {
+			t.Fatal(e)
+		}
+	}
+}
