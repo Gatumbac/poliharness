@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"github.com/Gatumbac/poliharness/internal/tools"
 	"strings"
 	"testing"
 )
@@ -26,5 +27,14 @@ func TestReviewRouting(t *testing.T) {
 	}
 	if Run(t.Context(), []string{"review"}, &b, &b, Dependencies{}) != 1 {
 		t.Fatal("interactive only")
+	}
+}
+func TestSafeActivity(t *testing.T) {
+	var b strings.Builder
+	u := reviewUI{diag: &b}
+	u.activity(tools.Activity{Operation: "read_file", Path: "draft.md", Partial: true})
+	u.activity(tools.Activity{Operation: "read_file", Path: "private-marker", Failed: true})
+	if strings.Contains(b.String(), "private-marker") || !strings.Contains(b.String(), "parcial") {
+		t.Fatal("unsafe output")
 	}
 }

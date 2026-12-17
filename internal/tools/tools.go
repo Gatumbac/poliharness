@@ -27,6 +27,7 @@ type TaskReader interface {
 	Task(context.Context, string, string) (academic.Detail, error)
 }
 type Session struct {
+	Activity   func(Activity)
 	supplement string
 	engine     *agent.Agent
 	grant      *consent.Grant
@@ -176,6 +177,9 @@ func NewSession(cfg agent.Config, tasks TaskReader, key workspace.Key, r *worksp
 			tool{"list_files", "List authorized relative paths.", emptySchema, b.list},
 			tool{"read_file", "Read up to 100 lines. Supply both inclusive endpoints or neither for the first page.", readSchema, b.read},
 			tool{"search_files", "Search authorized text for a literal substring.", searchSchema, b.search})
+	}
+	for i, t := range ts {
+		ts[i] = observed{t, s}
 	}
 	registry, e := agent.NewRegistry(ts...)
 	if e != nil {

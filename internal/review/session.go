@@ -14,6 +14,7 @@ var ErrModel = errors.New("model required")
 var ErrClosed = errors.New("review session closed")
 
 type Options struct {
+	Activity  func(tools.Activity)
 	Agent     agent.Config
 	Offline   bool // Explicit opt-in for trusted scripted providers only.
 	Files     bool
@@ -85,6 +86,7 @@ func (s *Service) Open(ctx context.Context, q Request, o Options) (*Session, err
 		session.Close()
 		return nil, e
 	}
+	session.conversation.Activity = o.Activity
 	return session, nil
 }
 func (s *Session) Send(ctx context.Context, prompt string) (agent.Result, error) {

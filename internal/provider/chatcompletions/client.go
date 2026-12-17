@@ -24,6 +24,7 @@ type Config struct {
 	DisableRetries         bool
 }
 type Client struct {
+	retry                func()
 	provider             string
 	endpoint, key, model string
 	http                 *http.Client
@@ -61,7 +62,7 @@ func New(cfg Config) (*Client, error) {
 	if cfg.Provider == "" {
 		cfg.Provider = "chatcompletions"
 	}
-	return &Client{cfg.Provider, strings.TrimRight(u.String(), "/") + "/chat/completions", cfg.APIKey, cfg.Model, &h, wait, cfg.DisableRetries}, nil
+	return &Client{nil, cfg.Provider, strings.TrimRight(u.String(), "/") + "/chat/completions", cfg.APIKey, cfg.Model, &h, wait, cfg.DisableRetries}, nil
 }
 func (c *Client) Target() consent.Target {
 	return consent.Target{Provider: c.provider, Model: c.model, Endpoint: c.endpoint}
@@ -93,6 +94,9 @@ func (c *Client) Complete(ctx context.Context, in agent.CompletionRequest) (agen
 		if c.disableRetries || !ok || attempt >= len(delays) || (status.Code != 429 && status.Code != 503) {
 			return zero, e
 		}
+		if c.retry != nil {
+			c.retry()
+		}
 		if e = c.wait(ctx, delays[attempt]); e != nil {
 			return zero, e
 		}
@@ -119,3 +123,6 @@ func (c *Client) post(ctx context.Context, s workspace.Snapshot) ([]byte, error)
 	}
 	return data, nil
 }
+
+// OnRetry installs a notification before this session starts.
+func (c *Client) OnRetry(f func()) { c.retry = f }

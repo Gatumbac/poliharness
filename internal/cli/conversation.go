@@ -9,6 +9,7 @@ import (
 	"github.com/Gatumbac/poliharness/internal/consent"
 	"github.com/Gatumbac/poliharness/internal/provider"
 	"github.com/Gatumbac/poliharness/internal/review"
+	"github.com/Gatumbac/poliharness/internal/tools"
 	"github.com/Gatumbac/poliharness/internal/workspace"
 	"io"
 	"strings"
@@ -92,8 +93,11 @@ func (u *reviewUI) start(ctx context.Context) error {
 	if !ok {
 		return review.ErrModel
 	}
+	if c, ok := client.(interface{ OnRetry(func()) }); ok {
+		c.OnRetry(func() { fmt.Fprintln(u.diag, "El proveedor está ocupado. Se reintentará la consulta.") })
+	}
 	p := permission{ui: u, target: t.Target()}
-	o := review.Options{Agent: agent.Config{Provider: client}, Files: u.req.Mode != review.General, LocalLink: u.link, Confirm: p.confirm, Approve: p.approve}
+	o := review.Options{Activity: u.activity, Agent: agent.Config{Provider: client}, Files: u.req.Mode != review.General, LocalLink: u.link, Confirm: p.confirm, Approve: p.approve}
 	s, e := u.service.Open(ctx, u.req, o)
 	if p.err != nil {
 		return p.err
@@ -169,13 +173,16 @@ func reevaluate(line string) bool {
 }
 func (u *reviewUI) turn(ctx context.Context, s *review.Session, line string, evaluate bool) error {
 	if evaluate {
+		fmt.Fprintln(u.diag, "Revisando los requisitos...")
 		r, e := s.Evaluate(ctx, review.EvaluationRequest{Question: line})
 		if e != nil {
 			return e
 		}
+		fmt.Fprintln(u.diag, "Preparando el informe...")
 		u.report(r)
 		return nil
 	}
+	fmt.Fprintln(u.diag, "Analizando tu consulta...")
 	result, e := s.Send(ctx, line)
 	if e != nil {
 		return e
@@ -184,4 +191,22 @@ func (u *reviewUI) turn(ctx context.Context, s *review.Session, line string, eva
 		fmt.Fprintln(u.out, safeText(l))
 	}
 	return nil
+}
+
+func (u *reviewUI) activity(a tools.Activity) {
+	if a.Failed {
+		fmt.Fprintln(u.diag, "No se pudo completar la consulta de información.")
+		return
+	}
+	msg := map[string]string{"get_assignment": "Actividad consultada", "list_files": "Archivos enumerados", "search_files": "Búsqueda completada", "read_file": "Archivo leído"}[a.Operation]
+	if msg == "" {
+		return
+	}
+	if a.Partial {
+		msg += " (resultado parcial)"
+	}
+	if a.Operation == "read_file" {
+		msg += ": " + safeText(a.Path)
+	}
+	fmt.Fprintln(u.diag, msg)
 }
