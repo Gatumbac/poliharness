@@ -1,6 +1,6 @@
 # PoliHarness
 
-A terminal AI assistant that connects students’ coursework, local files, and learning platforms.
+Bring your coursework, files, and AI together in one terminal.
 
 **Status — planning and documentation.** There is no executable or installer yet. The commands below illustrate the intended experience.
 

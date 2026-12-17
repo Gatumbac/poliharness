@@ -2,13 +2,9 @@
 
 Use **PoliHarness** for the product, **Poli** for the assistant and `poli` for the executable. Keep platform and model names in integration-specific copy.
 
-## GitHub About and README
+## GitHub About, README, website and outreach
 
-A terminal AI assistant that connects students’ coursework, local files, and learning platforms.
-
-## Website, CLI and outreach
-
-> Your coursework, files, and AI in one terminal.
+> Bring your coursework, files, and AI together in one terminal.
 
 Use this headline on the website, the opening slide of club demos and launch materials. Pair it with a concrete example from the [product guide](product.md). Label planned integrations clearly.
 
