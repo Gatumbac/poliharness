@@ -27,6 +27,7 @@ type TaskReader interface {
 	Task(context.Context, string, string) (academic.Detail, error)
 }
 type Session struct {
+	engine  *agent.Agent
 	grant   *consent.Grant
 	scope   consent.Scope
 	session *agent.Session
@@ -185,6 +186,18 @@ func NewSession(cfg agent.Config, tasks TaskReader, key workspace.Key, r *worksp
 	if e != nil {
 		return nil, e
 	}
+	s.engine = a
 	s.session = a.NewSession()
 	return s, nil
+}
+
+// Assess uses fresh history and evidence under the existing sequential grant.
+// Do not commit unvalidated model output to the conversation.
+func (s *Session) Assess(ctx context.Context, prompt string) (agent.Result, error) {
+	clear(s.pending)
+	clear(s.seen)
+	s.record = nil
+	s.used = 0
+	defer clear(s.pending)
+	return s.engine.Run(ctx, prompt)
 }

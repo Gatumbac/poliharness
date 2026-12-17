@@ -24,6 +24,11 @@ type Options struct {
 
 // Session owns its reader and one sequential conversation.
 type Session struct {
+	mode         Mode
+	manual       string
+	tasks        tools.TaskReader
+	key          workspace.Key
+	last         []byte
 	conversation *tools.Session
 	reader       *workspace.Reader
 	instructions string
@@ -69,7 +74,7 @@ func (s *Service) Open(ctx context.Context, q Request, o Options) (*Session, err
 	if e != nil {
 		return nil, e
 	}
-	session := &Session{reader: reader, instructions: c.Instructions, lifetime: ctx}
+	session := &Session{mode: c.Mode, manual: c.Instructions, tasks: tasks, key: key, reader: reader, instructions: c.Instructions, lifetime: ctx}
 	o.Agent.SystemPrompt = identity + "\nCurrent assistance mode: " + string(c.Mode)
 	if !o.Offline {
 		session.conversation, e = tools.NewExternalSession(ctx, o.Agent, tasks, key, reader, o.Approve)
@@ -114,6 +119,8 @@ func (s *Session) Evidence() []workspace.Evidence {
 	return s.conversation.Evidence()
 }
 func (s *Session) Close() error {
+	s.last = nil
+	s.manual = ""
 	if s.conversation != nil {
 		s.conversation.Close()
 		s.conversation = nil
