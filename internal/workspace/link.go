@@ -156,3 +156,8 @@ func allowed(root *os.Root, p string) bool {
 	}
 	return true
 }
+
+// Selection identifies an unlinked task in the current account without granting file access.
+func (s *Service) Selection(course, id string) Key {
+	return Key{Source: s.source, Account: s.account, Course: course, Assignment: id}
+}
