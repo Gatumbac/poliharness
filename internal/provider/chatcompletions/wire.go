@@ -18,7 +18,7 @@ func encode(model string, in agent.CompletionRequest) ([]byte, error) {
 	for _, m := range in.Messages {
 		msg := object{"role": m.Role, "content": m.Content}
 		switch m.Role {
-		case agent.User:
+		case agent.User, agent.System:
 		case agent.ToolResult:
 			if m.CallID == "" {
 				return nil, errProtocol

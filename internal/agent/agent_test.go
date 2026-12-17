@@ -174,3 +174,29 @@ func TestEmptyName(t *testing.T) {
 		t.Fatal("empty name accepted")
 	}
 }
+
+func TestSystemPrompt(t *testing.T) {
+	a, e := New(Config{ContextBytes: 1, SystemPrompt: "trusted", Provider: model(func(r CompletionRequest) Message {
+		if r.Messages[0].Role != System || r.Messages[0].Content != "trusted" {
+			t.Fatal("missing system")
+		}
+		for _, m := range r.Messages[1:] {
+			if m.Role == System {
+				t.Fatal("duplicate system")
+			}
+		}
+		return Message{Role: Assistant, Content: "ok"}
+	})})
+	if e != nil {
+		t.Fatal(e)
+	}
+	s := a.NewSession()
+	for range 4 {
+		if _, e = s.Send(t.Context(), "user"); e != nil {
+			t.Fatal(e)
+		}
+	}
+	if len(s.Messages()) != 8 {
+		t.Fatal("system leaked into history")
+	}
+}

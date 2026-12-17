@@ -6,6 +6,7 @@ import (
 )
 
 type Config struct {
+	SystemPrompt                        string
 	Provider                            Provider
 	Registry                            *Registry
 	Approver                            Approver
@@ -58,11 +59,15 @@ func (s *Session) Send(ctx context.Context, prompt string) (r Result, err error)
 		if ctx.Err() != nil {
 			return r, ctx.Err()
 		}
-		if compact(ms, a.cfg.ContextBytes) {
+		if compact(ms, a.cfg.ContextBytes-len(a.cfg.SystemPrompt)) {
 			a.emit("compact", n)
 		}
 		a.emit("start", n)
-		resp, e := a.cfg.Provider.Complete(ctx, CompletionRequest{clone(ms), a.cfg.Registry.definitions()})
+		messages := clone(ms)
+		if a.cfg.SystemPrompt != "" {
+			messages = append([]Message{{Role: System, Content: a.cfg.SystemPrompt}}, messages...)
+		}
+		resp, e := a.cfg.Provider.Complete(ctx, CompletionRequest{messages, a.cfg.Registry.definitions()})
 		r.Stats.add(resp.Usage, a.cfg.Pricing)
 		s.stats.add(resp.Usage, a.cfg.Pricing)
 		a.emit("end", n)

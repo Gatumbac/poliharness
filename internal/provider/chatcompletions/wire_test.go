@@ -41,3 +41,10 @@ func TestMalformed(t *testing.T) {
 		}
 	}
 }
+
+func TestSystemMessage(t *testing.T) {
+	b, e := encode("test", agent.CompletionRequest{Messages: []agent.Message{{Role: agent.System, Content: "trusted"}, {Role: agent.User, Content: "question"}}})
+	if e != nil || !strings.Contains(string(b), `"role":"system"`) {
+		t.Fatal("missing system message")
+	}
+}
