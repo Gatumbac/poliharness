@@ -1,0 +1,199 @@
+package workspace
+
+import (
+	"context"
+	"io"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+	"syscall"
+	"unicode/utf8"
+)
+
+const (
+	maxFile    = 256 << 10
+	maxTotal   = 2 << 20
+	maxFiles   = 100
+	maxEntries = 5000
+	maxResults = 50
+	maxDepth   = 12
+)
+
+type Evidence struct {
+	Workspace, Path    string
+	StartLine, EndLine int
+	Excerpt            string
+}
+type Result struct {
+	Files    []string
+	Evidence []Evidence
+	Partial  bool
+}
+type Reader struct {
+	root   *os.Root
+	path   string
+	scopes []string
+}
+type Confirm func(root string, scopes []string) bool
+
+func (s *Service) Open(ctx context.Context, key Key, confirm Confirm) (*Reader, error) {
+	links, inherited, e := s.Status(ctx)
+	if e != nil {
+		return nil, e
+	}
+	for _, l := range links {
+		if l.Key != key {
+			continue
+		}
+		scopes := l.Scopes
+		if len(scopes) == 0 {
+			scopes = []string{"."}
+		}
+		if inherited || len(l.Scopes) == 0 {
+			if confirm == nil || !confirm(l.Workspace, slices.Clone(scopes)) {
+				return nil, ErrDenied
+			}
+		}
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		root, e := os.OpenRoot(l.Workspace)
+		if e != nil {
+			return nil, ErrDenied
+		}
+		if l.DirectoryID == "" || identity(root) != l.DirectoryID {
+			root.Close()
+			return nil, ErrConflict
+		}
+		return &Reader{root, l.Workspace, scopes}, nil
+	}
+	return nil, ErrDenied
+}
+func (r *Reader) Close() error { return r.root.Close() }
+
+var sensitive = regexp.MustCompile(`(?i)(BEGIN [A-Z ]*PRIVATE KEY|(?:password|token|api[_-]?key|secret)["']?\s*[:=]|bearer\s+\S+|gh[pousr]_|AKIA[A-Z0-9]{16})`)
+
+func (r *Reader) read(ctx context.Context, p string, budget *int) (string, error) {
+	if ctx.Err() != nil {
+		return "", ctx.Err()
+	}
+	if !slices.ContainsFunc(r.scopes, func(scope string) bool { return scope == "." || scope == p || strings.HasPrefix(p, scope+"/") }) || !allowed(r.root, p) {
+		return "", ErrDenied
+	}
+	before, e := r.root.Lstat(p)
+	if e != nil || !before.Mode().IsRegular() || before.Size() > int64(min(maxFile, *budget)) {
+		return "", ErrDenied
+	}
+	f, e := r.root.OpenFile(p, os.O_RDONLY|syscall.O_NONBLOCK|syscall.O_NOFOLLOW, 0)
+	if e != nil {
+		return "", ErrDenied
+	}
+	defer f.Close()
+	after, e := f.Stat()
+	if e != nil || !os.SameFile(before, after) {
+		return "", ErrDenied
+	}
+	data, e := io.ReadAll(io.LimitReader(f, before.Size()+1))
+	*budget -= len(data)
+	if e != nil || int64(len(data)) != before.Size() || !utf8.Valid(data) || sensitive.Match(data) || slices.Contains(data, 0) {
+		return "", ErrDenied
+	}
+	return string(data), ctx.Err()
+}
+func (r *Reader) Read(ctx context.Context, p string) (string, error) {
+	budget := maxFile
+	return r.read(ctx, p, &budget)
+}
+func lines(text string) []string {
+	if text == "" {
+		return nil
+	}
+	return strings.Split(strings.TrimSuffix(text, "\n"), "\n")
+}
+func (r *Reader) ReadLines(ctx context.Context, p string, start, end int) (Evidence, error) {
+	text, e := r.Read(ctx, p)
+	if e != nil {
+		return Evidence{}, e
+	}
+	l := lines(text)
+	if start < 1 || end < start || end > len(l) {
+		return Evidence{}, ErrDenied
+	}
+	return Evidence{r.path, p, start, end, strings.Join(l[start-1:end], "\n")}, nil
+}
+func (r *Reader) List(ctx context.Context) (Result, error) {
+	var res Result
+	seen := map[string]bool{}
+	remaining := maxEntries
+	var walk func(string, int)
+	walk = func(p string, depth int) {
+		if seen[p] || ctx.Err() != nil {
+			return
+		}
+		if depth > maxDepth || remaining <= 0 || len(res.Files) >= maxFiles || !allowed(r.root, p) {
+			res.Partial = true
+			return
+		}
+		seen[p] = true
+		info, e := r.root.Lstat(p)
+		if e != nil {
+			res.Partial = true
+			return
+		}
+		if !info.IsDir() {
+			res.Files = append(res.Files, p)
+			return
+		}
+		dir, e := r.root.OpenFile(p, os.O_RDONLY|syscall.O_DIRECTORY|syscall.O_NOFOLLOW, 0)
+		if e != nil {
+			res.Partial = true
+			return
+		}
+		names, e := dir.Readdirnames(remaining + 1)
+		dir.Close()
+		if e != nil && e != io.EOF || len(names) > remaining {
+			remaining = 0
+			res.Partial = true
+			return
+		}
+		remaining -= len(names)
+		slices.Sort(names)
+		for _, name := range names {
+			walk(filepath.Join(p, name), depth+1)
+		}
+	}
+	for _, p := range r.scopes {
+		walk(p, 0)
+	}
+	slices.Sort(res.Files)
+	return res, ctx.Err()
+}
+func (r *Reader) Search(ctx context.Context, query string) (Result, error) {
+	if query == "" {
+		return Result{}, ErrDenied
+	}
+	res, e := r.List(ctx)
+	if e != nil {
+		return Result{}, e
+	}
+	budget := maxTotal
+	for _, p := range res.Files {
+		text, e := r.read(ctx, p, &budget)
+		if e != nil {
+			res.Partial = true
+			continue
+		}
+		for i, line := range lines(text) {
+			if strings.Contains(line, query) {
+				if len(res.Evidence) == maxResults {
+					res.Partial = true
+					return res, ctx.Err()
+				}
+				res.Evidence = append(res.Evidence, Evidence{r.path, p, i + 1, i + 1, line})
+			}
+		}
+	}
+	return res, ctx.Err()
+}

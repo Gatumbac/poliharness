@@ -1,0 +1,158 @@
+package workspace
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"syscall"
+)
+
+var ErrDenied = errors.New("access denied")
+var ErrConflict = errors.New("different scopes")
+var ErrMissing = errors.New("link missing")
+
+type Key struct {
+	Workspace  string `json:"workspace"`
+	Source     string `json:"source_id"`
+	Account    string `json:"account_id"`
+	Course     string `json:"course_id"`
+	Assignment string `json:"assignment_id"`
+}
+
+func identity(root *os.Root) string {
+	info, e := root.Stat(".")
+	if e != nil {
+		return ""
+	}
+	st := info.Sys().(*syscall.Stat_t)
+	return fmt.Sprintf("%d:%d", st.Dev, st.Ino)
+}
+
+type Link struct {
+	DirectoryID string `json:"directory_id"`
+	Key
+	Scopes []string `json:"scopes"`
+}
+type LinkStore interface {
+	Load(context.Context) ([]Link, error)
+	Update(context.Context, func([]Link) ([]Link, error)) error
+}
+type Service struct {
+	store                 LinkStore
+	root, source, account string
+}
+
+func New(store LinkStore, path, source, account string) (*Service, error) {
+	p, e := filepath.Abs(path)
+	if e != nil {
+		return nil, ErrDenied
+	}
+	p, e = filepath.EvalSymlinks(p)
+	if e != nil || source == "" || account == "" {
+		return nil, ErrDenied
+	}
+	return &Service{store, p, source, account}, nil
+}
+func (s *Service) Link(ctx context.Context, course, id string, paths []string, replace bool) error {
+	if course == "" || id == "" {
+		return ErrDenied
+	}
+	root, e := os.OpenRoot(s.root)
+	if e != nil {
+		return ErrDenied
+	}
+	defer root.Close()
+	scopes := []string{}
+	for _, p := range paths {
+		if !filepath.IsLocal(p) || slices.Contains(strings.Split(p, "/"), "..") {
+			return ErrDenied
+		}
+		p = filepath.Clean(p)
+		if !allowed(root, p) {
+			return ErrDenied
+		}
+		scopes = append(scopes, p)
+	}
+	slices.Sort(scopes)
+	l := Link{identity(root), Key{s.root, s.source, s.account, course, id}, slices.Compact(scopes)}
+	return s.store.Update(ctx, func(all []Link) ([]Link, error) {
+		for i, v := range all {
+			if v.Key == l.Key {
+				if !replace && (v.DirectoryID != l.DirectoryID || !slices.Equal(v.Scopes, l.Scopes)) {
+					return nil, ErrConflict
+				}
+				all[i] = l
+				return all, nil
+			}
+		}
+		return append(all, l), nil
+	})
+}
+func (s *Service) Unlink(ctx context.Context, course, id string) error {
+	return s.store.Update(ctx, func(all []Link) ([]Link, error) {
+		for i, v := range all {
+			if v.Key == (Key{s.root, s.source, s.account, course, id}) {
+				return slices.Delete(all, i, i+1), nil
+			}
+		}
+		return nil, ErrMissing
+	})
+}
+func (s *Service) Status(ctx context.Context) ([]Link, bool, error) {
+	all, e := s.store.Load(ctx)
+	if e != nil {
+		return nil, false, e
+	}
+	for p := s.root; ; p = filepath.Dir(p) {
+		links := []Link{}
+		for _, v := range all {
+			if v.Workspace == p && v.Source == s.source && v.Account == s.account {
+				links = append(links, v)
+			}
+		}
+		if len(links) > 0 {
+			return links, p != s.root, nil
+		}
+		if p == filepath.Dir(p) {
+			return links, false, nil
+		}
+	}
+}
+func allowed(root *os.Root, p string) bool {
+	if !filepath.IsLocal(p) || filepath.Clean(p) != p {
+		return false
+	}
+	base, e := root.Stat(".")
+	if e != nil {
+		return false
+	}
+	path := "."
+	for _, part := range strings.Split(p, "/") {
+		n := strings.ToLower(part)
+		switch n {
+		case ".git", ".svn", ".hg", ".ssh", ".aws", ".gnupg", ".npmrc", ".netrc", ".git-credentials", "node_modules", "vendor", ".venv", "dist", "build", "coverage", "target", "links.json":
+			return false
+		}
+		if strings.HasPrefix(n, ".env") || strings.HasPrefix(n, "id_rsa") || strings.HasPrefix(n, "id_ed25519") || strings.Contains(n, "credentials") || strings.Contains(n, "secret") {
+			return false
+		}
+		switch filepath.Ext(n) {
+		case ".pem", ".key", ".p12", ".pdf", ".docx", ".xlsx", ".pptx", ".png", ".jpg", ".zip":
+			return false
+		}
+		path = filepath.Join(path, part)
+		info, e := root.Lstat(path)
+		if e != nil || (!info.IsDir() && !info.Mode().IsRegular()) {
+			return false
+		}
+		st := info.Sys().(*syscall.Stat_t)
+		if st.Dev != base.Sys().(*syscall.Stat_t).Dev || info.Mode().IsRegular() && st.Nlink != 1 {
+			return false
+		}
+	}
+	return true
+}
