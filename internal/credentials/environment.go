@@ -1,4 +1,4 @@
-// Package credentials resolves development credentials only on explicit request.
+// Package credentials separates development and user credential sources.
 package credentials
 
 import (
