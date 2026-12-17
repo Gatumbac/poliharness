@@ -86,6 +86,16 @@ POLI_ENV_FILE="$PWD/.env" POLI_LIVE_TESTS=1 go test -tags=integration -count=1 -
 
 The suite targets Gemini 3.5 Flash Lite and takes up to five minutes. It allows at most 15 requests per execution, with seven seconds between request starts and no automatic retries. To isolate follow-up behavior replace the run pattern with `^TestLive$/^Conversation$` (up to six requests). Stop and check quota after HTTP 429. Timing includes pacing. Missing usage is unknown.
 
+### Optional live review checks
+
+Obtain explicit approval for **one** run after checking billing, quota and data terms. Select exactly one synthetic scenario. The proposal includes a follow-up (up to eight requests). For a separately authorized inventory run, replace `proposal` with `inventory` (up to ten requests). Each rerun requires fresh approval.
+
+```sh
+POLI_ENV_FILE="$PWD/.env" POLI_LIVE_TESTS=1 POLI_LIVE_REVIEW=proposal go test -tags=integration -count=1 -v ./internal/provider/chatcompletions -run '^TestLiveReview$'
+```
+
+The same model, pacing and five-minute deadline apply. An HTTP failure stops the run. Both suites skip in CI. The review check injects a bounded client into the interactive CLI, supplies synthetic input and keeps report text in memory. It checks the five expected statuses, citations and score suppression. A mismatch requires investigation, including alternative valid citation ranges. Passing structural checks alone cannot establish teaching quality.
+
 ## Interactive review
 
 Run from an interactive terminal. Use a synthetic project first. Review sends data to Gemini and can incur charges. Check your account limits and data terms. Put options before the optional question. Avoid sensitive content in shell arguments since the shell may retain them.

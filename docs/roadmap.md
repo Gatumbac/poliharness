@@ -74,7 +74,8 @@ Requires Phases 2 and 3. Select the task and confirm inherited or unscoped roots
 - [ ] 4D.4. Validate the complete experience and stabilize review behavior.
 
 - [x] 4D.4A. Exercise both five-criterion reports through the CLI with synthetic files, follow-up, rejected evidence and graded and assignment-only variants.
-- [ ] 4D.4B. Prepare isolated, opt-in Gemini review checks.
+- [x] 4D.4B. Prepare isolated, [opt-in Gemini review checks](../README.md#optional-live-review-checks).
+- [ ] Validate proposal and inventory with Gemini in separately authorized runs.
 - [ ] 4D.4C. Stabilize findings and record remaining validation gaps.
 
 Run both the research proposal and inventory scenarios offline. Confirm that reviewing a standalone draft requires no programming tools and that unreadable materials are flagged. Compare all five statuses and manually check reasoning. Reject invented ranges and handle absent rubrics and malicious content.

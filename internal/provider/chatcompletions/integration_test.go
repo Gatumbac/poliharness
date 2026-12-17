@@ -6,8 +6,8 @@ import (
 	"context"
 	"crypto/rand"
 	"errors"
-	"github.com/Gatumbac/poliharness/internal/consent"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -17,6 +17,7 @@ import (
 	"github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/agent"
 	"github.com/Gatumbac/poliharness/internal/config"
+	"github.com/Gatumbac/poliharness/internal/consent"
 	"github.com/Gatumbac/poliharness/internal/credentials"
 	cc "github.com/Gatumbac/poliharness/internal/provider/chatcompletions"
 	"github.com/Gatumbac/poliharness/internal/tools"
@@ -46,11 +47,8 @@ func (b *budget) RoundTrip(req *http.Request) (*http.Response, error) {
 	b.total++
 	b.left--
 	res, e := http.DefaultTransport.RoundTrip(req)
-	if res != nil {
-		switch res.StatusCode {
-		case 401, 403, 429:
-			b.stopped = true
-		}
+	if e != nil || res.StatusCode < 200 || res.StatusCode >= 300 {
+		b.stopped = true
 	}
 	return res, e
 }
@@ -58,6 +56,7 @@ func (b *budget) RoundTrip(req *http.Request) (*http.Response, error) {
 type probe struct {
 	t        *testing.T
 	client   *cc.Client
+	review   bool
 	expected string
 	seen     bool
 }
@@ -74,6 +73,9 @@ func (p *probe) Complete(ctx context.Context, in agent.CompletionRequest) (agent
 		p.t.Logf("duration=%v input=%d output=%d", time.Since(start), u.Input, u.Output)
 	} else {
 		p.t.Logf("duration=%v usage unavailable", time.Since(start))
+	}
+	if p.review {
+		return result, nil
 	}
 	for _, call := range result.Message.Calls {
 		if p.seen || call.Name != p.expected {
@@ -128,8 +130,9 @@ func synthetic(t *testing.T, ctx context.Context) (workspace.Key, *workspace.Rea
 	t.Cleanup(func() { reader.Close() })
 	return key, reader, name, marker
 }
-func TestLive(t *testing.T) {
-	if os.Getenv("POLI_LIVE_TESTS") != "1" {
+func liveClient(t *testing.T) (context.Context, *cc.Client, *budget) {
+	t.Helper()
+	if os.Getenv("POLI_LIVE_TESTS") != "1" || os.Getenv("CI") != "" {
 		t.Skip("live checks disabled")
 	}
 	name, model, key, e := credentials.Environment()
@@ -142,8 +145,66 @@ func TestLive(t *testing.T) {
 		t.Fatal("invalid development credentials")
 	}
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Minute)
-	defer cancel()
-	defer func() { t.Logf("provider=gemini model=%s requests=%d", model, b.total) }()
+	t.Cleanup(cancel)
+	t.Cleanup(func() { t.Logf("provider=gemini model=%s requests=%d", model, b.total) })
+	return ctx, client, b
+}
+
+// Use an explicit selector so a broad test pattern cannot combine paid suites.
+func TestLiveReview(t *testing.T) {
+	var s scenario
+	var limit int
+	switch os.Getenv("POLI_LIVE_REVIEW") {
+	case "proposal":
+		s, limit = proposalCase, 8
+	case "inventory":
+		s, limit = inventoryCase, 10
+	case "":
+		t.Skip("select a single live review")
+	default:
+		t.Fatal("invalid live review selection")
+	}
+	ctx, client, b := liveClient(t)
+	b.left = limit
+	report := runReview(ctx, t, s, &probe{t: t, client: client, review: true})
+	checkReport(t, s, report)
+}
+
+func TestReviewBudget(t *testing.T) {
+	for _, status := range []int{200, 401, 403, 429, 503} {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(status) }))
+		b := &budget{left: 1}
+		req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, server.URL, nil)
+		if err != nil {
+			t.Fatal("local request")
+		}
+		start := time.Now()
+		res, err := b.RoundTrip(req)
+		server.Close()
+		if err != nil {
+			t.Fatal("loopback failed")
+		}
+		res.Body.Close()
+		if b.total != 1 || b.left != 0 || b.stopped != (status != 200) || b.next.Before(start.Add(7*time.Second)) {
+			t.Fatal("incorrect request accounting")
+		}
+		if _, err = b.RoundTrip(req); err == nil || b.total != 1 {
+			t.Fatal("exceeded request limit")
+		}
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	b := &budget{left: 1, next: time.Now().Add(time.Minute)}
+	if _, err := b.RoundTrip(httptest.NewRequestWithContext(ctx, "GET", "/", nil)); err != context.Canceled || b.total != 0 {
+		t.Fatal("ignored cancellation during pacing")
+	}
+}
+
+func TestLive(t *testing.T) {
+	if os.Getenv("POLI_LIVE_REVIEW") != "" {
+		t.Skip("review selected")
+	}
+	ctx, client, b := liveClient(t)
 	b.left = 1
 	if !t.Run("Completion", func(t *testing.T) {
 		p := probe{t: t, client: client}
