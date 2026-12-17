@@ -140,3 +140,9 @@ Poli: Esta tarea no tiene rúbrica. Usé las instrucciones de la tarea.
 ```
 
 Both findings use `assignment` and cite the corresponding sentence. If only lines 4 to 8 were readable, the timeline would be `unknown`. If the student declines access, do not read the draft or claim to have assessed it.
+
+## Offline acceptance checks
+
+Run `go test ./internal/provider/chatcompletions -run '^TestReview(Scenarios|RubricAvailability)$'` from the module root. The tests drive the interactive CLI with scripted input and an isolated workspace. Compare the explanations and actions in the two scripts with the [product scenarios](product.md#acceptance-scenario--research-proposal) and the numbered files under `testdata/review`. The scripts exercise evidence validation and rendering. They cannot measure a model's reasoning.
+
+The proposal follow-up checks that a rejected citation never reaches the conversation. Separate cases cover an unofficial score, a draft without a rubric, misleading file instructions and an unavailable document. The sample inventory test is evidence of a test definition only. The review never executes it.

@@ -1,7 +1,9 @@
 package cli
 
 import (
+	"context"
 	"github.com/Gatumbac/poliharness/internal/tools"
+	"io"
 	"strings"
 	"testing"
 )
@@ -36,5 +38,15 @@ func TestSafeActivity(t *testing.T) {
 	u.activity(tools.Activity{Operation: "read_file", Path: "private-marker", Failed: true})
 	if strings.Contains(b.String(), "private-marker") || !strings.Contains(b.String(), "parcial") {
 		t.Fatal("unsafe output")
+	}
+}
+
+func TestReviewCancelledBeforeConsent(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	var diag strings.Builder
+	code := Run(ctx, []string{"review", "--general", "question"}, io.Discard, &diag, Dependencies{Interactive: func() bool { return true }})
+	if code != 130 || !strings.Contains(diag.String(), "Sesión cancelada.") {
+		t.Fatal("cancellation not reported")
 	}
 }
