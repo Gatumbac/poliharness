@@ -35,9 +35,17 @@ The `submission_comments` array contained one object with string `id`, `author_i
 
 ### Follow-up on module-linked files
 
-In a single student session, the course module list, module item sequence and specific course file metadata returned HTTP 200. The course file list returned HTTP 403 even with a one-item page. Its cause was not established. The specific file was a PDF with a folder reference and a URL. Neither user-specific hidden nor locked flags were set. No download was attempted.
+In a single student session, the course module list, module item sequence and specific course file metadata returned HTTP 200. The course file list returned HTTP 403 even with a one-item page. Its cause was not established. The specific file was a PDF with a folder reference and a URL. Neither user-specific hidden nor locked flags were set. That initial check stopped at metadata.
 
 For a direct file link containing `module_item_id`, use the [item sequence](https://aulavirtual.espol.edu.ec/doc/api/modules.html#method.context_module_items_api.item_sequence) at `GET /api/v1/courses/:course_id/module_item_sequence?asset_type=ModuleItem&asset_id=:module_item_id`. Match `items[].current.id` to the module item, check type `File` and compare `current.content_id` with the file ID. This association was verified. Use `current.module_id` for module context. Never treat a denied listing as evidence that the course is empty. Do not enumerate IDs or bypass access controls.
+
+### Single-file download and local extraction
+
+A follow-up GET of the explicitly selected module PDF succeeded (HTTP 200, PDF media type, matching signature and byte count). Restrict requests to trusted HTTPS origins, bound the download and never log signed URLs. The earlier course listing denial did not prevent access to this particular linked resource.
+
+The sample was an unencrypted slide deck. Poppler and PyMuPDF both recovered text on every page without OCR. All pages rendered locally. Some contained raster images and all included vector drawing operations, which can include decoration. Text presence alone cannot establish whether a diagram was understood. The temporary PDF was removed. No document content was sent to a model.
+
+For future synthetic tests, preserve page numbers, flag image-heavy or text-sparse pages and distinguish text extraction from visual interpretation. Include a scanned page as a negative control. These local research tools are not runtime dependencies or a decision on Go PDF support.
 
 ## What the snapshot covers
 
