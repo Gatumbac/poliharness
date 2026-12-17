@@ -45,6 +45,7 @@ Record where a requirement came from, including course, assignment, criterion an
 | TODO omitted, planner marked complete, submission missing | Preserve the missing flag and distinguish planner state |
 | Submitted late, excused, or awaiting resubmission | Retain separate states instead of a single completed flag |
 | Rubric embedded, advisory, absent, forbidden or unsupported | Distinguish each case. Label assignment-only fallback explicitly |
+| File list denied, visible module links to an accessible file | Preserve module context, resolve only explicit references and report listing limitations. Metadata access does not prove download access. |
 | No inline module items, repeated page link, locked file | Fetch the permitted item list once and identify unavailable evidence |
 | Partial pagination, cyclic next link or foreign origin | Stop safely and identify incomplete results |
 | Rate-limit 403 vs permission 403 | Retry only confirmed transient throttling |
@@ -53,4 +54,4 @@ Record where a requirement came from, including course, assignment, criterion an
 
 ## Open checks for an authorized student session
 
-Embedded criteria were confirmed on one assignment. Test fractional points and unequal rating counts alongside absent rubric fields. Compare dated and undated tasks and a submitted attempt against the UI. Verify effective deadlines, advisory rubric behavior, identity aliases, file access and planner behavior. Record only field names, types, status categories and discrepancies. Keep the [authentication constraints](canvas-authentication.md) in effect. Never commit a browser session, HAR, signed URL or real coursework.
+Embedded criteria were confirmed on one assignment. Test fractional points and unequal rating counts alongside absent rubric fields. Compare dated and undated tasks and a submitted attempt against the UI. Verify effective deadlines, advisory rubric behavior, identity aliases, file download access and planner behavior. Record only field names, types, status categories and discrepancies. Keep the [authentication constraints](canvas-authentication.md) in effect. Never commit a browser session, HAR, signed URL or real coursework.

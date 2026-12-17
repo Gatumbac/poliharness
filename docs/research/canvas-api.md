@@ -33,6 +33,12 @@ A separate student GET to `/api/v1/courses/:course_id/assignments/:assignment_id
 
 The `submission_comments` array contained one object with string `id`, `author_id`, `author_name`, `comment` and `created_at`, null `edited_at` and integer `attempt`. The public field example omits `attempt`. One match does not establish author roles, completeness across attempts, attachment access or availability of inline document annotations.
 
+### Follow-up on module-linked files
+
+In a single student session, the course module list, module item sequence and specific course file metadata returned HTTP 200. The course file list returned HTTP 403 even with a one-item page. Its cause was not established. The specific file was a PDF with a folder reference and a URL. Neither user-specific hidden nor locked flags were set. No download was attempted.
+
+For a direct file link containing `module_item_id`, use the [item sequence](https://aulavirtual.espol.edu.ec/doc/api/modules.html#method.context_module_items_api.item_sequence) at `GET /api/v1/courses/:course_id/module_item_sequence?asset_type=ModuleItem&asset_id=:module_item_id`. Match `items[].current.id` to the module item, check type `File` and compare `current.content_id` with the file ID. This association was verified. Use `current.module_id` for module context. Never treat a denied listing as evidence that the course is empty. Do not enumerate IDs or bypass access controls.
+
 ## What the snapshot covers
 
 The [ESPOL resource index](https://aulavirtual.espol.edu.ec/doc/api/all_resources.html) contains 715 method headings and 974 route declarations. A method can have several routes.
