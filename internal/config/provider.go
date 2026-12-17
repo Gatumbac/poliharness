@@ -17,7 +17,7 @@ func DevelopmentProvider() (*chatcompletions.Client, error) {
 	if name != "gemini" {
 		return nil, errors.New("unsupported provider")
 	}
-	return chatcompletions.New(chatcompletions.Config{
+	return chatcompletions.New(chatcompletions.Config{Provider: "gemini",
 		BaseURL: GeminiBaseURL,
 		Model:   model, APIKey: key,
 	})

@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/Gatumbac/poliharness/internal/consent"
 	"slices"
 	"strings"
 	"unicode/utf8"
@@ -26,6 +27,8 @@ type TaskReader interface {
 	Task(context.Context, string, string) (academic.Detail, error)
 }
 type Session struct {
+	grant   *consent.Grant
+	scope   consent.Scope
 	session *agent.Session
 	pending map[string][]workspace.Evidence
 	record  []workspace.Evidence
@@ -36,6 +39,11 @@ type Session struct {
 func (s *Session) Evidence() []workspace.Evidence { return slices.Clone(s.record) }
 func (s *Session) Send(ctx context.Context, prompt string) (agent.Result, error) {
 	defer clear(s.pending)
+	defer func() {
+		if ctx.Err() != nil {
+			s.Close()
+		}
+	}()
 	return s.session.Send(ctx, prompt)
 }
 
@@ -86,8 +94,36 @@ func value(raw json.RawMessage) string {
 	return v
 }
 
+// NewExternalSession fixes the task, reader and destination before prompting.
+func NewExternalSession(ctx context.Context, cfg agent.Config, tasks TaskReader, key workspace.Key, r *workspace.Reader, approve consent.Approve) (*Session, error) {
+	p, ok := cfg.Provider.(interface{ Target() consent.Target })
+	if !ok {
+		return nil, consent.ErrDenied
+	}
+	s, e := NewSession(cfg, tasks, key, r)
+	if e != nil {
+		return nil, e
+	}
+	s.scope = consent.Scope{Task: key, Target: p.Target()}
+	if r != nil {
+		s.scope.Paths = r.Scopes()
+	}
+	s.grant, e = consent.Authorize(ctx, s.scope, approve)
+	if e != nil {
+		return nil, e
+	}
+	return s, nil
+}
+
+// Close revokes external access. The caller still owns the local reader.
+func (s *Session) Close() {
+	if s.grant != nil {
+		s.grant.Revoke()
+	}
+}
+
 // NewSession owns a fresh registry and record. The caller owns the reader lifetime.
-// The provider must be local until a disclosure gate is wired into every request.
+// Use NewExternalSession for network providers.
 func NewSession(cfg agent.Config, tasks TaskReader, key workspace.Key, r *workspace.Reader) (*Session, error) {
 	if cfg.Provider == nil || tasks == nil || key.Course == "" || key.Assignment == "" || r != nil && r.Key() != key {
 		return nil, errors.New("invalid review context")

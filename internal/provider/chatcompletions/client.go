@@ -2,10 +2,11 @@
 package chatcompletions
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"fmt"
+	"github.com/Gatumbac/poliharness/internal/consent"
+	"github.com/Gatumbac/poliharness/internal/workspace"
 	"io"
 	"net"
 	"net/http"
@@ -17,11 +18,13 @@ import (
 )
 
 type Config struct {
+	Provider               string
 	BaseURL, APIKey, Model string
 	HTTPClient             *http.Client
 	DisableRetries         bool
 }
 type Client struct {
+	provider             string
 	endpoint, key, model string
 	http                 *http.Client
 	wait                 func(context.Context, time.Duration) error
@@ -55,7 +58,13 @@ func New(cfg Config) (*Client, error) {
 		h.Timeout = 60 * time.Second
 	}
 	h.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
-	return &Client{strings.TrimRight(u.String(), "/") + "/chat/completions", cfg.APIKey, cfg.Model, &h, wait, cfg.DisableRetries}, nil
+	if cfg.Provider == "" {
+		cfg.Provider = "chatcompletions"
+	}
+	return &Client{cfg.Provider, strings.TrimRight(u.String(), "/") + "/chat/completions", cfg.APIKey, cfg.Model, &h, wait, cfg.DisableRetries}, nil
+}
+func (c *Client) Target() consent.Target {
+	return consent.Target{Provider: c.provider, Model: c.model, Endpoint: c.endpoint}
 }
 func (c *Client) Complete(ctx context.Context, in agent.CompletionRequest) (agent.CompletionResponse, error) {
 	var zero agent.CompletionResponse
@@ -66,8 +75,14 @@ func (c *Client) Complete(ctx context.Context, in agent.CompletionRequest) (agen
 	if e != nil {
 		return zero, errProtocol
 	}
+	snapshot := string(payload)
 	for attempt := 0; ; attempt++ {
-		data, e := c.post(ctx, payload)
+		var data []byte
+		e := consent.Transfer(ctx, c.Target(), snapshot, c.key, func(ctx context.Context, s workspace.Snapshot) error {
+			var err error
+			data, err = c.post(ctx, s)
+			return err
+		})
 		if ctx.Err() != nil {
 			return zero, ctx.Err()
 		}
@@ -83,8 +98,8 @@ func (c *Client) Complete(ctx context.Context, in agent.CompletionRequest) (agen
 		}
 	}
 }
-func (c *Client) post(ctx context.Context, payload []byte) ([]byte, error) {
-	req, e := http.NewRequestWithContext(ctx, http.MethodPost, c.endpoint, bytes.NewReader(payload))
+func (c *Client) post(ctx context.Context, s workspace.Snapshot) ([]byte, error) {
+	req, e := http.NewRequestWithContext(ctx, http.MethodPost, s.Destination, strings.NewReader(s.Payload))
 	if e != nil {
 		return nil, errTransport
 	}

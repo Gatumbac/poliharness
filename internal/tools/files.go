@@ -36,6 +36,18 @@ func (r recorder) Complete(ctx context.Context, req agent.CompletionRequest) (ag
 	if ctx.Err() != nil {
 		return agent.CompletionResponse{}, ctx.Err()
 	}
+	if s.grant != nil {
+		bound, finish, e := s.grant.Bind(ctx, s.scope)
+		if e != nil {
+			return agent.CompletionResponse{}, e
+		}
+		defer finish()
+		ctx = bound
+	}
+	result, err := r.provider.Complete(ctx, req)
+	if err != nil {
+		return result, err
+	}
 	for _, msg := range req.Messages {
 		if msg.Role != agent.ToolResult {
 			continue
@@ -51,7 +63,7 @@ func (r recorder) Complete(ctx context.Context, req agent.CompletionRequest) (ag
 		}
 	}
 	clear(s.pending)
-	return r.provider.Complete(ctx, req)
+	return result, nil
 }
 func cost(e workspace.Evidence) int { return len(e.Path) + len(e.Excerpt) + 1 }
 func (b binding) stage(data []byte, entries []workspace.Evidence) string {

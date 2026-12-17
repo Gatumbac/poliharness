@@ -163,5 +163,5 @@ func (s *Service) Client(ctx context.Context) (*chatcompletions.Client, error) {
 	if e != nil {
 		return nil, e
 	}
-	return chatcompletions.New(chatcompletions.Config{BaseURL: config.GeminiBaseURL, Model: p.Model, APIKey: key})
+	return chatcompletions.New(chatcompletions.Config{Provider: "gemini", BaseURL: config.GeminiBaseURL, Model: p.Model, APIKey: key})
 }

@@ -23,11 +23,11 @@ func TestRetry(t *testing.T) {
 		})
 		var got []time.Duration
 		c.wait = func(ctx context.Context, d time.Duration) error { got = append(got, d/time.Second); return nil }
-		_, e := c.Complete(t.Context(), agent.CompletionRequest{})
+		_, e := c.Complete(approved(t, c), agent.CompletionRequest{})
 		if (e == nil) != (status == 503) || calls.Load() != 5 || !slices.Equal(got, []time.Duration{2, 4, 8, 16}) {
 			t.Fatal(e, got)
 		}
-		ctx, cancel := context.WithCancel(t.Context())
+		ctx, cancel := context.WithCancel(approved(t, c))
 		c.wait = func(ctx context.Context, d time.Duration) error { cancel(); return wait(ctx, d) }
 		_, e = c.Complete(ctx, agent.CompletionRequest{})
 		cancel()
@@ -43,7 +43,7 @@ func TestDisabledRetries(t *testing.T) {
 		c := local(t, func(w http.ResponseWriter, r *http.Request) { calls.Add(1); w.WriteHeader(status) })
 		c.disableRetries = true
 		c.wait = func(context.Context, time.Duration) error { t.Fatal("unexpected retry"); return nil }
-		_, err := c.Complete(t.Context(), agent.CompletionRequest{})
+		_, err := c.Complete(approved(t, c), agent.CompletionRequest{})
 		if err != (StatusError{Code: status}) || calls.Load() != 1 {
 			t.Fatalf("unexpected result: %v", err)
 		}

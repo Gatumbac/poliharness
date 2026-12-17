@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/rand"
 	"errors"
+	"github.com/Gatumbac/poliharness/internal/consent"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -61,6 +62,7 @@ type probe struct {
 	seen     bool
 }
 
+func (p *probe) Target() consent.Target { return p.client.Target() }
 func (p *probe) Complete(ctx context.Context, in agent.CompletionRequest) (agent.CompletionResponse, error) {
 	start := time.Now()
 	result, e := p.client.Complete(ctx, in)
@@ -135,7 +137,7 @@ func TestLive(t *testing.T) {
 		t.Fatal("expected explicit Gemini Flash Lite development configuration")
 	}
 	b := &budget{}
-	client, e := cc.New(cc.Config{BaseURL: config.GeminiBaseURL, Model: model, APIKey: key, HTTPClient: &http.Client{Transport: b}, DisableRetries: true})
+	client, e := cc.New(cc.Config{Provider: "gemini", BaseURL: config.GeminiBaseURL, Model: model, APIKey: key, HTTPClient: &http.Client{Transport: b}, DisableRetries: true})
 	if e != nil {
 		t.Fatal("invalid development credentials")
 	}
@@ -145,7 +147,18 @@ func TestLive(t *testing.T) {
 	b.left = 1
 	if !t.Run("Completion", func(t *testing.T) {
 		p := probe{t: t, client: client}
-		r, e := p.Complete(ctx, agent.CompletionRequest{Messages: []agent.Message{{Role: agent.User, Content: "Reply with exactly OK"}}})
+		scope := consent.Scope{Task: workspace.Key{Source: "demo", Account: "demo", Course: "sample", Assignment: "text"}, Target: client.Target()}
+		g, e := consent.Authorize(ctx, scope, func(consent.Scope) bool { return true })
+		if e != nil {
+			t.Fatal(e)
+		}
+		defer g.Revoke()
+		bound, done, e := g.Bind(ctx, scope)
+		if e != nil {
+			t.Fatal(e)
+		}
+		defer done()
+		r, e := p.Complete(bound, agent.CompletionRequest{Messages: []agent.Message{{Role: agent.User, Content: "Reply with exactly OK"}}})
 		if e != nil || strings.TrimSpace(r.Message.Content) != "OK" {
 			t.Fatal("completion failed")
 		}
@@ -166,7 +179,7 @@ func TestLive(t *testing.T) {
 		t.Run(label, func(t *testing.T) {
 			b.left = 2 * len(turns)
 			p := &probe{t: t, client: client}
-			session, e := tools.NewSession(agent.Config{Provider: p, MaxTurns: 2}, task, k, reader)
+			session, e := tools.NewExternalSession(ctx, agent.Config{Provider: p, MaxTurns: 2}, task, k, reader, func(consent.Scope) bool { return true })
 			if e != nil {
 				t.Fatal("session setup")
 			}
