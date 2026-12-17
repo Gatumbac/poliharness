@@ -12,3 +12,13 @@ Start with the [product scenario](docs/product.md), then read the [roadmap](docs
 6. In the pull request, summarize the student impact, tests run, remaining limitations and related roadmap item. Update affected documents.
 
 Explain why any new dependency is needed and review its license, maintenance, security and dependency tree. Verify reuse rights and preserve required attribution for contributed material. Never attach personal tokens, real submissions or unsanitized logs to issues or pull requests.
+
+## User-facing copy review
+
+Follow the [writing guidelines](docs/brand.md) and check the rendered output before submitting changes.
+
+- [ ] Messages sound natural in Spanish and get to the point.
+- [ ] Spacing and labels organize the output without decorative separators.
+- [ ] Status indicators have a clear meaning even when read without the symbol.
+- [ ] Errors suggest a useful next step when one is known.
+- [ ] Technical syntax, supplied content and machine-readable output remain intact.

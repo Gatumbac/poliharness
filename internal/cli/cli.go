@@ -20,7 +20,7 @@ func Run(ctx context.Context, args []string, out, diag io.Writer, deps Dependenc
 	if len(args) == 1 {
 		switch args[0] {
 		case "-h", "--help":
-			fmt.Fprintln(out, "Uso: poli [comando]\n  link      Vincular tarea --course ID --id ID [--scope RUTA] [--replace] [--json]\n  unlink    Desvincular tarea --course ID --id ID [--json]\n  status    Consultar vínculos [--json]\n  courses   Listar materias [--json]\n  tasks     Consultar tareas [--course ID [--id ID]] [--timezone ZONA] [--json]\n  week      Consultar la semana [--timezone ZONA] [--json]\n  version   Mostrar la versión\n  demo      Probar una revisión local")
+			fmt.Fprintln(out, "Uso: poli [comando]\n  link      Vincular tarea --course ID --id ID [--scope RUTA] [--replace] [--json]\n  unlink    Desvincular tarea --course ID --id ID [--json]\n  status    Consultar vínculos [--json]\n  courses   Listar materias [--json]\n  tasks     Consultar tareas [--course ID [--id ID]] [--timezone ZONA] [--json]\n  week      Consultar la semana [--timezone ZONA] [--json]\n  version   Mostrar la versión\n  demo      Ver una revisión de ejemplo")
 			return 0
 		case "demo":
 			return runDemo(ctx, out, diag, deps)
@@ -29,7 +29,7 @@ func Run(ctx context.Context, args []string, out, diag io.Writer, deps Dependenc
 			return 0
 		}
 	}
-	fmt.Fprintln(diag, "Argumentos inválidos. Consulta poli --help.")
+	fmt.Fprintln(diag, "Revisa los argumentos del comando. Consulta poli --help para ver las opciones.")
 	return 2
 }
 
@@ -40,7 +40,7 @@ func runDemo(ctx context.Context, out, diag io.Writer, deps Dependencies) int {
 		return 1
 	}
 	s := a.NewSession()
-	fmt.Fprintln(out, "PoliHarness · Demostración local sin IA externa\nMetodología de la Investigación · Propuesta de investigación")
+	fmt.Fprintln(out, "Demostración de PoliHarness\nUsamos datos simulados y no nos conectamos a una IA externa.\n\nMetodología de la Investigación\nPropuesta de investigación")
 	for _, q := range []string{"¿Qué me falta para completar esta actividad?", "¿Por dónde empiezo?"} {
 		r, e := s.Send(ctx, q)
 		if ctx.Err() != nil {

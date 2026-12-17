@@ -59,3 +59,7 @@ Use focused Conventional Commits. Review staged files and run `git diff --cached
 ## Project memory
 
 When Engram is available, use project `poliharness`. Search before writing, update matching topics and verify durable decisions by reading them back. Exclude secrets and student data.
+
+## User-facing language
+
+Write clear, natural Spanish for students. Follow the [writing guidelines](docs/brand.md) for help, diagnostics, confirmations, consent, reports and assistant replies. Avoid generic filler, exaggerated praise and decorative separators. Use whitespace and labels to organize output. Keep meaningful status indicators and describe their meaning in words. Preserve technical syntax, machine output and supplied content under existing security controls.

@@ -37,7 +37,10 @@ func coursework(ctx context.Context, args []string, out, diag io.Writer, deps De
 		f.StringVar(&course, "course", "", "")
 		f.StringVar(&id, "id", "", "")
 	}
-	invalid := func() int { fmt.Fprintln(diag, "Argumentos inválidos. Consulta poli --help."); return 2 }
+	invalid := func() int {
+		fmt.Fprintln(diag, "Revisa los argumentos del comando. Consulta poli --help para ver las opciones.")
+		return 2
+	}
 	if f.Parse(args[1:]) != nil || f.NArg() != 0 || zone == "" || id != "" && course == "" {
 		return invalid()
 	}
@@ -74,15 +77,23 @@ func coursework(ctx context.Context, args []string, out, diag io.Writer, deps De
 	default:
 		result, err = s.Tasks(ctx, course)
 	}
+	names := map[string]string{}
+	if cmd == "week" && !*machine && err == nil {
+		if courses, e := s.Courses(ctx); e == nil {
+			for _, c := range courses {
+				names[c.ID] = c.Name
+			}
+		}
+	}
 	if ctx.Err() != nil {
 		fmt.Fprintln(diag, "Consulta cancelada.")
 		return 130
 	}
 	if err != nil {
 		if errors.Is(err, a.ErrNotFound) {
-			fmt.Fprintln(diag, "No se encontró la materia o tarea.")
+			fmt.Fprintln(diag, "No encontramos la materia o la tarea. Revisa los identificadores.")
 		} else {
-			fmt.Fprintln(diag, "No se pudo completar la consulta.")
+			fmt.Fprintln(diag, "No pudimos consultar la información. Inténtalo de nuevo.")
 		}
 		return 1
 	}
@@ -93,7 +104,7 @@ func coursework(ctx context.Context, args []string, out, diag io.Writer, deps De
 		}
 		err = json.NewEncoder(out).Encode(data)
 	} else {
-		_, err = io.WriteString(out, render(result, zone))
+		_, err = io.WriteString(out, render(result, zone, names))
 	}
 	if err != nil {
 		fmt.Fprintln(diag, "No se pudo escribir el resultado.")
@@ -109,13 +120,9 @@ func clean(text string) string {
 		return r
 	}, text)
 }
-func render(result any, zone string) string {
+func render(result any, zone string, names map[string]string) string {
 	var b strings.Builder
 	print := func(format string, args ...any) { fmt.Fprintf(&b, format+"\n", args...) }
-	print("PoliHarness · Datos simulados")
-	if _, ok := result.([]a.Course); !ok {
-		print("Zona horaria · %s", clean(zone))
-	}
 	statuses := map[string]string{"pending": "Pendiente", "submitted": "Entregada", "resubmit": "Reentrega requerida", "excused": "Exonerada", "unknown": "Estado desconocido"}
 	const layout = "02/01/2006 15:04"
 	list := func(title string, tasks []a.Assignment) {
@@ -129,19 +136,30 @@ func render(result any, zone string) string {
 				due = t.Due.Format(layout)
 			}
 			status := statuses[t.Submission.Status]
+			course := clean(t.CourseID)
+			if name := names[t.CourseID]; name != "" {
+				course = fmt.Sprintf("%s (%s)", clean(name), course)
+			}
+			print("\n  %s", clean(t.Title))
+			print("    Materia: %s", course)
+			print("    ID: %s", clean(t.ID))
+			print("    Estado: %s", status)
 			if t.Submission.Late {
-				status += " · tardía"
+				print("    Se entregó fuera de plazo.")
 			}
 			if t.Submission.Missing {
-				status += " · faltante"
+				print("    Marcada como faltante.")
 			}
-			print("  %s · %s · %s", clean(t.CourseID), clean(t.ID), clean(t.Title))
-			print("    %s · %s", status, due)
+			if t.Due == nil {
+				print("    %s", due)
+			} else {
+				print("    Entrega: %s", due)
+			}
 			if t.Unlock != nil {
-				print("    Apertura · %s", t.Unlock.Format(layout))
+				print("    Apertura: %s", t.Unlock.Format(layout))
 			}
 			if t.Lock != nil {
-				print("    Cierre · %s", t.Lock.Format(layout))
+				print("    Cierre: %s", t.Lock.Format(layout))
 			}
 		}
 	}
@@ -157,7 +175,7 @@ func render(result any, zone string) string {
 	case []a.Assignment:
 		list("Tareas", v)
 	case a.Week:
-		print("Semana del %s al %s", v.Start.Format("02/01/2006"), v.End.AddDate(0, 0, -1).Format("02/01/2006"))
+		print("%s", weekTitle(v.Start, v.End.AddDate(0, 0, -1)))
 		list("Vencidas", v.Overdue)
 		list("Esta semana", v.ThisWeek)
 		list("Sin fecha de entrega", v.Undated)
@@ -179,12 +197,28 @@ func render(result any, zone string) string {
 				print("\nRúbrica orientativa")
 			}
 			for _, c := range v.Rubric.Criteria {
-				print("  %s · %s (%g puntos)", clean(c.ID), clean(c.Description), c.Points)
+				print("  %s  %s (%g puntos)", clean(c.ID), clean(c.Description), c.Points)
 				for _, r := range c.Ratings {
-					print("    %g · %s", r.Points, clean(r.Description))
+					print("    %g  %s", r.Points, clean(r.Description))
 				}
 			}
 		}
 	}
-	return b.String()
+	print("\nDatos simulados")
+	if _, ok := result.([]a.Course); !ok {
+		print("Zona horaria: %s", clean(zone))
+	}
+	return strings.TrimPrefix(b.String(), "\n")
+}
+
+func weekTitle(start, end time.Time) string {
+	months := []string{"", "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"}
+	first := fmt.Sprint(start.Day())
+	if start.Month() != end.Month() {
+		first += " de " + months[start.Month()]
+	}
+	if start.Year() != end.Year() {
+		first += fmt.Sprintf(" de %d", start.Year())
+	}
+	return fmt.Sprintf("Semana del %s al %d de %s de %d", first, end.Day(), months[end.Month()], end.Year())
 }

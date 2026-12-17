@@ -31,8 +31,8 @@ func TestWorkspaceCommands(t *testing.T) {
 		{"status --json", "\"links\":[]", 0}, {"link --id tests", "", 2}, {"link --course programming --id bad", "", 1},
 		{"link --course programming --id tests --json", "tests", 0},
 		{"status", "Pruebas", 0}, {"link --course programming --id tests --scope .", "", 1},
-		{"link --course programming --id tests --scope . --replace", "vinculada", 0},
-		{"status --json", "\"available\":true", 0}, {"unlink --course programming --id tests --json", "tests", 0}, {"status", "Sin tareas", 0},
+		{"link --course programming --id tests --scope . --replace", "Se vinculó", 0},
+		{"status --json", "\"available\":true", 0}, {"unlink --course programming --id tests --json", "tests", 0}, {"status", "no tiene tareas vinculadas", 0},
 	} {
 		var out, diag bytes.Buffer
 		code := Run(t.Context(), strings.Fields(tc.cmd), &out, &diag, deps)

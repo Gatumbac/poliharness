@@ -41,7 +41,7 @@ func links(ctx context.Context, args []string, out, diag io.Writer, deps Depende
 		})
 	}
 	if flags.Parse(args[1:]) != nil || flags.NArg() != 0 || cmd != "status" && (course == "" || id == "" || strings.HasPrefix(course, "--") || strings.HasPrefix(id, "--")) {
-		fmt.Fprintln(diag, "Argumentos inválidos. Consulta poli --help.")
+		fmt.Fprintln(diag, "Revisa los argumentos del comando. Consulta poli --help para ver las opciones.")
 		return 2
 	}
 	fail := func(e error) int {
@@ -49,9 +49,12 @@ func links(ctx context.Context, args []string, out, diag io.Writer, deps Depende
 			fmt.Fprintln(diag, "Operación cancelada.")
 			return 130
 		}
-		message := map[error]string{w.ErrConflict: "La carpeta o el alcance cambió. Usa --replace para sustituirlo.", w.ErrMissing: "No hay un vínculo para esa tarea en esta carpeta.", academic.ErrNotFound: "No se encontró la tarea."}[e]
+		message := map[error]string{w.ErrConflict: "Cambió la carpeta o el permiso de lectura. Usa --replace para actualizar el vínculo.", w.ErrMissing: "No hay un vínculo para esa tarea en esta carpeta.", academic.ErrNotFound: "No encontramos la tarea. Revisa los identificadores de la materia y la tarea."}[e]
 		if message == "" {
-			message = "No se pudo gestionar el vínculo. Revisa los permisos, las rutas y la configuración."
+			message = "Revisa los permisos y la configuración de los vínculos."
+			if cmd == "link" && len(scopes) > 0 {
+				message = "No pudimos vincular la tarea. Comprueba que cada ruta exista dentro del proyecto y que tengas permiso para leerla."
+			}
 		}
 		fmt.Fprintln(diag, message)
 		return 1
@@ -82,15 +85,13 @@ func links(ctx context.Context, args []string, out, diag io.Writer, deps Depende
 		if e = s.Link(ctx, course, id, scopes, replace); e != nil {
 			return fail(e)
 		}
-		fmt.Fprintf(&b, "Tarea vinculada · %s · %s\n", clean(course), clean(task.Title))
-		if len(scopes) == 0 {
-			fmt.Fprintln(&b, "Alcance de lectura pendiente de confirmación.")
-		}
+		fmt.Fprintf(&b, "Se vinculó la tarea %s.\nMateria: %s\n", clean(task.Title), clean(course))
+		writeScopes(&b, scopes, "", false)
 	case "unlink":
 		if e = s.Unlink(ctx, course, id); e != nil {
 			return fail(e)
 		}
-		fmt.Fprintln(&b, "Tarea desvinculada.")
+		fmt.Fprintln(&b, "Se desvinculó la tarea de esta carpeta.")
 	case "status":
 		list, inherited, e := s.Status(ctx)
 		if e != nil {
@@ -98,12 +99,15 @@ func links(ctx context.Context, args []string, out, diag io.Writer, deps Depende
 		}
 		rows := []association{}
 		if len(list) == 0 {
-			fmt.Fprintln(&b, "Sin tareas vinculadas.")
+			fmt.Fprintln(&b, "Esta carpeta todavía no tiene tareas vinculadas.")
 		} else {
-			fmt.Fprintf(&b, "Proyecto · %s\n", clean(list[0].Workspace))
+			fmt.Fprintf(&b, "Proyecto: %s\n", clean(list[0].Workspace))
 			if inherited {
-				fmt.Fprintln(&b, "Carpeta superior vinculada. Se requiere confirmación para leer.")
+				fmt.Fprintln(&b, "El vínculo corresponde a una carpeta superior. Poli te pedirá permiso antes de leer sus archivos.")
 			}
+		}
+		if len(list) > 0 {
+			fmt.Fprintln(&b, "\nTareas vinculadas")
 		}
 		for _, l := range list {
 			task, err := src.GetAssignment(ctx, l.Course, l.Assignment)
@@ -117,11 +121,8 @@ func links(ctx context.Context, args []string, out, diag io.Writer, deps Depende
 				title = task.Title
 			}
 			rows = append(rows, row)
-			scope := "Alcance pendiente de confirmación"
-			if len(l.Scopes) > 0 {
-				scope = strings.Join(l.Scopes, ", ")
-			}
-			fmt.Fprintf(&b, "%s · %s · %s\n  %s\n", clean(l.Course), clean(l.Assignment), clean(title), clean(scope))
+			fmt.Fprintf(&b, "\n  %s\n    Materia: %s\n    ID: %s\n", clean(title), clean(l.Course), clean(l.Assignment))
+			writeScopes(&b, l.Scopes, "    ", inherited)
 		}
 		result["links"] = rows
 		result["inherited"] = inherited
@@ -139,4 +140,21 @@ func links(ctx context.Context, args []string, out, diag io.Writer, deps Depende
 		return fail(e)
 	}
 	return 0
+}
+
+func writeScopes(b *strings.Builder, paths []string, indent string, inherited bool) {
+	if len(paths) == 0 {
+		if !inherited {
+			fmt.Fprintf(b, "%sPoli te pedirá permiso antes de leer los archivos.\n", indent)
+		}
+		return
+	}
+	heading := "Archivos y carpetas autorizados"
+	if inherited {
+		heading = "Archivos y carpetas del vínculo"
+	}
+	fmt.Fprintf(b, "%s%s\n", indent, heading)
+	for _, p := range paths {
+		fmt.Fprintf(b, "%s  %s\n", indent, clean(p))
+	}
 }

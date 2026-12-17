@@ -93,3 +93,36 @@ func TestDirect(t *testing.T) {
 		t.Fatal("control characters")
 	}
 }
+
+func TestPresentation(t *testing.T) {
+	deps := Dependencies{NewDemo: demo.New, Now: func() time.Time { return time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC) }, Source: func(now time.Time) a.Source { return demo.NewCoursework(now) }}
+	for _, args := range []string{"demo", "courses", "tasks", "tasks --course programming --id inventory-01", "week", "--help"} {
+		var out, diag bytes.Buffer
+		if Run(t.Context(), strings.Fields(args), &out, &diag, deps) != 0 || strings.ContainsAny(out.String(), "·•—–;|→") {
+			t.Fatal(args, out.String(), diag.String())
+		}
+		if args == "demo" {
+			for _, indicator := range []string{"✓", "◐", "✗"} {
+				if !strings.Contains(out.String(), indicator) {
+					t.Fatal(indicator)
+				}
+			}
+		}
+		if args == "week" {
+			for _, field := range []string{"Semana del 14 al 20 de diciembre de 2026", "Programación (programming)", "ID: inventory-01", "Marcada como faltante", "fuera de plazo"} {
+				if !strings.Contains(out.String(), field) {
+					t.Fatal(field)
+				}
+			}
+		}
+	}
+	title := "A · B; plan-01.md"
+	if !strings.Contains(render([]a.Assignment{{Title: title}}, "UTC", nil), title) {
+		t.Fatal("changed supplied title")
+	}
+	var b strings.Builder
+	writeScopes(&b, []string{title}, "", false)
+	if !strings.Contains(b.String(), title) {
+		t.Fatal("changed supplied path")
+	}
+}

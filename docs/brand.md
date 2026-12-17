@@ -11,3 +11,20 @@ Use this headline on the website, the opening slide of club demos and launch mat
 Use the Spanish localization of the same headline below the Poli wordmark in the interactive welcome screen and first-run onboarding. Preserve all three ideas and the single terminal. Omit the headline on narrow screens, in direct command output and in JSON. Keep CLI help focused on available actions.
 
 Follow the [terminal design guidance](product.md#first-session). Review this page when changing the README, repository description, website or welcome screen.
+
+## Writing for students
+
+Use plain Spanish and address the student directly. Lead with the result or the next action. Avoid scripted introductions, generic praise, exaggerated enthusiasm and repetitive summaries. Apply the same voice to CLI help, the interactive terminal, assistant replies and review reports.
+
+Use short headings, indentation, aligned columns and blank lines. Avoid decorative emoji, boxes and rows of symbols. Do not join fields with middle dots, bullets, dashes, pipes, arrows or semicolons. Avoid ornamental ellipses. Use normal sentence punctuation and Spanish accents. A colon can introduce a field value. Keep ✓, ◐ and ✗ for meaningful review states and express the finding in words too.
+
+For errors, explain what happened and suggest a specific recovery step when possible. Never reveal internal errors or sensitive data. For consent, name the operation and its scope. Distinguish local access from sharing excerpts with a provider.
+
+| Avoid | Prefer |
+| --- | --- |
+| A chain of project, course and task IDs separated by dots | A task heading with separate course and ID labels |
+| A generic success banner | A sentence naming the linked task |
+| A vague access confirmation | The authorized paths or a reminder that reading requires permission |
+| Praise before every finding | The observed evidence and a concrete next step |
+
+Apply these rules to text authored by Poli. Preserve commands, flags, punctuation in paths and IDs, external course text, quotations and JSON. Keep terminal escaping and privacy checks in place. Never strip characters globally to enforce style.

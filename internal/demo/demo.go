@@ -51,20 +51,20 @@ func (script) Complete(_ context.Context, r agent.CompletionRequest) (agent.Comp
 			switch item {
 			case "question":
 				if slices.Contains(draft, "question") {
-					m.Content += "✓ Pregunta de investigación definida.\n"
+					m.Content += "✓ Ya definiste la pregunta de investigación.\n"
 				}
 			case "recruitment":
 				if slices.Contains(draft, "sample") && !slices.Contains(draft, item) {
-					m.Content += "◐ Metodología: describes la muestra, pero falta explicar el reclutamiento.\n"
+					m.Content += "◐ Describiste la muestra, pero falta explicar cómo reclutarás a los participantes.\n"
 				}
 			case "timeline":
 				if !slices.Contains(draft, item) {
-					m.Content += "✗ Falta el cronograma."
+					m.Content += "✗ Falta incluir el cronograma."
 				}
 			}
 		}
-	case len(history) == 6 && strings.Contains(history[4].Content, "reclutamiento"):
-		m.Content = "Explica cómo contactarás a los participantes y añade fechas para la recolección y el análisis."
+	case len(history) == 6 && slices.Contains(strings.Fields(history[2].Content), "recruitment"):
+		m.Content = "Empieza por explicar cómo contactarás a los participantes. Después, añade las fechas de recolección y análisis de datos."
 	default:
 		return agent.CompletionResponse{}, errors.New("unexpected demo history")
 	}
