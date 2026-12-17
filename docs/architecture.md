@@ -20,6 +20,19 @@ Course and assignment readers form the required source. Only task detail checks 
 
 The CLI validates links with the academic assignment reader. The workspace service owns directory resolution, per-link scopes, the LinkStore interface, bounded readers and the snapshot consent guard. Config implements LinkStore. The executable wires both lazily. See [workspace contracts](workspace.md). Review and tool integration remain planned.
 
+## Native review tools
+
+Phase 4B provides an internal session for offline integration tests. The caller selects one assignment, opens an optional authorized reader and closes it after the session. The tools package builds a fresh registry and sequential agent session for this context. The CLI demo still uses its own scripted tools.
+
+| Tool | Input | Source |
+| --- | --- | --- |
+| `get_assignment` | Empty object | Academic task detail including rubric availability |
+| `list_files` | Empty object | Authorized relative paths |
+| `read_file` | Relative path and optional pair of inclusive line numbers | One workspace snapshot with total line count |
+| `search_files` | Literal query | Matching lines from the reader |
+
+Only the first capability is registered without a reader. File tools require an exact match with the authorized link. A provider wrapper records complete excerpts present in the completion request after agent compaction. Each session owns its own evidence collection. Discard it when changing context.
+
 ## Target system
 
 Target runtime flow. The demo substitutes local data and scripted model responses for external services.

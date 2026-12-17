@@ -16,6 +16,14 @@ The student controls the folder, account and destination. Treat coursework, file
 
 The agent registers only synthetic reads. Direct workspace commands persist private associations outside the project. See [local access and disclosure controls](workspace.md) for the internal reader, exclusions, limits and residual risks. The engine rejects unknown permissions, requires approval for write and execution, checks JSON object arguments and returns controlled failure messages. Each tool must validate its own fields before acting. No credentials, external requests or persistent logs are used. The following checks also cover future integrations.
 
+## Native review tools
+
+Use only an offline provider for the current integration. The recorder is not a disclosure gate. Before enabling any remote request, enforce explicit approval of the exact payload including academic context and tool results.
+
+Tools reject unexpected fields, nulls, invalid ranges and attempts to change context. Successful payloads fit the smaller of 16 KiB and the configured output limit. Budgets below 128 bytes are rejected. Reduce lists by complete items and excerpts by complete lines. An indivisible oversized result returns a controlled limitation. Engine-level failures such as unknown tools remain controlled text.
+
+The session allows 2 MiB of evidence, counting relative paths and excerpt bytes plus one byte per entry. Refuse over-budget batches. Keep absolute workspace identity internal. Treat missing, partial and denied results as distinct from proof of absence.
+
 ## Controls and acceptance checks
 
 - **Filesystem.** Use rooted operations, exclude credentials and repository metadata, bound individual and aggregate reads before buffering. Test absolute paths, parent traversal, escaping symlinks, special files, oversized inputs and synthetic secrets.

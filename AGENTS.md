@@ -20,6 +20,10 @@ Follow the [review protocol](docs/review.md) for requirement sources, permission
 
 Share services between commands and native tools. Calculate dates and grades deterministically. Never invoke the CLI through a shell from the agent.
 
+## Native tools
+
+Bind each tool session to one selected task and at most one authorized reader. Register capabilities explicitly. Validate arguments at runtime, preserve complete JSON within the configured byte limit and keep absolute paths private. Test through the real engine with a local scripted provider. Follow the [tool security rules](docs/security.md).
+
 ## Security and privacy
 
 Apply the [security model](docs/security.md) and [workspace rules](docs/workspace.md). Deny unauthorized actions, restrict reads and require consent before external disclosure. Never log credentials or private content.

@@ -56,7 +56,8 @@ Requires Phases 2 and 3. Select the task and confirm inherited or unscoped roots
 
 #### 4B. Native tools
 
-- [ ] Connect read-only academic and workspace tools to the agent. Test scope enforcement, cancellation and evidence capture offline.
+- [x] Register selected assignment and authorized workspace tools with the agent.
+- [x] Test scope enforcement, cancellation, bounded JSON and evidence capture across compaction with a local scripted provider.
 
 #### 4C. First model provider
 
