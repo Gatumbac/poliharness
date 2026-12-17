@@ -42,7 +42,7 @@ Use gofmt, small consumer-defined interfaces and explicit constructors. Pass con
 
 ## Testing
 
-Use deterministic fixtures and local HTTP servers. Keep live and potentially billable tests opt-in.
+Use deterministic fixtures and local HTTP servers. Keep live and potentially billable tests opt-in. Obtain explicit authorization per live run, use only synthetic fixtures and respect the [live test limits](README.md#optional-live-gemini-check). Never enable live tests in CI or print credentials, prompts or response bodies.
 
 ## Validation
 

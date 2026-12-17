@@ -26,7 +26,7 @@ Future CLI and TUI entry should hide input and offer session memory or the OS cr
 
 ## Native review tools
 
-Use only an offline provider for the current integration. The recorder is not a disclosure gate. Before enabling any remote request, enforce explicit approval of the exact payload including academic context and tool results.
+Default tests use offline providers. The only live test exception requires the integration build tag and explicit opt-in for generated files, a synthetic assignment and scripted prompts. It isolates the home and config directories, stops after authentication or quota failures and never opens a student workspace. See the [live test limits](../README.md#optional-live-gemini-check). Never log request or response bodies. The evidence recorder is not a disclosure gate. Real coursework and workspace content still require explicit approval of each exact payload before transfer.
 
 Tools reject unexpected fields, nulls, invalid ranges and attempts to change context. Successful payloads fit the smaller of 16 KiB and the configured output limit. Budgets below 128 bytes are rejected. Reduce lists by complete items and excerpts by complete lines. An indivisible oversized result returns a controlled limitation. Engine-level failures such as unknown tools remain controlled text.
 

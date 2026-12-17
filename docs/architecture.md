@@ -37,7 +37,9 @@ Only the first capability is registered without a reader. File tools require an 
 
 The internal Chat Completions adapter implements agent.Provider over non-streaming HTTP. Its constructor accepts a base URL, model, API key and optional HTTP client. The opt-in development factory resolves credentials separately and maps Gemini to the fixed Google v1beta OpenAI-compatible endpoint. Direct commands never initialize this factory.
 
-The adapter preserves opaque assistant fields and original function calls across turns. Only complete token counts become usage. Pricing remains unset. Loopback HTTP tests exercise the agent and selected assignment tool. Actual provider compatibility is pending.
+The adapter preserves opaque assistant fields and original function calls across turns. Only complete token counts become usage. Pricing remains unset. Loopback HTTP tests exercise the agent and selected assignment tool. The [opt-in live check](../README.md#optional-live-gemini-check) connects a real session to Flash Lite through the same adapter. Its test-only transport counts requests, disables retries through client configuration and isolates temporary links from the student's configuration. The model receives only synthetic context.
+
+Phase 4C.3 will separate model catalog and preference management from credential storage. The CLI and later TUI will share the same services. Store provider and model in config.json, keep workspace links in links.json and prefer the OS credential store for secrets. Environment files remain development-only.
 
 ## Target system
 
@@ -152,3 +154,9 @@ Apply the [security policy](security.md) before each transfer. Keep the evidence
 Support multiple tool calls per turn, explicit registration, cancellation, bounded output and session reset. Preserve raw tool calls and opaque provider fields across requests. For Chat Completions, test bounded retries on 429 and 503 with cancellable delays of 2, 4, 8 and 16 seconds. Report unknown usage and prices as unavailable.
 
 Prefer standard Go packages for HTTP, JSON and testing. Evaluate Cobra for commands, Bubble Tea for interactive state, Lip Gloss for styles, Bubbles for controls, Glamour for Markdown and GoReleaser for releases. Review maintenance, licensing, vulnerabilities and transitive dependencies before adoption. No candidates have been installed.
+
+## Development observations (2026-12-17)
+
+An initial manual check listed both Gemini 4 Hydrogen and Gemini 3.5 Flash Lite. Hydrogen timed out before headers at 60 seconds. A separate reported HTTP 503 indicated high demand. Neither observation establishes billing eligibility or permanent availability.
+
+Flash Lite passed text generation and each of the four synthetic tool checks individually. The initial live suite stopped on HTTP 429 during conversation at request 13. A separate paced conversation run passed in six requests, recovering both the original title and a generated file marker. The complete paced suite has not been run as one batch. No billing amount was verified.

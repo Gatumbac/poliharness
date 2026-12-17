@@ -44,7 +44,7 @@ A folder can track several tasks. Without explicit scopes, linking stores only t
 
 ## Optional provider development setup
 
-Phase 4C.1 adds an internal Chat Completions adapter. Existing commands and tests need no API key. No current CLI command sends requests to Gemini.
+Phase 4C.1 adds an internal Chat Completions adapter. Existing commands and the default test suite need no API key. No current CLI command sends requests to Gemini.
 
 For future live development, create a private file from the template only if it does not exist. Run from this checkout on Linux or macOS.
 
@@ -55,9 +55,19 @@ fi
 export POLI_ENV_FILE="$PWD/.env"
 ```
 
-Edit the private file locally and fill in `POLI_API_KEY`. Never paste a key into a command, commit, issue or log. Keep it out of student projects. The template selects `POLI_PROVIDER=gemini` and `POLI_MODEL=gemini-4-hydrogen`. Only Gemini is configured. No live model compatibility or quota is established by local tests.
+Edit the private file locally and fill in `POLI_API_KEY`. Never paste a key into a command, commit, issue or log. Keep it out of student projects. The template selects `POLI_PROVIDER=gemini` and `POLI_MODEL=gemini-3.5-flash-lite`. Only Gemini is configured. No live model compatibility or quota is established by local tests.
 
 The development loader accepts only these three assignments, blank lines and full-line comments. Use unquoted values. There is no shell evaluation or automatic file discovery. Process variables override the explicitly selected file, including empty values. Without a file, the provider and model default to the template values. A key is always required to construct the development client.
+
+### Optional live Gemini check
+
+Check the project's active limits, billing and data terms in Google AI Studio before opting in. The following command sends synthetic prompts and generated tool results to Google. It can incur charges. Use a dedicated development key. Keep this out of CI.
+
+```sh
+POLI_ENV_FILE="$PWD/.env" POLI_LIVE_TESTS=1 go test -tags=integration -count=1 -v ./internal/provider/chatcompletions -run '^TestLive$'
+```
+
+The suite targets Gemini 3.5 Flash Lite and takes up to five minutes. It allows at most 15 requests per execution, with seven seconds between request starts and no automatic retries. To isolate follow-up behavior replace the run pattern with `^TestLive$/^Conversation$` (up to six requests). Stop and check quota after HTTP 429. Timing includes pacing. Missing usage is unknown.
 
 ## Planned experience
 
