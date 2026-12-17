@@ -2,6 +2,7 @@ package workspace
 
 import (
 	"context"
+	"crypto/sha256"
 	"io"
 	"os"
 	"path/filepath"
@@ -22,6 +23,9 @@ const (
 )
 
 type Evidence struct {
+	Version            [32]byte `json:"-"`
+	Total              int      `json:"-"`
+	Search             bool     `json:"-"`
 	Workspace, Path    string
 	StartLine, EndLine int
 	Excerpt            string
@@ -181,13 +185,15 @@ func (r *Reader) Search(ctx context.Context, query string) (Result, error) {
 			res.Partial = true
 			continue
 		}
-		for i, line := range lines(text) {
+		ls := lines(text)
+		version := sha256.Sum256([]byte(text))
+		for i, line := range ls {
 			if strings.Contains(line, query) {
 				if len(res.Evidence) == maxResults {
 					res.Partial = true
 					return res, ctx.Err()
 				}
-				res.Evidence = append(res.Evidence, Evidence{r.key.Workspace, p, i + 1, i + 1, line})
+				res.Evidence = append(res.Evidence, Evidence{version, len(ls), true, r.key.Workspace, p, i + 1, i + 1, line})
 			}
 		}
 	}
@@ -214,7 +220,7 @@ func (r *Reader) ReadWindow(ctx context.Context, p string, start, end, limit int
 	if start < 1 || end < start || end > len(l) || end-start >= limit {
 		return Evidence{}, 0, ErrDenied
 	}
-	return Evidence{r.key.Workspace, p, start, end, strings.Join(l[start-1:end], "\n")}, len(l), nil
+	return Evidence{sha256.Sum256([]byte(text)), len(l), false, r.key.Workspace, p, start, end, strings.Join(l[start-1:end], "\n")}, len(l), nil
 }
 
 // Scopes returns the effective local authorization without exposing mutable state.
