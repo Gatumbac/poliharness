@@ -39,6 +39,17 @@ In a single student session, the course module list, module item sequence and sp
 
 For a direct file link containing `module_item_id`, use the [item sequence](https://aulavirtual.espol.edu.ec/doc/api/modules.html#method.context_module_items_api.item_sequence) at `GET /api/v1/courses/:course_id/module_item_sequence?asset_type=ModuleItem&asset_id=:module_item_id`. Match `items[].current.id` to the module item, check type `File` and compare `current.content_id` with the file ID. This association was verified. Use `current.module_id` for module context. Never treat a denied listing as evidence that the course is empty. Do not enumerate IDs or bypass access controls.
 
+### Course-specific file listing
+
+A follow-up compared two courses using the same student token and identical GET requests under `/api/v1/courses/:course_id`. Both `/tabs` calls succeeded.
+
+| Files entry in returned tabs | `/files?per_page=1` |
+| --- | --- |
+| Present with visibility `public` | HTTP 200 with one result |
+| Absent | HTTP 403 with an authorization message and no explicit rate-limit signal |
+
+Treat listing access as course-specific for the current user. Tab presence is a hint, not a permission check. The comparison does not isolate the exact course setting or establish anonymous access. A denied list must not disable file discovery in other courses. Keep explicitly linked resources subject to their own access checks.
+
 ### Single-file download and local extraction
 
 A follow-up GET of the explicitly selected module PDF succeeded (HTTP 200, PDF media type, matching signature and byte count). Restrict requests to trusted HTTPS origins, bound the download and never log signed URLs. The earlier course listing denial did not prevent access to this particular linked resource.
