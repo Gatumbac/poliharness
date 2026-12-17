@@ -6,6 +6,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/Gatumbac/poliharness/internal/provider"
 	"io"
 	"strings"
 	"time"
@@ -17,6 +18,8 @@ import (
 )
 
 type Dependencies struct {
+	Provider  func() (*provider.Service, error)
+	Read      func(bool) (string, error)
 	Workspace func() (*workspace.Service, error)
 	NewDemo   func() (*agent.Agent, error)
 	Source    func(time.Time) a.Source

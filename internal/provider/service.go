@@ -24,12 +24,13 @@ type Settings interface {
 	Save(context.Context, config.Preferences) error
 }
 type Service struct {
-	prefs   Settings
-	file    CredentialStore
-	memory  credentials.MemoryStore
-	catalog Catalog
-	pending string
-	models  []string
+	prefs     Settings
+	file      CredentialStore
+	memory    credentials.MemoryStore
+	catalog   Catalog
+	temporary *config.Preferences
+	pending   string
+	models    []string
 }
 
 func New(p Settings, f CredentialStore, c Catalog) *Service {
@@ -42,8 +43,14 @@ func (s *Service) store(p config.Preferences) CredentialStore {
 	}
 	return s.file
 }
+func (s *Service) preferences(ctx context.Context) (config.Preferences, error) {
+	if s.temporary != nil {
+		return *s.temporary, nil
+	}
+	return s.prefs.Load(ctx)
+}
 func (s *Service) Status(ctx context.Context) (config.Preferences, bool, error) {
-	p, e := s.prefs.Load(ctx)
+	p, e := s.preferences(ctx)
 	if e != nil {
 		return p, false, e
 	}
@@ -58,7 +65,7 @@ func (s *Service) Models(ctx context.Context, key string) ([]string, error) {
 	s.models = nil
 	candidate := key
 	if key == "" {
-		p, e := s.prefs.Load(ctx)
+		p, e := s.preferences(ctx)
 		if e != nil {
 			return nil, e
 		}
@@ -82,12 +89,16 @@ func (s *Service) Select(ctx context.Context, model string, persist bool) error 
 	if !slices.Contains(s.models, model) {
 		return errors.New("unknown model")
 	}
-	p, e := s.prefs.Load(ctx)
+	p, e := s.preferences(ctx)
 	if e != nil {
 		return e
 	}
 	p.Model = model
 	if s.pending == "" {
+		if s.temporary != nil {
+			s.temporary = &p
+			return nil
+		}
 		return s.prefs.Save(ctx, p)
 	}
 	defer func() { s.pending = "" }()
@@ -106,6 +117,7 @@ func (s *Service) Select(ctx context.Context, model string, persist bool) error 
 	// A temporary login never replaces a saved connection.
 	if !persist {
 		if _, err := s.file.Get(ctx, p.Provider); err == nil {
+			s.temporary = &p
 			return nil
 		} else if err != os.ErrNotExist {
 			return err
@@ -123,11 +135,15 @@ func (s *Service) Select(ctx context.Context, model string, persist bool) error 
 			return ErrRestore
 		}
 	}
+	if e == nil {
+		s.temporary = nil
+	}
 	return e
 }
 func (s *Service) Logout(ctx context.Context) error {
 	s.pending = ""
 	s.models = nil
+	s.temporary = nil
 	if e := s.memory.Delete(ctx, "gemini"); e != nil {
 		return e
 	}
@@ -139,7 +155,7 @@ func (s *Service) Logout(ctx context.Context) error {
 	return s.file.Delete(ctx, "gemini")
 }
 func (s *Service) Client(ctx context.Context) (*chatcompletions.Client, error) {
-	p, e := s.prefs.Load(ctx)
+	p, e := s.preferences(ctx)
 	if e != nil {
 		return nil, e
 	}

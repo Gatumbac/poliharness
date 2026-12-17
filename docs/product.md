@@ -29,9 +29,9 @@ Use [workspace links](workspace.md) to track several assignments in one project,
 
 Conversation will be the primary way to ask Poli for help. Follow the [review protocol](review.md) to resolve ambiguous tasks, request access and answer follow-up questions. Direct commands remain available independently of AI. Today, running `poli` displays help and `poli demo` runs a scripted example.
 
-## Planned setup from the binary
+## Provider setup from the binary
 
-Students should be able to install and use the binary without Go, environment files or manual configuration. Phase 4C.3 will introduce `poli auth login`, `poli auth logout`, `poli auth status`, `poli models` and `poli models select`. Hide key entry, validate the connection and offer compatible models from the provider catalog. Recommend Flash Lite initially and respect the student's choice. A catalog listing guarantees neither quota nor availability.
+Students should be able to install and use the binary without Go, environment files or manual configuration. Phase 4C.3 provides `poli auth login`, `poli auth logout`, `poli auth status`, `poli models` and `poli models select`. Hide key entry, validate the connection and offer compatible models from the provider catalog. Recommend Flash Lite initially and respect the student's choice. A catalog listing guarantees neither quota nor availability.
 
 Allow skipping AI and choosing session-only access or protected storage. Phase 5 will reuse these services for interactive onboarding.
 

@@ -2,7 +2,7 @@
 
 Bring your coursework, files, and AI together in one terminal.
 
-**Status — offline prototype.** Build with Go 1.26 from the repository root. No credentials or third-party modules are required.
+**Status — offline coursework and optional Gemini configuration.** Build with Go 1.26 from the repository root. The demo needs no credentials. Building downloads the Go terminal dependencies.
 
 ```sh
 go build -o bin/poli ./cmd/poli
@@ -42,9 +42,26 @@ poli unlink --course programming --id inventory-01
 
 A folder can track several tasks. Without explicit scopes, linking stores only the association. See [secure workspace](docs/workspace.md) for multiple repositories, optional scopes, JSON and permissions. Local review is planned for Phase 4.
 
+## Connect Gemini from the binary
+
+Run these commands in a Linux or macOS terminal. Get a personal key from [Google AI Studio](https://aistudio.google.com/apikey). No environment file is needed.
+
+```sh
+poli auth login
+poli auth status --json
+poli models
+poli models select
+poli models --json
+poli auth logout
+```
+
+Login hides input, checks access by listing Google models and lets you choose a model and storage. Select the number shown. Flash Lite is recommended when listed. A listing does not guarantee tool compatibility, availability or quota. Login and both model commands send the key to Google for catalog requests only. They never generate content or send coursework.
+
+Private file storage requires confirmation and saves **unencrypted** credentials. Temporary keys last for one command. A temporary login preserves an existing saved connection. Without a saved key, interactive catalog commands prompt again and JSON listing fails without prompting. Status is local and does not verify access. Logout deletes the local key, retaining model preferences and links. Revoke compromised keys at Google.
+
 ## Optional provider development setup
 
-Phase 4C.1 adds an internal Chat Completions adapter. Existing commands and the default test suite need no API key. No current CLI command sends requests to Gemini.
+Phase 4C.1 adds an internal Chat Completions adapter. Existing commands and the default test suite need no API key. Only provider setup and model discovery contact Gemini.
 
 For future live development, create a private file from the template only if it does not exist. Run from this checkout on Linux or macOS.
 

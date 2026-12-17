@@ -21,7 +21,25 @@ func New() (Dir, error) {
 	if e != nil || !filepath.IsAbs(base) {
 		return "", ErrUnsafe
 	}
-	return Dir(filepath.Join(base, "poliharness")), nil
+	target := filepath.Join(base, "poliharness")
+	cwd, e := os.Getwd()
+	if e != nil {
+		return "", ErrUnsafe
+	}
+	home, _ := os.UserHomeDir()
+	// Running from home is common. Reject project-local configuration overrides.
+	for path := target; path != "/"; path = filepath.Dir(path) {
+		if path == cwd && cwd != home {
+			return "", ErrUnsafe
+		}
+		if _, e := os.Lstat(filepath.Join(path, ".git")); e == nil {
+			return "", ErrUnsafe
+		}
+		if i, e := os.Lstat(path); e == nil && i.Mode()&os.ModeSymlink != 0 {
+			return "", ErrUnsafe
+		}
+	}
+	return Dir(target), nil
 }
 func valid(i os.FileInfo, dir bool) bool {
 	s, ok := i.Sys().(*syscall.Stat_t)
@@ -110,6 +128,9 @@ func Write(ctx context.Context, r *os.Root, name string, v any) error {
 	}
 	defer r.Remove(tmp)
 	e = json.NewEncoder(f).Encode(v)
+	if i, err := f.Stat(); err != nil || i.Size() > 65536 {
+		e = ErrUnsafe
+	}
 	if f.Close() != nil || e != nil {
 		return ErrUnsafe
 	}

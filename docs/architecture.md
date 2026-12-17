@@ -39,7 +39,9 @@ The internal Chat Completions adapter implements agent.Provider over non-streami
 
 The adapter preserves opaque assistant fields and original function calls across turns. Only complete token counts become usage. Pricing remains unset. Loopback HTTP tests exercise the agent and selected assignment tool. The [opt-in live check](../README.md#optional-live-gemini-check) connects a real session to Flash Lite through the same adapter. Its test-only transport counts requests, disables retries through client configuration and isolates temporary links from the student's configuration. The model receives only synthetic context.
 
-Phase 4C.3 will separate model catalog and preference management from credential storage. The CLI and later TUI will share the same services. Store provider and model in config.json, keep workspace links in links.json and prefer the OS credential store for secrets. Environment files remain development-only.
+Phase 4C.3 separates provider management from credential storage. The CLI builds a sequential provider service per command, reusable by a future TUI. The Gemini adapter lists generation candidates independently of Chat Completions. Selection uses the validated catalog, with no automatic provider or model fallback. The service restores prior credentials if saving preferences fails. Each file replacement is atomic individually. A crash or concurrent login across files can still leave mismatched preferences.
+
+The private directory holds config.json for preferences, credentials.json for optional plaintext keys and links.json for independent workspace links. The credential interface allows future OS keyring integration. The CLI uses Go's BSD-licensed x/term with x/sys to control echo and restore terminal state on Linux and macOS without CGO. Environment files remain development-only.
 
 ## Target system
 

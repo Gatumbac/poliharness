@@ -63,7 +63,7 @@ Requires Phases 2 and 3. Select the task and confirm inherited or unscoped roots
 
 - [x] 4C.1. Implement the reusable Chat Completions adapter and explicit development configuration. Verify protocol handling, retries and synthetic tool calls on loopback.
 - [x] 4C.2. Verify Gemini with synthetic prompts and tools after checking privacy, cost and quota. Require explicit opt-in for live tests.
-- [ ] 4C.3. Add CLI authentication, protected credential storage and user model selection without requiring an environment file.
+- [x] 4C.3. Add CLI authentication, protected credential storage and user model selection without requiring an environment file.
 - [ ] 4C.4. Gate every external request on consent before enabling real workspace tools. Retain the deterministic provider for offline tests.
 
 #### 4D. Review and follow-up
@@ -76,6 +76,8 @@ Run both the research proposal and inventory scenarios offline. Confirm that rev
 ## Student beta
 
 ### Phase 5 · P1 · Interactive terminal
+
+- [ ] Evaluate optional OS keyring storage behind the credential interface for Linux and macOS.
 
 Requires Phase 4. Avoid making the interactive UI mandatory for scripts.
 

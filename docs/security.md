@@ -14,7 +14,7 @@ The student controls the folder, account and destination. Treat coursework, file
 
 ## Current enforcement
 
-The agent registers only synthetic reads. Direct workspace commands persist private associations outside the project. See [local access and disclosure controls](workspace.md) for the internal reader, exclusions, limits and residual risks. The engine rejects unknown permissions, requires approval for write and execution, checks JSON object arguments and returns controlled failure messages. Each tool must validate its own fields before acting. No credentials, external requests or persistent logs are used. The following checks also cover future integrations.
+The agent registers only synthetic reads. Direct workspace commands persist private associations outside the project. See [local access and disclosure controls](workspace.md) for the internal reader, exclusions, limits and residual risks. The engine rejects unknown permissions, requires approval for write and execution, checks JSON object arguments and returns controlled failure messages. Each tool must validate its own fields before acting. Offline commands use no credentials or external requests. Provider setup uses no persistent logs. The following checks also cover future integrations.
 
 ## Development API keys
 
@@ -22,7 +22,11 @@ Only development setup uses the private environment file. Require an absolute ex
 
 The adapter uses bearer authentication, refuses redirects and requires HTTPS except for numeric loopback test endpoints. The default per-attempt timeout is 60 seconds. Responses are limited to 4 MiB. Only HTTP 429 and 503 trigger up to four retries. HTTP failures expose status codes without bodies. Never send real data until the disclosure gate is integrated.
 
-Future CLI and TUI entry should hide input and offer session memory or the OS credential store. An explicit plaintext fallback would require a private 0700 directory outside projects, a 0600 credentials file, owner checks, symlink rejection, atomic updates and account-specific removal. Explain the absence of encryption before saving.
+## Binary credentials
+
+Use memory for a single command or explicitly confirm unencrypted local storage. Other programs running as the same user and backups may expose the key. Keep the user configuration directory outside projects. Poli checks ownership, private permissions, file type and link count, rejects symlinks and uses directory locking and atomic replacement. New directories use 0700 and files 0600. Never pass keys in command arguments. An OS keyring adapter is future work.
+
+Only catalog requests use the user key today. Send it in a header to the fixed Google HTTPS endpoint. Reject redirects, bound pagination and discard raw errors. Local status reports presence only. Logout removes the local key without revoking it remotely.
 
 ## Native review tools
 
@@ -37,7 +41,7 @@ The session allows 2 MiB of evidence, counting relative paths and excerpt bytes 
 - **Filesystem.** Use rooted operations, exclude credentials and repository metadata, bound individual and aggregate reads before buffering. Test absolute paths, parent traversal, escaping symlinks, special files, oversized inputs and synthetic secrets.
 - **Disclosure.** Preview the actual fragments, redact identifiers and omit grades by default. Send only the approved snapshot. Test changed files, new destinations, refusal and cancellation with a recording fake provider. Require fresh consent for expanded scope.
 - **Untrusted content.** A malicious assignment must never enable tools, redirect requests or change permissions. Test embedded instructions in both files and announcements. Escape terminal control characters before display.
-- **Accounts.** Use the operating system credential store or memory for the current session. Keep secrets out of preferences and project folders. Restrict authenticated requests and pagination to the configured trusted origin. Test logout, expiry and cross-origin redirects.
+- **Accounts.** Use session memory or explicitly approved private storage. Keep secrets out of preferences and project folders. Restrict authenticated requests and pagination to the configured trusted origin. Test logout, expiry and cross-origin redirects.
 - **Diagnostics.** Allow only safe metadata such as durations and counts. Map errors to controlled messages. Test traces, history, model inputs and stderr for synthetic credential markers, raw HTTP bodies and private paths.
 - **Evidence.** Reject unknown criteria and unseen line ranges. Distinguish missing data from failed requirements. Test truncated excerpts and tests that have never run.
 - **Costs.** Show unavailable prices explicitly. Never fall back to a paid API automatically. Test exhausted access without a second provider call.
