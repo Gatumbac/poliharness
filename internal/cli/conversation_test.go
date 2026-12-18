@@ -147,3 +147,39 @@ func TestInteractiveReview(t *testing.T) {
 		}
 	}
 }
+
+func TestReviewDevelopmentDiagnostics(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		io.WriteString(w, `{"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"{\"private-marker\":true}"}}]}`)
+	}))
+	defer srv.Close()
+	var stage, reason string
+	d := Dependencies{
+		Interactive: func() bool { return true },
+		Now:         time.Now,
+		Source:      func(now time.Time) academic.Source { return demo.NewCoursework(now) },
+		Workspace: func() (*workspace.Service, error) {
+			root := t.TempDir()
+			store, err := config.New(root)
+			if err != nil {
+				return nil, err
+			}
+			return workspace.New(store, root, "demo", "demo")
+		},
+		ReviewClient: func(context.Context, string) (agent.Provider, error) {
+			return cc.New(cc.Config{BaseURL: srv.URL, APIKey: "synthetic-key", Model: "flash", DisableRetries: true})
+		},
+		ReviewFailure: func(s, r string) { stage, reason = s, r },
+		Read:          func(bool) (string, error) { return "s", nil },
+	}
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	var output bytes.Buffer
+	code := Run(t.Context(), []string{"review", "--course", "research", "--id", "proposal-01"}, &output, &output, d)
+	if code != 1 || stage != "assessment" || reason != "envelope_unknown_field" {
+		t.Fatal("missing development diagnostic")
+	}
+	if !strings.Contains(output.String(), "No pude validar el informe") || strings.Contains(output.String(), "private-marker") || strings.Contains(output.String(), reason) {
+		t.Fatal("unsafe terminal diagnostic")
+	}
+}

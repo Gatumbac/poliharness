@@ -18,14 +18,15 @@ import (
 )
 
 type Dependencies struct {
-	Interactive  func() bool
-	ReviewClient func(context.Context, string) (agent.Provider, error)
-	Provider     func() (*provider.Service, error)
-	Read         func(bool) (string, error)
-	Workspace    func() (*workspace.Service, error)
-	NewDemo      func() (*agent.Agent, error)
-	Source       func(time.Time) a.Source
-	Now          func() time.Time
+	Interactive   func() bool
+	ReviewFailure func(stage, reason string) // Optional diagnostics for development tests.
+	ReviewClient  func(context.Context, string) (agent.Provider, error)
+	Provider      func() (*provider.Service, error)
+	Read          func(bool) (string, error)
+	Workspace     func() (*workspace.Service, error)
+	NewDemo       func() (*agent.Agent, error)
+	Source        func(time.Time) a.Source
+	Now           func() time.Time
 }
 
 func coursework(ctx context.Context, args []string, out, diag io.Writer, deps Dependencies) int {

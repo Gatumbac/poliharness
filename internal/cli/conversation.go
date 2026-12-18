@@ -41,7 +41,33 @@ func runReview(ctx context.Context, args []string, out, diag io.Writer, d Depend
 	fmt.Fprintln(diag, reviewError(e))
 	return 1
 }
+func reviewFailureCode(err error) string {
+	if code := review.AssessmentCode(err); code != "" {
+		return code
+	}
+	switch {
+	case errors.Is(err, agent.ErrMaxTurns):
+		return "turn_limit"
+	case errors.Is(err, context.Canceled):
+		return "cancelled"
+	case errors.Is(err, context.DeadlineExceeded), errors.Is(err, agent.TimedOut):
+		return "timeout"
+	case errors.Is(err, review.ErrSelection):
+		return "selection"
+	case errors.Is(err, consent.ErrDenied), errors.Is(err, workspace.ErrDenied):
+		return "denied"
+	case errors.Is(err, agent.RateLimited):
+		return "rate_limit"
+	case errors.Is(err, agent.Unavailable):
+		return "unavailable"
+	}
+	return "other"
+}
+
 func reviewError(e error) string {
+	if errors.Is(e, review.ErrAssessment) {
+		return "No pude validar el informe. Intenta una revisión más específica."
+	}
 	switch e {
 	case errChoice:
 		return "Esa opción no está disponible."
@@ -63,8 +89,6 @@ func reviewError(e error) string {
 		return "Conecta Gemini con poli auth login."
 	case consent.ErrDenied, consent.ErrRequired, workspace.ErrDenied:
 		return "No se autorizó el acceso o el envío."
-	case review.ErrAssessment:
-		return "No pude validar el informe. Intenta una revisión más específica."
 	case agent.ErrMaxTurns:
 		return "La revisión quedó incompleta al alcanzar el límite de consultas."
 	}
@@ -199,7 +223,19 @@ func reviewRequest(line string) (string, bool) {
 	return line, false
 }
 
-func (u *reviewUI) turn(ctx context.Context, s *review.Session, line string, evaluate bool) error {
+func (u *reviewUI) turn(ctx context.Context, s *review.Session, line string, evaluate bool) (err error) {
+	if notify := u.d.ReviewFailure; notify != nil {
+		defer func() {
+			if err == nil {
+				return
+			}
+			stage := "follow_up"
+			if evaluate {
+				stage = "assessment"
+			}
+			notify(stage, reviewFailureCode(err))
+		}()
+	}
 	if evaluate {
 		fmt.Fprintln(u.diag, "Revisando los requisitos...")
 		r, e := s.Evaluate(ctx, review.EvaluationRequest{Question: line})

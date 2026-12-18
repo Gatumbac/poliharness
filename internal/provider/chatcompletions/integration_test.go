@@ -66,7 +66,12 @@ func (p *probe) Complete(ctx context.Context, in agent.CompletionRequest) (agent
 	start := time.Now()
 	result, e := p.client.Complete(ctx, in)
 	if e != nil {
-		p.t.Errorf("Gemini: %v", e)
+		var status cc.StatusError
+		if errors.As(e, &status) {
+			p.t.Errorf("stage=provider http_status=%d", status.Code)
+		} else {
+			p.t.Error("stage=provider reason=completion_failed")
+		}
 		return result, e
 	}
 	if u := result.Usage; u != nil {
@@ -75,6 +80,7 @@ func (p *probe) Complete(ctx context.Context, in agent.CompletionRequest) (agent
 		p.t.Logf("duration=%v usage unavailable", time.Since(start))
 	}
 	if p.review {
+		p.t.Logf("stage=completion tool_calls=%d response_bytes=%d", len(result.Message.Calls), len(result.Message.Content))
 		return result, nil
 	}
 	for _, call := range result.Message.Calls {
@@ -146,7 +152,9 @@ func liveClient(t *testing.T) (context.Context, *cc.Client, *budget) {
 	}
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Minute)
 	t.Cleanup(cancel)
-	t.Cleanup(func() { t.Logf("provider=gemini model=%s requests=%d", model, b.total) })
+	t.Cleanup(func() {
+		t.Logf("provider=gemini model=%s requests=%d remaining=%d stopped=%t", model, b.total, b.left, b.stopped)
+	})
 	return ctx, client, b
 }
 

@@ -2,7 +2,9 @@ package review
 
 import (
 	"context"
+	"errors"
 	"github.com/Gatumbac/poliharness/internal/agent"
+	"strings"
 	"testing"
 )
 
@@ -64,5 +66,32 @@ func TestNoRubric(t *testing.T) {
 	out = consolidate(r, proposal{Findings: p.Findings[:2]}, section)
 	if out.Counts[Unknown] != 1 || out.Counts[Partial] != 1 || len(out.Limitations) != 0 {
 		t.Fatal("unresolved timeline not preserved")
+	}
+}
+
+func TestAssessmentDiagnostics(t *testing.T) {
+	for _, tc := range []struct{ raw, code string }{
+		{"\x60\x60\x60json\n{}\n\x60\x60\x60", "markdown_fence"},
+		{"{", "incomplete_json"},
+		{"not JSON", "invalid_json"},
+		{"{} {}", "trailing_data"},
+		{"{}", "empty_findings"},
+		{`{"findings":true}`, "envelope_type"},
+		{`{"private-marker":true}`, "envelope_unknown_field"},
+		{`{"findings":[{"private-marker":true}]}`, "finding_unknown_field"},
+		{`{"findings":[{"criterion":42}]}`, "finding_type"},
+		{`{"findings":[{}]}`, "missing_criterion"},
+		{`{"findings":[{"criterion":"R1","description":"private-marker"}]}`, "reserved_description"},
+		{strings.Repeat("x", 128<<10+1), "size_limit"},
+		{string([]byte{255}), "invalid_utf8"},
+		{`{"findings":[` + strings.Repeat("{},", 128) + "{}]}", "finding_limit"},
+	} {
+		_, err := decodeProposal(tc.raw)
+		if !errors.Is(err, ErrAssessment) || err.Error() != ErrAssessment.Error() || AssessmentCode(err) != tc.code {
+			t.Errorf("incorrect sanitized diagnostic for %s", tc.code)
+		}
+	}
+	if AssessmentCode(errors.New("private-marker")) != "" {
+		t.Fatal("unexpected external diagnostic")
 	}
 }

@@ -5,11 +5,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"github.com/Gatumbac/poliharness/internal/workspace"
 	"io"
 	"regexp"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/Gatumbac/poliharness/internal/workspace"
 )
 
 var ErrAssessment = errors.New("invalid assessment")
@@ -20,25 +21,81 @@ Use Spanish prose. Sources: rubric, assignment, user, reference, general. For as
 
 var absolute = regexp.MustCompile(`(^|[[:space:]("'])(/[^/[:space:]]|[A-Za-z]:[\\/])`)
 
+// Never retain decoder errors: even unknown field names can contain private text.
+type assessmentFailure string
+
+func (f assessmentFailure) Error() string { return ErrAssessment.Error() }
+func (f assessmentFailure) Unwrap() error { return ErrAssessment }
+
+// AssessmentCode returns only an internally assigned reason for a rejected report.
+func AssessmentCode(err error) string {
+	var failure assessmentFailure
+	if errors.As(err, &failure) {
+		return string(failure)
+	}
+	return ""
+}
+
 func decodeProposal(raw string) (proposal, error) {
 	var p proposal
-	if len(raw) > 128<<10 || !utf8.ValidString(raw) {
-		return p, ErrAssessment
+	if len(raw) > 128<<10 {
+		return p, assessmentFailure("size_limit")
+	}
+	if !utf8.ValidString(raw) {
+		return p, assessmentFailure("invalid_utf8")
+	}
+	if strings.HasPrefix(strings.TrimSpace(raw), "```") {
+		return p, assessmentFailure("markdown_fence")
 	}
 	d := json.NewDecoder(strings.NewReader(raw))
 	d.DisallowUnknownFields()
 	var envelope struct {
 		Findings []json.RawMessage `json:"findings"`
 	}
-	if d.Decode(&envelope) != nil || d.Decode(new(any)) != io.EOF || len(envelope.Findings) == 0 || len(envelope.Findings) > 128 {
-		return proposal{}, ErrAssessment
+	if err := d.Decode(&envelope); err != nil {
+		var mismatch *json.UnmarshalTypeError
+		switch {
+		case errors.As(err, &mismatch):
+			return p, assessmentFailure("envelope_type")
+		case strings.HasPrefix(err.Error(), "json: unknown field "):
+			return p, assessmentFailure("envelope_unknown_field")
+		case errors.Is(err, io.ErrUnexpectedEOF):
+			return p, assessmentFailure("incomplete_json")
+		default:
+			return p, assessmentFailure("invalid_json")
+		}
+	}
+	if d.Decode(new(any)) != io.EOF {
+		return p, assessmentFailure("trailing_data")
+	}
+	if len(envelope.Findings) == 0 {
+		return p, assessmentFailure("empty_findings")
+	}
+	if len(envelope.Findings) > 128 {
+		return p, assessmentFailure("finding_limit")
 	}
 	valid := false
+	var first assessmentFailure
 	for _, item := range envelope.Findings {
 		dec := json.NewDecoder(bytes.NewReader(item))
 		dec.DisallowUnknownFields()
 		var f Finding
-		if dec.Decode(&f) != nil || f.Criterion == "" || f.Description != "" {
+		var reason assessmentFailure
+		err := dec.Decode(&f)
+		switch {
+		case err != nil && strings.HasPrefix(err.Error(), "json: unknown field "):
+			reason = "finding_unknown_field"
+		case err != nil:
+			reason = "finding_type"
+		case f.Criterion == "":
+			reason = "missing_criterion"
+		case f.Description != "":
+			reason = "reserved_description"
+		}
+		if reason != "" {
+			if first == "" {
+				first = reason
+			}
 			// Keep a rejected slot so consolidation reports incomplete coverage.
 			p.Findings = append(p.Findings, Finding{})
 			continue
@@ -47,7 +104,7 @@ func decodeProposal(raw string) (proposal, error) {
 		p.Findings = append(p.Findings, f)
 	}
 	if !valid {
-		return proposal{}, ErrAssessment
+		return proposal{}, first
 	}
 	return p, nil
 }

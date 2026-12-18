@@ -93,9 +93,11 @@ func runReview(ctx context.Context, t *testing.T, s scenario, p agent.Provider) 
 	}
 	var out, diag strings.Builder
 	var report string
+	stage, reason := "setup", "other"
 	deps := cli.Dependencies{
-		Now:    func() time.Time { return time.Unix(1700000000, 0).UTC() },
-		Source: func(now time.Time) academic.Source { return demo.NewCoursework(now) },
+		ReviewFailure: func(s, r string) { stage, reason = s, r },
+		Now:           func() time.Time { return time.Unix(1700000000, 0).UTC() },
+		Source:        func(now time.Time) academic.Source { return demo.NewCoursework(now) },
 		Workspace: func() (*workspace.Service, error) {
 			store, err := config.New(root)
 			if err != nil {
@@ -119,8 +121,14 @@ func runReview(ctx context.Context, t *testing.T, s scenario, p agent.Provider) 
 	}
 	args := []string{"review", "--course", s.course, "--id", s.id}
 	code := cli.Run(ctx, args, &out, &diag, deps)
-	if code != 0 || len(answers) != 0 || strings.Count(diag.String(), "¿Autorizar") != 1 || report == "" || strings.Contains(out.String()+diag.String(), root) {
-		t.Fatalf("review failed (exit %d)", code)
+	if code != 0 {
+		t.Fatalf("review failed exit=%d stage=%s reason=%s", code, stage, reason)
+	}
+	if strings.Contains(out.String()+diag.String(), root) {
+		t.Fatal("workspace path exposed")
+	}
+	if len(answers) != 0 || strings.Count(diag.String(), "¿Autorizar") != 1 || report == "" {
+		t.Fatalf("review incomplete remaining_inputs=%d approvals=%d report_present=%t", len(answers), strings.Count(diag.String(), "¿Autorizar"), report != "")
 	}
 	if !strings.Contains(diag.String(), "Actividad consultada") {
 		t.Fatal("assignment not consulted")

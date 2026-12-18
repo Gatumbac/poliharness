@@ -96,6 +96,8 @@ POLI_ENV_FILE="$PWD/.env" POLI_LIVE_TESTS=1 POLI_LIVE_REVIEW=proposal go test -t
 
 The same model, pacing and five-minute deadline apply. An HTTP failure stops the run. Both suites skip in CI. The review check injects a bounded client into the interactive CLI, supplies synthetic input and keeps report text in memory. It checks the five expected statuses, citations and score suppression. A mismatch requires investigation, including alternative valid citation ranges. Passing structural checks alone cannot establish teaching quality.
 
+With `-v`, the development test reports request counts, timing, available usage, tool call counts and response sizes. Failures identify the stage and a bounded reason such as `stage=assessment reason=markdown_fence` or an HTTP status. When every finding fails decoding, the first rejection is reported. These diagnostics omit field names, raw errors, prompts, file contents and responses. The student CLI keeps its localized messages.
+
 ## Interactive review
 
 Run from an interactive terminal. Use a synthetic project first. Review sends data to Gemini and can incur charges. Check your account limits and data terms. Put options before the optional question. Avoid sensitive content in shell arguments since the shell may retain them.
