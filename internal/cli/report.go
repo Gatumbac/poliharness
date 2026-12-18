@@ -7,7 +7,7 @@ import (
 	"github.com/Gatumbac/poliharness/internal/review"
 	"github.com/Gatumbac/poliharness/internal/workspace"
 	"io"
-	"strconv"
+
 	"strings"
 )
 
@@ -45,57 +45,6 @@ func safeText(s string) string {
 	}
 	return clean(s)
 }
-func number(v float64) string {
-	return strings.ReplaceAll(strings.TrimRight(strings.TrimRight(strconv.FormatFloat(v, 'f', 2, 64), "0"), "."), ".", ",")
-}
 func (u *reviewUI) report(r review.Report) {
-	w := u.out
-	title := "Revisión del proyecto"
-	if u.info.Mode == review.Academic {
-		title = "Revisión de " + safeText(u.info.Assignment)
-	}
-	fmt.Fprintln(w, title)
-	if v := map[string]string{"absent": "La actividad no tiene rúbrica.", "forbidden": "No hay permiso para consultar la rúbrica.", "unsupported": "La plataforma no ofrece rúbricas.", "unavailable": "No se pudo consultar la rúbrica."}[r.RubricStatus]; v != "" {
-		fmt.Fprintln(w, v)
-	}
-	if len(r.Findings) > 0 {
-		fmt.Fprintf(w, "Requisitos cumplidos: %d de %d\n", r.Counts[review.Satisfied], len(r.Findings))
-	}
-	labels := map[review.Status]string{review.Satisfied: "✓ Cumplido", review.Partial: "◐ Parcial", review.Missing: "✗ Pendiente", review.Unverified: "Sin verificar", review.Unknown: "Sin determinar"}
-	render := func(f review.Finding) {
-		title := f.Criterion
-		if f.Description != "" {
-			title = f.Description
-		}
-		fmt.Fprintf(w, "\n%s: %s\n", labels[f.Status], safeText(title))
-		if source := map[string]string{"rubric": "Rúbrica", "assignment": "Instrucciones de la actividad", "user": "Tus instrucciones", "reference": "Documento de referencia"}[f.Source]; source != "" {
-			fmt.Fprintln(w, "Fuente:", source)
-		}
-		fmt.Fprintln(w, safeText(f.Explanation))
-		cite := func(c review.Citation) { fmt.Fprintf(w, "  %s, líneas %d a %d\n", safeText(c.Path), c.Start, c.End) }
-		if f.Reference != nil {
-			cite(*f.Reference)
-		}
-		for _, c := range f.Evidence {
-			cite(c)
-		}
-		fmt.Fprintln(w, safeText(f.Next))
-	}
-	for _, f := range r.Findings {
-		render(f)
-	}
-	if len(r.Advice) > 0 {
-		fmt.Fprintln(w, "\nRecomendaciones generales")
-		for _, f := range r.Advice {
-			render(f)
-		}
-	}
-	for _, l := range r.Limitations {
-		fmt.Fprintln(w, safeText(l))
-	}
-	if e := r.Estimate; e != nil {
-		fmt.Fprintf(w, "\nPuntuación estimada: %s/%s\nLa calificación definitiva corresponde al docente.\n", number(e.Points), number(e.Maximum))
-	} else if r.RubricStatus == "available" {
-		fmt.Fprintln(w, "\nPuntuación estimada: No disponible")
-	}
+	interaction.WriteReport(u.out, r, u.info.Assignment, false)
 }
