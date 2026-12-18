@@ -34,8 +34,12 @@ func selectMode(args []string, input, output bool, term string) mode {
 func run(args []string) int {
 	in, out := term.IsTerminal(int(os.Stdin.Fd())), term.IsTerminal(int(os.Stdout.Fd()))
 	selected := selectMode(args, in, out, os.Getenv("TERM"))
-	if selected != modeTUI {
+	if selected == modeCLI {
 		return runCLI(args)
+	}
+	if !in || !out {
+		fmt.Fprintln(os.Stderr, "Abre una terminal para usar poli --plain.")
+		return 1
 	}
 	// Bubble Tea reads these directly from the process environment.
 	os.Unsetenv("TEA_TRACE")
@@ -59,7 +63,12 @@ func run(args []string) int {
 			done <- 0
 		}
 	}()
-	err := tui.Run(ctx, os.Stdin, os.Stdout, os.Getenv("NO_COLOR") != "")
+	var err error
+	if selected == modePlain {
+		err = tui.RunPlain(ctx, os.Stdin, os.Stdout)
+	} else {
+		err = tui.Run(ctx, os.Stdin, os.Stdout, os.Getenv("NO_COLOR") != "")
+	}
 	cancel()
 	if code := <-done; code != 0 {
 		return code

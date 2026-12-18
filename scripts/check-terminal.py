@@ -1,0 +1,82 @@
+"""Run with python3 scripts/check-terminal.py /absolute/path/to/poli."""
+import json
+import os
+import pty
+import re
+import select
+import signal
+import subprocess
+import sys
+import tempfile
+import termios
+import time
+
+binary = os.path.abspath(sys.argv[1])
+
+
+def check(action, args=(), term="xterm-256color"):
+    master, slave = pty.openpty()
+    termios.tcsetwinsize(slave, (24, 80))
+    original = termios.tcgetattr(slave)
+    plain = bool(args) or term == "dumb"
+    start = time.monotonic()
+    try:
+        with subprocess.Popen([binary, *args], stdin=slave, stdout=slave,
+                              stderr=subprocess.PIPE, env=dict(env, TERM=term)) as proc:
+            try:
+                data = b""
+                target = b"> " if plain else b"PoliHarness"
+                while target not in data:
+                    assert time.monotonic() - start < 4 and select.select([master], [], [], 4)[0], data
+                    data += os.read(master, 8192)
+                ready = time.monotonic()
+                termios.tcsetwinsize(slave, (12, 32))
+                proc.send_signal(signal.SIGWINCH)
+                if action is None:
+                    os.close(master)
+                    master = -1
+                elif isinstance(action, bytes):
+                    os.write(master, action)
+                else:
+                    proc.send_signal(action)
+                code = proc.wait(timeout=4)
+                end = time.monotonic()
+                if master >= 0:
+                    while select.select([master], [], [], 0)[0]:
+                        data += os.read(master, 8192)
+                    assert original == termios.tcgetattr(slave)
+                    assert code == (128 + action if isinstance(action, int) else 0), (action, code, proc.stderr.read())
+                    assert not proc.stderr.read()
+                    assert b"\x1b[?1049h" not in data
+                    assert data.rfind(b"\x1b[?25l") <= data.rfind(b"\x1b[?25h")
+                    assert not re.search(rb"\x1b\[[0-9;:]+m", data), data
+                    if plain:
+                        assert b"\x1b" not in data
+                return (ready - start) * 1000, (end - ready) * 1000
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+    finally:
+        if master >= 0:
+            os.close(master)
+        os.close(slave)
+
+
+with tempfile.TemporaryDirectory() as home:
+    env = dict(HOME=home, XDG_CONFIG_HOME=home, NO_COLOR="1",
+               TEA_TRACE=os.path.join(home, "trace"), TEA_DEBUG="1")
+    for action in (b"\x1b", b"\x03", b"\x04", signal.SIGINT, signal.SIGTERM, None):
+        check(action)
+    for action in (b"/help\n/exit\n", b"\x04", signal.SIGINT, signal.SIGTERM):
+        check(action, ("--plain",))
+    check(b"/quit\n", term="dumb")
+    assert not os.listdir(home)
+    for args, expected in [((), 0), (("--plain",), 1), (("--plain", "tasks"), 2),
+                           (("tasks", "--json"), 0), (("version",), 0)]:
+        p = subprocess.run([binary, *args], env=env, input=b"", capture_output=True, timeout=4)
+        assert p.returncode == expected and b"\x1b" not in p.stdout + p.stderr
+        assert bool(p.stderr) == bool(expected)
+        if not args:
+            assert p.stdout.startswith(b"Bienvenido a PoliHarness\nUso: poli")
+        elif "--json" in args:
+            json.loads(p.stdout)

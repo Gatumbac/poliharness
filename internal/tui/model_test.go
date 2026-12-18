@@ -33,3 +33,11 @@ func TestRoot(t *testing.T) {
 		t.Fatal("unexpected command")
 	}
 }
+
+func BenchmarkRoot(b *testing.B) {
+	m := model{width: 80, height: 24}
+	for b.Loop() {
+		next, _ := m.Update(tea.WindowSizeMsg{Width: 60, Height: 20})
+		_ = next.View()
+	}
+}
