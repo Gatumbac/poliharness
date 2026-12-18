@@ -18,7 +18,8 @@ var ErrCatalog = errors.New("catalog unavailable")
 
 type Status int
 
-func (Status) Error() string { return "catalog request rejected" }
+func (s Status) Error() string   { return "catalog request rejected" }
+func (s Status) HTTPStatus() int { return int(s) }
 
 type Catalog struct{ endpoint string }
 
