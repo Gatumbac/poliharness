@@ -6,6 +6,8 @@ import (
 	"io"
 )
 
+const DefaultVersion = "dev"
+
 func Run(ctx context.Context, args []string, out, diag io.Writer, deps Dependencies) int {
 	if len(args) == 0 {
 		fmt.Fprintln(out, "Bienvenido a PoliHarness")
@@ -30,7 +32,11 @@ func Run(ctx context.Context, args []string, out, diag io.Writer, deps Dependenc
 		case "demo":
 			return runDemo(ctx, out, diag, deps)
 		case "version":
-			fmt.Fprintln(out, "poli dev")
+			version := deps.Version
+			if version == "" {
+				version = DefaultVersion
+			}
+			fmt.Fprintln(out, "poli", version)
 			return 0
 		}
 	}

@@ -18,6 +18,7 @@ import (
 )
 
 type Dependencies struct {
+	Version       string
 	Interactive   func() bool
 	ReviewFailure func(stage, reason string) // Optional diagnostics for development tests.
 	ReviewClient  func(context.Context, string) (agent.Provider, error)

@@ -23,12 +23,12 @@ func (in terminalInput) Read(p []byte) (int, error) {
 	return n, err
 }
 
-func Run(ctx context.Context, in, out *os.File, noColor bool) error {
+func Run(ctx context.Context, in, out *os.File, noColor bool, version string) error {
 	opts := []tea.ProgramOption{tea.WithContext(ctx), tea.WithInput(terminalInput{in}), tea.WithOutput(out), tea.WithoutSignalHandler()}
 	if noColor {
 		opts = append(opts, tea.WithColorProfile(colorprofile.ASCII))
 	}
-	_, err := tea.NewProgram(model{theme: theme{noColor: noColor}}, opts...).Run()
+	_, err := tea.NewProgram(model{version: version, theme: theme{noColor: noColor}}, opts...).Run()
 	if errors.Is(err, errInputClosed) {
 		return nil
 	}

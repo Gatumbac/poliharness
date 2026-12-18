@@ -10,6 +10,9 @@ func (m model) View() tea.View {
 	if m.width < 14 {
 		s = "Esc"
 	}
+	if m.width >= 80 && m.height >= 16 {
+		s = m.logo + "\n\n" + m.title(56) + "\n" + headline + "\n\nCtrl+C  Salir"
+	}
 	if m.exiting || m.width < 3 || m.height < 1 {
 		s = ""
 	}

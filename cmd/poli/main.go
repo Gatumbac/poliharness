@@ -21,6 +21,8 @@ import (
 	"github.com/Gatumbac/poliharness/internal/workspace"
 )
 
+var version = cli.DefaultVersion
+
 func main() {
 	os.Exit(run(os.Args[1:]))
 }
@@ -29,6 +31,7 @@ func runCLI(args []string) int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 	return cli.Run(ctx, args, os.Stdout, os.Stderr, cli.Dependencies{
+		Version:     version,
 		NewDemo:     demo.New,
 		Interactive: func() bool { return term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stderr.Fd())) },
 		Read:        readTerminal,

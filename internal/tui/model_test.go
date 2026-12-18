@@ -2,6 +2,7 @@ package tui
 
 import (
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"strings"
 	"testing"
 )
@@ -18,7 +19,7 @@ func TestRoot(t *testing.T) {
 			t.Fatal("unexpected terminal controls")
 		}
 		for _, line := range strings.Split(v.Content, "\n") {
-			if len(line) > d[0] {
+			if lipgloss.Width(line) > d[0] {
 				t.Fatal(d)
 			}
 		}
