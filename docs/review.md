@@ -4,7 +4,9 @@ Phase 4D.3 exposes interactive review with optional targeted questions. Use `pol
 
 ## Available internally
 
-Phase 5G uses the same coordinator for conversation. The terminal sends the initial question as a conversational turn in all three modes. A task-only request omits file tools. The CLI retains initial assessment for local and academic review. Structured assessment and reassessment in the terminal remain planned for 5H.
+Phase 5G uses the same coordinator for conversation. The terminal sends the initial question as a conversational turn in all three modes. A task-only request omits file tools. The CLI retains initial assessment for local and academic review. Phase 5H accepts explicit assessment turns in both terminal modes. Start with `/review` or the activity detail action. General chat requires context selection first. A local assessment needs student instructions. The existing ParseTurn rules recognize reassessment phrases. Ordinary questions continue as FollowUp turns.
+
+Use `/report` or `/report N` to inspect the latest report or its one-based finding locally. A targeted assessment replaces the previous report and carries no overall estimate. A failed reassessment leaves no current report. A historical transcript entry is not evidence of the current file version.
 
 Phase 5B.2 introduced `interaction.Coordinator.Open`. Presentations implement `Prompter` for decisions and supply hooks for progress, tool activity and retries. Use `Session.Initial` for the optional first turn and `ParseTurn` for subsequent requests. Pass each turn to `Session.Run` and render the returned report or reply. The review service owns the evidence and validated report. Only one turn may run at a time. Call `Cancel` to interrupt work and defer `Close` after opening.
 

@@ -268,7 +268,24 @@ The welcome resize benchmark grew from 29.29 to 44.40 µs and from 3,880 to 5,54
 
 ### Phase 5G conversation
 
-With local credentials and a selected model the editor takes focus. Tab switches to the home menu. The task detail action opens a scope selector with task-only access selected. Use `/context` to start a general, local or academic conversation. The first submitted question opens consent and subsequent questions reuse the session. The terminal displays completed tool activity, retry notifications and complete replies. The structured report examples above remain 5H targets.
+With local credentials and a selected model the editor takes focus. Tab switches to the home menu. The task detail action opens a scope selector with task-only access selected. Use `/context` to start a general, local or academic conversation. The first submitted question opens consent and subsequent questions reuse the session. The terminal displays completed tool activity, retry notifications and complete replies.
+
+### Phase 5H assessment
+
+Use `/review [question]` or the review action in task details. The terminal retains the request during selection and defaults to task-only access. Local assessments require student instructions. A full or targeted assessment produces a validated report. Follow-up questions reuse that report until another assessment starts or the session closes.
+
+Open `/report` to select a finding with Up and Down, then press Enter. Left and Right change criteria. Home, End and Page Up/Down scroll the report. Esc returns to the previous view. In either mode `/report N` opens finding N. Plain mode prints the result and returns to input.
+
+Run `python3 scripts/check-review.py /tmp/poli-onboarding.test` against the freshly compiled TUI test binary. Both modes review the research proposal and inventory manager, inspect a criterion, ask a follow-up and reassess after the harness edits an isolated fixture. Use a temporary directory outside Git trees for the production coursework suite.
+
+On Linux amd64 with CGO disabled and VCS metadata omitted, the executable grew from 13,580,240 bytes at 7fa0220 to 13,598,239 bytes with the same 20 linked dependency modules. After a warm-up, 30 alternating PTY launches per build gave the following median and p95 times in milliseconds.
+
+| Measurement | 5G | 5H |
+| --- | --- | --- |
+| First welcome content | 30.83 / 33.97 | 31.35 / 35.09 |
+| Launch through immediate exit | 546.82 / 549.99 | 548.01 / 552.22 |
+
+Separate batches recorded peak child RSS of 14,764 and 14,804 KiB respectively. The criterion navigation benchmark measured 93.86 µs, 5,008 bytes and 49 allocations per iteration. These are local observations. Only Linux amd64 ran natively. CGO-free builds passed for Linux and macOS on amd64 and arm64.
 
 Run `python3 scripts/check-conversation.py /tmp/poli-onboarding.test` against the same freshly compiled test binary as 5E. The test process replaces HTTP transport with an isolated synthetic responder. The production binary contains no fake terminal entry point.
 

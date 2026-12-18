@@ -35,7 +35,9 @@ With a provider key and model selected, type a question at home. Press Tab for t
 
 Use `/context` to choose general help, local files or a demo activity. A selected linked activity starts without files. Choose the activity with its folder to include files. Check the actual destination and scope before authorizing. **External conversations may incur provider charges**, even with synthetic coursework. The guided example and temporary preview stay offline.
 
-Use `/status` to inspect permission, `/new` to end the session and `/connections` or `/models` to manage the account. Esc cancels an active inline request. Already transmitted data cannot be recalled. Use `//` to send a literal leading slash. Use the separate `poli review` command for structured assessment.
+Use `/status` to inspect permission, `/new` to end the session and `/connections` or `/models` to manage the account. Esc cancels an active inline request. Already transmitted data cannot be recalled. Use `//` to send a literal leading slash. Use `/review` for a full assessment or `/review <question>` for a targeted check. You can also start a review from the activity detail. In general chat, choose a task or a local folder and supply local requirements when prompted. Task access alone cannot establish omissions in your files.
+
+Ask follow-up questions directly. Use `/report` to browse the latest validated report or `/report 2` to inspect its second finding locally. In the inline browser, use arrows, Enter, PgUp/PgDn and Esc. After editing your files, request a fresh assessment with `/review`. These commands also work in `poli --plain`. The standalone `poli review` command remains available.
 
 In `poli --plain`, use `/back` for the menu. Start a block with `/multiline` and finish with `/send` or discard with `/cancel`. For disclosure approval type the full Spanish option text shown, including accents. A number alone cancels. Ctrl+C interrupts the plain process.
 

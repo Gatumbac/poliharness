@@ -24,7 +24,7 @@ The interaction layer projects nearest-root metadata onto course and assignment 
 
 ## Interactive conversation
 
-A single terminal input owner resolves selections and consent. The dialog worker owns coordinator opening, serialized conversational turns and closure. Each session has its own event channel. The terminal rejects results from a replaced worker. Shutdown cancels its context before joining workers. The coordinator borrows the existing provider service, including temporary credentials. Connection changes close the dialog.
+A single terminal input owner resolves selections and consent. The dialog worker owns coordinator opening, serialized interaction.Turn requests and closure. Both terminal modes handle interaction.Result as either a conversational reply or a consolidated report. The interaction layer shares finding and report formatting with the CLI. The review service alone validates evidence and computes estimates. Each session has its own event channel. The terminal rejects results from a replaced worker. Shutdown cancels its context before joining workers. The coordinator borrows the existing provider service, including temporary credentials. Connection changes close the dialog.
 
 The inline editor uses Bubble Tea key and paste events and UTF-8 cursor boundaries to avoid clipboard commands. The plain reader uses the same commands and decisions. Both presentations keep visible messages in memory, capped at 100 entries and 512 KiB. The engine independently manages conversation compaction.
 
