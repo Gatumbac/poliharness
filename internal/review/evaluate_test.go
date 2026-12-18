@@ -56,7 +56,7 @@ func TestNoRubric(t *testing.T) {
 	p.Findings[1].Evidence = []Citation{{Path: "proposal.md", Start: 1, End: 12}}
 	section := coverage{"proposal.md": {total: 12, lines: map[int]string{4: "Sample", 5: "30 students", 6: "Travel time", 7: "Attendance", 8: "Aggregate results"}, read: map[int]bool{4: true, 5: true, 6: true, 7: true, 8: true}}}
 	out = consolidate(r, proposal{Findings: p.Findings[:2]}, section)
-	if len(out.Findings) != 1 || out.Counts[Partial] != 1 || len(out.Limitations) != 1 || out.Estimate != nil {
+	if len(out.Rejections) != 1 || out.Rejections[0] != "unsupported_evidence_or_status" || len(out.Findings) != 1 || out.Counts[Partial] != 1 || len(out.Limitations) != 1 || out.Estimate != nil {
 		t.Fatal("partial read established an omission")
 	}
 	p.Findings[1].Status = Unknown

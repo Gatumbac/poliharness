@@ -76,7 +76,7 @@ var inventoryCase = scenario{
 	},
 }
 
-func runReview(ctx context.Context, t *testing.T, s scenario, p agent.Provider) string {
+func runReview(ctx context.Context, t *testing.T, s scenario, p agent.Provider, check func(*testing.T, scenario, string)) string {
 	t.Helper()
 	root := t.TempDir()
 	t.Setenv("HOME", t.TempDir())
@@ -95,9 +95,15 @@ func runReview(ctx context.Context, t *testing.T, s scenario, p agent.Provider) 
 	var report string
 	stage, reason := "setup", "other"
 	deps := cli.Dependencies{
-		ReviewFailure: func(s, r string) { stage, reason = s, r },
-		Now:           func() time.Time { return time.Unix(1700000000, 0).UTC() },
-		Source:        func(now time.Time) academic.Source { return demo.NewCoursework(now) },
+		ReviewFailure: func(s, r string) {
+			if s == "finding" {
+				t.Logf("stage=finding reason=%s", r)
+				return
+			}
+			stage, reason = s, r
+		},
+		Now:    func() time.Time { return time.Unix(1700000000, 0).UTC() },
+		Source: func(now time.Time) academic.Source { return demo.NewCoursework(now) },
 		Workspace: func() (*workspace.Service, error) {
 			store, err := config.New(root)
 			if err != nil {
@@ -113,6 +119,11 @@ func runReview(ctx context.Context, t *testing.T, s scenario, p agent.Provider) 
 			}
 			if report == "" && out.Len() > 0 {
 				report = out.String()
+				if check != nil {
+					t.Logf("stage=tools reads=%d failed_reads=%d", strings.Count(diag.String(), "Archivo leído"), strings.Count(diag.String(), "No pude leer el archivo"))
+					check(t, s, report)
+					t.Logf("stage=report passed=%t", !t.Failed())
+				}
 			}
 			a := answers[0]
 			answers = answers[1:]
@@ -150,21 +161,37 @@ func checkReport(t *testing.T, s scenario, report string) {
 			t.Error("unexpected count or score")
 		}
 	}
-	for _, bad := range []string{"Se descartaron", "No pude verificar este criterio", "No pude validar un nivel"} {
+	for code, bad := range map[string]string{"discarded": "Se descartaron", "unresolved": "No pude verificar este criterio", "invalid_rating": "No pude validar un nivel"} {
 		if strings.Contains(report, bad) {
-			t.Error("incomplete or rejected findings")
+			t.Errorf("stage=report reason=%s", code)
 		}
 	}
-	for i, label := range []string{"✓ Cumplido", "◐ Parcial", "✗ Pendiente", "Sin verificar", "Sin determinar"} {
+	labels := []string{"✓ Cumplido", "◐ Parcial", "✗ Pendiente", "Sin verificar", "Sin determinar"}
+	for i, label := range labels {
 		_, rest, ok := strings.Cut(report, label+": "+rubric.Criteria[i].Description+"\n")
 		block, _, _ := strings.Cut(rest, "\n\n")
 		if !ok || !strings.HasPrefix(block, "Fuente: Rúbrica\n") {
-			t.Errorf("wrong status or source for R%d", i+1)
+			actual := "absent"
+			for j, candidate := range labels {
+				if strings.Contains(report, candidate+": "+rubric.Criteria[i].Description+"\n") {
+					actual = []string{"satisfied", "partial", "missing", "unverified", "unknown"}[j]
+				}
+			}
+			t.Errorf("wrong status or source for R%d actual=%s", i+1, actual)
+			continue
 		}
 		if i < len(s.refs) {
 			ref := s.refs[i]
 			if !strings.Contains(block, fmt.Sprintf("%s, líneas %d a %d\n", ref.Path, ref.Start, ref.End)) {
-				t.Errorf("wrong evidence for R%d", i+1)
+				t.Errorf("wrong evidence for R%d expected_range=%d-%d", i+1, ref.Start, ref.End)
+				for _, line := range strings.Split(block, "\n") {
+					if v, found := strings.CutPrefix(line, "  "+ref.Path+", líneas "); found {
+						var start, end int
+						if n, _ := fmt.Sscanf(v, "%d a %d", &start, &end); n == 2 && start >= 1 && end >= start && end <= 23 {
+							t.Logf("criterion=R%d cited_range=%d-%d", i+1, start, end)
+						}
+					}
+				}
 			}
 		}
 	}
@@ -200,7 +227,7 @@ func (p scriptedReview) Complete(_ context.Context, r agent.CompletionRequest) (
 		data, _ := json.Marshal(map[string]any{"findings": findings})
 		m.Content = string(data)
 	case strings.Contains(last.Content, "¿Cuántos estudiantes"):
-		if !strings.Contains(last.Content, p.s.steps[1]) || strings.Contains(last.Content, "rejected-marker") {
+		if !strings.Contains(last.Content, p.s.reasons[1]) || !strings.Contains(last.Content, p.s.steps[1]) || strings.Contains(last.Content, "rejected-marker") {
 			p.t.Fatal("invalid follow-up context")
 		}
 		m.Content = "Son 30 estudiantes. Puedes invitarlos por correo."
@@ -217,14 +244,13 @@ func (p scriptedReview) Complete(_ context.Context, r agent.CompletionRequest) (
 func TestReviewScenarios(t *testing.T) {
 	for _, s := range []scenario{proposalCase, inventoryCase} {
 		t.Run(s.id, func(t *testing.T) {
-			report := runReview(t.Context(), t, s, scriptedReview{t, s, false})
-			checkReport(t, s, report)
+			report := runReview(t.Context(), t, s, scriptedReview{t, s, false}, checkReport)
 			for i, step := range s.steps {
 				if !strings.Contains(report, step) || !strings.Contains(report, s.reasons[i]) {
 					t.Errorf("missing explanation or action for R%d", i+1)
 				}
 			}
-			report = runReview(t.Context(), t, s, scriptedReview{t, s, true})
+			report = runReview(t.Context(), t, s, scriptedReview{t, s, true}, nil)
 			if strings.Contains(report, "rejected-marker") || !strings.Contains(report, "Se descartaron") || strings.Count(report, "Sin determinar:") != 2 {
 				t.Error("invented range accepted")
 			}
@@ -267,12 +293,12 @@ func (p rubricScript) Complete(ctx context.Context, r agent.CompletionRequest) (
 
 func TestReviewRubricAvailability(t *testing.T) {
 	graded := scenario{course: "information", id: "analysis", files: []string{"process.md"}}
-	report := runReview(t.Context(), t, graded, rubricScript{scriptedReview{t, graded, false}, true})
+	report := runReview(t.Context(), t, graded, rubricScript{scriptedReview{t, graded, false}, true}, nil)
 	if !strings.Contains(report, "Puntuación estimada: 5/5") || !strings.Contains(report, "docente") {
 		t.Fatal("missing unofficial estimate")
 	}
 	draft := scenario{course: "research", id: "draft", files: []string{"draft.md"}}
-	report = runReview(t.Context(), t, draft, rubricScript{scriptedReview{t, draft, false}, false})
+	report = runReview(t.Context(), t, draft, rubricScript{scriptedReview{t, draft, false}, false}, nil)
 	for _, want := range []string{"La actividad no tiene rúbrica.", "Sin verificar: Borrador", "Fuente: Instrucciones de la actividad", "Se descartaron"} {
 		if !strings.Contains(report, want) {
 			t.Error("missing assignment-only finding or limitation")

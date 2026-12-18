@@ -175,7 +175,7 @@ func NewSession(cfg agent.Config, tasks TaskReader, key workspace.Key, r *worksp
 	if r != nil {
 		ts = append(ts,
 			tool{"list_files", "List authorized relative paths.", emptySchema, b.list},
-			tool{"read_file", "Read up to 100 lines. Supply both inclusive endpoints or neither for the first page.", readSchema, b.read},
+			tool{"read_file", "For the first read supply only path. This returns up to 100 lines and total_lines. For subsequent pages use both inclusive endpoints within total_lines. Never guess the end line.", readSchema, b.read},
 			tool{"search_files", "Search authorized text for a literal substring.", searchSchema, b.search})
 	}
 	for i, t := range ts {

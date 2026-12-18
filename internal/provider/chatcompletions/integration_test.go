@@ -174,8 +174,7 @@ func TestLiveReview(t *testing.T) {
 	}
 	ctx, client, b := liveClient(t)
 	b.left = limit
-	report := runReview(ctx, t, s, &probe{t: t, client: client, review: true})
-	checkReport(t, s, report)
+	runReview(ctx, t, s, &probe{t: t, client: client, review: true}, checkReport)
 }
 
 func TestReviewBudget(t *testing.T) {

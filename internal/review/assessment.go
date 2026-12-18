@@ -46,6 +46,7 @@ type Estimate struct {
 	Maximum float64 `json:"maximum"`
 }
 type Report struct {
+	Rejections   []string       `json:"-"` // Diagnostic codes only, excluded from follow-up context.
 	Mode         Mode           `json:"mode"`
 	Course       string         `json:"course,omitempty"`
 	Assignment   string         `json:"assignment,omitempty"`

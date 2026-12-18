@@ -243,6 +243,11 @@ func (u *reviewUI) turn(ctx context.Context, s *review.Session, line string, eva
 			return e
 		}
 		fmt.Fprintln(u.diag, "Preparando el informe...")
+		if notify := u.d.ReviewFailure; notify != nil {
+			for _, code := range r.Rejections {
+				notify("finding", code)
+			}
+		}
 		u.report(r)
 		return nil
 	}
