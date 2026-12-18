@@ -42,20 +42,21 @@ def walk(home, mode, steps):
         os.close(slave)
 
 
-for mode in ("plain", "inline"):
-    with tempfile.TemporaryDirectory() as home:
-        plain = mode == "plain"
-        enter = b"1\n" if plain else b"\r"
-        second = b"2\n" if plain else b"\x1b[B\r"
-        third = b"3\n" if plain else b"\x1b[B\x1b[B\r"
-        quit_keys = b"/exit\n" if plain else b"\x03"
-        start = [("Bienvenido", enter), ("Ambas", second), ("fake4", enter)]
-        walk(home, mode, start + [("oculta", marker + b"\x1b"), ("fake4", quit_keys)])
-        assert not os.listdir(home)
-        walk(home, mode, start + [("oculta", marker + b"\r"), ("alpha", second),
-                                 ("conservar", second), ("sin cifrar", second),
-                                 ("actualizada", enter), ("Ambas", third),
-                                 ("Tu espacio de estudio", quit_keys)])
-        walk(home, mode, [("beta", quit_keys)])
-        files = [p for p in pathlib.Path(home).rglob("*") if p.is_file()]
-        assert [p.name for p in files if marker in p.read_bytes()] == ["credentials.json"]
+if __name__ == "__main__":
+    for mode in ("plain", "inline"):
+        with tempfile.TemporaryDirectory() as home:
+            plain = mode == "plain"
+            enter = b"1\n" if plain else b"\r"
+            second = b"2\n" if plain else b"\x1b[B\r"
+            third = b"3\n" if plain else b"\x1b[B\x1b[B\r"
+            quit_keys = b"/exit\n" if plain else b"\x03"
+            start = [("Bienvenido", enter), ("Ambas", second), ("fake4", enter)]
+            walk(home, mode, start + [("oculta", marker + b"\x1b"), ("fake4", quit_keys)])
+            assert not os.listdir(home)
+            walk(home, mode, start + [("oculta", marker + b"\r"), ("alpha", second),
+                                     ("conservar", second), ("sin cifrar", second),
+                                     ("actualizada", enter), ("Ambas", third),
+                                     ("Consulta general", quit_keys)])
+            walk(home, mode, [("beta", quit_keys)])
+            files = [p for p in pathlib.Path(home).rglob("*") if p.is_file()]
+            assert [p.name for p in files if marker in p.read_bytes()] == ["credentials.json"]

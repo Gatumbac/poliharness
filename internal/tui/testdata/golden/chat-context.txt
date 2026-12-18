@@ -1,0 +1,14 @@
+    PoliHarness
+    Contexto de la conversación
+    Cambiar de contexto cerrará la sesión actual.
+    › Cancelar
+      Consulta general
+      Trabajar con esta carpeta
+      Gestor de inventario    Programación
+      Borrador    Metodología de la Investigación
+      Borrador    Programación
+      Diagrama    Sistemas de Información
+      Propuesta de investigación    Metodología de la Invest
+      Pruebas    Programación
+      Análisis de procesos    Sistemas de Información
+    ↑ ↓  Elegir    Enter  Confirmar    Esc  Cancelar

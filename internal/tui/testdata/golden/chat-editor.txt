@@ -1,0 +1,24 @@
+    ██████╗  ██████╗ ██╗     ██╗
+    ██╔══██╗██╔═══██╗██║     ██║
+    ██████╔╝██║   ██║██║     ██║
+    ██╔═══╝ ██║   ██║██║     ██║
+    ██║     ╚██████╔╝███████╗██║
+    ╚═╝      ╚═════╝ ╚══════╝╚═╝
+
+    PoliHarness                                          dev
+    Tus materias, tus archivos y tu IA en una sola terminal.
+    ╭─ Tu trabajo actual ──────────────────────────────────╮
+    │ Propuesta de investigación                           │
+    │ Metodología de la Investigación                      │
+    │ Pendiente                                            │
+    │ Hoy 23:59                                            │
+    ╰──────────────────────────────────────────────────────╯
+    Datos de demostración.
+    Contexto: Propuesta de investigación (demostración)
+    Archivos: Sin acceso
+    Proveedor: Fake    Modelo: alpha
+
+    ↑  ¿Qué me pide esta actividad?
+    › Hola
+    ¿Qué piden?▏
+    Tab  Menú    /context  Contexto    /help  Ayuda

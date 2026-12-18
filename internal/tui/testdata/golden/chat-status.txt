@@ -1,0 +1,20 @@
+    PoliHarness
+    Contexto: Propuesta de investigación (demostración)
+    Archivos: Sin acceso
+
+    Tú
+    ¿Qué piden?
+
+    Poli
+    Respuesta sintética
+
+    Cuenta: Demostración
+    Materia: Metodología de la Investigación
+    Actividad: Propuesta de investigación
+    Archivos: Sin acceso
+    Proveedor: fake4
+    Modelo: alpha
+    Destino: https://example.invalid/chat/completions
+    Autorización vigente para esta sesión.
+    › Pregúntale a Poli
+    Tab  Menú    /context  Contexto    /help  Ayuda

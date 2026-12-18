@@ -1,0 +1,295 @@
+package tui
+
+import (
+	tea "charm.land/bubbletea/v2"
+	"context"
+	"fmt"
+	a "github.com/Gatumbac/poliharness/internal/academic"
+	"github.com/Gatumbac/poliharness/internal/agent"
+	"github.com/Gatumbac/poliharness/internal/consent"
+	"github.com/Gatumbac/poliharness/internal/interaction"
+	"github.com/Gatumbac/poliharness/internal/review"
+	"github.com/Gatumbac/poliharness/internal/workspace"
+	"io"
+	"net/http"
+	"os"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+)
+
+// Only the isolated PTY test process installs this transport.
+type fakeTransport struct{}
+
+func (fakeTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	if req.URL.Host != "example.invalid" {
+		return nil, fmt.Errorf("unexpected host")
+	}
+	return &http.Response{StatusCode: 200, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(`{"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"Respuesta sintética"}}]}`))}, nil
+}
+
+type fakeLinks struct{ workspace.LinkStore }
+
+func (fakeLinks) Load(context.Context) ([]workspace.Link, error) { return nil, nil }
+
+type chatProvider struct {
+	retry        func()
+	useTool      bool
+	calls, tools int
+	started      chan struct{}
+}
+
+func (p *chatProvider) OnRetry(f func()) { p.retry = f }
+func (p *chatProvider) Target() consent.Target {
+	return consent.Target{Provider: "fake4", Model: "alpha", Endpoint: "https://example.invalid/chat/completions"}
+}
+func (p *chatProvider) Complete(ctx context.Context, r agent.CompletionRequest) (agent.CompletionResponse, error) {
+	p.calls++
+	if p.useTool && p.calls == 1 {
+		p.retry()
+		return agent.CompletionResponse{Message: agent.Message{Role: agent.Assistant, Calls: []agent.ToolCall{{ID: "call", Name: "get_assignment", Arguments: []byte("{}")}}}}, nil
+	}
+	p.tools = len(r.Tools)
+	if p.started != nil {
+		close(p.started)
+		<-ctx.Done()
+		return agent.CompletionResponse{}, ctx.Err()
+	}
+	return agent.CompletionResponse{Message: agent.Message{Role: agent.Assistant, Content: "Respuesta sintética"}}, nil
+}
+func chatModel(t testing.TB, p *chatProvider) *model {
+	m := &model{ctx: t.Context(), workers: new(sync.WaitGroup), width: 80, height: 30, version: "dev"}
+	m.screen = local
+	m.completed = true
+	m.data = panelData()
+	m.service = fakeConnections()
+	m.account.Active.ID = "fake4"
+	m.account.Active.DisplayName = "Fake"
+	m.account.Present = true
+	m.account.Model = "alpha"
+	snap := m.data.Load(t.Context(), true)
+	dir := t.TempDir() + "/ensayo"
+	if err := os.Mkdir(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	m.chatCoordinator = interaction.New(interaction.Dependencies{Workspace: func() (*workspace.Service, error) { return workspace.New(fakeLinks{}, dir, "demo", "demo") }, Academic: func() *a.Service { return snap.Service }, ReviewClient: func(context.Context, string) (agent.Provider, error) { return p, nil }})
+	return m
+}
+func TestConversationModes(t *testing.T) {
+	for _, tc := range []struct {
+		mode  review.Mode
+		files bool
+		tools int
+	}{{review.General, false, 0}, {review.Local, true, 3}, {review.Academic, false, 1}, {review.Academic, true, 4}} {
+		t.Run(fmt.Sprint(tc.mode, tc.files), func(t *testing.T) {
+			p := new(chatProvider)
+			m := chatModel(t, p)
+			defer m.endChat()
+			m.chat.scope.Review.Mode = tc.mode
+			if tc.mode == review.Academic {
+				m.chat.scope = activityRequest(a.Assignment{CourseID: "research", ID: "proposal-01"}, tc.files)
+			}
+			send := func(s string) {
+				t.Helper()
+				if err := m.plainTurn(s, io.Discard); err != nil {
+					t.Fatal(err)
+				}
+			}
+			send("Pregunta")
+			if p.calls != 0 || m.chat.ask == nil || !m.chat.ask.approval {
+				t.Fatal("approval missing")
+			}
+			send("Autorizar esta sesión")
+			send("Otra pregunta")
+			if p.calls != 2 || p.tools != tc.tools || m.chat.info.Files != tc.files {
+				t.Fatal(p, m.chat.notice)
+			}
+			send("/status")
+			send("/review")
+			send("/new")
+			if p.calls != 2 || m.chat.live != nil || len(m.chat.history) != 0 {
+				t.Fatal("session retained")
+			}
+		})
+	}
+}
+func TestChatCancellation(t *testing.T) {
+	p := &chatProvider{started: make(chan struct{})}
+	m := chatModel(t, p)
+	defer m.endChat()
+	m.plainTurn("first", io.Discard)
+	m.plainTurn("Cancelar", io.Discard)
+	if p.calls != 0 {
+		t.Fatal("sent after rejection")
+	}
+	m.plainTurn("retry", io.Discard)
+	wait := m.decide(1)
+	select {
+	case <-p.started:
+	case <-time.After(time.Second):
+		t.Fatal("not started")
+	}
+	if m.submitChat("duplicate") != nil {
+		t.Fatal("double send")
+	}
+	m.chatKey(tea.KeyPressMsg{Code: tea.KeyEsc})
+	m.chatResult(wait().(chatEvent))
+	if m.chat.live != nil || p.calls != 1 || len(m.chat.history) != 0 {
+		t.Fatal("stale result")
+	}
+}
+func TestChatScreens(t *testing.T) {
+	m := chatModel(t, new(chatProvider))
+	defer m.endChat()
+	chatGolden(t, m, "general")
+	m.saved = "demo"
+	m.snap = m.data.Load(t.Context(), true)
+	m.linked = m.snap.Next
+	chatGolden(t, m, "academic")
+	m.chat.insert("Hola\n¿Qué piden?")
+	chatGolden(t, m, "editor")
+	m.chat.draft = ""
+	m.chat.cursor = 0
+	m.plainTurn("¿Qué piden?", io.Discard)
+	chatGolden(t, m, "consent")
+	m.width = 32
+	m.height = 12
+	chatGolden(t, m, "narrow")
+	m.chat.index = 1
+	if m.chatKey(tea.KeyPressMsg{Code: tea.KeyEnter}) != nil {
+		t.Fatal("skipped consent")
+	}
+	m.width = 80
+	m.height = 30
+	m.plainTurn("Autorizar esta sesión", io.Discard)
+	chatGolden(t, m, "reply")
+	m.chatLine("/status")
+	chatGolden(t, m, "status")
+	m.chatLine("/context")
+	chatGolden(t, m, "context")
+}
+func BenchmarkConversation(b *testing.B) {
+	m := chatModel(b, new(chatProvider))
+	for range 100 {
+		m.chat.record(strings.Repeat("texto ", 90))
+	}
+	b.ResetTimer()
+	for b.Loop() {
+		_ = m.View()
+	}
+}
+
+func TestChatRetryAndScopeReduction(t *testing.T) {
+	p := &chatProvider{useTool: true}
+	m := chatModel(t, p)
+	defer m.endChat()
+	m.chat.scope = activityRequest(a.Assignment{CourseID: "research", ID: "proposal-01"}, true)
+	for _, s := range []string{"Consulta", "Continuar solo con la actividad"} {
+		if err := m.plainTurn(s, io.Discard); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if m.chat.ask == nil || !strings.Contains(m.chat.ask.text, "Sin acceso") || p.calls != 0 {
+		t.Fatal("missing revised scope")
+	}
+	if e := m.plainTurn("Autorizar esta sesión", io.Discard); e != nil {
+		t.Fatal(e)
+	}
+	if p.tools != 1 || !strings.Contains(m.chatText(), "Actividad consultada") || !strings.Contains(m.chatText(), "Reintentando") {
+		t.Fatal("missing activity")
+	}
+}
+func TestChatBounds(t *testing.T) {
+	m := chatModel(t, new(chatProvider))
+	v, _ := m.Update(tea.PasteMsg{Content: "Dos\nlíneas"})
+	m2 := v.(model)
+	if m2.chat.pending || m2.chat.draft != "Dos\nlíneas" {
+		t.Fatal("paste submitted")
+	}
+	m2.chat.insert(strings.Repeat("x", 4097))
+	if m2.chat.draft != "Dos\nlíneas" || m2.chat.notice == "" {
+		t.Fatal("oversized paste")
+	}
+	for range 110 {
+		m2.chat.record("hello")
+	}
+	if len(m2.chat.history) != 100 || !m2.chat.trimmed {
+		t.Fatal("unbounded history")
+	}
+}
+
+func TestDismissPendingConversation(t *testing.T) {
+	p := new(chatProvider)
+	m := chatModel(t, p)
+	defer m.endChat()
+	m.plainTurn("Question", io.Discard)
+	if m.chat.ask == nil {
+		t.Fatal("missing consent")
+	}
+	wait := m.chatKey(tea.KeyPressMsg{Code: tea.KeyEsc})
+	m.chatResult(wait().(chatEvent))
+	if m.chat.live != nil || p.calls != 0 {
+		t.Fatal("dismissal sent data")
+	}
+	m.chatLine("/context")
+	m.decide(2)
+	if !m.chat.manual {
+		t.Fatal("local instructions missing")
+	}
+	m.chatLine("Manual requirements")
+	m.plainTurn("Local", io.Discard)
+	if !strings.Contains(m.chatText(), "Toda la carpeta permitida") {
+		t.Fatal("missing folder scope")
+	}
+	m.plainTurn("Cancelar", io.Discard)
+	if p.calls != 0 {
+		t.Fatal("rejection sent data")
+	}
+}
+
+func BenchmarkComposer(b *testing.B) {
+	m := chatModel(b, new(chatProvider))
+	b.ResetTimer()
+	for b.Loop() {
+		m.chat.insert("á")
+		m.chatKey(tea.KeyPressMsg{Code: tea.KeyBackspace})
+		_ = m.View()
+	}
+}
+
+func TestChatAdditionalViews(t *testing.T) {
+	m := chatModel(t, new(chatProvider))
+	defer m.endChat()
+	m.chatLine("/context")
+	m.decide(2)
+	chatGolden(t, m, "local")
+	m.chatLine("Instrucciones")
+	m.plainTurn("Pregunta", io.Discard)
+	if m.chat.ask == nil {
+		t.Fatal("expected consent")
+	}
+	chatGolden(t, m, "scope")
+	m.plainTurn("Cancelar", io.Discard)
+	chatGolden(t, m, "cancel")
+	m.chat.notice = chatError(agent.RateLimited)
+	chatGolden(t, m, "error")
+	m.chat.record("Actividad consultada")
+	m.chat.record("Reintentando la consulta…")
+	chatGolden(t, m, "activity")
+}
+
+func chatGolden(t *testing.T, m *model, name string) {
+	t.Helper()
+	path := "testdata/golden/chat-" + name + ".txt"
+	s := m.View().Content + "\n"
+	if os.Getenv("UPDATE_POLI_GOLDEN") == "1" {
+		if e := os.WriteFile(path, []byte(s), 0644); e != nil {
+			t.Fatal(e)
+		}
+	}
+	b, e := os.ReadFile(path)
+	if e != nil || string(b) != s {
+		t.Fatal(name, s)
+	}
+}

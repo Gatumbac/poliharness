@@ -10,6 +10,7 @@ import (
 	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/Gatumbac/poliharness/internal/private"
 	"github.com/Gatumbac/poliharness/internal/provider"
+	"net/http"
 	"os"
 	"strings"
 	"sync"
@@ -47,6 +48,9 @@ func fakeConnections() *interaction.Connections {
 // Invoked only by the offline PTY harness in the compiled Go test binary.
 func TestFakeTerminal(t *testing.T) {
 	mode := os.Getenv("POLI_FAKE_TERMINAL")
+	if mode != "" {
+		http.DefaultTransport = fakeTransport{}
+	}
 	if mode == "" {
 		t.Skip()
 	}

@@ -1,0 +1,19 @@
+    PoliHarness
+    Autorizar conversación
+
+    Consulta local
+    Carpeta: ensayo
+    Lectura permitida:
+      Toda la carpeta permitida (.)
+    Proveedor: fake4
+    Modelo: alpha
+    Destino: https://example.invalid/chat/completions
+
+    Poli enviará tus preguntas y la conversación al
+    proveedor. Podrá leer los archivos indicados y enviar
+    fragmentos, instrucciones y cambios durante esta sesión.
+    Pueden incluir datos personales. El proveedor puede
+    cobrar por el uso.
+    › Cancelar
+      Autorizar esta sesión
+    ↑ ↓  Elegir    Enter  Confirmar    Esc  Cancelar

@@ -1,0 +1,11 @@
+    PoliHarness
+    Contexto: Propuesta de investigación (demostración)
+    Archivos: Sin acceso
+
+    Tú
+    ¿Qué piden?
+
+    Poli
+    Respuesta sintética
+    › Pregúntale a Poli
+    Tab  Menú    /context  Contexto    /help  Ayuda
