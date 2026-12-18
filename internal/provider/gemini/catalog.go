@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/Gatumbac/poliharness/internal/provider"
 	"io"
 	"net/http"
 	"net/url"
@@ -69,7 +70,7 @@ func (c Catalog) List(ctx context.Context, key string) ([]string, error) {
 		}
 		for _, m := range page.Models {
 			name, ok := strings.CutPrefix(m.Name, "models/")
-			if ok && id.MatchString(name) && !strings.Contains(name, key) && slices.Contains(m.SupportedGenerationMethods, "generateContent") {
+			if ok && validModel(name) && !strings.Contains(name, key) && slices.Contains(m.SupportedGenerationMethods, "generateContent") {
 				models = append(models, name)
 			}
 		}
@@ -80,4 +81,15 @@ func (c Catalog) List(ctx context.Context, key string) ([]string, error) {
 		}
 	}
 	return nil, ErrCatalog
+}
+
+const BaseURL = "https://generativelanguage.googleapis.com/v1beta/openai"
+
+func validModel(model string) bool { return !strings.Contains(model, "..") && id.MatchString(model) }
+
+func Descriptor() provider.Descriptor {
+	return provider.Descriptor{
+		Info:    provider.Info{ID: "gemini", DisplayName: "Gemini", CredentialTarget: "Google", CredentialURL: "https://aistudio.google.com/apikey"},
+		BaseURL: BaseURL, Catalog: New(), ValidateModelID: validModel,
+	}
 }

@@ -85,7 +85,7 @@ func reviewError(e error) string {
 	case agent.UnknownModel, provider.ErrUnavailableModel:
 		return "El modelo no aparece en el catálogo. Consulta poli models."
 	case review.ErrModel:
-		return "Conecta un proveedor con poli auth login."
+		return loginRequired
 	case consent.ErrDenied, consent.ErrRequired, workspace.ErrDenied:
 		return "No se autorizó el acceso o el envío."
 	case agent.ErrMaxTurns:
@@ -93,8 +93,11 @@ func reviewError(e error) string {
 	}
 	return "No pude completar la operación. Revisa tu conexión y la actividad seleccionada."
 }
-func (u *reviewUI) client(ctx context.Context) (agent.Provider, error) {
+func (u *reviewUI) resolveClient(ctx context.Context) (agent.Provider, error) {
 	if u.d.ReviewClient != nil {
+		if err := u.resolve(ctx); err != nil {
+			return nil, err
+		}
 		return u.d.ReviewClient(ctx, u.model)
 	}
 	service, e := u.d.Provider()
@@ -105,9 +108,16 @@ func (u *reviewUI) client(ctx context.Context) (agent.Provider, error) {
 	if e != nil {
 		return nil, e
 	}
+	info, ok := service.Provider(p.Provider)
+	if !ok {
+		return nil, review.ErrModel
+	}
+	if err := u.resolve(ctx); err != nil {
+		return nil, err
+	}
 	key := ""
 	if !has {
-		key, e = u.ask(fmt.Sprintf("Introduce una clave temporal para consultar el catálogo de %s o pulsa Enter para salir: ", providerLabel(p.Provider)), true)
+		key, e = u.ask(fmt.Sprintf("Introduce una clave temporal para consultar el catálogo de %s o pulsa Enter para salir: ", info.DisplayName), true)
 		if e != nil {
 			return nil, e
 		}
@@ -121,10 +131,7 @@ func (u *reviewUI) start(ctx context.Context) error {
 	if ctx.Err() != nil {
 		return ctx.Err()
 	}
-	if e := u.resolve(ctx); e != nil {
-		return e
-	}
-	client, e := u.client(ctx)
+	client, e := u.resolveClient(ctx)
 	if e != nil {
 		return e
 	}

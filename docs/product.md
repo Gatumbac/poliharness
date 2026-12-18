@@ -35,7 +35,7 @@ Conversation will be the primary way to ask Poli for help. Follow the [review pr
 
 ## Provider setup from the binary
 
-Students should be able to install and use the binary without Go, environment files or manual configuration. Phase 4C.3 provides `poli auth login`, `poli auth logout`, `poli auth status`, `poli models` and `poli models select`. Hide key entry, validate the connection and offer compatible models from the provider catalog. The current CLI highlights a specific model. The [planned onboarding](interactive-terminal.md) will use the selected integration’s catalog without a hardcoded default. A catalog listing guarantees neither quota nor availability.
+Students should be able to install and use the binary without Go, environment files or manual configuration. Phase 4C.3 provides `poli auth login`, `poli auth logout`, `poli auth status`, `poli models` and `poli models select`. Hide key entry, validate the connection and offer compatible models from the provider catalog. The CLI and [planned onboarding](interactive-terminal.md) use the selected integration’s catalog without a hardcoded default. A catalog listing guarantees neither quota nor availability.
 
 Allow skipping AI and choosing session-only access or protected storage. Phase 5 will reuse these services for interactive onboarding.
 

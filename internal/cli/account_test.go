@@ -8,6 +8,7 @@ import (
 	"github.com/Gatumbac/poliharness/internal/credentials"
 	"github.com/Gatumbac/poliharness/internal/private"
 	"github.com/Gatumbac/poliharness/internal/provider"
+	"github.com/Gatumbac/poliharness/internal/provider/builtin"
 	"strings"
 	"testing"
 )
@@ -19,13 +20,20 @@ func (c testCatalog) List(context.Context, string) ([]string, error) {
 }
 func TestAccounts(t *testing.T) {
 	dir := private.Dir(t.TempDir() + "/user")
-	d := Dependencies{Provider: func() (*provider.Service, error) {
-		return provider.New(config.Settings{Dir: dir}, credentials.FileStore{Dir: dir}, map[string]provider.Catalog{
-			"gemini":     testCatalog{[]string{"flash", "other"}},
-			"openrouter": testCatalog{[]string{"google/gemini-2.5-flash", "openai/gpt-4.1-mini"}},
-			"deepseek":   testCatalog{[]string{"deepseek-chat", "deepseek-reasoner"}},
-		}), nil
+	entries := builtin.Descriptors()
+	entries[0].Catalog = testCatalog{[]string{"flash", "other"}}
+	entries[1].Catalog = testCatalog{[]string{"google/gemini-2.5-flash", "openai/gpt-4.1-mini"}}
+	entries[2].Catalog = testCatalog{[]string{"deepseek-chat", "deepseek-reasoner"}}
+	fourth := provider.Descriptor{Info: provider.Info{ID: "test-provider", DisplayName: "Test Provider", CredentialTarget: "Test Organization", CredentialURL: "https://example.invalid/keys"}, BaseURL: "https://example.invalid/v1", Catalog: testCatalog{[]string{"unit-model"}}, ValidateModelID: func(id string) bool { return id == "unit-model" }}
+	entries = append(entries, fourth)
+	d := Dependencies{Interactive: func() bool { return true }, Provider: func() (*provider.Service, error) {
+		r, e := provider.NewRegistry(entries...)
+		if e != nil {
+			return nil, e
+		}
+		return provider.New(config.Settings{Dir: dir, ValidModel: r.ValidModel}, credentials.FileStore{Dir: dir}, r), nil
 	}}
+	var diagnostics string
 	const marker = "synthetic-private"
 	run := func(cmd string, code int, answers ...string) string {
 		t.Helper()
@@ -48,7 +56,17 @@ func TestAccounts(t *testing.T) {
 		if code == 0 && strings.Contains(cmd, "--json") && !json.Valid(out.Bytes()) {
 			t.Fatal("invalid JSON")
 		}
+		diagnostics = diag.String()
 		return out.String()
+	}
+	if status := run("auth status --json", 0); !strings.Contains(status, `"provider":""`) || !strings.Contains(status, `"model":""`) {
+		t.Fatal(status)
+	}
+	run("auth logout", 0)
+	for _, cmd := range []string{"models", "models select", "models --json", "review", "review --general"} {
+		if run(cmd, 1) != "" || strings.TrimSpace(diagnostics) != loginRequired {
+			t.Fatal(cmd)
+		}
 	}
 	run("auth login", 130, "1", marker, "1", "1", "n")
 	run("models --json", 1)
@@ -87,4 +105,26 @@ func TestAccounts(t *testing.T) {
 	run("models --json", 0)
 	run("auth logout", 0)
 	run("models --json", 1)
+
+	if out := run("auth login", 0, "4", marker, "unit-model", "1", "s"); !strings.Contains(out, "4. Test Provider") || !strings.Contains(diagnostics, fourth.CredentialURL) || !strings.Contains(diagnostics, fourth.CredentialTarget) {
+		t.Fatal("missing descriptor metadata")
+	}
+	if !strings.Contains(run("auth status --json", 0), "unit-model") {
+		t.Fatal("missing saved model")
+	}
+	svc, err := d.Provider()
+	if err != nil {
+		t.Fatal(err)
+	}
+	client, err := svc.Client(t.Context())
+	if err != nil || client.Target().Endpoint != fourth.BaseURL+"/chat/completions" {
+		t.Fatal("wrong destination")
+	}
+	run("auth logout", 0)
+	run("models --json", 1)
+	entries = entries[3:]
+	run("auth login", 0, marker, "1", "1", "s")
+	run("auth logout", 0)
+	entries = nil
+	run("auth login", 1)
 }

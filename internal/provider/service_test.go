@@ -1,9 +1,11 @@
-package provider
+package provider_test
 
 import (
 	"context"
 	"github.com/Gatumbac/poliharness/internal/config"
 	"github.com/Gatumbac/poliharness/internal/credentials"
+	"github.com/Gatumbac/poliharness/internal/provider"
+	"github.com/Gatumbac/poliharness/internal/provider/builtin"
 	"os"
 	"testing"
 )
@@ -39,7 +41,7 @@ func TestRollback(t *testing.T) {
 	m := &credentials.MemoryStore{}
 	m.Set(c, "gemini", "previous")
 	f := &fake{fail: true}
-	s := New(f, m, map[string]Catalog{"gemini": f})
+	s := provider.New(f, m, testRegistry(t, map[string]provider.Catalog{"gemini": f}))
 	s.Models(c, "gemini", "candidate")
 	if s.Select(c, "flash", true) == nil {
 		t.Fatal("expected failure")
@@ -57,7 +59,7 @@ func TestRollback(t *testing.T) {
 
 func TestReviewOverride(t *testing.T) {
 	f := &fake{fail: true}
-	s := New(f, &credentials.MemoryStore{}, map[string]Catalog{"gemini": f})
+	s := provider.New(f, &credentials.MemoryStore{}, testRegistry(t, map[string]provider.Catalog{"gemini": f}))
 	c, e := s.ReviewClient(t.Context(), "flash", "temporary")
 	if e != nil || c.Target().Model != "flash" {
 		t.Fatal(e)
@@ -65,7 +67,7 @@ func TestReviewOverride(t *testing.T) {
 	if _, ok, e := s.Status(t.Context()); ok || e != nil {
 		t.Fatal("persisted")
 	}
-	if _, e = s.ReviewClient(t.Context(), "missing", "temporary"); e != ErrUnavailableModel {
+	if _, e = s.ReviewClient(t.Context(), "missing", "temporary"); e != provider.ErrUnavailableModel {
 		t.Fatal(e)
 	}
 }
@@ -76,8 +78,8 @@ func TestSwitchToOpenRouter(t *testing.T) {
 	settings := &fake{}
 	gem := &fake{models: []string{"gemini-3.5-flash-lite"}}
 	or := &fake{models: []string{"openai/gpt-4.1-mini"}}
-	s := New(settings, store, map[string]Catalog{"gemini": gem, "openrouter": or})
-	if len(s.Providers()) != 2 || s.Providers()[0] != "gemini" || s.Providers()[1] != "openrouter" {
+	s := provider.New(settings, store, testRegistry(t, map[string]provider.Catalog{"gemini": gem, "openrouter": or}))
+	if len(s.Providers()) != 2 || s.Providers()[0].ID != "gemini" || s.Providers()[1].ID != "openrouter" {
 		t.Fatalf("unexpected providers: %v", s.Providers())
 	}
 	if _, e := s.Models(c, "openrouter", "or-key"); e != nil {
@@ -91,7 +93,7 @@ func TestSwitchToOpenRouter(t *testing.T) {
 		t.Fatalf("unexpected status: %+v %v %v", p, ok, e)
 	}
 	client, e := s.Client(c)
-	if e != nil || client.Target().Provider != "openrouter" || client.Target().Endpoint != config.OpenRouterBaseURL+"/chat/completions" {
+	if e != nil || client.Target().Provider != "openrouter" || client.Target().Endpoint != "https://openrouter.ai/api/v1"+"/chat/completions" {
 		t.Fatalf("unexpected client: %v", e)
 	}
 	if e := s.Logout(c); e != nil {
@@ -107,8 +109,8 @@ func TestSwitchToDeepSeek(t *testing.T) {
 	store := &credentials.MemoryStore{}
 	settings := &fake{}
 	ds := &fake{models: []string{"deepseek-chat", "deepseek-reasoner"}}
-	s := New(settings, store, map[string]Catalog{"gemini": &fake{}, "openrouter": &fake{}, "deepseek": ds})
-	if len(s.Providers()) != 3 || s.Providers()[2] != "deepseek" {
+	s := provider.New(settings, store, testRegistry(t, map[string]provider.Catalog{"gemini": &fake{}, "openrouter": &fake{}, "deepseek": ds}))
+	if len(s.Providers()) != 3 || s.Providers()[2].ID != "deepseek" {
 		t.Fatalf("unexpected providers: %v", s.Providers())
 	}
 	if _, e := s.Models(c, "deepseek", "ds-key"); e != nil {
@@ -118,7 +120,41 @@ func TestSwitchToDeepSeek(t *testing.T) {
 		t.Fatal(e)
 	}
 	client, e := s.Client(c)
-	if e != nil || client.Target().Provider != "deepseek" || client.Target().Endpoint != config.DeepSeekBaseURL+"/chat/completions" {
+	if e != nil || client.Target().Provider != "deepseek" || client.Target().Endpoint != "https://api.deepseek.com"+"/chat/completions" {
 		t.Fatalf("unexpected client: %v", e)
+	}
+}
+
+func testRegistry(t *testing.T, catalogs map[string]provider.Catalog) provider.Registry {
+	t.Helper()
+	var entries []provider.Descriptor
+	for _, d := range builtin.Descriptors() {
+		if cat, ok := catalogs[d.ID]; ok {
+			d.Catalog = cat
+			entries = append(entries, d)
+		}
+	}
+	r, e := provider.NewRegistry(entries...)
+	if e != nil {
+		t.Fatal(e)
+	}
+	return r
+}
+
+func TestRegistryValidation(t *testing.T) {
+	d := builtin.Descriptors()[0]
+	if _, err := provider.NewRegistry(d, d); err == nil {
+		t.Fatal("duplicate provider")
+	}
+	for _, raw := range []string{"", "http://example.org", "https://user@example.org", "https://example.org?key=value"} {
+		invalid := d
+		invalid.BaseURL = raw
+		if _, err := provider.NewRegistry(invalid); err == nil {
+			t.Fatal("unsafe endpoint")
+		}
+	}
+	d.ValidateModelID = nil
+	if _, err := provider.NewRegistry(d); err == nil {
+		t.Fatal("missing validator")
 	}
 }

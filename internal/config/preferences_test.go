@@ -1,21 +1,28 @@
-package config
+package config_test
 
 import (
+	"github.com/Gatumbac/poliharness/internal/config"
 	"github.com/Gatumbac/poliharness/internal/private"
+	"github.com/Gatumbac/poliharness/internal/provider/builtin"
 	"os"
 	"testing"
 )
 
 func TestPreferences(t *testing.T) {
 	d := t.TempDir() + "/p"
-	s := Settings{private.Dir(d)}
+	r, err := builtin.Registry()
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := config.Settings{Dir: private.Dir(d), ValidModel: r.ValidModel}
 	p, e := s.Load(t.Context())
-	if e != nil || p.Model == "" {
+	if e != nil || p.Model != "" || p.Provider != "" {
 		t.Fatal(e)
 	}
 	if _, e = os.Stat(d); !os.IsNotExist(e) {
 		t.Fatal("unexpected write")
 	}
+	p.Provider = "gemini"
 	p.Model = "other"
 	if e = s.Save(t.Context(), p); e != nil {
 		t.Fatal(e)
@@ -39,7 +46,7 @@ func TestPreferences(t *testing.T) {
 	if got, e := s.Load(t.Context()); e != nil || got != p {
 		t.Fatal(e)
 	}
-	for _, bad := range []Preferences{
+	for _, bad := range []config.Preferences{
 		{1, "openrouter", "no-slash", "file"},
 		{1, "openrouter", "openai/../bad", "file"},
 		{1, "openrouter", "openai/bad:", "file"},

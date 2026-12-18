@@ -7,7 +7,7 @@ import (
 	"github.com/Gatumbac/poliharness/internal/config"
 	"github.com/Gatumbac/poliharness/internal/credentials"
 	"github.com/Gatumbac/poliharness/internal/provider/chatcompletions"
-	"maps"
+
 	"os"
 	"slices"
 )
@@ -50,25 +50,21 @@ type Service struct {
 	prefs           Settings
 	file            CredentialStore
 	memory          credentials.MemoryStore
-	catalogs        map[string]Catalog
+	registry        Registry
 	temporary       *config.Preferences
 	pending         string
 	pendingProvider string
 	models          []string
 }
 
-func New(p Settings, f CredentialStore, catalogs map[string]Catalog) *Service {
-	return &Service{prefs: p, file: f, catalogs: maps.Clone(catalogs)}
+func New(p Settings, f CredentialStore, registry Registry) *Service {
+	return &Service{prefs: p, file: f, registry: registry}
 }
 
-func (s *Service) Providers() []string {
-	var out []string
-	for _, name := range []string{"gemini", "openrouter", "deepseek"} {
-		if s.catalogs[name] != nil {
-			out = append(out, name)
-		}
-	}
-	return out
+func (s *Service) Providers() []Info { return slices.Clone(s.registry.ordered) }
+func (s *Service) Provider(id string) (Info, bool) {
+	d, ok := s.registry.entries[id]
+	return d.Info, ok
 }
 
 func (s *Service) store(p config.Preferences) CredentialStore {
@@ -88,6 +84,9 @@ func (s *Service) Status(ctx context.Context) (config.Preferences, bool, error) 
 	if e != nil {
 		return p, false, e
 	}
+	if p.Provider == "" {
+		return p, false, nil
+	}
 	_, e = s.store(p).Get(ctx, p.Provider)
 	if e == os.ErrNotExist {
 		return p, false, nil
@@ -105,7 +104,7 @@ func (s *Service) Models(ctx context.Context, providerName, key string) ([]strin
 	if providerName == "" {
 		providerName = p.Provider
 	}
-	cat := s.catalogs[providerName]
+	cat := s.registry.entries[providerName].Catalog
 	if cat == nil {
 		return nil, ErrUnknownProvider
 	}
@@ -123,6 +122,11 @@ func (s *Service) Models(ctx context.Context, providerName, key string) ([]strin
 	m, e := cat.List(ctx, key)
 	if e != nil {
 		return nil, classifyCatalogError(ctx, e)
+	}
+	for _, model := range m {
+		if !s.registry.ValidModel(providerName, model) {
+			return nil, ErrCatalog
+		}
 	}
 	s.pending = candidate
 	s.pendingProvider = providerName
@@ -169,6 +173,9 @@ func (s *Service) Select(ctx context.Context, model string, persist bool) error 
 	// A temporary login never replaces a saved connection.
 	if !persist {
 		for _, check := range []string{p.Provider, prevProvider} {
+			if check == "" {
+				continue
+			}
 			if _, err := s.file.Get(ctx, check); err == nil {
 				s.temporary = &p
 				return nil
@@ -203,6 +210,9 @@ func (s *Service) Logout(ctx context.Context) error {
 	if e != nil {
 		return e
 	}
+	if p.Provider == "" {
+		return nil
+	}
 	if e := s.memory.Delete(ctx, p.Provider); e != nil {
 		return e
 	}
@@ -218,7 +228,7 @@ func (s *Service) Client(ctx context.Context) (*chatcompletions.Client, error) {
 	if e != nil {
 		return nil, e
 	}
-	baseURL, e := config.BaseURL(p.Provider)
+	baseURL, e := s.registry.BaseURL(p.Provider)
 	if e != nil {
 		return nil, e
 	}
@@ -238,11 +248,11 @@ func (s *Service) ReviewClient(ctx context.Context, override, key string) (*chat
 	if e != nil {
 		return nil, e
 	}
-	baseURL, e := config.BaseURL(p.Provider)
+	baseURL, e := s.registry.BaseURL(p.Provider)
 	if e != nil {
 		return nil, e
 	}
-	cat := s.catalogs[p.Provider]
+	cat := s.registry.entries[p.Provider].Catalog
 	if cat == nil {
 		return nil, ErrUnknownProvider
 	}
@@ -259,7 +269,7 @@ func (s *Service) ReviewClient(ctx context.Context, override, key string) (*chat
 	if e != nil {
 		return nil, classifyCatalogError(ctx, e)
 	}
-	if !slices.Contains(models, p.Model) {
+	if !s.registry.ValidModel(p.Provider, p.Model) || !slices.Contains(models, p.Model) {
 		return nil, ErrUnavailableModel
 	}
 	return chatcompletions.New(chatcompletions.Config{Provider: p.Provider, BaseURL: baseURL, Model: p.Model, APIKey: key})

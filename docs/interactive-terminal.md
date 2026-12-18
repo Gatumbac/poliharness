@@ -1,6 +1,6 @@
 # Interactive terminal design
 
-Phase 5A records the approved design. Implementation starts with 5B.1 when authorized. At the Phase 4D.4 baseline (`e29c405`), bare `poli` still prints help, `poli review` supports follow-up, and coursework is synthetic. No TUI modules have been added.
+Phase 5A records the approved design. Phase 5B.1 delivered the provider registry. Shared review coordination is next. At the Phase 4D.4 baseline (`e29c405`), bare `poli` still prints help, `poli review` supports follow-up, and coursework is synthetic. No TUI modules have been added.
 
 ## Student experience
 
@@ -151,7 +151,7 @@ Keep one module and one executable. Follow [package boundaries](architecture.md)
 
 Neither presentation imports the other. Keep UI libraries out of the engine, academic domain and services. Reuse the review service’s `Resolve` and `Open` methods, then `Session.Evaluate` or `Session.Send`. Preserve evidence validation, scope checks and the engine's sequential loop.
 
-### First implementation step
+### Provider registry (5B.1, implemented)
 
 At the baseline, inspect `internal/provider/service.go` (fixed provider enumeration), `internal/cli/account.go` (labels, prompts and model recommendation), `internal/config/preferences.go` (defaults and validation), `internal/config/provider.go` (routing) and `cmd/poli/main.go` (registration).
 

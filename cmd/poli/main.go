@@ -5,9 +5,7 @@ import (
 	"github.com/Gatumbac/poliharness/internal/credentials"
 	"github.com/Gatumbac/poliharness/internal/private"
 	"github.com/Gatumbac/poliharness/internal/provider"
-	"github.com/Gatumbac/poliharness/internal/provider/deepseek"
-	"github.com/Gatumbac/poliharness/internal/provider/gemini"
-	"github.com/Gatumbac/poliharness/internal/provider/openrouter"
+	"github.com/Gatumbac/poliharness/internal/provider/builtin"
 	"golang.org/x/term"
 	"io"
 	"os"
@@ -34,11 +32,11 @@ func main() {
 			if e != nil {
 				return nil, e
 			}
-			return provider.New(config.Settings{Dir: dir}, credentials.FileStore{Dir: dir}, map[string]provider.Catalog{
-				"gemini":     gemini.New(),
-				"openrouter": openrouter.New(),
-				"deepseek":   deepseek.New(),
-			}), nil
+			registry, e := builtin.Registry()
+			if e != nil {
+				return nil, e
+			}
+			return provider.New(config.Settings{Dir: dir, ValidModel: registry.ValidModel}, credentials.FileStore{Dir: dir}, registry), nil
 		},
 		Workspace: func() (*workspace.Service, error) {
 			store, e := config.New(".")

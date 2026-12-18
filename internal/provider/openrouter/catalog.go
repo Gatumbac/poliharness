@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/Gatumbac/poliharness/internal/provider"
 	"io"
 	"net/http"
 	"regexp"
@@ -22,7 +23,7 @@ func (s Status) HTTPStatus() int { return int(s) }
 
 type Catalog struct{ baseURL string }
 
-func New() Catalog { return Catalog{"https://openrouter.ai/api/v1"} }
+func New() Catalog { return Catalog{BaseURL} }
 
 var id = regexp.MustCompile("^[A-Za-z0-9][A-Za-z0-9._-]{0,63}/[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$")
 
@@ -57,8 +58,7 @@ func (c Catalog) List(ctx context.Context, key string) ([]string, error) {
 	}
 	var models []string
 	for _, m := range payload.Data {
-		if len(m.ID) <= 128 && !strings.Contains(m.ID, "..") && !strings.HasSuffix(m.ID, ":") &&
-			id.MatchString(m.ID) && !strings.Contains(m.ID, key) && slices.Contains(m.SupportedParameters, "tools") {
+		if validModel(m.ID) && !strings.Contains(m.ID, key) && slices.Contains(m.SupportedParameters, "tools") {
 			models = append(models, m.ID)
 		}
 	}
@@ -85,4 +85,17 @@ func fetch(ctx context.Context, client *http.Client, address, key string, limit 
 		return nil, ErrCatalog
 	}
 	return data, nil
+}
+
+const BaseURL = "https://openrouter.ai/api/v1"
+
+func validModel(model string) bool {
+	return !strings.Contains(model, "..") && id.MatchString(model) && len(model) <= 128 && !strings.HasSuffix(model, ":")
+}
+
+func Descriptor() provider.Descriptor {
+	return provider.Descriptor{
+		Info:    provider.Info{ID: "openrouter", DisplayName: "OpenRouter", CredentialTarget: "OpenRouter", CredentialURL: "https://openrouter.ai/keys"},
+		BaseURL: BaseURL, Catalog: New(), ValidateModelID: validModel,
+	}
 }

@@ -11,28 +11,10 @@ import (
 	"strings"
 )
 
-func providerLabel(id string) string {
-	switch id {
-	case "gemini":
-		return "Gemini"
-	case "openrouter":
-		return "OpenRouter"
-	case "deepseek":
-		return "DeepSeek"
-	default:
-		return id
-	}
-}
+const loginRequired = "Conecta un proveedor de IA con poli auth login."
 
-func keyPrompt(id string) string {
-	switch id {
-	case "openrouter":
-		return "Obtén tu clave en https://openrouter.ai/keys\nPoli la enviará a OpenRouter para validar la clave y consultar los modelos.\nIntroduce tu clave de OpenRouter para esta operación: "
-	case "deepseek":
-		return "Obtén tu clave en https://platform.deepseek.com/api_keys\nPoli la enviará a DeepSeek para consultar los modelos.\nIntroduce tu clave de DeepSeek para esta operación: "
-	default:
-		return "Obtén tu clave en https://aistudio.google.com/apikey\nPoli la enviará a Google para consultar los modelos.\nIntroduce tu clave de Gemini para esta operación: "
-	}
+func keyPrompt(info provider.Info) string {
+	return fmt.Sprintf("Obtén tu clave en %s\nPoli la enviará a %s para comprobar el acceso y consultar los modelos.\nIntroduce tu clave de %s para esta operación: ", info.CredentialURL, info.CredentialTarget, info.DisplayName)
 }
 
 func account(ctx context.Context, args []string, out, diag io.Writer, d Dependencies) int {
@@ -82,7 +64,28 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 		return fail(e)
 	}
 	target := p.Provider
-	activeLabel = providerLabel(target)
+	info, configured := s.Provider(target)
+	if configured {
+		activeLabel = info.DisplayName
+	} else if target != "" {
+		return fail(provider.ErrUnknownProvider)
+	}
+	if !configured {
+		switch cmd {
+		case "auth logout":
+			fmt.Fprintln(out, "No hay un proveedor configurado.")
+			return 0
+		case "auth status":
+			if !machine {
+				fmt.Fprintln(out, "Proveedor: Sin configurar\nModelo: Sin seleccionar\nCredencial: Sin guardar")
+				return 0
+			}
+		case "auth login":
+		default:
+			fmt.Fprintln(diag, loginRequired)
+			return 1
+		}
+	}
 	if cmd == "auth logout" {
 		if e = s.Logout(ctx); e != nil {
 			return fail(e)
@@ -114,14 +117,19 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 	}
 	if cmd == "auth login" {
 		providers := s.Providers()
+		if len(providers) == 0 {
+			fmt.Fprintln(diag, "No hay proveedores disponibles.")
+			return 1
+		}
+		info = providers[0]
 		if len(providers) > 1 {
 			fmt.Fprintln(out, "Proveedores disponibles")
-			for i, id := range providers {
+			for i, option := range providers {
 				label := ""
-				if id == p.Provider {
+				if option.ID == p.Provider {
 					label = " (preferencia actual)"
 				}
-				fmt.Fprintf(out, "%d. %s%s\n", i+1, providerLabel(id), label)
+				fmt.Fprintf(out, "%d. %s%s\n", i+1, option.DisplayName, label)
 			}
 			v, err := ask("Elige el número del proveedor: ", false)
 			if err != nil {
@@ -131,9 +139,10 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 			if err != nil || n < 1 || n > len(providers) {
 				return fail(io.EOF)
 			}
-			target = providers[n-1]
-			activeLabel = providerLabel(target)
+			info = providers[n-1]
 		}
+		target = info.ID
+		activeLabel = info.DisplayName
 	}
 	key := ""
 	if cmd == "auth login" || !has {
@@ -141,7 +150,7 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 			fmt.Fprintf(diag, "Conecta %s con poli auth login.\n", activeLabel)
 			return 1
 		}
-		key, e = ask(keyPrompt(target), true)
+		key, e = ask(keyPrompt(info), true)
 		if e != nil {
 			return fail(e)
 		}
@@ -165,12 +174,6 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 	fmt.Fprintf(out, "Modelos de %s\nLa lista no garantiza cuota ni compatibilidad con herramientas.\n", activeLabel)
 	for i, m := range models {
 		label := ""
-		if target == "gemini" {
-			label = " (sin verificar con herramientas)"
-			if m == "gemini-3.5-flash-lite" {
-				label = " (recomendado)"
-			}
-		}
 		if target == p.Provider && m == p.Model {
 			label += " (preferencia actual)"
 		}

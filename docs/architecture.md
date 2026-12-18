@@ -45,7 +45,7 @@ Session.Evaluate runs the real agent with isolated history and a fresh evidence 
 
 ## Development provider
 
-The internal Chat Completions adapter implements agent.Provider over non-streaming HTTP. Its constructor accepts a base URL, model, API key and optional HTTP client. The opt-in development factory resolves credentials separately and maps Gemini to the fixed Google v1beta OpenAI-compatible endpoint. Direct commands never initialize this factory.
+The internal Chat Completions adapter implements agent.Provider over non-streaming HTTP. Its constructor accepts a base URL, model, API key and optional HTTP client. The opt-in development factory resolves credentials separately and uses the same ordered registry as the CLI. `internal/provider/builtin` registers adapter descriptors with trusted endpoints, catalog access, model validation and presentation metadata. Settings receive the registry validator. Missing preferences leave provider and model unset. Direct commands never initialize this factory.
 
 The adapter preserves opaque assistant fields and original function calls across turns. Only complete token counts become usage. Pricing remains unset. Loopback HTTP tests exercise the agent and selected assignment tool. The [opt-in live check](../README.md#optional-live-provider-check) connects a real session to the configured model through the same adapter. Its test-only transport counts requests, disables retries through client configuration and isolates temporary links from the student's configuration. The model receives only synthetic context.
 

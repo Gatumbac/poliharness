@@ -87,10 +87,10 @@ The first proposal run at e2c129d rejected R4. After clarifying citation instruc
 
 ### Phase 5 · P1 · Interactive terminal
 
-Requires Phase 4. Follow the [interactive terminal design](interactive-terminal.md). Only the design is approved and complete. Start implementation with 5B.1 when authorized.
+Requires Phase 4. Follow the [interactive terminal design](interactive-terminal.md). The registry is available to the CLI. Interactive screens remain planned.
 
 - [x] 5A. Document the library comparison, architecture, visual direction, onboarding and offline acceptance plan.
-- [ ] 5B.1. Register provider descriptors. Verify a fourth fake integration without presentation changes and preserve existing preferences.
+- [x] 5B.1. Register provider descriptors. Verify a fourth fake integration without presentation changes and preserve existing preferences.
 - [ ] 5B.2. Share review coordination while preserving CLI results, permissions and exit codes.
 - [ ] 5B.3. Cancel pending login without retaining a candidate key or losing the previous account.
 - [ ] 5C.1. Review the resolved dependency graph, licenses, maintenance, vulnerabilities, performance and portable builds before adoption.

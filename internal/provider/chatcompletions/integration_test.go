@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/rand"
 	"errors"
+	"github.com/Gatumbac/poliharness/internal/provider/builtin"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -147,8 +148,12 @@ func liveClient(t *testing.T) (context.Context, *cc.Client, *budget) {
 func configuredClient(t *testing.T) (context.Context, *cc.Client, *budget) {
 	t.Helper()
 	name, model, key, e := credentials.Environment()
-	baseURL, err := config.BaseURL(name)
-	if e != nil || err != nil || !config.ValidModel(name, model) {
+	r, err := builtin.Registry()
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseURL, err := r.BaseURL(name)
+	if e != nil || err != nil || !r.ValidModel(name, model) {
 		t.Fatal("expected explicit development provider and model")
 	}
 	b := &budget{}
@@ -171,8 +176,8 @@ func TestLiveClientConfiguration(t *testing.T) {
 	}
 	t.Setenv("POLI_API_KEY", "synthetic")
 	for _, tc := range []struct{ name, model, base string }{
-		{"deepseek", "test-model", config.DeepSeekBaseURL},
-		{"openrouter", "vendor/test", config.OpenRouterBaseURL},
+		{"deepseek", "test-model", "https://api.deepseek.com"},
+		{"openrouter", "vendor/test", "https://openrouter.ai/api/v1"},
 	} {
 		t.Setenv("POLI_PROVIDER", tc.name)
 		t.Setenv("POLI_MODEL", tc.model)

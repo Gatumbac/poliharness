@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/Gatumbac/poliharness/internal/provider"
 	"io"
 	"net/http"
 	"regexp"
@@ -22,7 +23,7 @@ func (s Status) HTTPStatus() int { return int(s) }
 
 type Catalog struct{ endpoint string }
 
-func New() Catalog { return Catalog{"https://api.deepseek.com/models"} }
+func New() Catalog { return Catalog{BaseURL + "/models"} }
 
 var id = regexp.MustCompile("^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 
@@ -57,10 +58,21 @@ func (c Catalog) List(ctx context.Context, key string) ([]string, error) {
 	}
 	var models []string
 	for _, m := range payload.Data {
-		if !strings.Contains(m.ID, "..") && id.MatchString(m.ID) && !strings.Contains(m.ID, key) {
+		if validModel(m.ID) && !strings.Contains(m.ID, key) {
 			models = append(models, m.ID)
 		}
 	}
 	slices.Sort(models)
 	return slices.Compact(models), nil
+}
+
+const BaseURL = "https://api.deepseek.com"
+
+func validModel(model string) bool { return !strings.Contains(model, "..") && id.MatchString(model) }
+
+func Descriptor() provider.Descriptor {
+	return provider.Descriptor{
+		Info:    provider.Info{ID: "deepseek", DisplayName: "DeepSeek", CredentialTarget: "DeepSeek", CredentialURL: "https://platform.deepseek.com/api_keys"},
+		BaseURL: BaseURL, Catalog: New(), ValidateModelID: validModel,
+	}
 }
