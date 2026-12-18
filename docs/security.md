@@ -28,6 +28,8 @@ Use memory for a single command or explicitly confirm unencrypted local storage.
 
 Catalog queries and authorized generation use the user key. Send it in a header to the selected integration’s fixed HTTPS endpoint. Reject redirects, bound pagination and discard raw errors. Local status reports presence only. Logout removes the local key without revoking it remotely.
 
+Abandoning login drops the candidate reference without changing the working connection. Go strings do not guarantee physical erasure. If a credential write succeeds but preference publication fails or is cancelled, Poli restores the old credential or removes the new entry using a context independent of cancellation. A restoration failure takes priority over the cancellation message and requires reconnecting. Cancellation after publication does not undo the completed login. These checks do not provide crash atomicity across files.
+
 ## Native review tools
 
 Default tests use offline providers. The only live test exception requires the integration build tag and explicit opt-in for generated files, a synthetic assignment and scripted prompts. It isolates the home and config directories, stops after authentication or quota failures and never opens a student workspace. See the [live test limits](../README.md#optional-live-provider-check). Never log request or response bodies. The evidence recorder is not a disclosure gate. External generation requires a session grant even in synthetic integration tests.

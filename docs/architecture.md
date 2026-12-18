@@ -53,6 +53,10 @@ Phase 4C.3 separates provider management from credential storage. The CLI builds
 
 The private directory holds config.json for preferences, credentials.json for optional plaintext keys and links.json for independent workspace links. The credential interface allows future OS keyring integration. The CLI uses Go's BSD-licensed x/term with x/sys to control echo and restore terminal state on Linux and macOS without CGO. Environment files remain development-only.
 
+## Provider login attempts
+
+Phase 5B.3 separates read-only catalog queries from single-use login attempts. Keep one owner for provider changes. BeginLogin validates a candidate outside the mutation lock. BeginModelSelection uses the current connection without copying its credential into the attempt. Both return a private catalog snapshot through Models. Defer Cancel immediately and call Commit once after selection. A new attempt or logout invalidates the previous attempt by identity and cancels its context. Late results cannot replace the current selection.
+
 ## Session disclosure control
 
 The interaction coordinator passes a display copy of the scope to the presentation. A single decision can cover local access and disclosure only for matching inputs. Refusing files in an academic review permits a separate approval request without files. Cancellation revokes access through the session context. Closure waits for the active turn before releasing the reader.
