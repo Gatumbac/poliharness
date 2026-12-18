@@ -170,7 +170,7 @@ Apply the [security policy](security.md) before each transfer. Keep the evidence
 
 Support multiple tool calls per turn, explicit registration, cancellation, bounded output and session reset. Preserve raw tool calls and opaque provider fields across requests. For Chat Completions, test bounded retries on 429 and 503 with cancellable delays of 2, 4, 8 and 16 seconds. Report unknown usage and prices as unavailable.
 
-Prefer standard Go packages for HTTP, JSON and testing. Evaluate Cobra for commands, Bubble Tea for interactive state, Lip Gloss for styles, Bubbles for controls, Glamour for Markdown and GoReleaser for releases. Review maintenance, licensing, vulnerabilities and transitive dependencies before adoption. No candidates have been installed.
+Prefer standard Go packages for HTTP, JSON and testing. The [Phase 5A design](interactive-terminal.md) selects Bubble Tea v2, Lip Gloss v2 and selected Bubbles v2 controls for evaluation before adoption. Defer Cobra and Glamour. Evaluate GoReleaser separately for releases. Review maintenance, licensing, vulnerabilities and transitive dependencies before adoption. No candidates have been installed.
 
 ## Development observations (2026-12-17)
 

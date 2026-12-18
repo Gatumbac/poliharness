@@ -1,0 +1,189 @@
+# Interactive terminal design
+
+Phase 5A records the approved design. Implementation starts with 5B.1 when authorized. At the Phase 4D.4 baseline (`e29c405`), bare `poli` still prints help, `poli review` supports follow-up, and coursework is synthetic. No TUI modules have been added.
+
+## Student experience
+
+Open directly into a conversation with enough academic context to decide what to do next. A student can also check deadlines without AI. Keep the [product](product.md), [brand](brand.md), [review protocol](review.md) and [security model](security.md) authoritative.
+
+### Returning home
+
+Use the shadowed block POLI wordmark, build version, localized headline, optional greeting, one contextual summary, local suggestions, focused composer and status line. The following Spanish UI specimens use synthetic data. Names, counts, version, provider and model are examples only.
+
+```text
+    ██████╗  ██████╗ ██╗     ██╗
+    ██╔══██╗██╔═══██╗██║     ██║
+    ██████╔╝██║   ██║██║     ██║
+    ██╔═══╝ ██║   ██║██║     ██║
+    ██║     ╚██████╔╝███████╗██║
+    ╚═╝      ╚═════╝ ╚══════╝╚═╝
+
+    PoliHarness                                      v0.1.0
+    Tus materias, tus archivos y tu IA en una sola terminal.
+
+    Bienvenida, Ana.
+
+    ╭─ Tu semana ──────────────────────────────────────────╮
+    │   6 materias       4 pendientes       2 para hoy     │
+    │                                                      │
+    │   Próxima entrega                                    │
+    │   Bases de Datos                                     │
+    │   Taller 3                                Hoy 23:59  │
+    ╰──────────────────────────────────────────────────────╯
+    Datos de demostración actualizados al iniciar.
+
+    Carpeta: proyecto-inventario
+
+    Prueba preguntando
+
+      ¿Qué tengo que entregar esta semana?
+      ¿Mi trabajo cumple con la rúbrica?
+
+    › Pregúntale a Poli
+
+    Proveedor: DeepSeek             Modelo: deepseek-flash
+    /help  Ver comandos             Ctrl+C  Salir
+```
+
+- Use a greeting only with an authorized profile or a voluntary preference. Never infer identity from a path. Hide grades. Use a safe folder label. Git branch display is optional pending a safe local design. Never invoke a shell from the agent.
+- Use one clock snapshot and the academic service for local dates. Show freshness and distinguish unknown, unavailable and empty data. Only claim completion when the source establishes it.
+- Prefer “Tu trabajo actual” for a selected linked task. Resolve ambiguous links explicitly. Use “Tu espacio de estudio” with AI alone. Without AI, focus available academic actions or the scripted demo instead of a composer that cannot send.
+- Derive suggestions from available capabilities and local metadata. Never spend tokens, validate a key remotely or open a review merely to render home. A saved credential only establishes local presence.
+
+### First run
+
+Keep the wordmark and headline above this shorter flow when space permits. Start with setup selected and keep the demo one selection away.
+
+```text
+    Bienvenido a Poli.
+
+    ¿Cómo quieres empezar?
+
+    › Configurar Poli
+      Explorar la demostración
+      Continuar sin configurar
+
+    ↑ ↓  Navegar      Enter  Continuar      Esc  Salir
+```
+
+```text
+    Configura tus conexiones
+
+    › Plataforma académica                 Sin conectar
+      Proveedor de IA                      Sin conectar
+      Continuar
+
+    Ambas conexiones son opcionales.
+```
+
+Either choice can come first. Offer only available academic sources. For now show labeled demo data or skip. The scripted demo needs no network, files, key or setup. Keep it isolated from any saved external account. Support changing choices later without repeating onboarding on every launch.
+
+For AI, select a registered provider, explain where the key goes, accept hidden input, validate through its catalog and filter the returned models by keyboard. Explain possible charges and unknown pricing. Handle invalid keys, empty catalogs and unavailable selections without automatic fallback. Default to session memory. Require explicit confirmation after explaining the risks of unencrypted private storage.
+
+### Review and conversation
+
+Replace the large header with task context once work starts. Keep permissions discoverable. A consent prompt must show the actual scope before confirmation, including on narrow screens.
+
+```text
+    Autorizar revisión académica
+
+    Cuenta: Demostración
+    Actividad: Propuesta de investigación
+    Lectura local: propuesta
+      proposal.md
+
+    Proveedor: DeepSeek
+    Modelo: deepseek-flash
+    Destino: https://api.deepseek.com
+
+    Poli podrá leer el archivo indicado y enviar al proveedor
+    tus preguntas, la conversación, las instrucciones, la
+    rúbrica y fragmentos del trabajo. Pueden incluir datos
+    personales y cambios durante esta sesión.
+    El proveedor puede cobrar por el uso.
+
+    › Cancelar
+      Autorizar esta sesión
+      Revisar solo la actividad
+```
+
+Offer task-only review when supported and confirm the revised scope. General chat carries no task or folder. Local review carries no academic identity. Apply [workspace rules](workspace.md) before any read.
+
+```text
+    Propuesta de investigación
+
+    Actividad consultada
+    Archivo leído: proposal.md
+
+    ◐ Muestra y reclutamiento
+      Parcial
+      Describes a 30 estudiantes. Explica cómo los contactarás.
+      Evidencia: proposal.md:4-8
+
+    › Pregunta sobre el informe
+
+    /review  Revisar de nuevo       /status  Consultar permisos
+```
+
+Use real activity and retry events, approved relative paths and controlled failures. The adapter returns complete replies. Avoid fabricated percentages or simulated token streaming. Render validated findings with all five evidence states, next steps and eligible estimates. Keep follow-up distinct from reassessment.
+
+## Terminal contract
+
+- In `cmd/poli`, preserve `cli.Run` for explicit commands and redirected bare invocations. Start inline interaction only with terminal stdin and stdout. Preserve stdout, stderr, JSON, exit codes and lazy service construction. Reserve `poli --plain` for line-oriented interaction on a terminal. Never prompt in a pipe.
+- Prefer a bounded inline viewport. Test long reports and scrollback privacy before considering full screen. Closing a session cannot erase emulator history.
+- Keep native foreground and background. Try blue/cyan accents (#60A5FA/#22D3EE dark, #1D4ED8/#0E7490 light), subtle shadow and optional gradient. Validate contrast. Honor `NO_COLOR` independently of navigation. Use plain text without cursor movement or animation for limited terminals and screen readers.
+- Measure display cells and height. Start at 80 columns, reduce secondary detail below 80, use a compact single column below 60 and minimal or linear interaction below 40. Drop large branding first. Keep decisions readable and scrollable.
+- Arrows navigate, Tab and Shift+Tab move focus, Enter confirms, PageUp/PageDown scroll and Esc backs out or cancels. Ctrl+C interrupts active work and exits at idle home. Deny pending consent on dismissal. Test multiline paste and key differences across terminals.
+- Preserve `/help`, `/status`, `/review`, `/exit` and `/quit`. Add `/home`, `/courses`, `/tasks`, `/week`, `/connections`, `/models` and `/new` incrementally. Dispatch directly to application services. Keep academic commands model-free.
+
+## Architecture and ownership
+
+Keep one module and one executable. Follow [package boundaries](architecture.md). Create files only as features need them.
+
+| Location | Planned responsibility |
+| --- | --- |
+| `cmd/poli` | Dispatch, terminal capability checks, lazy factories and independent integration registration |
+| `internal/cli` | Existing arguments, diagnostics, output contracts and exit codes |
+| `internal/interaction` | Extract shared session opening, approval coordination, turn selection, error classification and closure from CLI conversation code as a second consumer appears |
+| `internal/tui` | Root model, update, view, typed messages, navigation, focus, keys and asynchronous operations |
+| TUI views | Welcome, onboarding, connections, model picker, home, coursework, consent, conversation, report and help |
+| TUI components | Brand, summary, suggestions, composer, status bar, secret input, theme and layout |
+
+Neither presentation imports the other. Keep UI libraries out of the engine, academic domain and services. Reuse the review service’s `Resolve` and `Open` methods, then `Session.Evaluate` or `Session.Send`. Preserve evidence validation, scope checks and the engine's sequential loop.
+
+### First implementation step
+
+At the baseline, inspect `internal/provider/service.go` (fixed provider enumeration), `internal/cli/account.go` (labels, prompts and model recommendation), `internal/config/preferences.go` (defaults and validation), `internal/config/provider.go` (routing) and `cmd/poli/main.go` (registration).
+
+Register stable IDs, labels, credential instructions, catalog, model validation, capabilities and client construction explicitly. Keep trusted destinations in integrations. Shared logic must not embed provider or model names. Preserve valid saved preferences and represent an unconfigured installation explicitly. Use deterministic ordering and a synthetic fourth provider as the contract test.
+
+### Events and lifetime
+
+1. The root model owns navigation, dimensions, connection summaries, drafts, visible history, operation status and dialogs. Update handles typed events. View renders sanitized state without I/O.
+2. Run blocking work outside the event loop. Return results with session and operation IDs. Ignore stale results and prevent stale writes by serializing mutations. Use one owner for the mutable `provider.Service` throughout the process and one active turn per review.
+3. Give the terminal one input owner. Avoid competing raw readers. Isolate secret entry from ordinary editing, snapshots, history and traces. Bound paste, clear pending credentials on abandonment and preserve the previous working account on failure.
+4. Bridge approval callbacks to a cancelable request and a single response. Keep the UI responsive. Deny by default. Check the grant before every transfer including retries.
+5. Cancel work, unblock pending prompts, revoke grants and coordinate reader closure on cancellation or exit. Discard history and evidence on context, account, scope, destination, provider or model changes. Require fresh consent. Data already transmitted cannot be recalled. Restore the terminal on every exit path.
+6. Escape untrusted content before applying styles. Keep raw HTTP bodies, secrets and absolute paths out of diagnostics. Treat file access through the authorized reader as the only source for file selectors.
+
+## Library decision
+
+Phase 5A research snapshot for Go 1.26. Versions are reference points for evaluation. Resolve and review actual versions in 5C.
+
+| Candidate and manifest | License | Decision |
+| --- | --- | --- |
+| [Bubble Tea](https://pkg.go.dev/charm.land/bubbletea/v2) [2.4.1](https://raw.githubusercontent.com/charmbracelet/bubbletea/v2.4.1/go.mod) | MIT | Prefer Model-View-Update for deterministic transitions, asynchronous commands and inline rendering |
+| [Lip Gloss](https://pkg.go.dev/charm.land/lipgloss/v2) [2.1.1](https://raw.githubusercontent.com/charmbracelet/lipgloss/v2.1.1/go.mod) | MIT | Centralize style and composition |
+| [Bubbles](https://github.com/charmbracelet/bubbles) [2.2.2](https://raw.githubusercontent.com/charmbracelet/bubbles/v2.2.2/go.mod) | MIT | Select viewport, editor, search and keys as needed. Review clipboard behavior |
+| [Huh 2.0.3](https://raw.githubusercontent.com/charmbracelet/huh/v2.0.3/go.mod) | MIT | Defer a second navigation abstraction for forms |
+| [tview 0.42.0](https://raw.githubusercontent.com/rivo/tview/v0.42.0/go.mod) | MIT | Fewer declared dependencies, useful for full-screen panels, requires coordinated widget mutation on tcell v2 |
+| [tcell v3.6.0](https://raw.githubusercontent.com/gdamore/tcell/v3.6.0/go.mod) | Apache-2.0 | Direct cell control increases editor and layout work |
+| [x/term](https://pkg.go.dev/golang.org/x/term) | BSD-3-Clause | Retain for CLI and terminal detection. A custom renderer would own Unicode, paste and cursor handling |
+
+The preferred stack adds terminal, ANSI, color, Unicode and cancellation dependencies. Manifests overlap and include test requirements. Review the resolved graph, maintenance, notices, vulnerabilities and linked packages. Measure binary size, startup, memory and rendering against baseline. Check Linux and macOS without CGO. Defer Cobra, rich Markdown, streaming, persistent chat, plugins, shell execution, editing and real LMS integration.
+
+## Offline acceptance
+
+Follow the [milestones](roadmap.md) and [validation commands](../AGENTS.md). Drive updates with typed events, fixed clocks and channel barriers. Compare synthetic golden views at 120x40, 100x30, 80x24, 60x20, 40x16 and 32x12. Check focus, themes, plain output, Unicode, hostile control sequences, resizing and terminal restoration.
+
+Use temporary stores, local HTTP fixtures, the real engine and scripted providers. Exercise double submission, pending approval, retry cancellation, late catalog replies, provider switches and shutdown. Assert zero transfers on denial, no leaked secrets and no stranded readers. Replay both five-criterion scenarios, including follow-up and partial evidence. Verify CLI output, exit codes and zero model calls for academic commands. Live checks require separate explicit approval for every run.

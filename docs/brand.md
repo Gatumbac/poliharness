@@ -12,6 +12,10 @@ Use the Spanish localization of the same headline below the Poli wordmark in the
 
 Follow the [terminal design guidance](product.md#first-session). Review this page when changing the README, repository description, website or welcome screen.
 
+## Planned interactive identity
+
+Use “Tus materias, tus archivos y tu IA en una sola terminal.” Preserve the shadowed block POLI wordmark, blue and cyan accents, and one functional summary card on home. These are the only exceptions to the general guidance on decorative elements. Use a compact heading during conversation and omit borders and large artwork in linear output. See the [screen examples](interactive-terminal.md).
+
 ## Writing for students
 
 Use plain Spanish and address the student directly. Lead with the result or the next action. Avoid scripted introductions, generic praise, exaggerated enthusiasm and repetitive summaries. Apply the same voice to CLI help, the interactive terminal, assistant replies and review reports.

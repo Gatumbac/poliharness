@@ -87,15 +87,21 @@ The first proposal run at e2c129d rejected R4. After clarifying citation instruc
 
 ### Phase 5 · P1 · Interactive terminal
 
-- [ ] Evaluate optional OS keyring storage behind the credential interface for Linux and macOS.
+Requires Phase 4. Follow the [interactive terminal design](interactive-terminal.md). Only the design is approved and complete. Start implementation with 5B.1 when authorized.
 
-Requires Phase 4. Avoid making the interactive UI mandatory for scripts.
-
-- [ ] Apply the [brand guide](brand.md) to the welcome screen and independent LMS and model selectors.
-- [ ] Reuse the CLI credential and model services in the TUI, including hidden entry and optional protected storage under the [security policy](security.md).
-- [ ] Implement onboarding, accessible themes, selection, consent and cancellation.
-
-Test narrow terminals, keyboard navigation, plain output and a first run with both connections skipped. A new student should reach the demo without editing files.
+- [x] 5A. Document the library comparison, architecture, visual direction, onboarding and offline acceptance plan.
+- [ ] 5B.1. Register provider descriptors. Verify a fourth fake integration without presentation changes and preserve existing preferences.
+- [ ] 5B.2. Share review coordination while preserving CLI results, permissions and exit codes.
+- [ ] 5B.3. Cancel pending login without retaining a candidate key or losing the previous account.
+- [ ] 5C.1. Review the resolved dependency graph, licenses, maintenance, vulnerabilities, performance and portable builds before adoption.
+- [ ] 5C.2. Dispatch bare terminal invocations safely. Preserve commands, JSON, redirection and terminal restoration.
+- [ ] 5C.3. Verify the wordmark, keyboard focus, themes, compact layout and color-free output.
+- [ ] 5D. Implement welcome and scripted demo. Reach a useful example with both connections skipped and no configuration files to edit.
+- [ ] 5E. Verify independent onboarding, hidden input, dynamic catalogs, persistence, logout and recovery with fake providers.
+- [ ] 5F. Match home, courses, tasks and week to direct commands with a fixed clock and zero model calls. Resolve ambiguous workspace links explicitly.
+- [ ] 5G. Exercise general, local and academic conversations, consent, activity, retries, cancellation and stale results.
+- [ ] 5H. Pass both five-criterion reports offline through the TUI with validated evidence, follow-up and reassessment.
+- [ ] 5I. Verify linear output, narrow terminals, accessibility, privacy, shutdown and CLI regression on Linux and macOS. Evaluate optional OS keyring storage independently behind the credential interface.
 
 ### Phase 6 · P1 · Independent integrations
 
