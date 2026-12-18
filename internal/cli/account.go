@@ -5,11 +5,31 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/Gatumbac/poliharness/internal/provider"
-	"github.com/Gatumbac/poliharness/internal/provider/gemini"
 	"io"
+	"slices"
 	"strconv"
 	"strings"
 )
+
+func providerLabel(id string) string {
+	switch id {
+	case "gemini":
+		return "Gemini"
+	case "openrouter":
+		return "OpenRouter"
+	default:
+		return id
+	}
+}
+
+func keyPrompt(id string) string {
+	switch id {
+	case "openrouter":
+		return "Obtén tu clave en https://openrouter.ai/keys\nPoli la enviará a OpenRouter para validar la clave y consultar los modelos.\nIntroduce tu clave de OpenRouter para esta operación: "
+	default:
+		return "Obtén tu clave en https://aistudio.google.com/apikey\nPoli la enviará a Google para consultar los modelos.\nIntroduce tu clave de Gemini para esta operación: "
+	}
+}
 
 func account(ctx context.Context, args []string, out, diag io.Writer, d Dependencies) int {
 	cmd := strings.Join(args, " ")
@@ -21,6 +41,7 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 		return 2
 	}
 	cmd = strings.TrimSuffix(cmd, " --json")
+	activeLabel := "el proveedor"
 	fail := func(e error) int {
 		if ctx.Err() != nil || e == context.Canceled {
 			fmt.Fprintln(diag, "Operación cancelada.")
@@ -28,21 +49,21 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 		}
 		msg := "No se pudo acceder a la configuración privada. Revisa sus permisos y formato."
 		switch e {
-		case gemini.Status(400), gemini.Status(401):
-			msg = "Gemini rechazó la solicitud. Revisa tu clave."
-		case gemini.Status(403):
-			msg = "Gemini denegó el acceso al catálogo."
-		case gemini.Status(429):
+		case provider.CatalogStatus(400), provider.CatalogStatus(401):
+			msg = fmt.Sprintf("%s rechazó la solicitud. Revisa tu clave.", activeLabel)
+		case provider.CatalogStatus(403):
+			msg = fmt.Sprintf("%s denegó el acceso al catálogo.", activeLabel)
+		case provider.CatalogStatus(429):
 			msg = "Alcanzaste el límite de solicitudes. Revisa tu cuota."
-		case gemini.Status(503), gemini.ErrCatalog:
-			msg = "No pudimos consultar el catálogo de Gemini. Inténtalo más tarde."
+		case provider.CatalogStatus(503), provider.ErrCatalog:
+			msg = fmt.Sprintf("No pudimos consultar el catálogo de %s. Inténtalo más tarde.", activeLabel)
 		case provider.ErrRestore:
 			msg = "No se pudo restaurar la clave anterior. Revisa tu conexión con poli auth login."
 		case io.EOF:
 			msg = "Usa una terminal interactiva e introduce una opción válida."
 		default:
-			if _, ok := e.(gemini.Status); ok {
-				msg = "Gemini no permitió consultar el catálogo."
+			if _, ok := e.(provider.CatalogStatus); ok {
+				msg = fmt.Sprintf("%s no permitió consultar el catálogo.", activeLabel)
 			}
 		}
 		fmt.Fprintln(diag, msg)
@@ -52,16 +73,18 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 	if e != nil {
 		return fail(e)
 	}
+	p, has, e := s.Status(ctx)
+	if e != nil {
+		return fail(e)
+	}
+	target := p.Provider
+	activeLabel = providerLabel(target)
 	if cmd == "auth logout" {
 		if e = s.Logout(ctx); e != nil {
 			return fail(e)
 		}
-		fmt.Fprintln(out, "Ya no hay una clave de Gemini guardada en este dispositivo.")
+		fmt.Fprintf(out, "Ya no hay una clave de %s guardada en este dispositivo.\n", activeLabel)
 		return 0
-	}
-	p, has, e := s.Status(ctx)
-	if e != nil {
-		return fail(e)
 	}
 	data := map[string]any{"provider": p.Provider, "model": p.Model, "credentialStored": has}
 	if cmd == "auth status" {
@@ -72,7 +95,7 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 			if has {
 				state = "Guardada en un archivo privado"
 			}
-			fmt.Fprintf(out, "Proveedor: Gemini\nModelo: %s\nCredencial: %s\n", p.Model, state)
+			fmt.Fprintf(out, "Proveedor: %s\nModelo: %s\nCredencial: %s\n", activeLabel, p.Model, state)
 		}
 		return 0
 	}
@@ -85,13 +108,36 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 		}
 		return strings.TrimSpace(v), err
 	}
+	if cmd == "auth login" {
+		providers := s.Providers()
+		if len(providers) > 1 {
+			fmt.Fprintln(out, "Proveedores disponibles")
+			for i, id := range providers {
+				label := ""
+				if id == p.Provider {
+					label = " (preferencia actual)"
+				}
+				fmt.Fprintf(out, "%d. %s%s\n", i+1, providerLabel(id), label)
+			}
+			v, err := ask("Elige el número del proveedor: ", false)
+			if err != nil {
+				return fail(err)
+			}
+			n, err := strconv.Atoi(v)
+			if err != nil || n < 1 || n > len(providers) {
+				return fail(io.EOF)
+			}
+			target = providers[n-1]
+			activeLabel = providerLabel(target)
+		}
+	}
 	key := ""
 	if cmd == "auth login" || !has {
 		if machine {
-			fmt.Fprintln(diag, "Conecta Gemini con poli auth login.")
+			fmt.Fprintf(diag, "Conecta %s con poli auth login.\n", activeLabel)
 			return 1
 		}
-		key, e = ask("Obtén tu clave en https://aistudio.google.com/apikey\nPoli la enviará a Google para consultar los modelos.\nIntroduce tu clave de Gemini para esta operación: ", true)
+		key, e = ask(keyPrompt(target), true)
 		if e != nil {
 			return fail(e)
 		}
@@ -99,12 +145,12 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 			return fail(io.EOF)
 		}
 	}
-	models, e := s.Models(ctx, key)
+	models, e := s.Models(ctx, target, key)
 	if e != nil {
 		return fail(e)
 	}
 	if len(models) == 0 {
-		fmt.Fprintln(diag, "Gemini no devolvió modelos de generación compatibles.")
+		fmt.Fprintf(diag, "%s no devolvió modelos de generación compatibles.\n", activeLabel)
 		return 1
 	}
 	if machine {
@@ -112,13 +158,16 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 		json.NewEncoder(out).Encode(data)
 		return 0
 	}
-	fmt.Fprintln(out, "Modelos de Gemini\nLa lista no garantiza cuota ni compatibilidad con herramientas.")
+	fmt.Fprintf(out, "Modelos de %s\nLa lista no garantiza cuota ni compatibilidad con herramientas.\n", activeLabel)
 	for i, m := range models {
-		label := " (sin verificar con herramientas)"
-		if m == "gemini-3.5-flash-lite" {
-			label = " (recomendado)"
+		label := ""
+		if target == "gemini" {
+			label = " (sin verificar con herramientas)"
+			if m == "gemini-3.5-flash-lite" {
+				label = " (recomendado)"
+			}
 		}
-		if m == p.Model {
+		if target == p.Provider && m == p.Model {
 			label += " (preferencia actual)"
 		}
 		fmt.Fprintf(out, "%d. %s%s\n", i+1, m, label)
@@ -126,12 +175,16 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 	if cmd == "models" {
 		return 0
 	}
-	v, e := ask("Elige el número del modelo: ", false)
+	v, e := ask("Elige el número o escribe el ID exacto del modelo: ", false)
 	if e != nil {
 		return fail(e)
 	}
-	n, e := strconv.Atoi(v)
-	if e != nil || n < 1 || n > len(models) {
+	selected := ""
+	if n, err := strconv.Atoi(v); err == nil && n >= 1 && n <= len(models) {
+		selected = models[n-1]
+	} else if slices.Contains(models, v) {
+		selected = v
+	} else {
 		return fail(io.EOF)
 	}
 	persist := false
@@ -145,7 +198,7 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 		}
 		persist = v == "1"
 		if persist {
-			v, e = ask("La clave se guardará sin cifrar y reemplazará cualquier clave de Gemini anterior. Otros programas de tu usuario podrán leerla.\n¿Quieres guardarla? [s/N] ", false)
+			v, e = ask(fmt.Sprintf("La clave se guardará sin cifrar y reemplazará cualquier clave de %s anterior. Otros programas de tu usuario podrán leerla.\n¿Quieres guardarla? [s/N] ", activeLabel), false)
 			if e != nil {
 				return fail(e)
 			}
@@ -154,10 +207,10 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 			}
 		}
 	}
-	if e = s.Select(ctx, models[n-1], persist); e != nil {
+	if e = s.Select(ctx, selected, persist); e != nil {
 		return fail(e)
 	}
-	fmt.Fprintln(out, "Modelo seleccionado:", models[n-1])
+	fmt.Fprintln(out, "Modelo seleccionado:", selected)
 	if key != "" && !persist {
 		fmt.Fprintln(out, "La clave se descartará al terminar este comando. Si había una conexión guardada, se conservará.")
 	}

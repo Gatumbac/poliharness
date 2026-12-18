@@ -8,7 +8,6 @@ import (
 	"github.com/Gatumbac/poliharness/internal/agent"
 	"github.com/Gatumbac/poliharness/internal/consent"
 	"github.com/Gatumbac/poliharness/internal/provider"
-	"github.com/Gatumbac/poliharness/internal/provider/gemini"
 	"github.com/Gatumbac/poliharness/internal/review"
 	"github.com/Gatumbac/poliharness/internal/tools"
 	"github.com/Gatumbac/poliharness/internal/workspace"
@@ -71,11 +70,11 @@ func reviewError(e error) string {
 	switch e {
 	case errChoice:
 		return "Esa opción no está disponible."
-	case agent.AccessRejected, gemini.Status(400), gemini.Status(401), gemini.Status(403):
-		return "Gemini rechazó el acceso. Revisa tu clave con poli auth login."
-	case agent.RateLimited, gemini.Status(429):
+	case agent.AccessRejected, provider.CatalogStatus(400), provider.CatalogStatus(401), provider.CatalogStatus(403):
+		return "El proveedor rechazó el acceso. Revisa tu clave con poli auth login."
+	case agent.RateLimited, provider.CatalogStatus(429):
 		return "Alcanzaste el límite de solicitudes. Revisa tu cuota."
-	case agent.Unavailable, gemini.Status(503):
+	case agent.Unavailable, provider.CatalogStatus(503), provider.ErrCatalog:
 		return "El proveedor no está disponible. Inténtalo más tarde."
 	case agent.TimedOut:
 		return "Se agotó el tiempo de espera. Vuelve a intentarlo."
@@ -86,7 +85,7 @@ func reviewError(e error) string {
 	case agent.UnknownModel, provider.ErrUnavailableModel:
 		return "El modelo no aparece en el catálogo. Consulta poli models."
 	case review.ErrModel:
-		return "Conecta Gemini con poli auth login."
+		return "Conecta un proveedor con poli auth login."
 	case consent.ErrDenied, consent.ErrRequired, workspace.ErrDenied:
 		return "No se autorizó el acceso o el envío."
 	case agent.ErrMaxTurns:
@@ -102,13 +101,13 @@ func (u *reviewUI) client(ctx context.Context) (agent.Provider, error) {
 	if e != nil {
 		return nil, e
 	}
-	_, has, e := service.Status(ctx)
+	p, has, e := service.Status(ctx)
 	if e != nil {
 		return nil, e
 	}
 	key := ""
 	if !has {
-		key, e = u.ask("Introduce una clave temporal para consultar el catálogo de Gemini o pulsa Enter para salir: ", true)
+		key, e = u.ask(fmt.Sprintf("Introduce una clave temporal para consultar el catálogo de %s o pulsa Enter para salir: ", providerLabel(p.Provider)), true)
 		if e != nil {
 			return nil, e
 		}

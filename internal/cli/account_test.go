@@ -12,15 +12,18 @@ import (
 	"testing"
 )
 
-type testCatalog struct{}
+type testCatalog struct{ models []string }
 
-func (testCatalog) List(context.Context, string) ([]string, error) {
-	return []string{"flash", "other"}, nil
+func (c testCatalog) List(context.Context, string) ([]string, error) {
+	return c.models, nil
 }
 func TestAccounts(t *testing.T) {
 	dir := private.Dir(t.TempDir() + "/user")
 	d := Dependencies{Provider: func() (*provider.Service, error) {
-		return provider.New(config.Settings{Dir: dir}, credentials.FileStore{Dir: dir}, testCatalog{}), nil
+		return provider.New(config.Settings{Dir: dir}, credentials.FileStore{Dir: dir}, map[string]provider.Catalog{
+			"gemini":     testCatalog{[]string{"flash", "other"}},
+			"openrouter": testCatalog{[]string{"google/gemini-2.5-flash", "openai/gpt-4.1-mini"}},
+		}), nil
 	}}
 	const marker = "synthetic-private"
 	run := func(cmd string, code int, answers ...string) string {
@@ -39,22 +42,36 @@ func TestAccounts(t *testing.T) {
 		}
 		got := Run(t.Context(), strings.Fields(cmd), &out, &diag, d)
 		if got != code || strings.Contains(out.String()+diag.String(), marker) {
-			t.Fatalf("%s returned %d", cmd, got)
+			t.Fatalf("%s returned %d (want %d): out=%q diag=%q", cmd, got, code, out.String(), diag.String())
 		}
 		if code == 0 && strings.Contains(cmd, "--json") && !json.Valid(out.Bytes()) {
 			t.Fatal("invalid JSON")
 		}
 		return out.String()
 	}
-	run("auth login", 130, marker, "1", "1", "n")
+	run("auth login", 130, "1", marker, "1", "1", "n")
 	run("models --json", 1)
-	run("auth login", 0, marker, "1", "2")
+	run("auth login", 0, "1", marker, "1", "2")
 	run("models --json", 1)
-	run("auth login", 0, marker, "1", "1", "s")
+	run("auth login", 0, "1", marker, "1", "1", "s")
 	run("models --json", 0)
 	run("models select", 0, "2")
-	if !strings.Contains(run("auth status --json", 0), "other") {
+	if !strings.Contains(run("auth status --json", 0), `"other"`) {
 		t.Fatal("wrong model")
+	}
+	// Switch to OpenRouter and select by exact model ID.
+	run("auth login", 0, "2", marker, "openai/gpt-4.1-mini", "1", "s")
+	status := run("auth status --json", 0)
+	if !strings.Contains(status, `"openrouter"`) || !strings.Contains(status, `"openai/gpt-4.1-mini"`) {
+		t.Fatalf("unexpected openrouter status: %s", status)
+	}
+	if !strings.Contains(run("auth status", 0), "Proveedor: OpenRouter") {
+		t.Fatal("missing OpenRouter label")
+	}
+	run("models --json", 0)
+	run("models select", 0, "google/gemini-2.5-flash")
+	if !strings.Contains(run("auth status --json", 0), `"google/gemini-2.5-flash"`) {
+		t.Fatal("wrong openrouter model")
 	}
 	run("auth logout", 0)
 	run("models --json", 1)

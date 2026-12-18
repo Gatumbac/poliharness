@@ -42,9 +42,9 @@ poli unlink --course programming --id inventory-01
 
 A folder can track several tasks. Without explicit scopes, linking stores only the association. See [secure workspace](docs/workspace.md) for multiple repositories, optional scopes, JSON and permissions. Use `poli review` for an interactive assessment.
 
-## Connect Gemini from the binary
+## Connect a model provider from the binary
 
-Run these commands in a Linux or macOS terminal. Get a personal key from [Google AI Studio](https://aistudio.google.com/apikey). No environment file is needed.
+Run these commands in a Linux or macOS terminal. Get a personal key from [Google AI Studio](https://aistudio.google.com/apikey) for Gemini or from [OpenRouter](https://openrouter.ai/keys) for OpenRouter. No environment file is needed.
 
 ```sh
 poli auth login
@@ -55,9 +55,9 @@ poli models --json
 poli auth logout
 ```
 
-Login hides input, checks access by listing Google models and lets you choose a model and storage. Select the number shown. Flash Lite is recommended when listed. A listing does not guarantee tool compatibility, availability or quota. Login and both model commands send the key to Google for catalog requests only. They never generate content or send coursework.
+Login lets you choose between Gemini and OpenRouter, hides key input, validates access against the provider catalog and lets you pick a model by number or exact model ID. Flash Lite is recommended when listed for Gemini; OpenRouter lists models advertising `tools` support. A listing does not guarantee tool compatibility, availability or quota. Login and both model commands contact the provider for key verification and catalog requests only. They never generate content or send coursework.
 
-Private file storage requires confirmation and saves **unencrypted** credentials. Temporary keys last for one command. A temporary login preserves an existing saved connection. Without a saved key, interactive catalog commands prompt again and JSON listing fails without prompting. Status is local and does not verify access. Logout deletes the local key, retaining model preferences and links. Revoke compromised keys at Google.
+Private file storage requires confirmation and saves **unencrypted** credentials. Temporary keys last for one command. A temporary login preserves an existing saved connection. Without a saved key, interactive catalog commands prompt again and JSON listing fails without prompting. Status is local and does not verify access. Logout deletes the local key for the active provider, retaining model preferences and links. Revoke compromised keys at the provider.
 
 ## Optional provider development setup
 
@@ -72,7 +72,7 @@ fi
 export POLI_ENV_FILE="$PWD/.env"
 ```
 
-Edit the private file locally and fill in `POLI_API_KEY`. Never paste a key into a command, commit, issue or log. Keep it out of student projects. The template selects `POLI_PROVIDER=gemini` and `POLI_MODEL=gemini-3.5-flash-lite`. Only Gemini is configured. No live model compatibility or quota is established by local tests.
+Edit the private file locally and fill in `POLI_API_KEY`. Never paste a key into a command, commit, issue or log. Keep it out of student projects. The template selects `POLI_PROVIDER=gemini` and `POLI_MODEL=gemini-3.5-flash-lite`. Set `POLI_PROVIDER=openrouter` with an OpenRouter model ID (such as `openai/gpt-4.1-mini`) to target OpenRouter instead. Only Gemini and OpenRouter are configured. No live model compatibility or quota is established by local tests.
 
 The development loader accepts only these three assignments, blank lines and full-line comments. Use unquoted values. There is no shell evaluation or automatic file discovery. Process variables override the explicitly selected file, including empty values. Without a file, the provider and model default to the template values. A key is always required to construct the development client.
 

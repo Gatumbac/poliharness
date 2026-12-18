@@ -7,9 +7,32 @@ import (
 	"github.com/Gatumbac/poliharness/internal/config"
 	"github.com/Gatumbac/poliharness/internal/credentials"
 	"github.com/Gatumbac/poliharness/internal/provider/chatcompletions"
+	"maps"
 	"os"
 	"slices"
 )
+
+var (
+	ErrCatalog          = errors.New("catalog unavailable")
+	ErrUnknownProvider  = errors.New("unsupported provider")
+	ErrRestore          = errors.New("credential restoration failed")
+	ErrUnavailableModel = errors.New("model not listed")
+)
+
+type CatalogStatus int
+
+func (s CatalogStatus) Error() string { return "catalog request rejected" }
+
+func classifyCatalogError(ctx context.Context, err error) error {
+	if err == nil || ctx.Err() != nil {
+		return err
+	}
+	var status interface{ HTTPStatus() int }
+	if errors.As(err, &status) {
+		return CatalogStatus(status.HTTPStatus())
+	}
+	return ErrCatalog
+}
 
 type CredentialStore interface {
 	Get(context.Context, string) (string, error)
@@ -24,19 +47,30 @@ type Settings interface {
 	Save(context.Context, config.Preferences) error
 }
 type Service struct {
-	prefs     Settings
-	file      CredentialStore
-	memory    credentials.MemoryStore
-	catalog   Catalog
-	temporary *config.Preferences
-	pending   string
-	models    []string
+	prefs           Settings
+	file            CredentialStore
+	memory          credentials.MemoryStore
+	catalogs        map[string]Catalog
+	temporary       *config.Preferences
+	pending         string
+	pendingProvider string
+	models          []string
 }
 
-func New(p Settings, f CredentialStore, c Catalog) *Service {
-	return &Service{prefs: p, file: f, catalog: c}
+func New(p Settings, f CredentialStore, catalogs map[string]Catalog) *Service {
+	return &Service{prefs: p, file: f, catalogs: maps.Clone(catalogs)}
 }
-func (s *Service) Providers() []string { return []string{"gemini"} }
+
+func (s *Service) Providers() []string {
+	var out []string
+	for _, name := range []string{"gemini", "openrouter"} {
+		if s.catalogs[name] != nil {
+			out = append(out, name)
+		}
+	}
+	return out
+}
+
 func (s *Service) store(p config.Preferences) CredentialStore {
 	if p.CredentialStore == "memory" {
 		return &s.memory
@@ -60,30 +94,41 @@ func (s *Service) Status(ctx context.Context) (config.Preferences, bool, error) 
 	}
 	return p, e == nil, e
 }
-func (s *Service) Models(ctx context.Context, key string) ([]string, error) {
+func (s *Service) Models(ctx context.Context, providerName, key string) ([]string, error) {
 	s.pending = ""
+	s.pendingProvider = ""
 	s.models = nil
-	candidate := key
-	if key == "" {
-		p, e := s.preferences(ctx)
-		if e != nil {
-			return nil, e
-		}
-		key, e = s.store(p).Get(ctx, p.Provider)
-		if e != nil {
-			return nil, e
-		}
-	}
-	m, e := s.catalog.List(ctx, key)
+	p, e := s.preferences(ctx)
 	if e != nil {
 		return nil, e
 	}
+	if providerName == "" {
+		providerName = p.Provider
+	}
+	cat := s.catalogs[providerName]
+	if cat == nil {
+		return nil, ErrUnknownProvider
+	}
+	candidate := key
+	if key == "" {
+		store := s.file
+		if providerName == p.Provider {
+			store = s.store(p)
+		}
+		key, e = store.Get(ctx, providerName)
+		if e != nil {
+			return nil, e
+		}
+	}
+	m, e := cat.List(ctx, key)
+	if e != nil {
+		return nil, classifyCatalogError(ctx, e)
+	}
 	s.pending = candidate
+	s.pendingProvider = providerName
 	s.models = slices.Clone(m)
 	return m, nil
 }
-
-var ErrRestore = errors.New("credential restoration failed")
 
 func (s *Service) Select(ctx context.Context, model string, persist bool) error {
 	if !slices.Contains(s.models, model) {
@@ -93,6 +138,10 @@ func (s *Service) Select(ctx context.Context, model string, persist bool) error 
 	if e != nil {
 		return e
 	}
+	prevProvider := p.Provider
+	if s.pendingProvider != "" {
+		p.Provider = s.pendingProvider
+	}
 	p.Model = model
 	if s.pending == "" {
 		if s.temporary != nil {
@@ -101,7 +150,10 @@ func (s *Service) Select(ctx context.Context, model string, persist bool) error 
 		}
 		return s.prefs.Save(ctx, p)
 	}
-	defer func() { s.pending = "" }()
+	defer func() {
+		s.pending = ""
+		s.pendingProvider = ""
+	}()
 	p.CredentialStore = "memory"
 	if persist {
 		p.CredentialStore = "file"
@@ -116,11 +168,13 @@ func (s *Service) Select(ctx context.Context, model string, persist bool) error 
 	}
 	// A temporary login never replaces a saved connection.
 	if !persist {
-		if _, err := s.file.Get(ctx, p.Provider); err == nil {
-			s.temporary = &p
-			return nil
-		} else if err != os.ErrNotExist {
-			return err
+		for _, check := range []string{p.Provider, prevProvider} {
+			if _, err := s.file.Get(ctx, check); err == nil {
+				s.temporary = &p
+				return nil
+			} else if err != os.ErrNotExist {
+				return err
+			}
 		}
 	}
 	if e = s.prefs.Save(ctx, p); e != nil {
@@ -142,20 +196,29 @@ func (s *Service) Select(ctx context.Context, model string, persist bool) error 
 }
 func (s *Service) Logout(ctx context.Context) error {
 	s.pending = ""
+	s.pendingProvider = ""
 	s.models = nil
 	s.temporary = nil
-	if e := s.memory.Delete(ctx, "gemini"); e != nil {
+	p, e := s.prefs.Load(ctx)
+	if e != nil {
 		return e
 	}
-	if _, e := s.file.Get(ctx, "gemini"); e == os.ErrNotExist {
+	if e := s.memory.Delete(ctx, p.Provider); e != nil {
+		return e
+	}
+	if _, e := s.file.Get(ctx, p.Provider); e == os.ErrNotExist {
 		return nil
 	} else if e != nil {
 		return e
 	}
-	return s.file.Delete(ctx, "gemini")
+	return s.file.Delete(ctx, p.Provider)
 }
 func (s *Service) Client(ctx context.Context) (*chatcompletions.Client, error) {
 	p, e := s.preferences(ctx)
+	if e != nil {
+		return nil, e
+	}
+	baseURL, e := config.BaseURL(p.Provider)
 	if e != nil {
 		return nil, e
 	}
@@ -163,10 +226,8 @@ func (s *Service) Client(ctx context.Context) (*chatcompletions.Client, error) {
 	if e != nil {
 		return nil, e
 	}
-	return chatcompletions.New(chatcompletions.Config{Provider: "gemini", BaseURL: config.GeminiBaseURL, Model: p.Model, APIKey: key})
+	return chatcompletions.New(chatcompletions.Config{Provider: p.Provider, BaseURL: baseURL, Model: p.Model, APIKey: key})
 }
-
-var ErrUnavailableModel = errors.New("model not listed")
 
 // ReviewClient validates overrides without changing preferences or storing the key.
 func (s *Service) ReviewClient(ctx context.Context, override, key string) (*chatcompletions.Client, error) {
@@ -177,6 +238,14 @@ func (s *Service) ReviewClient(ctx context.Context, override, key string) (*chat
 	if e != nil {
 		return nil, e
 	}
+	baseURL, e := config.BaseURL(p.Provider)
+	if e != nil {
+		return nil, e
+	}
+	cat := s.catalogs[p.Provider]
+	if cat == nil {
+		return nil, ErrUnknownProvider
+	}
 	if key == "" {
 		key, e = s.store(p).Get(ctx, p.Provider)
 		if e != nil {
@@ -186,12 +255,12 @@ func (s *Service) ReviewClient(ctx context.Context, override, key string) (*chat
 	if override != "" {
 		p.Model = override
 	}
-	models, e := s.catalog.List(ctx, key)
+	models, e := cat.List(ctx, key)
 	if e != nil {
-		return nil, e
+		return nil, classifyCatalogError(ctx, e)
 	}
 	if !slices.Contains(models, p.Model) {
 		return nil, ErrUnavailableModel
 	}
-	return chatcompletions.New(chatcompletions.Config{Provider: p.Provider, BaseURL: config.GeminiBaseURL, Model: p.Model, APIKey: key})
+	return chatcompletions.New(chatcompletions.Config{Provider: p.Provider, BaseURL: baseURL, Model: p.Model, APIKey: key})
 }

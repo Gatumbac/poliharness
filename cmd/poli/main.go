@@ -6,6 +6,7 @@ import (
 	"github.com/Gatumbac/poliharness/internal/private"
 	"github.com/Gatumbac/poliharness/internal/provider"
 	"github.com/Gatumbac/poliharness/internal/provider/gemini"
+	"github.com/Gatumbac/poliharness/internal/provider/openrouter"
 	"golang.org/x/term"
 	"io"
 	"os"
@@ -32,7 +33,10 @@ func main() {
 			if e != nil {
 				return nil, e
 			}
-			return provider.New(config.Settings{Dir: dir}, credentials.FileStore{Dir: dir}, gemini.New()), nil
+			return provider.New(config.Settings{Dir: dir}, credentials.FileStore{Dir: dir}, map[string]provider.Catalog{
+				"gemini":     gemini.New(),
+				"openrouter": openrouter.New(),
+			}), nil
 		},
 		Workspace: func() (*workspace.Service, error) {
 			store, e := config.New(".")
