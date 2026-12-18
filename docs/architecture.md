@@ -16,6 +16,12 @@ Direct commands construct an academic service for one invocation using a single 
 
 Course and assignment readers form the required source. Only task detail checks for an optional rubric reader. The result distinguishes available, absent, unsupported, forbidden and temporarily unavailable rubrics while preserving the assignment. The CLI renders these results without constructing an agent.
 
+## Interactive coursework
+
+The executable shares lazy source and workspace factories across presentations. The academic overview lists each course once and reuses the sorted tasks for the direct weekly grouping. A failed assignment query retains available course metadata and marks the task list unavailable. Details use the same snapshot service and resolve optional rubrics on demand.
+
+The interaction layer projects nearest-root metadata onto course and assignment pairs. The terminal retains only the folder label, inheritance and task matches. The inline loop discards canceled operation IDs. The line reader drives the same actions synchronously. Filters, selection and preview data live in memory.
+
 ## Implemented workspace
 
 The CLI validates links with the academic assignment reader. The workspace service owns directory resolution, per-link scopes, the LinkStore interface, bounded readers and the snapshot consent guard. Config implements LinkStore. The executable wires both lazily. See [workspace contracts](workspace.md). The internal review service owns the reader for each session.

@@ -1,12 +1,12 @@
 # Interactive terminal design
 
-Phase 5A records the approved design. Phase 5B.1 delivered the provider registry. Phase 5B.2 delivered shared review coordination. At the Phase 4D.4 baseline (`e29c405`), bare `poli` still prints help, `poli review` supports follow-up, and coursework is synthetic. Phase 5C.1 installed the TUI modules for headless tests. Phase 5C.2 starts the minimal inline or linear interface on terminals. Phase 5C.3 adds the responsive POLI header. Phase 5D delivers the welcome menu and guided example. Phase 5E adds connection management. The academic home remains planned.
+Phase 5A records the approved design. Phase 5B.1 delivered the provider registry. Phase 5B.2 delivered shared review coordination. At the Phase 4D.4 baseline (`e29c405`), bare `poli` still prints help, `poli review` supports follow-up, and coursework is synthetic. Phase 5C.1 installed the TUI modules for headless tests. Phase 5C.2 starts the minimal inline or linear interface on terminals. Phase 5C.3 adds the responsive POLI header. Phase 5D delivers the welcome menu and guided example. Phase 5E adds connection management. Phase 5F provides the interactive academic home with demo coursework.
 
 ## Student experience
 
 Open directly into a conversation with enough academic context to decide what to do next. A student can also check deadlines without AI. Keep the [product](product.md), [brand](brand.md), [review protocol](review.md) and [security model](security.md) authoritative.
 
-### Returning home
+### Returning home (target with future conversation support)
 
 Use the shadowed block POLI wordmark, build version, localized headline, optional greeting, one contextual summary, local suggestions, focused composer and status line. The following Spanish UI specimens use synthetic data. Names, counts, version, provider and model are examples only.
 
@@ -241,13 +241,30 @@ On Linux amd64 under the same CGO-disabled settings the executable grew from 13,
 
 ### Phase 5E connection management
 
-The welcome screen now opens independent academic and AI choices. Academic options are demo or skip. Completing or skipping setup saves version 1 onboarding.json and opens local options on future launches. The demo alone does not persist a choice. A missing or unsafe configuration can never silently authorize a provider request. Local key presence does not establish remote availability.
+The welcome screen now opens independent academic and AI choices. Academic options are demo or skip. Completing or skipping setup saves version 1 onboarding.json and opens the contextual home on future launches. The demo alone does not persist a choice. A missing or unsafe configuration can never silently authorize a provider request. Local key presence does not establish remote availability.
 
 Inline input supports typing and bracketed paste. The plain flow uses a dedicated hidden prompt with Esc cancellation. Both modes filter the returned catalog locally, four models per page. The current model is focused if listed. Changing a model preserves the current storage policy. New keys default to process memory. File storage and removal require explicit confirmation. A temporary connection can be ended without deleting a saved account.
 
 Build a temporary test binary with `go test -c -o /tmp/poli-onboarding.test ./internal/tui` and run `python3 scripts/check-onboarding.py /tmp/poli-onboarding.test`. This harness uses an isolated home and synthetic registry, checks cancellation, terminal attributes, credential isolation and startup after saving. The fake terminal entry point is absent from production.
 
 On Linux amd64 with the previous build flags, the executable grew from 13,321,585 to 13,396,291 bytes. The 249 dependencies still exclude clipboard support. Over 30 runs the median / p95 PTY first content took 29.77 / 53.25 ms and immediate exit took 515.50 / 530.71 ms. The menu resize and view benchmark reported 36.76 µs/op, 3,880 B/op and 38 allocations. Linux and macOS amd64 and arm64 builds passed. Only Linux amd64 ran natively.
+
+### Phase 5F academic home
+
+The current home offers actions instead of a conversation composer. The demo uses America/Guayaquil and one reference instant per snapshot. Pending counts include pending and resubmission states across all dates. Today includes earlier outstanding deadlines on the same local day. The next deadline excludes overdue work. The next interaction after a deadline or date change refreshes the menu before using a stale selection.
+
+Open courses, tasks or the week, then select a task for instructions and optional rubric levels. Use F to filter tasks, Tab to move between filter groups and R to reload from home. The numbered interface exposes the same choices plus `/courses`, `/tasks`, `/week` and `/connections`. Run `python3 scripts/check-coursework.py bin/poli` outside a project-local configuration directory. It isolates synthetic data and checks both modes, terminal restoration and unchanged associations.
+
+Linux amd64 measurements against aae9403 used the 5C.2 build flags and 30 launches after warm-up. The executable grew from 13,396,291 to 13,486,467 bytes (+0.67%). Dependency entries stayed at 249. Peak child RSS across the harness rose from 14,636 to 14,896 KiB.
+
+| Median / p95 in ms | Before | After |
+| --- | ---: | ---: |
+| Help | 4.54 / 6.02 | 5.14 / 6.04 |
+| Version | 4.70 / 5.59 | 4.94 / 6.10 |
+| Tasks JSON | 4.96 / 6.41 | 5.20 / 6.01 |
+| PTY welcome | 28.39 / 31.58 | 30.30 / 49.25 |
+
+The welcome resize benchmark grew from 29.29 to 44.40 µs and from 3,880 to 5,544 B/op with the larger root model. The dashboard rendered in 297 µs with 28,151 B/op and 233 allocations. Timing samples include host load. The PTY harness observed the returning demo summary after 27.71 ms inline and 6.79 ms in plain mode in one run. Linux and macOS amd64 and arm64 compiled without CGO. Only Linux amd64 ran natively.
 
 ## Offline acceptance
 

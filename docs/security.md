@@ -18,7 +18,11 @@ The review command can register restricted local reads and synthetic academic re
 
 ## Offline demonstration
 
-The first welcome menu and scripted demo do not resolve credentials. Returning local options and connection management check local status without contacting a catalog. No workspace links are needed. The example opens a fresh scripted agent only on request. Both questions are fixed. Only synthetic in-memory requirements and draft tools are registered. Repeating or leaving discards the session. No shell commands run from the guides.
+The first welcome menu and scripted demo do not resolve credentials. The returning home screen and connection management check local status without contacting a catalog. No workspace links are needed. The example opens a fresh scripted agent only on request. Both questions are fixed. Only synthetic in-memory requirements and draft tools are registered. Repeating or leaving discards the session. No shell commands run from the guides.
+
+## Academic panel
+
+The dashboard reads local connection status and matching association metadata. It never opens a workspace reader, executes a shell, initializes generation or validates a credential remotely. The preview skips association lookup. Only explicit connection management can request a provider catalog. Terminal scrollback can retain displayed titles and folder labels.
 
 ## Terminal startup
 

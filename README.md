@@ -19,7 +19,11 @@ Run `poli` to open the welcome menu. Press Down and Enter to review a simulated 
 
 Choose setup to select demo coursework or skip the academic source. AI is independent. Pick a provider, wait for the hidden key prompt, enter a single API key and confirm to contact its catalog. Type to filter models locally. Use Page Up and Page Down or the page choices. Session memory is the default. Saving an unencrypted private key requires separate confirmation. A catalog result does not guarantee quota or model availability.
 
-Completing setup or explicitly skipping it remembers your choice and opens local options on later launches. Exploring the example alone writes nothing. Manage connections from local options to change a model, replace a key, switch providers or disconnect. Ending a temporary overlay reveals the previously saved account. Removing a saved credential does not revoke it at the provider.
+Completing setup or explicitly skipping it remembers your choice and opens the contextual home on later launches. Exploring the example alone writes nothing. Manage connections from home to change a model, replace a key, switch providers or disconnect. Ending a temporary overlay reveals the previously saved account. Removing a saved credential does not revoke it at the provider.
+
+With demo coursework selected, open the next deadline, browse courses and tasks, read published rubrics or inspect the current week. Press F in the task list to filter by course and status. Press R to refresh and return home. If you skipped coursework, preview the synthetic panel without saving changes. The two-question guided example remains a separate action.
+
+In the numbered panel use `/courses`, `/tasks`, `/week` and `/connections`. Academic queries need no AI key and make no model requests.
 
 Use `/buscar text` in the plain model picker and `/buscar` to reset the filter. Use `poli --plain` for numbered choices and `/help`, `/back`, `/home`, `/demo`, `/exit` or `/quit`. From the first welcome menu enter 2 then 1 to try both demo turns. Free-form review remains available through `poli review`.
 

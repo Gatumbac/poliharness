@@ -87,7 +87,7 @@ The first proposal run at e2c129d rejected R4. After clarifying citation instruc
 
 ### Phase 5 · P1 · Interactive terminal
 
-Requires Phase 4. Follow the [interactive terminal design](interactive-terminal.md). The registry is available to the CLI. The welcome menu and offline demo are available. Interactive account setup is available. The academic home remains planned.
+Requires Phase 4. Follow the [interactive terminal design](interactive-terminal.md). The registry is available to the CLI. The welcome menu and offline demo are available. Interactive account setup is available. Phase 5F provides the interactive academic home with demo coursework.
 
 - [x] 5A. Document the library comparison, architecture, visual direction, onboarding and offline acceptance plan.
 - [x] 5B.1. Register provider descriptors. Verify a fourth fake integration without presentation changes and preserve existing preferences.
@@ -98,7 +98,7 @@ Requires Phase 4. Follow the [interactive terminal design](interactive-terminal.
 - [x] 5C.3. Verify the wordmark, keyboard focus, themes, compact layout and color-free output.
 - [x] 5D. Implement welcome and scripted demo. Reach a useful example with both connections skipped and no configuration files to edit.
 - [x] 5E. Verify independent onboarding, hidden input, dynamic catalogs, persistence, logout and recovery with fake providers.
-- [ ] 5F. Match home, courses, tasks and week to direct commands with a fixed clock and zero model calls. Resolve ambiguous workspace links explicitly.
+- [x] 5F. Match home, courses, tasks and week to direct commands with a fixed clock and zero model calls. Resolve ambiguous workspace links explicitly.
 - [ ] 5G. Exercise general, local and academic conversations, consent, activity, retries, cancellation and stale results.
 - [ ] 5H. Pass both five-criterion reports offline through the TUI with validated evidence, follow-up and reassessment.
 - [ ] 5I. Verify linear output, narrow terminals, accessibility, privacy, shutdown and CLI regression on Linux and macOS. Evaluate optional OS keyring storage independently behind the credential interface.

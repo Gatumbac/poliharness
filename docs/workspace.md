@@ -24,6 +24,8 @@ poli unlink --course programming --id tests
 
 All three commands accept `--json`. Link and unlink act on the exact current directory. Link checks the assignment through the active academic reader. Repeating the same link is safe. Changing scopes requires an explicit replacement. Each replacement supplies the entire new scope list. Omitting scopes removes prior read authorization. Unlink works offline without academic lookup.
 
+The interactive demo panel uses the same nearest-root lookup. A single resolved task becomes the current activity. Several links require selection or an explicit decision to continue without one. Esc dismisses the selector. Reopen it from home to change the session choice. Unavailable entries still count toward ambiguity. No selection updates stored links or grants file access.
+
 Status resolves the nearest linked directory from the current location upward for the active source and account. It reports inherited context, paths, scopes, IDs and available task titles. It preserves unavailable links and never reads project content. Treat this output as private. No matches produce an empty list. A nested workspace wins over its parent. Permissions never merge.
 
 ## Storage

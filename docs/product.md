@@ -14,6 +14,10 @@ Show only available integrations during onboarding. Explain missing capabilities
 
 Poli is a flexible tutor. Prioritize understanding, explain choices and provide complete worked solutions when requested. Support course tasks, independent projects with optional student instructions and general study questions. Sessions are read-only. The internal foundation is available in Phase 4D.1. Interactive review is available through `poli review`. Real learning platform connections remain planned.
 
+## Academic home
+
+Select demo coursework during setup or preview it from home. The panel uses synthetic courses, task states, deadlines and rubrics. Students can browse them with either terminal mode independently of provider setup. The next delivery includes future weeks. Pending totals include overdue work and required resubmissions. Unknown submission states do not establish completion.
+
 ## Across courses
 
 | Course | Question | Useful action |
