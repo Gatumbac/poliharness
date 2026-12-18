@@ -42,6 +42,9 @@ func TestInteractiveReview(t *testing.T) {
 		n := count.Add(1)
 		switch n {
 		case 1, 4:
+			if n == 4 && (strings.Contains(body, "Revisa los cambios") || strings.Contains(body, "initial text")) {
+				t.Error("full reassessment inherited a question or stale evidence")
+			}
 			io.WriteString(w, `{"choices":[{"finish_reason":"tool_calls","message":{"role":"assistant","content":null,"tool_calls":[{"type":"function","id":"a","function":{"name":"read_file","arguments":"{\"path\":\"draft.md\"}"}}]}}]}`)
 			return
 		case 2, 5:
@@ -101,7 +104,7 @@ func TestInteractiveReview(t *testing.T) {
 			}
 			v := answers[0]
 			answers = answers[1:]
-			if v == "/review" {
+			if v == "Revisa los cambios." {
 				write("changed text")
 			}
 			return v, nil
@@ -117,7 +120,7 @@ func TestInteractiveReview(t *testing.T) {
 		}
 	}
 	run("--general", 1, "n")
-	run("--local", 0, "intro", "s", "/status", "/help", "¿Por dónde empiezo?", "/review", "/exit")
+	run("--local", 0, "intro", "s", "/status", "/help", "¿Por dónde empiezo?", "Revisa los cambios.", "/exit")
 	if count.Load() != 5 || strings.Count(diag.String(), "Archivo leído") != 2 || !strings.Contains(out.String(), "respuesta") {
 		t.Fatal("missing conversation")
 	}

@@ -2,10 +2,11 @@ package cli
 
 import (
 	"context"
-	"github.com/Gatumbac/poliharness/internal/tools"
 	"io"
 	"strings"
 	"testing"
+
+	"github.com/Gatumbac/poliharness/internal/tools"
 )
 
 func TestReviewArgs(t *testing.T) {
@@ -20,8 +21,21 @@ func TestReviewArgs(t *testing.T) {
 	}
 }
 func TestReviewRouting(t *testing.T) {
-	if !reevaluate("Ya terminé, revísalo otra vez") || reevaluate("¿Por dónde empiezo?") {
-		t.Fatal("routing")
+	for _, tc := range []struct {
+		input, question string
+		repeat          bool
+	}{
+		{"/review", "", true},
+		{"/otro revisa los cambios", "/otro revisa los cambios", false},
+		{"Ya terminé, revísalo otra vez", "", true},
+		{"Revisa los cambios, por favor.", "", true},
+		{"Vuelve a evaluar la muestra", "Vuelve a evaluar la muestra", true},
+		{"/review ¿Y las fechas?", "¿Y las fechas?", true},
+		{"¿Por dónde empiezo?", "¿Por dónde empiezo?", false},
+	} {
+		if q, repeat := reviewRequest(tc.input); q != tc.question || repeat != tc.repeat {
+			t.Error("incorrect review scope", tc.input)
+		}
 	}
 	var b strings.Builder
 	if Run(t.Context(), []string{"review", "--help"}, &b, &b, Dependencies{}) != 0 || !strings.Contains(b.String(), "--model") {
@@ -36,7 +50,7 @@ func TestSafeActivity(t *testing.T) {
 	u := reviewUI{diag: &b}
 	u.activity(tools.Activity{Operation: "read_file", Path: "draft.md", Partial: true})
 	u.activity(tools.Activity{Operation: "read_file", Path: "private-marker", Failed: true})
-	if strings.Contains(b.String(), "private-marker") || !strings.Contains(b.String(), "parcial") {
+	if strings.Contains(b.String(), "private-marker") || !strings.Contains(b.String(), "parcial") || !strings.Contains(b.String(), "leer el archivo") {
 		t.Fatal("unsafe output")
 	}
 }

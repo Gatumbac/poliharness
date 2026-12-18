@@ -8,7 +8,7 @@ Phase 4B tests the [native tools](architecture.md#native-review-tools) with a sc
 
 The session retains exact delivered excerpts separately from chat history. Repeated identical evidence is stored once. Changed text at the same location is retained separately. Evidence capture does not validate academic conclusions. Use `/review` to inspect changes under the existing grant.
 
-Phase 4D.1 adds internal context resolution and conversation sessions. An academic session selects one task with an optional reader. A local session uses only an approved reader. A general conversation needs neither. With no unambiguous default, the caller must select a task or explicitly choose standalone assistance. Student instructions stay distinct from published requirements. Phase 4D.2 adds internal structured evaluation. Follow-up messages receive the latest validated report as data. Explicit reevaluation replaces that report. Short Spanish requests such as “revisa los cambios” also start a new assessment.
+Phase 4D.1 adds internal context resolution and conversation sessions. An academic session selects one task with an optional reader. A local session uses only an approved reader. A general conversation needs neither. With no unambiguous default, the caller must select a task or explicitly choose standalone assistance. Student instructions stay distinct from published requirements. Phase 4D.2 adds internal structured evaluation. Follow-up messages receive the latest validated report as data. Explicit reevaluation replaces that report. A standalone “revisa los cambios” starts the same full assessment as `/review`. A more specific request such as “vuelve a evaluar la muestra” preserves the question and omits the overall estimate.
 
 ## Starting a conversation
 

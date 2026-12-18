@@ -159,34 +159,46 @@ func (u *reviewUI) start(ctx context.Context) error {
 			}
 			continue
 		}
-		explicit := line == "/review" || strings.HasPrefix(line, "/review ")
-		if strings.HasPrefix(line, "/") && !explicit {
+		question, repeat := reviewRequest(line)
+		if strings.HasPrefix(line, "/") && !repeat {
 			fmt.Fprintln(u.diag, "Consulta los comandos con /help.")
 			continue
-		}
-		repeat := explicit || reevaluate(line)
-		if explicit {
-			line = strings.TrimSpace(strings.TrimPrefix(line, "/review"))
 		}
 		if repeat && u.req.Mode == review.General {
 			fmt.Fprintln(u.diag, "Para revisar archivos, inicia poli review --local.")
 			continue
 		}
-		if e = u.turn(ctx, s, line, repeat); e != nil {
+		if e = u.turn(ctx, s, question, repeat); e != nil {
 			return e
 		}
 	}
 	return ctx.Err()
 }
-func reevaluate(line string) bool {
-	l := strings.ToLower(line)
-	for _, v := range []string{"revísalo otra vez", "revisalo otra vez", "revisa los cambios", "vuelve a evaluar", "revísalo nuevamente"} {
-		if strings.Contains(l, v) {
-			return true
+
+// A bare request for another pass has the same scope as /review.
+// Keep any specific question intact so it cannot trigger a full estimate.
+func reviewRequest(line string) (string, bool) {
+	if line == "/review" || strings.HasPrefix(line, "/review ") {
+		return strings.TrimSpace(strings.TrimPrefix(line, "/review")), true
+	}
+	if strings.HasPrefix(line, "/") {
+		return line, false
+	}
+	normalized := strings.Trim(strings.ToLower(line), " ¿?¡!.,")
+	normalized = strings.TrimPrefix(normalized, "ya terminé, ")
+	normalized = strings.TrimPrefix(normalized, "por favor, ")
+	normalized = strings.TrimSuffix(normalized, ", por favor")
+	for _, phrase := range []string{"revísalo otra vez", "revisalo otra vez", "revisa los cambios", "vuelve a evaluar", "revísalo nuevamente"} {
+		if normalized == phrase {
+			return "", true
+		}
+		if strings.Contains(normalized, phrase) {
+			return line, true
 		}
 	}
-	return false
+	return line, false
 }
+
 func (u *reviewUI) turn(ctx context.Context, s *review.Session, line string, evaluate bool) error {
 	if evaluate {
 		fmt.Fprintln(u.diag, "Revisando los requisitos...")
@@ -211,7 +223,11 @@ func (u *reviewUI) turn(ctx context.Context, s *review.Session, line string, eva
 
 func (u *reviewUI) activity(a tools.Activity) {
 	if a.Failed {
-		fmt.Fprintln(u.diag, "No se pudo completar la consulta de información.")
+		if a.Operation == "read_file" {
+			fmt.Fprintln(u.diag, "No pude leer el archivo. Comprueba que esté disponible dentro de la carpeta autorizada.")
+		} else {
+			fmt.Fprintln(u.diag, "No pude consultar esa información.")
+		}
 		return
 	}
 	msg := map[string]string{"get_assignment": "Actividad consultada", "list_files": "Archivos enumerados", "search_files": "Búsqueda completada", "read_file": "Archivo leído"}[a.Operation]
