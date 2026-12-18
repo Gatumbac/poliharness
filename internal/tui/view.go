@@ -21,6 +21,9 @@ func (m model) View() tea.View {
 	if m.exiting || m.width < 3 || m.height < 1 {
 		return tea.NewView("")
 	}
+	if m.writing() {
+		return m.chatView()
+	}
 	l := fit(m.width, m.height)
 	p := m.page()
 	if m.onPanel() && !m.busy {

@@ -1,14 +1,19 @@
 package tui
 
 import (
+	"charm.land/bubbles/v2/key"
+	tea "charm.land/bubbletea/v2"
 	"context"
+	a "github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/demo"
+	"github.com/Gatumbac/poliharness/internal/interaction"
 	"sync"
 )
-import tea "charm.land/bubbletea/v2"
-import "charm.land/bubbles/v2/key"
 
 type model struct {
+	chat            conversation
+	candidate       *a.Assignment
+	chatCoordinator *interaction.Coordinator
 	dashboard
 	initial tea.Cmd
 	settings
@@ -35,6 +40,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, cmd
 	case tea.WindowSizeMsg:
 		m.width, m.height = v.Width, v.Height
+		if m.chat.ask != nil {
+			m.chat.scroll = 0
+		}
 	case panelResult:
 		m.acceptPanel(v)
 	case accountResult:
@@ -42,12 +50,23 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		cmd := m.ensurePanel()
 		return m, cmd
 	case tea.PasteMsg:
+		if m.writing() && !m.chat.pending && m.chat.ask == nil {
+			m.chat.insert(v.Content)
+			return m, nil
+		}
 		if m.screen == keyEntry && !m.busy {
 			m.secret.add(v.Content)
 		}
 	case outcome:
 		m.receive(v)
+	case chatEvent:
+		cmd := m.chatResult(v)
+		return m, cmd
 	case tea.KeyPressMsg:
+		if m.writing() || m.canChat() && m.screen == local && (v.String() == "tab" || v.String() == "shift+tab") {
+			cmd := m.chatKey(v)
+			return m, cmd
+		}
 		if m.loading {
 			if v.String() == "esc" || v.String() == "ctrl+c" {
 				m.discard()

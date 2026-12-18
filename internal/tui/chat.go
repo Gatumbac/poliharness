@@ -1,0 +1,419 @@
+package tui
+
+import (
+	tea "charm.land/bubbletea/v2"
+	a "github.com/Gatumbac/poliharness/internal/academic"
+	"github.com/Gatumbac/poliharness/internal/interaction"
+	"github.com/Gatumbac/poliharness/internal/review"
+	"github.com/charmbracelet/x/ansi"
+	"strconv"
+	"strings"
+	"unicode/utf8"
+)
+
+const openChat screen = 28
+const askActivity screen = 29
+
+type conversation struct {
+	menu, pending, trimmed, multi, manual bool
+	draft, notice, instructions           string
+	cursor, index, scroll, bytes          int
+	history                               []string
+	live                                  *dialog
+	ask                                   *decision
+	info                                  interaction.SessionInfo
+	scope                                 interaction.Request
+	title                                 string
+}
+
+func (m model) canChat() bool {
+	return m.service != nil && m.account.Present && m.account.Model != "" && !m.temporary && m.onPanel() && !m.busy && !m.loading
+}
+func (m model) writing() bool { return m.canChat() && m.screen == local && !m.chat.menu }
+func (c conversation) request(link *a.Assignment) interaction.Request {
+	if c.scope.Review.Mode != "" {
+		return c.scope
+	}
+	if link != nil {
+		return activityRequest(*link, false)
+	}
+	return interaction.Request{Review: review.Request{Mode: review.General}}
+}
+func activityRequest(t a.Assignment, files bool) interaction.Request {
+	return interaction.Request{TaskOnly: !files, Review: review.Request{Mode: review.Academic, Course: t.CourseID, Assignment: t.ID}}
+}
+func (m *model) contextMenu() {
+	opts := []string{"Cancelar", "Consulta general", "Trabajar con esta carpeta"}
+	for _, t := range m.snap.Tasks {
+		opts = append(opts, safeLabel(t.Title)+"    "+m.courseName(t.CourseID))
+	}
+	m.chat.ask = &decision{text: "Contexto de la conversación\nCambiar de contexto cerrará la sesión actual.", options: opts}
+	m.chat.index = 0
+	m.chat.scroll = 0
+}
+func (m *model) decide(i int) tea.Cmd {
+	c := &m.chat
+	p := c.ask
+	if p == nil || i < 0 || i >= len(p.options) {
+		return nil
+	}
+	c.ask = nil
+	c.index = 0
+	c.scroll = 0
+	if p.answer != nil {
+		p.answer <- i
+		return c.live.wait
+	}
+	if i == 0 {
+		m.candidate = nil
+		return nil
+	}
+	if i >= 3 {
+		return m.pickActivity(m.snap.Tasks[i-3])
+	}
+	if m.candidate != nil {
+		t := *m.candidate
+		m.candidate = nil
+		m.setScope(activityRequest(t, i == 2), safeLabel(t.Title))
+		return nil
+	}
+	if i == 1 {
+		m.setScope(interaction.Request{Review: review.Request{Mode: review.General}}, "Consulta general")
+	} else {
+		m.setScope(interaction.Request{Review: review.Request{Mode: review.Local}}, "Carpeta local")
+		m.chat.manual = true
+	}
+	return nil
+}
+func (m *model) pickActivity(t a.Assignment) tea.Cmd {
+	m.candidate = &t
+	m.chat.index = 1
+	m.chat.scroll = 0
+	m.chat.ask = &decision{text: "Datos de demostración\n" + safeLabel(t.Title) + "\n¿Qué quieres consultar?", options: []string{"Cancelar", "Solo la actividad", "La actividad y mi carpeta"}}
+	return nil
+}
+func (m *model) setScope(q interaction.Request, title string) {
+	m.endChat()
+	m.navigation = navigation{position: position{screen: local}}
+	m.chat.scope = q
+	m.chat.title = title
+}
+func (c *conversation) insert(s string) {
+	s = strings.ReplaceAll(s, "\r\n", "\n")
+	if !utf8.ValidString(s) || strings.Join(cleanLines(s), "\n") != s || len(s)+len(c.draft) > 4096 {
+		c.notice = "Texto no admitido. Usa hasta 4096 bytes sin caracteres de control."
+		return
+	}
+	c.draft = c.draft[:c.cursor] + s + c.draft[c.cursor:]
+	c.cursor += len(s)
+}
+func (m *model) chatLine(line string) tea.Cmd {
+	c := &m.chat
+	line = strings.TrimSpace(line)
+	c.notice = ""
+	c.scroll = 0
+	if c.manual && !strings.HasPrefix(line, "/") {
+		c.manual = false
+		c.instructions = line
+		return nil
+	}
+	if line == "" {
+		return nil
+	}
+	switch line {
+	case "/exit", "/quit":
+		m.endChat()
+		m.exiting = true
+		return tea.Quit
+	case "/cancel":
+		m.endChat()
+		m.chat.notice = "Consulta cancelada."
+	case "/context":
+		c.manual = false
+		m.candidate = nil
+		m.contextMenu()
+	case "/new":
+		m.endChat()
+		m.chat.notice = "Nueva conversación."
+	case "/help":
+		c.notice = "/context  /status  /new  /home  /courses  /tasks  /week\n/connections  /models  /demo  /back  /exit  /quit\nUsa // para enviar un mensaje que empiece con /."
+	case "/status":
+		if c.live == nil {
+			c.notice = "Sin autorización vigente."
+		} else {
+			c.notice = scopeText(c.info) + "\nAutorización vigente para esta sesión."
+		}
+	case "/home", "/back":
+		c.manual = false
+		c.menu = true
+	case "/connections":
+		return m.route(setup)
+	case "/models":
+		m.endChat()
+		m.visit(setup)
+		return m.accountAction(changeModel)
+	case "/demo":
+		return m.route(example)
+	case "/courses", "/tasks", "/week":
+		if m.snap.Tasks == nil {
+			c.notice = "Selecciona una fuente académica en /connections."
+			return nil
+		}
+		return m.route(map[string]screen{"/courses": coursesView, "/tasks": tasksView, "/week": weekView}[line])
+	default:
+		if interaction.ParseTurn(line).Kind == interaction.Assessment {
+			c.notice = "Para una evaluación completa usa poli review en la terminal."
+			return nil
+		}
+		if strings.HasPrefix(line, "//") {
+			line = line[1:]
+		} else if strings.HasPrefix(line, "/") {
+			c.notice = "Comando desconocido. Escribe /help."
+			return nil
+		}
+		return m.submitChat(line)
+	}
+	return nil
+}
+func (m *model) chatKey(k tea.KeyPressMsg) tea.Cmd {
+	c := &m.chat
+	key := k.String()
+	if key == "ctrl+d" {
+		m.endChat()
+		m.exiting = true
+		return tea.Quit
+	}
+	if key == "esc" || key == "ctrl+c" {
+		if c.pending {
+			c.live.cancel()
+			c.notice = "Cancelando…"
+			if c.ask != nil {
+				c.ask = nil
+				return c.live.wait
+			}
+			return nil
+		}
+		if c.ask != nil {
+			return m.decide(0)
+		}
+		if key == "ctrl+c" {
+			m.endChat()
+			m.exiting = true
+			return tea.Quit
+		}
+		if c.manual {
+			m.endChat()
+			return nil
+		}
+		c.menu = true
+		return nil
+	}
+	if m.width < 20 || m.height < 6 {
+		return nil
+	}
+	if key == "pgup" || key == "pgdown" {
+		delta := max(1, min(m.height/2, m.height-6))
+		if key == "pgup" {
+			delta = -delta
+		}
+		if c.ask == nil {
+			delta = -delta
+		}
+		c.scroll = max(0, min(m.chatLimit(), c.scroll+delta))
+		return nil
+	}
+	if p := c.ask; p != nil {
+		switch key {
+		case "up", "shift+tab":
+			c.scroll = 0
+			c.index = (c.index + len(p.options) - 1) % len(p.options)
+		case "down", "tab":
+			c.scroll = 0
+			c.index = (c.index + 1) % len(p.options)
+		case "enter":
+			if c.index != 0 && c.scroll < m.chatLimit() {
+				c.scroll = min(m.chatLimit(), c.scroll+max(1, m.height-6))
+				return nil
+			}
+			return m.decide(c.index)
+		}
+		return nil
+	}
+	if c.pending {
+		return nil
+	}
+	switch key {
+	case "tab", "shift+tab":
+		c.menu = !c.menu
+	case "enter":
+		line := c.draft
+		c.draft = ""
+		c.cursor = 0
+		return m.chatLine(line)
+	case "alt+enter", "shift+enter":
+		c.insert("\n")
+	case "left", "backspace":
+		_, n := utf8.DecodeLastRuneInString(c.draft[:c.cursor])
+		if key == "backspace" {
+			c.draft = c.draft[:c.cursor-n] + c.draft[c.cursor:]
+		}
+		c.cursor -= n
+	case "right", "delete":
+		_, n := utf8.DecodeRuneInString(c.draft[c.cursor:])
+		if key == "delete" {
+			c.draft = c.draft[:c.cursor] + c.draft[c.cursor+n:]
+		} else {
+			c.cursor += n
+		}
+	case "home":
+		c.cursor = 0
+	case "end":
+		c.cursor = len(c.draft)
+	case "up", "down":
+		if c.live == nil && !c.manual && c.draft == "" {
+			c.draft = m.suggestion()
+			c.cursor = len(c.draft)
+		}
+	default:
+		if k.Text != "" {
+			c.insert(k.Text)
+		}
+	}
+	return nil
+}
+func (m model) suggestion() string {
+	switch m.chat.request(m.linked).Review.Mode {
+	case review.Academic:
+		return "¿Qué me pide esta actividad?"
+	case review.Local:
+		return "¿Cómo está organizado mi trabajo?"
+	}
+	return "¿Cómo puedo organizar una investigación?"
+}
+func (m model) chatText() string {
+	c := m.chat
+	if c.ask != nil {
+		if m.width < 40 || len(c.ask.options) > m.height-9 || ansi.StringWidth(c.ask.options[c.index])+2 > fit(m.width, m.height).width {
+			return c.ask.text + "\nSelección: " + c.ask.options[c.index]
+		}
+		return c.ask.text
+	}
+	title := c.title
+	if title == "" {
+		title = "Consulta general"
+		if m.linked != nil {
+			title = safeLabel(m.linked.Title)
+		}
+	}
+	q := c.request(m.linked)
+	if q.Review.Mode == review.Academic {
+		title += " (demostración)"
+		if q.TaskOnly || c.info.Mode != "" && !c.info.Files {
+			title += "\nArchivos: Sin acceso"
+		} else {
+			title += "\nCon carpeta"
+		}
+	}
+	s := "Contexto: " + title
+	if len(c.history) == 0 {
+		if m.active() && m.snap.Tasks != nil {
+			s = m.summaryCard() + "\nDatos de demostración.\n" + s
+		}
+		s += "\n" + m.accountLine() + "\n\n↑  " + m.suggestion()
+	}
+	if c.trimmed {
+		s += "\nSe ocultaron mensajes anteriores."
+	}
+	if len(c.history) > 0 {
+		s += "\n\n" + strings.Join(c.history, "\n\n")
+	}
+	if c.notice != "" {
+		s += "\n\n" + c.notice
+	}
+	if c.manual {
+		s += "\nInstrucciones del trabajo (opcional)"
+	}
+	return s
+}
+func (m model) chatLines() ([]string, []string) {
+	c := m.chat
+	w := max(1, fit(m.width, m.height).width)
+	wrap := func(s string) []string { return strings.Split(ansi.Hardwrap(s, w, false), "\n") }
+	var footer []string
+	if c.ask != nil {
+		footer = []string{m.theme.option(c.ask.options[c.index], true), strconv.Itoa(c.index+1) + "/" + strconv.Itoa(len(c.ask.options)) + "    ↑ ↓  Elegir    Enter  Confirmar    Esc  Cancelar"}
+		if w < 46 {
+			footer[1] = "↑ ↓   Enter   Esc"
+		}
+		if m.height >= 14 && len(c.ask.options) <= m.height-9 {
+			footer = nil
+			for i, opt := range c.ask.options {
+				footer = append(footer, m.theme.option(opt, i == c.index))
+			}
+			hint := "↑ ↓  Elegir    Enter  Confirmar    Esc  Cancelar"
+			if w < 46 {
+				hint = "↑ ↓   Enter   Esc"
+			}
+			footer = append(footer, hint)
+		}
+	} else if c.pending {
+		footer = []string{"Esc  Cancelar"}
+	} else {
+		s := "› " + c.draft[:c.cursor] + "▏" + c.draft[c.cursor:]
+		if c.draft == "" {
+			s = "› Pregúntale a Poli"
+			if c.manual {
+				s = "› Escribe las instrucciones o pulsa Enter"
+			}
+		}
+		footer = wrap(s)
+		n := min(6, max(1, m.height-4))
+		if len(footer) > n {
+			start := max(0, len(wrap("› "+c.draft[:c.cursor]+"▏"))-n)
+			footer = footer[start:min(len(footer), start+n)]
+		}
+		footer = append(footer, "Tab  Menú    /context  Contexto    /help  Ayuda")
+	}
+	text := m.chatText()
+	if !strings.HasPrefix(text, "╭") {
+		text = ansi.Wordwrap(text, w, "")
+	}
+	return wrap(text), footer
+}
+func (m model) chatLimit() int {
+	body, footer := m.chatLines()
+	return max(0, len(body)+len(footer)+1-m.height)
+}
+func (m model) chatView() tea.View {
+	if m.width < 20 || m.height < 6 {
+		return tea.NewView(ansi.Truncate("Amplía la terminal o pulsa Esc", m.width, ""))
+	}
+	l := fit(m.width, m.height)
+	body, footer := m.chatLines()
+	n := max(1, m.height-len(footer)-1)
+	limit := max(0, len(body)-n)
+	off := min(m.chat.scroll, limit)
+	if m.chat.ask == nil {
+		off = limit - off
+	}
+	title := "PoliHarness"
+	if limit > 0 {
+		title += "    PgUp PgDn"
+	}
+	lines := []string{title}
+	if m.chat.ask == nil && len(m.chat.history) == 0 && l.artwork && n >= len(body)+8 {
+		logo := m.logo
+		if logo == "" {
+			logo = mark
+		}
+		lines = append(strings.Split(logo, "\n"), "", m.title(l.width), headline)
+	}
+	lines = append(lines, body[off:min(len(body), off+n)]...)
+	lines = append(lines, footer...)
+	for i, s := range lines {
+		if s != "" {
+			lines[i] = strings.Repeat(" ", l.margin) + ansi.Truncate(s, l.width, "")
+		}
+	}
+	return tea.NewView(strings.Join(lines, "\n"))
+}

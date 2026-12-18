@@ -68,7 +68,7 @@ func run(args []string) int {
 		}
 	}()
 	c := &interaction.Connections{Directory: private.New, New: newProvider}
-	data := interaction.Coursework{Now: time.Now, Source: newSource, Workspace: newWorkspace}
+	data := interaction.Coursework{Now: time.Now, Source: newSource, Workspace: newWorkspace, LocalWorkspace: newLocalWorkspace}
 	var err error
 	if selected == modePlain {
 		err = tui.RunPlainPanel(ctx, os.Stdin, os.Stdout, demo.New, c, data)

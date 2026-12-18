@@ -1,0 +1,258 @@
+package tui
+
+import (
+	tea "charm.land/bubbletea/v2"
+	"context"
+	"errors"
+	a "github.com/Gatumbac/poliharness/internal/academic"
+	"github.com/Gatumbac/poliharness/internal/agent"
+	"github.com/Gatumbac/poliharness/internal/interaction"
+	"github.com/Gatumbac/poliharness/internal/provider"
+	"github.com/Gatumbac/poliharness/internal/review"
+	"github.com/Gatumbac/poliharness/internal/tools"
+	"strings"
+)
+
+type decision struct {
+	text     string
+	options  []string
+	answer   chan int
+	approval bool
+}
+type chatEvent struct {
+	owner           *dialog
+	ask             *decision
+	activity, reply string
+	done            bool
+	err             error
+	info            interaction.SessionInfo
+}
+
+// One worker owns Open, every turn, and Close. Channel identity separates
+// sessions. Only one receive command is outstanding during a turn.
+type dialog struct {
+	ctx          context.Context
+	cancel       context.CancelFunc
+	events       chan chatEvent
+	questions    chan string
+	closed       chan struct{}
+	instructions string
+}
+
+func (d *dialog) wait() tea.Msg {
+	select {
+	case e := <-d.events:
+		return e
+	case <-d.ctx.Done():
+		<-d.closed
+		return chatEvent{owner: d, done: true, err: context.Canceled}
+	}
+}
+func (d *dialog) emit(e chatEvent) {
+	e.owner = d
+	select {
+	case d.events <- e:
+	case <-d.ctx.Done():
+	}
+}
+func (d *dialog) ask(ctx context.Context, text string, opts []string, approval bool) (int, error) {
+	p := &decision{text, opts, make(chan int, 1), approval}
+	d.emit(chatEvent{ask: p})
+	select {
+	case <-ctx.Done():
+		return 0, ctx.Err()
+	case i := <-p.answer:
+		if i <= 0 {
+			return 0, interaction.ErrDismissed
+		}
+		return i, nil
+	}
+}
+func (d *dialog) Choose(ctx context.Context, s interaction.Selection) (int, error) {
+	options := []string{"Cancelar"}
+	for _, o := range s.Options {
+		options = append(options, safeLabel(o.Name)+"    "+safeLabel(o.ID))
+	}
+	i, e := d.ask(ctx, "Elige el vínculo que limita la lectura", options, false)
+	return i - 1, e
+}
+func (d *dialog) Instructions(context.Context) (string, error) { return d.instructions, nil }
+
+// Missing credentials go through the existing isolated connections editor.
+func (d *dialog) TemporaryKey(context.Context, provider.Info) (string, error) {
+	return "", review.ErrModel
+}
+
+func scopeText(s interaction.Approval) string {
+	t := s.Target
+	text := "Consulta general"
+	if s.Mode == review.Local {
+		text = "Consulta local"
+	}
+	if s.Mode == review.Academic {
+		text = "Cuenta: Demostración\nMateria: " + safeLabel(s.Course) + "\nActividad: " + safeLabel(s.Assignment)
+	}
+	if s.Files {
+		text += "\nCarpeta: " + safeLabel(s.Project) + "\nLectura permitida:"
+		for _, p := range s.Paths {
+			if p == "." {
+				p = "Toda la carpeta permitida (.)"
+			}
+			text += "\n  " + safeLabel(p)
+		}
+	} else {
+		text += "\nArchivos: Sin acceso"
+	}
+	return text + "\nProveedor: " + safeLabel(t.Provider) + "\nModelo: " + safeLabel(t.Model) + "\nDestino: " + safeLabel(t.Endpoint)
+}
+func (d *dialog) Authorize(ctx context.Context, s interaction.Approval) (bool, error) {
+	text := "Autorizar conversación\n\n" + scopeText(s) + "\n\nPoli enviará tus preguntas y la conversación al proveedor."
+	if s.Mode == review.Academic {
+		text += " Podrá incluir la actividad, sus instrucciones y la rúbrica."
+	}
+	if s.Files {
+		text += " Podrá leer los archivos indicados y enviar fragmentos, instrucciones y cambios durante esta sesión."
+	}
+	text += " Pueden incluir datos personales. El proveedor puede cobrar por el uso."
+	opts := []string{"Cancelar", "Autorizar esta sesión"}
+	if s.Files && s.Mode == review.Academic {
+		opts = append(opts, "Continuar solo con la actividad")
+	}
+	i, e := d.ask(ctx, text, opts, true)
+	return i == 1, e
+}
+func (d *dialog) run(co *interaction.Coordinator, q interaction.Request) {
+	defer close(d.closed)
+	note := func(s string) { d.emit(chatEvent{activity: s}) }
+	h := interaction.Hooks{Retry: func() { note("Reintentando la consulta…") }, Activity: func(v tools.Activity) {
+		s := map[string]string{"get_assignment": "Actividad consultada", "read_file": "Archivo leído: " + safeLabel(v.Path), "search_files": "Búsqueda realizada", "list_files": "Archivos enumerados"}[v.Operation]
+		if v.Failed {
+			s = "No se pudo completar la consulta."
+		} else if v.Partial {
+			s += " (resultado parcial)"
+		}
+		note(s)
+	}}
+	session, e := co.Open(d.ctx, q, d, h)
+	if e != nil {
+		d.emit(chatEvent{done: true, err: e})
+		return
+	}
+	defer session.Close()
+	for {
+		select {
+		case <-d.ctx.Done():
+			return
+		case question := <-d.questions:
+			r, err := session.Run(d.ctx, interaction.Turn{Kind: interaction.FollowUp, Question: question})
+			d.emit(chatEvent{done: true, reply: r.Reply, err: err, info: session.Info()})
+			if err != nil {
+				return
+			}
+		}
+	}
+}
+
+func (m *model) submitChat(line string) tea.Cmd {
+	c := &m.chat
+	if c.pending || strings.TrimSpace(line) == "" {
+		return nil
+	}
+	if c.live == nil {
+		ctx, cancel := context.WithCancel(m.ctx)
+		d := &dialog{ctx: ctx, cancel: cancel, events: make(chan chatEvent), questions: make(chan string, 1), closed: make(chan struct{}), instructions: c.instructions}
+		c.live = d
+		co := m.chatCoordinator
+		if co == nil {
+			service := m.snap.Service
+			ws := m.data.Workspace
+			if m.saved == "" && m.data.LocalWorkspace != nil {
+				ws = m.data.LocalWorkspace
+			}
+			co = interaction.New(interaction.Dependencies{Workspace: ws, Academic: func() *a.Service { return service }, Provider: m.service.ConversationProvider})
+		}
+		q := c.request(m.linked)
+		m.workers.Go(func() { d.run(co, q) })
+	}
+	c.pending = true
+	c.scroll = 0
+	c.notice = "Consultando…"
+	c.record("Tú\n" + line)
+	c.live.questions <- line
+	return c.live.wait
+}
+func (m *model) chatResult(e chatEvent) tea.Cmd {
+	c := &m.chat
+	if c.live != e.owner || !c.pending {
+		return nil
+	}
+	if c.live.ctx.Err() != nil && !e.done {
+		return c.live.wait
+	}
+	if e.done {
+		c.pending = false
+		c.ask = nil
+		c.notice = ""
+		c.scroll = 0
+		if e.err != nil || c.live.ctx.Err() != nil {
+			if c.live.ctx.Err() != nil {
+				e.err = context.Canceled
+			}
+			msg := chatError(e.err)
+			m.endChat()
+			m.chat.notice = msg
+			return nil
+		}
+		c.info = e.info
+		c.record("Poli\n" + e.reply)
+		return nil
+	}
+	if e.ask != nil {
+		c.ask = e.ask
+		c.index = 0
+		c.scroll = 0
+		return nil
+	}
+	c.record(e.activity)
+	return c.live.wait
+}
+func chatError(err error) string {
+	switch {
+	case errors.Is(err, interaction.ErrDismissed), errors.Is(err, context.Canceled):
+		return "Consulta cancelada. Los datos ya enviados no se pueden retirar."
+	case errors.Is(err, agent.AccessRejected), errors.Is(err, review.ErrModel):
+		return "Revisa tu clave y el modelo en /connections."
+	case errors.Is(err, agent.RateLimited):
+		return "Alcanzaste el límite de solicitudes. Revisa tu cuota."
+	case errors.Is(err, agent.TimedOut), errors.Is(err, context.DeadlineExceeded):
+		return "Se agotó el tiempo de espera. Inténtalo de nuevo."
+	case errors.Is(err, agent.ErrMaxTurns):
+		return "Se alcanzó el límite de pasos. Prueba una pregunta más específica."
+	case errors.Is(err, agent.Unavailable):
+		return "El proveedor no está disponible. Inténtalo más tarde."
+	}
+	return "No pudimos completar la consulta. Revisa el contexto y los permisos."
+}
+func (m *model) endChat() {
+	if d := m.chat.live; d != nil {
+		d.cancel()
+		<-d.closed
+	}
+	m.candidate = nil
+	m.chat = conversation{}
+}
+func (c *conversation) record(s string) {
+	s = strings.Join(cleanLines(s), "\n")
+	if len(s) > 512<<10 {
+		s = "El mensaje supera el límite de visualización."
+		c.trimmed = true
+	}
+	c.history = append(c.history, s)
+	c.bytes += len(s)
+	for len(c.history) > 100 || c.bytes > 512<<10 {
+		c.bytes -= len(c.history[0])
+		c.history[0] = ""
+		c.history = c.history[1:]
+		c.trimmed = true
+	}
+}

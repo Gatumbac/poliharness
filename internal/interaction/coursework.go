@@ -9,9 +9,10 @@ import (
 )
 
 type Coursework struct {
-	Now       func() time.Time
-	Source    func(time.Time) academic.Source
-	Workspace func() (*workspace.Service, error)
+	Now            func() time.Time
+	Source         func(time.Time) academic.Source
+	Workspace      func() (*workspace.Service, error)
+	LocalWorkspace func() (*workspace.Service, error)
 }
 type Snapshot struct {
 	academic.Overview

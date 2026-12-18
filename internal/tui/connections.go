@@ -369,6 +369,18 @@ func (m *model) releaseAttempt() {
 	m.service.Cancel()
 }
 func (m *model) route(target screen) tea.Cmd {
+	if target == openChat {
+		m.chat.menu = false
+		return nil
+	}
+	if target == askActivity {
+		m.navigation = navigation{position: position{screen: local}}
+		m.chat.menu = false
+		return m.pickActivity(m.detail.Assignment)
+	}
+	if target == setup || target == example || target == selectLink || target == skipLink || target == preview || target == refresh {
+		m.endChat()
+	}
 	if m.data.Now != nil {
 		if cmd, ok := m.panelAction(target); ok {
 			return cmd

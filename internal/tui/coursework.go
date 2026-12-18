@@ -164,6 +164,9 @@ func (m model) panelPage() page {
 			add("Filtrar actividades", filtersView)
 		}
 	case detailView:
+		if m.canChat() {
+			add("Preguntar sobre esta actividad", askActivity)
+		}
 		d := m.detail
 		p.body = safeLabel(d.Title) + "\n" + m.courseName(d.CourseID) + "\nEstado: " + m.status(d.Assignment) + "\nEntrega: " + date(d.Due, s.Now)
 		if d.Unlock != nil {
@@ -193,6 +196,9 @@ func (m model) panelPage() page {
 				p.body += fmt.Sprintf("\n  %s    %g puntos", safeLabel(r.Description), r.Points)
 			}
 		}
+	}
+	if m.canChat() && m.screen == local {
+		add("Conversar con Poli", openChat)
 	}
 	if m.screen != local {
 		p.body = "Datos de demostración\n" + p.body

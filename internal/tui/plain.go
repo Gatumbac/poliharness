@@ -57,6 +57,7 @@ func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Fa
 	}
 	defer m.workers.Wait()
 	defer m.discard()
+	defer m.endChat()
 	m.data = data
 	if cmd := m.ensurePanel(); cmd != nil {
 		m.acceptPanel(cmd().(panelResult))
@@ -86,6 +87,11 @@ func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Fa
 			if err != nil && err != io.EOF {
 				return err
 			}
+			if m.writing() {
+				m.chat.multi = false
+				m.chat.draft = ""
+				m.chat.cursor = 0
+			}
 			msg = "La línea supera el límite de 4096 bytes.\n"
 			continue
 		}
@@ -97,10 +103,25 @@ func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Fa
 		}
 		line = bytes.TrimSuffix(bytes.TrimSuffix(line, []byte("\n")), []byte("\r"))
 		if len(line) > limit {
+			if m.writing() {
+				m.chat.multi = false
+				m.chat.draft = ""
+				m.chat.cursor = 0
+			}
 			msg = "La línea supera el límite de 4096 bytes.\n"
 			continue
 		}
 		input := string(bytes.TrimSpace(line))
+		if m.writing() {
+			if err := m.plainTurn(string(line), out); err != nil {
+				return err
+			}
+			if m.exiting {
+				return nil
+			}
+			msg = m.linear()
+			continue
+		}
 		if m.screen == catalog && (input == "/buscar" || strings.HasPrefix(input, "/buscar ")) {
 			q := strings.TrimSpace(strings.TrimPrefix(input, "/buscar"))
 			if safeInput(q) && len(q) <= 128 {
@@ -125,6 +146,7 @@ func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Fa
 			}
 			target = map[string]screen{"/courses": coursesView, "/week": weekView, "/tasks": tasksView, "/connections": setup}[input]
 		case "/home":
+			m.chat.menu = false
 			target = home
 		case "/back":
 			target = previous
@@ -154,6 +176,9 @@ func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Fa
 	return ctx.Err()
 }
 func (m model) linear() string {
+	if m.writing() {
+		return m.chatPlain()
+	}
 	p := m.page()
 	s := p.body + "\n\n"
 	for i, c := range p.choices {

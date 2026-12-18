@@ -113,3 +113,11 @@ func newWorkspace() (*workspace.Service, error) {
 	return workspace.New(store, ".", "demo", "demo")
 }
 func newSource(t time.Time) academic.Source { return demo.NewCoursework(t) }
+
+func newLocalWorkspace() (*workspace.Service, error) {
+	store, err := config.New(".")
+	if err != nil {
+		return nil, err
+	}
+	return workspace.NewLocal(store, ".")
+}
