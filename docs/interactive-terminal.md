@@ -1,6 +1,6 @@
 # Interactive terminal design
 
-Phase 5A records the approved design. Phase 5B.1 delivered the provider registry. Phase 5B.2 delivered shared review coordination. At the Phase 4D.4 baseline (`e29c405`), bare `poli` still prints help, `poli review` supports follow-up, and coursework is synthetic. No TUI modules have been added.
+Phase 5A records the approved design. Phase 5B.1 delivered the provider registry. Phase 5B.2 delivered shared review coordination. At the Phase 4D.4 baseline (`e29c405`), bare `poli` still prints help, `poli review` supports follow-up, and coursework is synthetic. Phase 5C.1 installed the TUI modules for headless tests. Bare `poli` still prints help.
 
 ## Student experience
 
@@ -168,7 +168,7 @@ Register stable IDs, labels, credential instructions, catalog, model validation,
 
 ## Library decision
 
-Phase 5A research snapshot for Go 1.26. Versions are reference points for evaluation. Resolve and review actual versions in 5C.
+Phase 5A research snapshot for Go 1.26. Versions are reference points for evaluation. See the resolved versions below.
 
 | Candidate and manifest | License | Decision |
 | --- | --- | --- |
@@ -180,7 +180,28 @@ Phase 5A research snapshot for Go 1.26. Versions are reference points for evalua
 | [tcell v3.6.0](https://raw.githubusercontent.com/gdamore/tcell/v3.6.0/go.mod) | Apache-2.0 | Direct cell control increases editor and layout work |
 | [x/term](https://pkg.go.dev/golang.org/x/term) | BSD-3-Clause | Retain for CLI and terminal detection. A custom renderer would own Unicode, paste and cursor handling |
 
-The preferred stack adds terminal, ANSI, color, Unicode and cancellation dependencies. Manifests overlap and include test requirements. Review the resolved graph, maintenance, notices, vulnerabilities and linked packages. Measure binary size, startup, memory and rendering against baseline. Check Linux and macOS without CGO. Defer Cobra, rich Markdown, streaming, persistent chat, plugins, shell execution, editing and real LMS integration.
+### Phase 5C.1 dependency review
+
+On 2026-12-18 the stable v2 modules resolved to [Bubble Tea 2.4.1](https://github.com/charmbracelet/bubbletea/releases), [Lip Gloss 2.1.1](https://github.com/charmbracelet/lipgloss/releases) and [Bubbles 2.2.2](https://github.com/charmbracelet/bubbles/releases). All three use MIT licenses. Keep the related v2 releases under joint review as they share terminal and rendering dependencies. Recheck the pinned ultraviolet and uniseg pseudo-versions during upgrades. The CLI retains x/term 0.49.0.
+
+The module graph grew from 2 to 31 external modules including test and unused edges. The manifest now lists 4 direct and 17 indirect requirements. Review with `go list -m all`, `go mod graph` and `go list -deps -test ./internal/tui`. Module license files include MIT, BSD and Apache 2.0 (cvt). Preserve applicable copyright, license, disclaimer and NOTICE text for distributed code. Recheck linked packages before shipping the UI. Module verification passed and `govulncheck -test ./...` (v1.11.0) reported no known vulnerabilities in this run.
+
+The headless fixture checks keyboard bindings, Unicode textarea input, viewport scrolling, spinner updates, resize, Escape and context cancellation. Textarea brings in atotto/clipboard. Keep secret entry separate and prevent clipboard commands from handling credentials. Other dependencies cover ANSI, color profiles, Unicode width, terminal input cancellation and platform-specific terminal control.
+
+#### Measurements
+
+Linux amd64, Ryzen 7 3700U, Go 1.26.11 with nodwarf5. Compare b1c01a1 and the test-only integration using `CGO_ENABLED=0 go build -buildvcs=false -o /tmp/poli ./cmd/poli`. Help measurements are medians of 30 subprocess runs after one warm-up, with output discarded and peak RSS from wait4.
+
+| Metric | Baseline | With test imports |
+| --- | ---: | ---: |
+| Executable bytes | 10,529,701 | 10,529,869 |
+| Help wall time | 6.93 ms | 5.13 ms |
+| Peak RSS | 13,108 KiB | 13,108 KiB |
+| CLI dependency list entries | 213 | 213 |
+
+The CLI dependency lists matched exactly. Treat timing differences as local variation. A separate temporary main rendering the test probe once measured 5,319,059 bytes versus 1,869,801 for a simple print. This estimates standalone rendering overhead only. Measure the actual linked CLI again in 5C.2.
+
+Run `go test -bench=. -benchmem ./internal/tui`. The probe rendered in 474,505 ns/op with 15,068 B/op and 169 allocations. Resize updates took 2,833 ns/op with zero allocations. Both the CLI and compiled test binary built without CGO for Linux and macOS on amd64 and arm64. Only Linux amd64 ran locally. Native terminal restoration and visual layout remain pending.
 
 ## Offline acceptance
 

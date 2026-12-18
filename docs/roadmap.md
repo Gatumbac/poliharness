@@ -93,7 +93,7 @@ Requires Phase 4. Follow the [interactive terminal design](interactive-terminal.
 - [x] 5B.1. Register provider descriptors. Verify a fourth fake integration without presentation changes and preserve existing preferences.
 - [x] 5B.2. Share review coordination while preserving CLI results, permissions and exit codes.
 - [x] 5B.3. Cancel pending login without retaining a candidate key or losing the previous account.
-- [ ] 5C.1. Review the resolved dependency graph, licenses, maintenance, vulnerabilities, performance and portable builds before adoption.
+- [x] 5C.1. Review the resolved dependency graph, licenses, maintenance, vulnerabilities, performance and portable builds before adoption.
 - [ ] 5C.2. Dispatch bare terminal invocations safely. Preserve commands, JSON, redirection and terminal restoration.
 - [ ] 5C.3. Verify the wordmark, keyboard focus, themes, compact layout and color-free output.
 - [ ] 5D. Implement welcome and scripted demo. Reach a useful example with both connections skipped and no configuration files to edit.
