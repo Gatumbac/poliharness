@@ -96,6 +96,9 @@ func (s *Service) Tasks(ctx context.Context, course string) ([]Assignment, error
 			return nil, err
 		}
 	}
+	return s.tasks(ctx, courses)
+}
+func (s *Service) tasks(ctx context.Context, courses []Course) ([]Assignment, error) {
 	tasks := []Assignment{}
 	for _, c := range courses {
 		list, err := s.source.ListAssignments(ctx, c.ID)
@@ -164,17 +167,20 @@ func (s *Service) Week(ctx context.Context) (Week, error) {
 	if err != nil {
 		return Week{}, err
 	}
-	start := Monday(s.now)
+	return group(tasks, s.now), nil
+}
+func group(tasks []Assignment, now time.Time) Week {
+	start := Monday(now)
 	w := Week{start, start.AddDate(0, 0, 7), []Assignment{}, []Assignment{}, []Assignment{}}
 	for _, a := range tasks {
 		switch {
 		case a.Due == nil:
 			w.Undated = append(w.Undated, a)
-		case a.Due.Before(s.now) && (a.Submission.Status == "pending" || a.Submission.Status == "resubmit"):
+		case Overdue.Matches(a, now):
 			w.Overdue = append(w.Overdue, a)
 		case !a.Due.Before(start) && a.Due.Before(w.End):
 			w.ThisWeek = append(w.ThisWeek, a)
 		}
 	}
-	return w, nil
+	return w
 }
