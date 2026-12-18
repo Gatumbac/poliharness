@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"fmt"
+	"github.com/Gatumbac/poliharness/internal/demo"
 	"io"
 )
 
@@ -45,15 +46,14 @@ func Run(ctx context.Context, args []string, out, diag io.Writer, deps Dependenc
 }
 
 func runDemo(ctx context.Context, out, diag io.Writer, deps Dependencies) int {
-	a, e := deps.NewDemo()
+	s, e := demo.Open(deps.NewDemo)
 	if e != nil {
 		fmt.Fprintln(diag, "No se pudo iniciar la demostración.")
 		return 1
 	}
-	s := a.NewSession()
-	fmt.Fprintln(out, "Demostración de PoliHarness\nUsamos datos simulados y no nos conectamos a una IA externa.\n\nMetodología de la Investigación\nPropuesta de investigación")
-	for _, q := range []string{"¿Qué me falta para completar esta actividad?", "¿Por dónde empiezo?"} {
-		r, e := s.Send(ctx, q)
+	fmt.Fprintf(out, "Demostración de PoliHarness\n%s\n\n%s\n%s\n", demo.Notice, demo.Course, demo.Task)
+	for _, q := range []string{demo.Review, demo.FollowUp} {
+		r, e := s.Ask(ctx, q)
 		if ctx.Err() != nil {
 			fmt.Fprintln(diag, "Demostración cancelada.")
 			return 130
@@ -62,7 +62,7 @@ func runDemo(ctx context.Context, out, diag io.Writer, deps Dependencies) int {
 			fmt.Fprintln(diag, "No se pudo completar la demostración.")
 			return 1
 		}
-		fmt.Fprintf(out, "\n%s\n%s\n", q, r.Reply)
+		fmt.Fprintf(out, "\n%s\n%s\n", q, r)
 	}
 	return 0
 }
