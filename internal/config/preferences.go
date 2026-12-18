@@ -5,6 +5,7 @@ import (
 	"github.com/Gatumbac/poliharness/internal/private"
 	"os"
 	"regexp"
+	"strings"
 )
 
 type Preferences struct {
@@ -15,10 +16,27 @@ type Preferences struct {
 }
 type Settings struct{ Dir private.Dir }
 
-var modelID = regexp.MustCompile("^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$")
+var (
+	geminiModelID     = regexp.MustCompile("^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$")
+	openRouterModelID = regexp.MustCompile("^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}/[a-zA-Z0-9][a-zA-Z0-9._:-]{0,63}$")
+)
+
+func ValidModel(provider, model string) bool {
+	if len(model) == 0 || len(model) > 128 || strings.Contains(model, "..") {
+		return false
+	}
+	switch provider {
+	case "gemini":
+		return geminiModelID.MatchString(model)
+	case "openrouter":
+		return openRouterModelID.MatchString(model) && !strings.HasSuffix(model, ":")
+	default:
+		return false
+	}
+}
 
 func (p Preferences) valid() bool {
-	return p.Version == 1 && p.Provider == "gemini" && modelID.MatchString(p.Model) && (p.CredentialStore == "file" || p.CredentialStore == "memory")
+	return p.Version == 1 && ValidModel(p.Provider, p.Model) && (p.CredentialStore == "file" || p.CredentialStore == "memory")
 }
 func readPrefs(r *os.Root) (Preferences, error) {
 	var p Preferences
