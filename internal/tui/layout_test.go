@@ -25,7 +25,7 @@ func TestLayouts(t *testing.T) {
 	for w := 0; w <= 121; w++ {
 		for h := 0; h <= 17; h++ {
 			s := model{width: w, height: h, version: "dev"}.View().Content
-			if lipgloss.Width(s) > w || s != "" && strings.Count(s, "\n")+1 > h || strings.Contains(s, "█") != (w >= 60 && h >= 12) {
+			if lipgloss.Width(s) > w || s != "" && strings.Count(s, "\n")+1 > h || strings.Contains(s, "█") != (w >= 60 && h >= 17) {
 				t.Fatal(w, h, s)
 			}
 		}

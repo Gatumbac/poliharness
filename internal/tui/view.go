@@ -2,54 +2,79 @@ package tui
 
 import (
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 	"strings"
 )
 
+func (m model) pageSize() int { return max(1, m.height-len(m.page().choices)-3) }
+func (m model) bodyLines() []string {
+	return strings.Split(ansi.Hardwrap(ansi.Wordwrap(m.page().body, max(1, fit(m.width, m.height).width), ""), max(1, fit(m.width, m.height).width), false), "\n")
+}
+func (m model) maxScroll() int { return max(0, len(m.bodyLines())-m.pageSize()) }
 func (m model) View() tea.View {
 	if m.exiting || m.width < 3 || m.height < 1 {
 		return tea.NewView("")
 	}
 	l := fit(m.width, m.height)
-	if m.height < 2 || m.width < 12 {
-		if m.width < 10 {
-			return tea.NewView("Esc")
-		}
-		return tea.NewView("Esc  Salir")
+	p := m.page()
+	options := []string{}
+	for i, c := range p.choices {
+		options = append(options, m.theme.option(c.label, m.focus == i))
 	}
-	indent := strings.Repeat(" ", l.margin)
-	lines := []string{}
-	if l.artwork {
-		logo := m.logo
-		if logo == "" {
-			logo = mark
+	if m.height < 4+len(options) || m.width < 12 {
+		s := "Esc"
+		if len(options) > 0 {
+			s = options[m.focus]
 		}
-		lines = append(lines, strings.Split(logo, "\n")...)
-		if l.spacious {
+		return tea.NewView(ansi.Truncate(s, m.width, ""))
+	}
+	lines := []string{"PoliHarness"}
+	if m.width >= 40 {
+		lines[0] = m.title(l.width)
+	}
+	body := m.bodyLines()
+	hint := "↑ ↓  Navegar    Enter  Continuar    Esc  Volver"
+	if m.screen == welcome {
+		hint = "↑ ↓  Navegar    Enter  Continuar    Esc  Salir"
+	}
+	if l.width < 46 {
+		hint = "↑ ↓   Enter   Esc"
+	}
+	if m.cancel != nil {
+		hint = "Esc  Cancelar"
+	}
+	if len(body) > m.pageSize() {
+		start := min(m.scroll, m.maxScroll())
+		body = body[start : start+m.pageSize()]
+		hint = "PgUp PgDn   Enter   Esc"
+	} else {
+		extra := m.pageSize() - len(body)
+		if m.screen == welcome && l.artwork && extra >= 8 {
+			logo := m.logo
+			if logo == "" {
+				logo = mark
+			}
+			lines = append(strings.Split(logo, "\n"), append([]string{""}, lines...)...)
+			lines = append(lines, headline)
+			extra -= 8
+		}
+		if extra >= 1 {
 			lines = append(lines, "")
 		}
+		if extra >= 2 {
+			body = append(body, "")
+		}
+		if extra >= 3 {
+			options = append(options, "")
+		}
 	}
-	title := "PoliHarness"
-	if m.width >= 40 && m.height >= 5 {
-		title = m.title(l.width)
-	}
-	lines = append(lines, title)
-	if l.artwork {
-		lines = append(lines, headline)
-	}
-	if m.height >= 5 {
-		lines = append(lines, "")
-	}
-	if l.artwork && l.spacious {
-		lines = append(lines, "")
-	}
-	hint := "Ctrl+C  Salir"
-	if m.width < 40 {
-		hint = "Esc  Salir"
-	}
+	lines = append(lines, body...)
+	lines = append(lines, options...)
 	lines = append(lines, hint)
+	indent := strings.Repeat(" ", l.margin)
 	for i, s := range lines {
 		if s != "" {
-			lines[i] = indent + s
+			lines[i] = indent + ansi.Truncate(s, l.width, "")
 		}
 	}
 	return tea.NewView(strings.Join(lines, "\n"))

@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/Gatumbac/poliharness/internal/tui"
 	"golang.org/x/term"
 	"os"
@@ -67,7 +68,7 @@ func run(args []string) int {
 	if selected == modePlain {
 		err = tui.RunPlain(ctx, os.Stdin, os.Stdout)
 	} else {
-		err = tui.Run(ctx, os.Stdin, os.Stdout, os.Getenv("NO_COLOR") != "", version)
+		err = tui.Run(ctx, os.Stdin, os.Stdout, os.Getenv("NO_COLOR") != "", version, demo.New)
 	}
 	cancel()
 	if code := <-done; code != 0 {

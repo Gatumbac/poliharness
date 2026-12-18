@@ -1,3 +1,11 @@
 PoliHarness
 
-Esc  Salir
+Bienvenido a Poli.
+
+¿Cómo quieres empezar?
+
+› Configurar Poli
+  Explorar la demostración
+  Continuar sin configurar
+
+↑ ↓   Enter   Esc

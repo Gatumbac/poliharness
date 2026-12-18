@@ -8,5 +8,12 @@
   PoliHarness                                          dev
   Tus materias, tus archivos y tu IA en una sola terminal.
 
+  Bienvenido a Poli.
 
-  Ctrl+C  Salir
+  ¿Cómo quieres empezar?
+
+  › Configurar Poli
+    Explorar la demostración
+    Continuar sin configurar
+
+  ↑ ↓  Navegar    Enter  Continuar    Esc  Salir

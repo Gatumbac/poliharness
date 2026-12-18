@@ -4,9 +4,11 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"context"
 	"errors"
+	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/charmbracelet/colorprofile"
 	"io"
 	"os"
+	"sync"
 )
 
 // Preserve file capabilities for raw mode and cancelable reads. Ultraviolet
@@ -23,12 +25,16 @@ func (in terminalInput) Read(p []byte) (int, error) {
 	return n, err
 }
 
-func Run(ctx context.Context, in, out *os.File, noColor bool, version string) error {
+func Run(ctx context.Context, in, out *os.File, noColor bool, version string, factory demo.Factory) error {
+	ctx, cancel := context.WithCancel(ctx)
+	var workers sync.WaitGroup
+	defer workers.Wait()
+	defer cancel()
 	opts := []tea.ProgramOption{tea.WithContext(ctx), tea.WithInput(terminalInput{in}), tea.WithOutput(out), tea.WithoutSignalHandler()}
 	if noColor {
 		opts = append(opts, tea.WithColorProfile(colorprofile.ASCII))
 	}
-	_, err := tea.NewProgram(model{version: version, theme: theme{noColor: noColor}}, opts...).Run()
+	_, err := tea.NewProgram(model{ctx: ctx, workers: &workers, factory: factory, version: version, theme: theme{noColor: noColor}}, opts...).Run()
 	if errors.Is(err, errInputClosed) {
 		return nil
 	}

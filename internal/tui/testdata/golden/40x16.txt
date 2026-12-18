@@ -1,3 +1,11 @@
   PoliHarness                       dev
 
-  Ctrl+C  Salir
+  Bienvenido a Poli.
+
+  ¿Cómo quieres empezar?
+
+  › Configurar Poli
+    Explorar la demostración
+    Continuar sin configurar
+
+  ↑ ↓   Enter   Esc

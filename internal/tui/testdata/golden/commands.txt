@@ -1,0 +1,17 @@
+    PoliHarness                                          dev
+
+    Comandos disponibles
+
+    Ejecuta estos comandos desde tu terminal.
+
+    poli courses   Consultar materias
+    poli tasks     Consultar actividades
+    poli week      Consultar la semana
+    poli demo      Ver la demostración
+    poli --help    Ver todos los comandos
+
+    Los datos académicos son simulados.
+
+    › Volver
+
+    ↑ ↓  Navegar    Enter  Continuar    Esc  Volver

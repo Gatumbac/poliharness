@@ -1,0 +1,21 @@
+    PoliHarness                                          dev
+
+    Configura tus conexiones
+
+    Proveedor de IA
+    Para conectar tu cuenta, sal de Poli y ejecuta en tu
+    terminal
+
+    poli auth login
+
+    Plataforma académica
+    Por ahora puedes explorar materias y actividades
+    simuladas.
+
+    Ambas conexiones son opcionales.
+
+    › Explorar la demostración
+      Continuar sin configurar
+      Volver
+
+    ↑ ↓  Navegar    Enter  Continuar    Esc  Volver
