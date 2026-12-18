@@ -28,7 +28,7 @@ func Run(ctx context.Context, in, out *os.File, noColor bool) error {
 	if noColor {
 		opts = append(opts, tea.WithColorProfile(colorprofile.ASCII))
 	}
-	_, err := tea.NewProgram(model{width: 80, height: 24}, opts...).Run()
+	_, err := tea.NewProgram(model{theme: theme{noColor: noColor}}, opts...).Run()
 	if errors.Is(err, errInputClosed) {
 		return nil
 	}
