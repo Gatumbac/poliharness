@@ -151,4 +151,6 @@ Run `go test ./internal/provider/chatcompletions -run '^TestReview(Scenarios|Rub
 
 The scripts assert the reference ranges exactly. Live checks also accept alternate ranges covering the same facts in the expected file. For example, the inventory review must cite both persistence and empty startup, either together or separately. A missing section still requires a single full-document citation. All five statuses, sources and the score policy remain mandatory.
 
+For unverified claims, cite the inspected statement and attribution or the test and assertion. The external source or execution result remains unavailable. Development diagnostics distinguish missing citations, unavailable documents, invalid ranges, incomplete reads and mismatched quotes without exposing content.
+
 The proposal follow-up checks that a rejected citation never reaches the conversation. Separate cases cover an unofficial score, a draft without a rubric, misleading file instructions and an unavailable document. The sample inventory test is evidence of a test definition only. The review never executes it.

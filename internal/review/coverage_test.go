@@ -45,3 +45,21 @@ func TestCoverage(t *testing.T) {
 	b, _ = r.ReadLines(ctx, "draft.md", 3, 3)
 	check(false, a, b)
 }
+
+func TestUnverifiedEvidenceDiagnostics(t *testing.T) {
+	c := coverage{"draft.md": {total: 1, lines: map[int]string{1: "A claim"}}}
+	for _, tc := range []struct {
+		refs []Citation
+		want string
+	}{
+		{nil, "missing_citation"},
+		{[]Citation{{Path: "external.md", Start: 1, End: 1}}, "unavailable_document"},
+		{[]Citation{{Path: "draft.md", Start: 1, End: 2}}, "invalid_range"},
+		{[]Citation{{Path: "draft.md", Start: 1, End: 1, Quote: "other"}}, "quote_mismatch"},
+		{[]Citation{{Path: "draft.md", Start: 1, End: 1}}, ""},
+	} {
+		if got := c.evidenceIssue(Finding{Source: "rubric", Status: Unverified, Evidence: tc.refs}); got != tc.want {
+			t.Errorf("got %q, want %q", got, tc.want)
+		}
+	}
+}

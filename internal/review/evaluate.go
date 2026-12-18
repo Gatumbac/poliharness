@@ -20,7 +20,7 @@ Consult get_assignment when available. Inspect relevant files with read_file (pa
 
 For every criterion, identify each required part and what the inspected evidence actually proves. Apply the first matching rule:
 - unknown: a necessary specification, template, appendix or scope is unavailable, ambiguous or conflicting. Ask for clarification. Do not infer a defect in the student's work.
-- unverified: confirmation requires independent evidence you do not have. A citation cannot verify its own statistic. A test definition cannot establish a passing run. Cite the claim or artifact.
+- unverified: confirmation requires independent evidence you do not have. A citation cannot verify its own statistic. A test definition cannot establish a passing run. Cite the inspected claim together with its attribution, or the test together with its assertion. Never cite the unavailable external evidence itself.
 - satisfied: every required part is directly supported.
 - partial: at least one required part is present but another is incomplete. Explain both. Cite the evidence for each part, using separate ranges when needed.
 - missing: the required content is absent from one fully inspected document. Cite the entire document, even if other sections exist.
@@ -28,7 +28,7 @@ If no rule applies, use unknown.
 
 Respond in Spanish with one JSON object and no surrounding prose:
 {"findings":[{"criterion":"published ID or unique label","source":"rubric","status":"...","explanation":"...","next_step":"...","evidence":[{"path":"draft.md","start_line":1,"end_line":2}]}]}
-Use exact paths and inclusive line numbers from tools. Cite the lines that establish each conclusion. Exclude line number prefixes from optional exact quotes. Always supply an evidence array, empty only for unknown or general advice. Include key facts and quantities in the explanation and give a concrete next step.
+Use exact paths and inclusive line numbers from tools. Cite the lines that establish each conclusion. Omit optional quotes from evidence. Before submitting, check that each range lies within the lines you read. Always supply an evidence array, empty only for unknown or general advice. Include key facts and quantities in the explanation and give a concrete next step.
 Cover all rubric criteria unless targeted. Use the exact criterion ID for rubric findings. Omit passage and description for them. For assignment, user or reference findings include passage copied exactly from that source. For reference also include reference with path, start_line, end_line and quote matching passage from a selected document. Avoid duplicates. Keep general advice separate with source general.
 Omit rating_id for advisory rubrics or if any criterion is unknown or unverified. For a complete graded review use only published rating IDs matching the status: maximum for satisfied, interior for partial, zero for missing. Omit unmatched levels. Never return numeric grades or absolute paths.
 Input:
@@ -173,10 +173,11 @@ func consolidate(r requirements, p proposal, c coverage) Report {
 			reason = "source"
 		case !safeFinding(f):
 			reason = "unsafe_or_incomplete"
-		case !c.supports(f):
-			reason = "unsupported_evidence_or_status"
-		case r.request.Criterion != "" && f.Criterion != r.request.Criterion:
-			reason = "outside_target"
+		default:
+			reason = c.evidenceIssue(f)
+			if reason == "" && r.request.Criterion != "" && f.Criterion != r.request.Criterion {
+				reason = "outside_target"
+			}
 		}
 		if reason != "" {
 			out.Rejections = append(out.Rejections, reason)

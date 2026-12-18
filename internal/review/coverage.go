@@ -50,50 +50,60 @@ func inspect(ctx context.Context, r *workspace.Reader, records []workspace.Evide
 	return files
 }
 func (c coverage) valid(ref Citation, complete bool) bool {
+	return c.citationIssue(ref, complete) == ""
+}
+
+func (c coverage) citationIssue(ref Citation, complete bool) string {
 	d := c[ref.Path]
-	if d == nil || d.stale || ref.Start < 1 || ref.End < ref.Start || ref.End > d.total {
-		return false
+	if d == nil || d.stale {
+		return "unavailable_document"
+	}
+	if ref.Start < 1 || ref.End < ref.Start || ref.End > d.total {
+		return "invalid_range"
 	}
 	if complete && (len(d.read) != d.total || ref.Start != 1 || ref.End != d.total) {
-		return false
+		return "incomplete_document"
 	}
 	var text strings.Builder
 	for n := ref.Start; n <= ref.End; n++ {
 		line, ok := d.lines[n]
 		if !ok {
-			return false
+			return "unseen_line"
 		}
 		if n > ref.Start {
 			text.WriteByte('\n')
 		}
 		text.WriteString(line)
 	}
-	return ref.Quote == "" || strings.Contains(text.String(), ref.Quote)
+	if ref.Quote != "" && !strings.Contains(text.String(), ref.Quote) {
+		return "quote_mismatch"
+	}
+	return ""
 }
-func (c coverage) supports(f Finding) bool {
+func (c coverage) evidenceIssue(f Finding) string {
 	if f.Reference != nil && !c.valid(*f.Reference, false) {
-		return false
+		return "invalid_reference"
 	}
 	switch f.Status {
 	case Missing:
 		if len(f.Evidence) != 1 {
-			return false
+			return "omission_citation_count"
 		}
 	case Satisfied, Partial, Unverified:
 		if len(f.Evidence) == 0 && f.Source != "general" {
-			return false
+			return "missing_citation"
 		}
 	case Unknown:
 		if f.Rating != "" {
-			return false
+			return "unknown_rating"
 		}
 	default:
-		return false
+		return "invalid_status"
 	}
 	for _, ref := range f.Evidence {
-		if !c.valid(ref, f.Status == Missing) {
-			return false
+		if issue := c.citationIssue(ref, f.Status == Missing); issue != "" {
+			return issue
 		}
 	}
-	return true
+	return ""
 }
