@@ -87,7 +87,7 @@ The first proposal run at e2c129d rejected R4. After clarifying citation instruc
 
 ### Phase 5 · P1 · Interactive terminal
 
-Requires Phase 4. Follow the [interactive terminal design](interactive-terminal.md). The registry is available to the CLI. The branded inline header is available. The branded home and onboarding remain planned.
+Requires Phase 4. Follow the [interactive terminal design](interactive-terminal.md). The registry is available to the CLI. The welcome menu and offline demo are available. Account setup inside the terminal and the academic home remain planned.
 
 - [x] 5A. Document the library comparison, architecture, visual direction, onboarding and offline acceptance plan.
 - [x] 5B.1. Register provider descriptors. Verify a fourth fake integration without presentation changes and preserve existing preferences.
@@ -96,7 +96,7 @@ Requires Phase 4. Follow the [interactive terminal design](interactive-terminal.
 - [x] 5C.1. Review the resolved dependency graph, licenses, maintenance, vulnerabilities, performance and portable builds before adoption.
 - [x] 5C.2. Dispatch bare terminal invocations safely. Preserve commands, JSON, redirection and terminal restoration.
 - [x] 5C.3. Verify the wordmark, keyboard focus, themes, compact layout and color-free output.
-- [ ] 5D. Implement welcome and scripted demo. Reach a useful example with both connections skipped and no configuration files to edit.
+- [x] 5D. Implement welcome and scripted demo. Reach a useful example with both connections skipped and no configuration files to edit.
 - [ ] 5E. Verify independent onboarding, hidden input, dynamic catalogs, persistence, logout and recovery with fake providers.
 - [ ] 5F. Match home, courses, tasks and week to direct commands with a fixed clock and zero model calls. Resolve ambiguous workspace links explicitly.
 - [ ] 5G. Exercise general, local and academic conversations, consent, activity, retries, cancellation and stale results.

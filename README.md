@@ -15,7 +15,9 @@ The Spanish demo runs two scripted questions about a research proposal. The engi
 
 ## Interactive terminal
 
-Run `poli` in a terminal to open the adaptive POLI header with the build version and keyboard hint. Exit with Esc, Ctrl+C or Ctrl+D. Use `poli --plain` for line input with `/help`, `/exit` and `/quit`. Both modes start without loading coursework, files or AI credentials. For now, use explicit commands for all academic and review actions.
+Run `poli` to open the welcome menu. Press Down and Enter to review a simulated research proposal. Press Enter again for the follow-up. Use arrows or Tab to navigate, Page Up and Page Down to scroll, and Esc to return or exit at welcome. Ctrl+C interrupts an active turn or exits at rest. Ctrl+D exits.
+
+The setup guide explains how to run `poli auth login` separately. Skipping setup opens local options and a command guide. The menu opens on every launch and saves no selection. Use `poli --plain` for numbered choices and `/help`, `/back`, `/home`, `/demo`, `/exit` or `/quit`. Enter 2 then 1 to try both demo turns. Free-form review remains available through `poli review`.
 
 An unset, empty or dumb TERM selects line input. Color terminals can report their background for light or dark accents. A nonempty NO_COLOR disables colors without changing keyboard navigation. Redirecting stdin or stdout keeps the original bare welcome and help output. Explicit `--plain` requires both streams to be terminals.
 

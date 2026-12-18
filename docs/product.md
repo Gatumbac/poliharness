@@ -41,7 +41,7 @@ Allow skipping AI and choosing session-only access or protected storage. Phase 5
 
 ## First session
 
-Phase 5C.3 provides an adaptive branded inline terminal and a line-oriented exit and help loop. The home experience below is planned.
+Phase 5D offers a welcome menu, setup guidance, a local command guide and a two-step offline demonstration in both terminal modes. The home experience below is planned.
 
 Install a prebuilt binary with one command. Open Poli, choose a demo or configure connections, confirm the working folder and review permissions. All connections are optional and can be changed later. Keep folder associations outside the student's repository. Ask the student to choose when several assignments match.
 

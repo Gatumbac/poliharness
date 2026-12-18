@@ -4,7 +4,7 @@ Use one module, `github.com/Gatumbac/poliharness`, and one executable, `poli`. G
 
 ## Implemented engine
 
-The command wires the CLI to a lazy demo factory. Help and version need no agent. The demo builds a scripted provider and registers two read-only tools. The engine imports only standard packages.
+The command injects the same lazy demo factory into the CLI and both interactive modes. The demo session enforces ordered, single-use questions with one agent session. The interactive model cancels abandoned turns and ignores stale operation IDs. A buffered result channel lets each worker finish independently of rendering. Shutdown cancels the context before joining workers. Help and version need no agent. The demo builds a scripted provider and registers two read-only tools. The engine imports only standard packages.
 
 Each session runs sequentially in memory. Each send allows ten provider calls by default. The final call must return a reply before any further tools can run. Failed sends preserve prior history and count reported usage. Missing prices or incomplete usage leave cost unknown.
 

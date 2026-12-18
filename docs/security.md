@@ -16,6 +16,10 @@ The student controls the folder, account and destination. Treat coursework, file
 
 The review command can register restricted local reads and synthetic academic reads. Direct workspace commands persist private associations outside the project. See [local access and disclosure controls](workspace.md) for the internal reader, exclusions, limits and residual risks. The engine rejects unknown permissions, requires approval for write and execution, checks JSON object arguments and returns controlled failure messages. Each tool must validate its own fields before acting. Offline commands use no credentials or external requests. Provider setup uses no persistent logs. The following checks also cover future integrations.
 
+## Offline demonstration
+
+Welcome and guide screens never resolve saved credentials or workspace links. The example opens a fresh scripted agent only on request. Both questions are fixed. Only synthetic in-memory requirements and draft tools are registered. Repeating or leaving discards the session. No shell commands run from the guides.
+
 ## Terminal startup
 
 The interactive entry point clears TEA_TRACE and TEA_DEBUG before starting the renderer to prevent environment-triggered trace and panic files. Keep sensitive content out of panic values. Bubble Tea recovery can print a stack to stderr. The minimal view accepts no secrets. Plain input uses normal terminal echo and must never be used for key entry. Exit cannot clear emulator history.

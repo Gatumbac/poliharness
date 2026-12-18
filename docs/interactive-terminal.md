@@ -1,6 +1,6 @@
 # Interactive terminal design
 
-Phase 5A records the approved design. Phase 5B.1 delivered the provider registry. Phase 5B.2 delivered shared review coordination. At the Phase 4D.4 baseline (`e29c405`), bare `poli` still prints help, `poli review` supports follow-up, and coursework is synthetic. Phase 5C.1 installed the TUI modules for headless tests. Phase 5C.2 starts the minimal inline or linear interface on terminals. Phase 5C.3 adds the responsive POLI header. The welcome flow and home examples below remain planned.
+Phase 5A records the approved design. Phase 5B.1 delivered the provider registry. Phase 5B.2 delivered shared review coordination. At the Phase 4D.4 baseline (`e29c405`), bare `poli` still prints help, `poli review` supports follow-up, and coursework is synthetic. Phase 5C.1 installed the TUI modules for headless tests. Phase 5C.2 starts the minimal inline or linear interface on terminals. Phase 5C.3 adds the responsive POLI header. Phase 5D delivers the welcome menu and guided example. Connection forms and the returning home remain planned.
 
 ## Student experience
 
@@ -230,6 +230,14 @@ A color profile triggers one asynchronous background query. Until a reply arrive
 Run `go test ./internal/tui` to compare the six layout fixtures. Inspect color separately with the PTY harness above. It simulates light, dark and missing replies. The reference contrast tests use #101820 and white. User-defined terminal palettes and font metrics can differ.
 
 On Linux amd64 with the same CGO-disabled settings, the executable grew from 13,050,086 to 13,265,575 bytes (1.65%). Dependencies increased from 247 to 249 without clipboard support. Median / p95 times in ms over 30 warm runs were 4.84 / 6.27 for help, 4.66 / 6.06 for version and 5.17 / 6.11 for tasks JSON. Monochrome PTY first content took 26.77 / 30.60 and immediate exit took 514.78 / 518.14. The root resize and view benchmark now exercises the expanded header at 60 columns and measured 2,822 ns/op, 1,664 B/op and 14 allocations. Colored wordmark construction happens on theme events outside that benchmark.
+
+### Phase 5D welcome and guided demo
+
+Each launch starts at welcome with setup selected. Down and Enter start the example. Enter sends the follow-up in the same session. Repeating opens a fresh session. Esc returns to the originating menu and restores focus. Skipping setup exposes the example and local command guide. Plain mode accepts numbered choices and /demo. No onboarding preference is stored.
+
+Reserve space for actions before the wordmark (at least 60 columns and 17 rows on welcome). A bounded slice of wrapped lines handles paging with Page Up and Page Down. The inline and plain presentations share menu actions. All three presentations use the same scripted session implementation. The existing MIT x/ansi dependency is now direct for cell-aware wrapping and clipping.
+
+On Linux amd64 under the same CGO-disabled settings the executable grew from 13,265,575 to 13,321,585 bytes with 249 dependency entries unchanged. Median / p95 PTY startup took 28.87 / 31.61 ms and immediate exit took 515.46 / 519.60 ms in 30 runs. A first scripted result including agent creation took 18.41 µs/op excluding rendering. Root resize and menu view took 30.29 µs/op and 3,528 B/op. The PTY harness walks both modes. Only Linux amd64 ran natively.
 
 ## Offline acceptance
 
