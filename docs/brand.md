@@ -12,7 +12,9 @@ Use the Spanish localization of the same headline below the Poli wordmark in the
 
 Follow the [terminal design guidance](product.md#first-session). Review this page when changing the README, repository description, website or welcome screen.
 
-## Planned interactive identity
+## Interactive identity
+
+Phase 5C.3 implements the wordmark and header. The home summary and conversation remain planned.
 
 Use “Tus materias, tus archivos y tu IA en una sola terminal.” Preserve the shadowed block POLI wordmark, blue and cyan accents, and one functional summary card on home. These are the only exceptions to the general guidance on decorative elements. Use a compact heading during conversation and omit borders and large artwork in linear output. See the [screen examples](interactive-terminal.md).
 

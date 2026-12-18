@@ -1,6 +1,6 @@
 # Interactive terminal design
 
-Phase 5A records the approved design. Phase 5B.1 delivered the provider registry. Phase 5B.2 delivered shared review coordination. At the Phase 4D.4 baseline (`e29c405`), bare `poli` still prints help, `poli review` supports follow-up, and coursework is synthetic. Phase 5C.1 installed the TUI modules for headless tests. Phase 5C.2 starts the minimal inline or linear interface on terminals. The screen examples below remain planned.
+Phase 5A records the approved design. Phase 5B.1 delivered the provider registry. Phase 5B.2 delivered shared review coordination. At the Phase 4D.4 baseline (`e29c405`), bare `poli` still prints help, `poli review` supports follow-up, and coursework is synthetic. Phase 5C.1 installed the TUI modules for headless tests. Phase 5C.2 starts the minimal inline or linear interface on terminals. Phase 5C.3 adds the responsive POLI header. The welcome flow and home examples below remain planned.
 
 ## Student experience
 
@@ -220,6 +220,16 @@ The Linux PTY showed first content at 26.43 / 28.30 ms. Immediate resize and Ctr
 Run `python3 scripts/check-terminal.py bin/poli` with Python 3.11+ after building. The harness checks attributes, cursor visibility, signals, disconnect, resize, plain output and CLI regression. Only Linux amd64 ran natively. CGO-disabled builds passed for Linux and macOS on amd64 and arm64.
 
 The inline view exits normally on Esc, Ctrl+C or Ctrl+D. A file-preserving reader reports EOF to the event loop. Plain input accepts up to 4096 bytes per line. Normal EOF and voluntary exit return 0. Process SIGINT and SIGTERM return 130 and 143 respectively, including conventional line-mode SIGINT. Startup failures and redirected --plain return 1. Invalid combinations retain CLI usage code 2.
+
+### Phase 5C.3 visual identity
+
+The header shows a six-line POLI mark at 60 columns and 12 rows or more. It uses extra whitespace at 16 rows. The title row aligns the build version with the end of the 56-cell headline. Margins are four cells from 80 columns, two from 40 and zero below 40. Smaller layouts drop artwork and secondary content before the exit hint.
+
+A color profile triggers one asynchronous background query. Until a reply arrives, text uses native colors. Dark and light backgrounds select blue-to-cyan gradients with separate shadow colors. ANSI 16 uses two accent bands. A nonempty NO_COLOR skips the query and styles. Plain mode stays line-oriented. The available actions are exit keys only. Circular keyboard focus, disabled choices and textual markers are exercised with synthetic options pending the welcome flow.
+
+Run `go test ./internal/tui` to compare the six layout fixtures. Inspect color separately with the PTY harness above. It simulates light, dark and missing replies. The reference contrast tests use #101820 and white. User-defined terminal palettes and font metrics can differ.
+
+On Linux amd64 with the same CGO-disabled settings, the executable grew from 13,050,086 to 13,265,575 bytes (1.65%). Dependencies increased from 247 to 249 without clipboard support. Median / p95 times in ms over 30 warm runs were 4.84 / 6.27 for help, 4.66 / 6.06 for version and 5.17 / 6.11 for tasks JSON. Monochrome PTY first content took 26.77 / 30.60 and immediate exit took 514.78 / 518.14. The root resize and view benchmark now exercises the expanded header at 60 columns and measured 2,822 ns/op, 1,664 B/op and 14 allocations. Colored wordmark construction happens on theme events outside that benchmark.
 
 ## Offline acceptance
 

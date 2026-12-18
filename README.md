@@ -15,9 +15,9 @@ The Spanish demo runs two scripted questions about a research proposal. The engi
 
 ## Interactive terminal
 
-Run `poli` in a terminal to open the minimal inline view. Exit with Esc, Ctrl+C or Ctrl+D. Use `poli --plain` for line input with `/help`, `/exit` and `/quit`. Both modes start without loading coursework, files or AI credentials. For now, use explicit commands for all academic and review actions.
+Run `poli` in a terminal to open the adaptive POLI header with the build version and keyboard hint. Exit with Esc, Ctrl+C or Ctrl+D. Use `poli --plain` for line input with `/help`, `/exit` and `/quit`. Both modes start without loading coursework, files or AI credentials. For now, use explicit commands for all academic and review actions.
 
-An unset, empty or dumb TERM selects line input. A nonempty NO_COLOR disables colors without changing keyboard navigation. Redirecting stdin or stdout keeps the original bare welcome and help output. Explicit `--plain` requires both streams to be terminals.
+An unset, empty or dumb TERM selects line input. Color terminals can report their background for light or dark accents. A nonempty NO_COLOR disables colors without changing keyboard navigation. Redirecting stdin or stdout keeps the original bare welcome and help output. Explicit `--plain` requires both streams to be terminals.
 
 ## Offline coursework
 
