@@ -64,6 +64,8 @@ A failed search, unreadable file or truncated result cannot establish absence. O
 
 ## Assessment validation
 
+The evaluator accepts one JSON object, either bare or inside a single triple-backtick block with an optional `json` label. The 128 KiB limit applies before unwrapping. Both forms use the same strict decoder and evidence checks. Surrounding prose and multiple blocks are rejected.
+
 Evaluate refreshes the selected task and starts a fresh evidence pass under the same grant. Callers identify reference documents with explicit relative paths. Findings cite published IDs or exact passages from the selected source. Unknown criteria, conflicting duplicate IDs, invalid states and unverifiable citations are withheld. Omitted rubric criteria in full assessments become unknown. General advice stays separate. Conflict interpretation and semantic relevance still require judgment.
 
 Missing is limited to a cited document spanning all lines read from a single version. Search results can support positive findings only. No project-wide absence is inferred. An unreadable or changed document invalidates dependent citations.

@@ -71,7 +71,7 @@ func TestNoRubric(t *testing.T) {
 
 func TestAssessmentDiagnostics(t *testing.T) {
 	for _, tc := range []struct{ raw, code string }{
-		{"\x60\x60\x60json\n{}\n\x60\x60\x60", "markdown_fence"},
+		{"```json\n{}\n```", "empty_findings"},
 		{"{", "incomplete_json"},
 		{"not JSON", "invalid_json"},
 		{"{} {}", "trailing_data"},
@@ -93,5 +93,26 @@ func TestAssessmentDiagnostics(t *testing.T) {
 	}
 	if AssessmentCode(errors.New("private-marker")) != "" {
 		t.Fatal("unexpected external diagnostic")
+	}
+}
+
+func TestProposalFence(t *testing.T) {
+	const body = "{\"findings\":[{\"criterion\":\"R1\",\"explanation\":\"Keep the ``` marker.\"}]}"
+	const fenced = "```json\n" + body + "\n```"
+	for _, raw := range []string{body, fenced, "```\n" + body + "\n```", " \r\n```JSON \r\n" + body + "\r\n  ```\r\n"} {
+		p, err := decodeProposal(raw)
+		if err != nil || len(p.Findings) != 1 || p.Findings[0].Explanation != "Keep the ``` marker." {
+			t.Error("valid proposal changed or rejected")
+		}
+	}
+	for _, raw := range []string{
+		"intro\n" + fenced, fenced + "\nafter", fenced + "\n" + fenced,
+		"```json\n" + body, "```json\n" + body + "```", "```js\n" + body + "\n```",
+		"```json\n" + body + " {}\n```", "```json\n{\n```",
+		"```json\n" + `{"findings":[{"criterion":"R1","points":10}]}` + "\n```",
+	} {
+		if _, err := decodeProposal(raw); !errors.Is(err, ErrAssessment) {
+			t.Error("invalid proposal accepted")
+		}
 	}
 }

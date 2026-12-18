@@ -56,6 +56,9 @@ func TestInteractiveReview(t *testing.T) {
 				t.Error("stale draft")
 			}
 			result := `{"findings":[{"criterion":"scope","source":"user","passage":"intro","status":"satisfied","explanation":"Incluye el objetivo.","evidence":[{"path":"draft.md","start_line":1,"end_line":1}],"next_step":"Conserva el objetivo."}]}`
+			if n == 5 {
+				result = "```json\n" + result + "\n```"
+			}
 			json.NewEncoder(w).Encode(map[string]any{"choices": []any{map[string]any{"finish_reason": "stop", "message": map[string]string{"role": "assistant", "content": result}}}})
 			return
 		case 3:

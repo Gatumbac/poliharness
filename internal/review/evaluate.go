@@ -44,8 +44,17 @@ func decodeProposal(raw string) (proposal, error) {
 	if !utf8.ValidString(raw) {
 		return p, assessmentFailure("invalid_utf8")
 	}
-	if strings.HasPrefix(strings.TrimSpace(raw), "```") {
-		return p, assessmentFailure("markdown_fence")
+	// Unwrap only a standalone fence. The same strict decoder checks the
+	// entire body, including any extra blocks or trailing prose.
+	if text := strings.Trim(raw, " \t\r\n"); strings.HasPrefix(text, "```") {
+		header, body, ok := strings.Cut(text, "\n")
+		header = strings.TrimRight(header, " \t\r")
+		end := strings.LastIndexByte(body, '\n')
+		if !ok || (header != "```" && !strings.EqualFold(header, "```json")) ||
+			end < 0 || strings.TrimLeft(body[end+1:], " \t") != "```" {
+			return p, assessmentFailure("markdown_fence")
+		}
+		raw = body[:end]
 	}
 	d := json.NewDecoder(strings.NewReader(raw))
 	d.DisallowUnknownFields()
