@@ -2,12 +2,11 @@ package cli
 
 import (
 	"context"
-	"errors"
 	"flag"
 	"fmt"
-	"github.com/Gatumbac/poliharness/internal/academic"
+	"github.com/Gatumbac/poliharness/internal/interaction"
+	"github.com/Gatumbac/poliharness/internal/provider"
 	"github.com/Gatumbac/poliharness/internal/review"
-	"github.com/Gatumbac/poliharness/internal/workspace"
 	"io"
 	"strconv"
 	"strings"
@@ -25,13 +24,9 @@ type reviewUI struct {
 	d               Dependencies
 	out, diag       io.Writer
 	req             review.Request
-	service         *review.Service
-	info            review.Context
-	link            *workspace.Key
+	info            interaction.SessionInfo
 	model, question string
 }
-
-var errChoice = errors.New("invalid choice")
 
 func (u *reviewUI) parse(args []string) error {
 	f := flag.NewFlagSet("review", flag.ContinueOnError)
@@ -51,7 +46,7 @@ func (u *reviewUI) parse(args []string) error {
 		}
 	})
 	if invalid || f.NArg() > 1 || *local && *general || (u.req.Course == "") != (u.req.Assignment == "") || (*local || *general) && u.req.Course != "" {
-		return errChoice
+		return interaction.ErrChoice
 	}
 	if *local {
 		u.req.Mode = review.Local
@@ -78,91 +73,28 @@ func (u *reviewUI) choose(labels []string) (int, error) {
 	}
 	n, e := strconv.Atoi(v)
 	if e != nil || n < 1 || n > len(labels) {
-		return 0, errChoice
+		return 0, interaction.ErrChoice
 	}
 	return n - 1, nil
 }
-func (u *reviewUI) resolve(ctx context.Context) error {
-	if u.req.Mode == review.General {
-		u.service = review.New(nil, nil)
-		u.info.Mode = review.General
-		return nil
-	}
-	w, e := u.d.Workspace()
-	if e != nil {
-		return e
-	}
-	now := u.d.Now()
-	a := academic.New(u.d.Source(now), now)
-	u.service = review.New(w, a)
-	c, e := u.service.Resolve(ctx, u.req)
-	if e != nil {
-		return e
-	}
-	if c.Mode == "" && len(c.Choices) == 0 {
+
+func (u *reviewUI) Choose(ctx context.Context, s interaction.Selection) (int, error) {
+	if s.Kind == interaction.SelectMode {
 		fmt.Fprintln(u.diag, "Esta carpeta no tiene actividades vinculadas.")
-		n, e := u.choose([]string{"Revisar esta carpeta", "Seleccionar una actividad de ejemplo", "Hacer una consulta general", "Salir"})
-		if e != nil {
-			return e
-		}
-		switch n {
-		case 0:
-			u.req.Mode = review.Local
-		case 1:
-			list, e := a.Tasks(ctx, "")
-			if e != nil {
-				return e
-			}
-			var labels []string
-			for _, v := range list {
-				labels = append(labels, v.Title+" ("+v.CourseID+")")
-			}
-			i, e := u.choose(labels)
-			if e != nil {
-				return e
-			}
-			u.req.Course = list[i].CourseID
-			u.req.Assignment = list[i].ID
-		case 2:
-			u.req.Mode = review.General
-		case 3:
-			return io.EOF
-		}
-		c, e = u.service.Resolve(ctx, u.req)
-		if e != nil {
-			return e
-		}
+		return u.choose([]string{"Revisar esta carpeta", "Seleccionar una actividad de ejemplo", "Hacer una consulta general", "Salir"})
 	}
-	if len(c.Choices) > 1 {
+	if s.Kind == interaction.SelectLink {
 		fmt.Fprintln(u.diag, "Elige la actividad que delimita el acceso a los archivos.")
-		var labels []string
-		for _, v := range c.Choices {
-			labels = append(labels, v.Course+" ("+v.Assignment+")")
-		}
-		i, e := u.choose(labels)
-		if e != nil {
-			return e
-		}
-		k := c.Choices[i].Key
-		if c.Mode == review.Local {
-			u.link = &k
-		} else {
-			u.req.Course = k.Course
-			u.req.Assignment = k.Assignment
-			c, e = u.service.Resolve(ctx, u.req)
-			if e != nil {
-				return e
-			}
-		}
 	}
-	u.req.Mode = c.Mode
-	u.info = c
-	if c.Task != nil {
-		u.req.Course = c.Task.CourseID
-		u.req.Assignment = c.Task.ID
+	var labels []string
+	for _, v := range s.Options {
+		labels = append(labels, v.Name+" ("+v.ID+")")
 	}
-	if c.Mode == review.Local {
-		u.req.Instructions, e = u.ask("Instrucciones del trabajo (opcional): ", false)
-	}
-	return e
+	return u.choose(labels)
+}
+func (u *reviewUI) Instructions(context.Context) (string, error) {
+	return u.ask("Instrucciones del trabajo (opcional): ", false)
+}
+func (u *reviewUI) TemporaryKey(_ context.Context, info provider.Info) (string, error) {
+	return u.ask(fmt.Sprintf("Introduce una clave temporal para consultar el catálogo de %s o pulsa Enter para salir: ", info.DisplayName), true)
 }

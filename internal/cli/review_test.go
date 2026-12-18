@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"github.com/Gatumbac/poliharness/internal/interaction"
 	"io"
 	"strings"
 	"testing"
@@ -33,7 +34,7 @@ func TestReviewRouting(t *testing.T) {
 		{"/review ¿Y las fechas?", "¿Y las fechas?", true},
 		{"¿Por dónde empiezo?", "¿Por dónde empiezo?", false},
 	} {
-		if q, repeat := reviewRequest(tc.input); q != tc.question || repeat != tc.repeat {
+		if turn := interaction.ParseTurn(tc.input); turn.Question != tc.question || (turn.Kind == interaction.Assessment) != tc.repeat {
 			t.Error("incorrect review scope", tc.input)
 		}
 	}

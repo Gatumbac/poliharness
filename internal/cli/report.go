@@ -1,49 +1,32 @@
 package cli
 
 import (
+	"context"
 	"fmt"
-	"github.com/Gatumbac/poliharness/internal/consent"
+	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/Gatumbac/poliharness/internal/review"
 	"github.com/Gatumbac/poliharness/internal/workspace"
 	"io"
-	"path/filepath"
-	"slices"
 	"strconv"
 	"strings"
 )
 
-func (u *reviewUI) summary(w io.Writer, t consent.Target) {
-	if u.info.Task != nil {
-		fmt.Fprintf(w, "Datos académicos de ejemplo\nMateria: %s\nActividad: %s\n", clean(u.info.Course.Name), clean(u.info.Task.Title))
+func (u *reviewUI) summary(w io.Writer, a interaction.Approval) {
+	if a.Mode == review.Academic {
+		fmt.Fprintf(w, "Datos académicos de ejemplo\nMateria: %s\nActividad: %s\n", clean(a.Course), clean(a.Assignment))
 	}
-	fmt.Fprintf(w, "Proveedor: %s\nModelo: %s\nDestino: %s\n", clean(t.Provider), clean(t.Model), clean(t.Endpoint))
+	fmt.Fprintf(w, "Proveedor: %s\nModelo: %s\nDestino: %s\n", clean(a.Target.Provider), clean(a.Target.Model), clean(a.Target.Endpoint))
 }
 
-type permission struct {
-	ui              *reviewUI
-	target          consent.Target
-	root            string
-	paths           []string
-	asked, accepted bool
-	err             error
-}
-
-func (p *permission) confirm(root string, paths []string) bool {
-	if p.asked {
-		return p.accepted && p.root == root && slices.Equal(paths, p.paths)
-	}
-	p.asked = true
-	p.root = root
-	p.paths = slices.Clone(paths)
-	u := p.ui
-	u.summary(u.diag, p.target)
-	if u.info.Task != nil {
+func (u *reviewUI) Authorize(_ context.Context, a interaction.Approval) (bool, error) {
+	u.summary(u.diag, a)
+	if a.Mode == review.Academic {
 		fmt.Fprintln(u.diag, "Se incluirán las instrucciones y la rúbrica disponibles.")
 	}
-	if root != "" {
-		fmt.Fprintln(u.diag, "Proyecto:", clean(filepath.Base(root)))
+	if a.Files {
+		fmt.Fprintln(u.diag, "Proyecto:", clean(a.Project))
 		fmt.Fprintln(u.diag, "Poli podrá leer y compartir archivos nuevos o modificados de este alcance:")
-		for _, path := range paths {
+		for _, path := range a.Paths {
 			if path == "." {
 				path = "Toda la carpeta permitida"
 			}
@@ -54,16 +37,7 @@ func (p *permission) confirm(root string, paths []string) bool {
 	}
 	fmt.Fprintln(u.diag, "Poli enviará la conversación y el contexto disponible al proveedor.\nPueden incluir datos personales. El uso puede consumir cuota o generar cargos.")
 	v, e := u.ask("¿Autorizar esta sesión? [s/N] ", false)
-	p.err = e
-	p.accepted = e == nil && (strings.EqualFold(v, "s") || strings.EqualFold(v, "sí"))
-	return p.accepted
-}
-func (p *permission) approve(scope consent.Scope) bool {
-	u := p.ui
-	if scope.Target != p.target || string(scope.Mode) != string(u.req.Mode) || scope.Task.Course != u.req.Course || scope.Task.Assignment != u.req.Assignment {
-		return false
-	}
-	return p.confirm(scope.Task.Workspace, scope.Paths)
+	return strings.EqualFold(v, "s") || strings.EqualFold(v, "sí"), e
 }
 func safeText(s string) string {
 	if workspace.Sensitive(s) {
@@ -77,8 +51,8 @@ func number(v float64) string {
 func (u *reviewUI) report(r review.Report) {
 	w := u.out
 	title := "Revisión del proyecto"
-	if u.info.Task != nil {
-		title = "Revisión de " + safeText(u.info.Task.Title)
+	if u.info.Mode == review.Academic {
+		title = "Revisión de " + safeText(u.info.Assignment)
 	}
 	fmt.Fprintln(w, title)
 	if v := map[string]string{"absent": "La actividad no tiene rúbrica.", "forbidden": "No hay permiso para consultar la rúbrica.", "unsupported": "La plataforma no ofrece rúbricas.", "unavailable": "No se pudo consultar la rúbrica."}[r.RubricStatus]; v != "" {

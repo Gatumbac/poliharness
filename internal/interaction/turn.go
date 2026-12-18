@@ -1,12 +1,15 @@
 package interaction
 
 import (
+	"context"
+	"errors"
+	"github.com/Gatumbac/poliharness/internal/review"
 	"strings"
 )
 
 // A bare request for another pass has the same scope as /review.
 // Keep any specific question intact so it cannot trigger a full estimate.
-func ReviewRequest(line string) (string, bool) {
+func reviewRequest(line string) (string, bool) {
 	if line == "/review" || strings.HasPrefix(line, "/review ") {
 		return strings.TrimSpace(strings.TrimPrefix(line, "/review")), true
 	}
@@ -26,4 +29,96 @@ func ReviewRequest(line string) (string, bool) {
 		}
 	}
 	return line, false
+}
+
+type TurnKind int
+
+const (
+	FollowUp TurnKind = iota
+	Assessment
+)
+
+type Turn struct {
+	Kind     TurnKind
+	Question string
+}
+type Result struct {
+	Report *review.Report
+	Reply  string
+}
+
+var ErrBusy = errors.New("review already running")
+
+func ParseTurn(line string) Turn {
+	q, repeat := reviewRequest(line)
+	if repeat {
+		return Turn{Assessment, q}
+	}
+	return Turn{FollowUp, q}
+}
+func (s *Session) Initial() (Turn, bool) {
+	if s.info.Mode == review.General {
+		return Turn{FollowUp, s.question}, s.question != ""
+	}
+	return Turn{Assessment, s.question}, true
+}
+
+// Run serializes access to the reader and conversation. Hooks may cancel
+// the session but must leave Close to the owner after Run returns.
+func (s *Session) Run(ctx context.Context, t Turn) (out Result, err error) {
+	if !s.mu.TryLock() {
+		return out, ErrBusy
+	}
+	defer s.mu.Unlock()
+	if s.ctx.Err() != nil {
+		return out, review.ErrClosed
+	}
+	if t.Kind != FollowUp && (t.Kind != Assessment || s.info.Mode == review.General) {
+		return out, review.ErrSelection
+	}
+	stage := "follow_up"
+	if t.Kind == Assessment {
+		stage = "assessment"
+	}
+	defer func() {
+		if ctx.Err() != nil || s.ctx.Err() != nil {
+			if ctx.Err() != nil {
+				err = ctx.Err()
+			} else {
+				err = s.ctx.Err()
+			}
+			out = Result{}
+			s.cancel()
+			s.inner.Close()
+		}
+		if err != nil && s.h.Failure != nil {
+			s.h.Failure(stage, reviewFailureCode(err))
+		}
+	}()
+	if ctx.Err() != nil {
+		return out, ctx.Err()
+	}
+	if s.h.Progress != nil {
+		s.h.Progress(stage)
+	}
+	if t.Kind == Assessment {
+		r, e := s.inner.Evaluate(ctx, review.EvaluationRequest{Question: t.Question})
+		if e != nil {
+			return out, e
+		}
+		if s.h.Progress != nil {
+			s.h.Progress("report")
+		}
+		if s.h.Failure != nil {
+			for _, code := range r.Rejections {
+				s.h.Failure("finding", code)
+			}
+		}
+		return Result{Report: &r}, nil
+	}
+	r, e := s.inner.Send(ctx, t.Question)
+	if e != nil {
+		return out, e
+	}
+	return Result{Reply: r.Reply}, nil
 }

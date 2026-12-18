@@ -1,3 +1,4 @@
+// Package interaction coordinates review decisions without terminal I/O.
 package interaction
 
 import (
@@ -119,6 +120,9 @@ func (co *Coordinator) Open(parent context.Context, q Request, ui Prompter, h Ho
 	p := permission{opening: u, ctx: ctx, target: t.Target()}
 	o := review.Options{Activity: h.Activity, Agent: agent.Config{Provider: client}, Files: u.req.Mode != review.General, LocalLink: u.link, Confirm: p.confirm, Approve: p.approve}
 	s, e := u.service.Open(ctx, u.req, o)
+	if ctx.Err() != nil && e != nil {
+		return nil, ctx.Err()
+	}
 	if p.err != nil {
 		return nil, p.err
 	}
@@ -129,6 +133,9 @@ func (co *Coordinator) Open(parent context.Context, q Request, ui Prompter, h Ho
 		p = permission{opening: u, ctx: ctx, target: t.Target()}
 		o.Files = false
 		s, e = u.service.Open(ctx, u.req, o)
+		if ctx.Err() != nil && e != nil {
+			return nil, ctx.Err()
+		}
 		if p.err != nil {
 			return nil, p.err
 		}
@@ -141,5 +148,8 @@ func (co *Coordinator) Open(parent context.Context, q Request, ui Prompter, h Ho
 		s.Close()
 		return nil, ctx.Err()
 	}
-	return &Session{inner: s, info: u.summary, ctx: ctx, cancel: cancel, h: h, question: q.Question}, nil
+	session := &Session{inner: s, info: u.summary, ctx: ctx, cancel: cancel, h: h, question: q.Question}
+	// Parent cancellation can arrive while the presentation is idle.
+	context.AfterFunc(ctx, func() { session.Close() })
+	return session, nil
 }

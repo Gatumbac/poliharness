@@ -111,8 +111,6 @@ func (u *opening) resolve(ctx context.Context) error {
 	if c.Task != nil {
 		u.summary.Course = c.Course.Name
 		u.summary.Assignment = c.Task.Title
-	}
-	if c.Task != nil {
 		u.req.Course = c.Task.CourseID
 		u.req.Assignment = c.Task.ID
 	}

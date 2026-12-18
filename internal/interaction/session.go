@@ -17,8 +17,12 @@ type Session struct {
 	mu       sync.Mutex
 }
 
-func (s *Session) Info() SessionInfo { a := s.info; a.Paths = slices.Clone(a.Paths); return a }
-func (s *Session) Cancel()           { s.cancel() }
+func (s *Session) Info() SessionInfo {
+	a := s.info
+	a.Paths = slices.Clone(a.Paths)
+	return a
+}
+func (s *Session) Cancel() { s.cancel() }
 func (s *Session) Close() error {
 	s.cancel()
 	s.mu.Lock()

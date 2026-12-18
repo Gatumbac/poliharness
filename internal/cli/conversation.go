@@ -5,8 +5,10 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/agent"
 	"github.com/Gatumbac/poliharness/internal/consent"
+	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/Gatumbac/poliharness/internal/provider"
 	"github.com/Gatumbac/poliharness/internal/review"
 	"github.com/Gatumbac/poliharness/internal/tools"
@@ -34,41 +36,18 @@ func runReview(ctx context.Context, args []string, out, diag io.Writer, d Depend
 		fmt.Fprintln(diag, "Sesión cancelada.")
 		return 130
 	}
-	if e == nil || e == io.EOF {
+	if e == nil || e == io.EOF || e == interaction.ErrDismissed {
 		return 0
 	}
 	fmt.Fprintln(diag, reviewError(e))
 	return 1
 }
-func reviewFailureCode(err error) string {
-	if code := review.AssessmentCode(err); code != "" {
-		return code
-	}
-	switch {
-	case errors.Is(err, agent.ErrMaxTurns):
-		return "turn_limit"
-	case errors.Is(err, context.Canceled):
-		return "cancelled"
-	case errors.Is(err, context.DeadlineExceeded), errors.Is(err, agent.TimedOut):
-		return "timeout"
-	case errors.Is(err, review.ErrSelection):
-		return "selection"
-	case errors.Is(err, consent.ErrDenied), errors.Is(err, workspace.ErrDenied):
-		return "denied"
-	case errors.Is(err, agent.RateLimited):
-		return "rate_limit"
-	case errors.Is(err, agent.Unavailable):
-		return "unavailable"
-	}
-	return "other"
-}
-
 func reviewError(e error) string {
 	if errors.Is(e, review.ErrAssessment) {
 		return "No pude validar el informe. Intenta una revisión más específica."
 	}
 	switch e {
-	case errChoice:
+	case interaction.ErrChoice:
 		return "Esa opción no está disponible."
 	case agent.AccessRejected, provider.CatalogStatus(400), provider.CatalogStatus(401), provider.CatalogStatus(403):
 		return "El proveedor rechazó el acceso. Revisa tu clave con poli auth login."
@@ -93,76 +72,37 @@ func reviewError(e error) string {
 	}
 	return "No pude completar la operación. Revisa tu conexión y la actividad seleccionada."
 }
-func (u *reviewUI) resolveClient(ctx context.Context) (agent.Provider, error) {
-	if u.d.ReviewClient != nil {
-		if err := u.resolve(ctx); err != nil {
-			return nil, err
-		}
-		return u.d.ReviewClient(ctx, u.model)
-	}
-	service, e := u.d.Provider()
-	if e != nil {
-		return nil, e
-	}
-	p, has, e := service.Status(ctx)
-	if e != nil {
-		return nil, e
-	}
-	info, ok := service.Provider(p.Provider)
-	if !ok {
-		return nil, review.ErrModel
-	}
-	if err := u.resolve(ctx); err != nil {
-		return nil, err
-	}
-	key := ""
-	if !has {
-		key, e = u.ask(fmt.Sprintf("Introduce una clave temporal para consultar el catálogo de %s o pulsa Enter para salir: ", info.DisplayName), true)
-		if e != nil {
-			return nil, e
-		}
-		if key == "" {
-			return nil, review.ErrModel
-		}
-	}
-	return service.ReviewClient(ctx, u.model, key)
-}
+
 func (u *reviewUI) start(ctx context.Context) error {
-	if ctx.Err() != nil {
-		return ctx.Err()
-	}
-	client, e := u.resolveClient(ctx)
-	if e != nil {
-		return e
-	}
-	t, ok := client.(interface{ Target() consent.Target })
-	if !ok {
-		return review.ErrModel
-	}
-	if c, ok := client.(interface{ OnRetry(func()) }); ok {
-		c.OnRetry(func() { fmt.Fprintln(u.diag, "El proveedor está ocupado. Se reintentará la consulta.") })
-	}
-	p := permission{ui: u, target: t.Target()}
-	o := review.Options{Activity: u.activity, Agent: agent.Config{Provider: client}, Files: u.req.Mode != review.General, LocalLink: u.link, Confirm: p.confirm, Approve: p.approve}
-	s, e := u.service.Open(ctx, u.req, o)
-	if p.err != nil {
-		return p.err
-	}
-	if e != nil && p.asked && !p.accepted && p.root != "" && u.req.Mode == review.Academic && ctx.Err() == nil {
-		fmt.Fprintln(u.diag, "Puedes continuar solo con la actividad.")
-		p = permission{ui: u, target: t.Target()}
-		o.Files = false
-		s, e = u.service.Open(ctx, u.req, o)
-		if p.err != nil {
-			return p.err
-		}
-	}
+	d := u.d
+	co := interaction.New(interaction.Dependencies{
+		Workspace: d.Workspace, Provider: d.Provider, ReviewClient: d.ReviewClient,
+		Academic: func() *academic.Service {
+			now := d.Now()
+			return academic.New(d.Source(now), now)
+		},
+	})
+	h := interaction.Hooks{Activity: u.activity, Failure: d.ReviewFailure,
+		Retry:  func() { fmt.Fprintln(u.diag, "El proveedor está ocupado. Se reintentará la consulta.") },
+		Notice: func() { fmt.Fprintln(u.diag, "Puedes continuar solo con la actividad.") },
+		Progress: func(stage string) {
+			switch stage {
+			case "assessment":
+				fmt.Fprintln(u.diag, "Revisando los requisitos...")
+			case "report":
+				fmt.Fprintln(u.diag, "Preparando el informe...")
+			case "follow_up":
+				fmt.Fprintln(u.diag, "Analizando tu consulta...")
+			}
+		}}
+	s, e := co.Open(ctx, interaction.Request{Review: u.req, Model: u.model, Question: u.question}, u, h)
 	if e != nil {
 		return e
 	}
 	defer s.Close()
-	if u.req.Mode != review.General || u.question != "" {
-		if e = u.turn(ctx, s, u.question, u.req.Mode != review.General); e != nil {
+	u.info = s.Info()
+	if initial, ok := s.Initial(); ok {
+		if e = u.turn(ctx, s, initial); e != nil {
 			return e
 		}
 	}
@@ -181,86 +121,39 @@ func (u *reviewUI) start(ctx context.Context) error {
 			fmt.Fprintln(u.out, "/review [pregunta]  Volver a evaluar\n/status  Ver la sesión\n/exit o /quit  Salir")
 			continue
 		case "/status":
-			u.summary(u.out, p.target)
-			if p.root == "" {
+			u.summary(u.out, u.info)
+			if !u.info.Files {
 				fmt.Fprintln(u.out, "Sin acceso local.")
 			} else {
-				fmt.Fprintln(u.out, "Lectura autorizada:", clean(strings.Join(p.paths, ", ")))
+				fmt.Fprintln(u.out, "Lectura autorizada:", clean(strings.Join(u.info.Paths, ", ")))
 			}
 			continue
 		}
-		question, repeat := reviewRequest(line)
+		turn := interaction.ParseTurn(line)
+		repeat := turn.Kind == interaction.Assessment
 		if strings.HasPrefix(line, "/") && !repeat {
 			fmt.Fprintln(u.diag, "Consulta los comandos con /help.")
 			continue
 		}
-		if repeat && u.req.Mode == review.General {
+		if repeat && u.info.Mode == review.General {
 			fmt.Fprintln(u.diag, "Para revisar archivos, inicia poli review --local.")
 			continue
 		}
-		if e = u.turn(ctx, s, question, repeat); e != nil {
+		if e = u.turn(ctx, s, turn); e != nil {
 			return e
 		}
 	}
 	return ctx.Err()
 }
 
-// A bare request for another pass has the same scope as /review.
-// Keep any specific question intact so it cannot trigger a full estimate.
-func reviewRequest(line string) (string, bool) {
-	if line == "/review" || strings.HasPrefix(line, "/review ") {
-		return strings.TrimSpace(strings.TrimPrefix(line, "/review")), true
-	}
-	if strings.HasPrefix(line, "/") {
-		return line, false
-	}
-	normalized := strings.Trim(strings.ToLower(line), " ¿?¡!.,")
-	normalized = strings.TrimPrefix(normalized, "ya terminé, ")
-	normalized = strings.TrimPrefix(normalized, "por favor, ")
-	normalized = strings.TrimSuffix(normalized, ", por favor")
-	for _, phrase := range []string{"revísalo otra vez", "revisalo otra vez", "revisa los cambios", "vuelve a evaluar", "revísalo nuevamente"} {
-		if normalized == phrase {
-			return "", true
-		}
-		if strings.Contains(normalized, phrase) {
-			return line, true
-		}
-	}
-	return line, false
-}
-
-func (u *reviewUI) turn(ctx context.Context, s *review.Session, line string, evaluate bool) (err error) {
-	if notify := u.d.ReviewFailure; notify != nil {
-		defer func() {
-			if err == nil {
-				return
-			}
-			stage := "follow_up"
-			if evaluate {
-				stage = "assessment"
-			}
-			notify(stage, reviewFailureCode(err))
-		}()
-	}
-	if evaluate {
-		fmt.Fprintln(u.diag, "Revisando los requisitos...")
-		r, e := s.Evaluate(ctx, review.EvaluationRequest{Question: line})
-		if e != nil {
-			return e
-		}
-		fmt.Fprintln(u.diag, "Preparando el informe...")
-		if notify := u.d.ReviewFailure; notify != nil {
-			for _, code := range r.Rejections {
-				notify("finding", code)
-			}
-		}
-		u.report(r)
-		return nil
-	}
-	fmt.Fprintln(u.diag, "Analizando tu consulta...")
-	result, e := s.Send(ctx, line)
+func (u *reviewUI) turn(ctx context.Context, s *interaction.Session, turn interaction.Turn) error {
+	result, e := s.Run(ctx, turn)
 	if e != nil {
 		return e
+	}
+	if result.Report != nil {
+		u.report(*result.Report)
+		return nil
 	}
 	for _, l := range strings.Split(result.Reply, "\n") {
 		fmt.Fprintln(u.out, safeText(l))
