@@ -55,6 +55,8 @@ The private directory holds config.json for preferences, credentials.json for op
 
 ## Session disclosure control
 
+The interaction coordinator passes a display copy of the scope to the presentation. A single decision can cover local access and disclosure only for matching inputs. Refusing files in an academic review permits a separate approval request without files. Cancellation revokes access through the session context. Closure waits for the active turn before releasing the reader.
+
 Phase 4C.4 adds an internal external-session constructor. The caller supplies the selected academic reader, workspace reader and trusted approval callback. Each session owns one revocable grant. Bind it only around the provider call after compaction. The Chat Completions adapter requires matching authorization for every POST, including loopback and retries. It checks the serialized payload without rewriting opaque fields. Commit pending excerpts to the evidence record only after a successful completion. Authentication and catalog requests have no review content and remain separate. The review CLI combines local and transfer approval for matching scopes. It rechecks the actual scope before activation. Follow-up calls attach the latest validated report to the current request without duplicating it in history. Activity events expose operation names, outcomes and approved relative read paths only.
 
 ## Target system
@@ -92,6 +94,7 @@ Create packages only when a working feature needs them. Start with `cmd/poli` fo
 | `lms/canvas` | Authenticated requests, pagination and translation into academic types |
 | `demo` | Synthetic academic data and scripted completions |
 | `workspace` | Authorized local reads, search and resource limits |
+| `interaction` | Shared review selection, approval coordination, turn routing and session lifetime |
 | `review` | Review orchestration, evidence records and report validation |
 | `tools` | Native adapters for academic and workspace services |
 | `cli` | Commands, JSON, diagnostics and exit codes |
@@ -107,8 +110,11 @@ Arrows show allowed dependencies for the core packages. Define small interfaces 
 flowchart TD
     cli --> academic
     tui --> academic
-    cli --> review
-    tui --> review
+    cli --> interaction
+    tui --> interaction
+    interaction --> review
+    interaction --> provider
+    interaction --> academic
     review --> agent
     review --> academic
     review --> workspace

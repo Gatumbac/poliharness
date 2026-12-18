@@ -4,6 +4,8 @@ Phase 4D.3 exposes interactive review with optional targeted questions. Use `pol
 
 ## Available internally
 
+Phase 5B.2 introduced `interaction.Coordinator.Open`. Presentations implement `Prompter` for decisions and supply hooks for progress, tool activity and retries. Use `Session.Initial` for the optional first turn and `ParseTurn` for subsequent requests. Pass each turn to `Session.Run` and render the returned report or reply. The review service owns the evidence and validated report. Only one turn may run at a time. Call `Cancel` to interrupt work and defer `Close` after opening.
+
 Phase 4B tests the [native tools](architecture.md#native-review-tools) with a scripted local provider. The agent can fetch a selected task, list scoped paths, search literal text and read up to 100 lines per request. With no range it reads the first page. Each line in a read result starts with its one-based number and a vertical bar. Use the numbers for citations and omit the prefixes from exact quotations. Check the returned line range, total and partial flag before requesting more. An oversized line cannot establish an omission.
 
 The session retains exact delivered excerpts separately from chat history. Repeated identical evidence is stored once. Changed text at the same location is retained separately. Evidence capture does not validate academic conclusions. Use `/review` to inspect changes under the existing grant.

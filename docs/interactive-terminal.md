@@ -1,6 +1,6 @@
 # Interactive terminal design
 
-Phase 5A records the approved design. Phase 5B.1 delivered the provider registry. Shared review coordination is next. At the Phase 4D.4 baseline (`e29c405`), bare `poli` still prints help, `poli review` supports follow-up, and coursework is synthetic. No TUI modules have been added.
+Phase 5A records the approved design. Phase 5B.1 delivered the provider registry. Phase 5B.2 delivered shared review coordination. At the Phase 4D.4 baseline (`e29c405`), bare `poli` still prints help, `poli review` supports follow-up, and coursework is synthetic. No TUI modules have been added.
 
 ## Student experience
 
@@ -144,7 +144,7 @@ Keep one module and one executable. Follow [package boundaries](architecture.md)
 | --- | --- |
 | `cmd/poli` | Dispatch, terminal capability checks, lazy factories and independent integration registration |
 | `internal/cli` | Existing arguments, diagnostics, output contracts and exit codes |
-| `internal/interaction` | Extract shared session opening, approval coordination, turn selection, error classification and closure from CLI conversation code as a second consumer appears |
+| `internal/interaction` | Coordinate session opening, approvals, turns, errors and closure for the CLI and future TUI (implemented) |
 | `internal/tui` | Root model, update, view, typed messages, navigation, focus, keys and asynchronous operations |
 | TUI views | Welcome, onboarding, connections, model picker, home, coursework, consent, conversation, report and help |
 | TUI components | Brand, summary, suggestions, composer, status bar, secret input, theme and layout |
