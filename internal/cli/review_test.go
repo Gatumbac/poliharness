@@ -64,3 +64,19 @@ func TestReviewCancelledBeforeConsent(t *testing.T) {
 		t.Fatal("cancellation not reported")
 	}
 }
+
+func TestReviewExitContract(t *testing.T) {
+	for _, tc := range []struct {
+		args    []string
+		code    int
+		message string
+	}{
+		{[]string{"review", "--local", "--general"}, 2, "Revisa las opciones con poli review --help.\n"},
+		{[]string{"review", "--general"}, 1, "Abre una terminal interactiva para autorizar la sesión.\n"},
+	} {
+		var out, diag strings.Builder
+		if code := Run(t.Context(), tc.args, &out, &diag, Dependencies{}); code != tc.code || out.Len() != 0 || diag.String() != tc.message {
+			t.Errorf("unexpected exit or output for %v", tc.args)
+		}
+	}
+}
