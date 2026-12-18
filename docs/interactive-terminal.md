@@ -1,6 +1,6 @@
 # Interactive terminal design
 
-Phase 5A records the approved design. Phase 5B.1 delivered the provider registry. Phase 5B.2 delivered shared review coordination. At the Phase 4D.4 baseline (`e29c405`), bare `poli` still prints help, `poli review` supports follow-up, and coursework is synthetic. Phase 5C.1 installed the TUI modules for headless tests. Bare `poli` still prints help.
+Phase 5A records the approved design. Phase 5B.1 delivered the provider registry. Phase 5B.2 delivered shared review coordination. At the Phase 4D.4 baseline (`e29c405`), bare `poli` still prints help, `poli review` supports follow-up, and coursework is synthetic. Phase 5C.1 installed the TUI modules for headless tests. Phase 5C.2 starts the minimal inline or linear interface on terminals. The screen examples below remain planned.
 
 ## Student experience
 
@@ -202,6 +202,24 @@ Linux amd64, Ryzen 7 3700U, Go 1.26.11 with nodwarf5. Compare b1c01a1 and the te
 The CLI dependency lists matched exactly. Treat timing differences as local variation. A separate temporary main rendering the test probe once measured 5,319,059 bytes versus 1,869,801 for a simple print. This estimates standalone rendering overhead only. Measure the actual linked CLI again in 5C.2.
 
 Run `go test -bench=. -benchmem ./internal/tui`. The probe rendered in 474,505 ns/op with 15,068 B/op and 169 allocations. Resize updates took 2,833 ns/op with zero allocations. Both the CLI and compiled test binary built without CGO for Linux and macOS on amd64 and arm64. Only Linux amd64 ran locally. Native terminal restoration and visual layout remain pending.
+
+### Phase 5C.2 production measurements
+
+Compared 4b7d3ba with 3b9ce44 on Linux amd64 using the build flags above. The executable grew from 10,529,869 to 13,050,086 bytes (+23.9%). CGO-disabled dependency entries grew from 212 to 247. Production links Bubble Tea, colorprofile and cancelreader. The latter two existing MIT modules are now direct requirements for monochrome rendering and interruptible line input. Bubbles, Lip Gloss and clipboard remain outside the executable.
+
+Each cell shows median / p95 wall time in milliseconds over 30 runs after a warm-up. Peak RSS via wait4 was 13,516 KiB for both builds across these commands. Launcher overhead may mask small differences.
+
+| Command | Before | After |
+| --- | ---: | ---: |
+| --help | 4.49 / 6.89 | 4.57 / 6.34 |
+| version | 4.64 / 5.87 | 5.01 / 6.31 |
+| tasks --json | 4.85 / 6.20 | 5.61 / 7.12 |
+
+The Linux PTY showed first content at 26.43 / 28.30 ms. Immediate resize and Ctrl+C through process exit took 514.77 / 515.57 ms. The PTY supplies no emulator replies. Bubble Tea allows 500 ms to drain pending queries. Real emulator timings remain unverified. The root resize and view benchmark measured 95.45 ns/op, 24 B/op and one allocation.
+
+Run `python3 scripts/check-terminal.py bin/poli` with Python 3.11+ after building. The harness checks attributes, cursor visibility, signals, disconnect, resize, plain output and CLI regression. Only Linux amd64 ran natively. CGO-disabled builds passed for Linux and macOS on amd64 and arm64.
+
+The inline view exits normally on Esc, Ctrl+C or Ctrl+D. A file-preserving reader reports EOF to the event loop. Plain input accepts up to 4096 bytes per line. Normal EOF and voluntary exit return 0. Process SIGINT and SIGTERM return 130 and 143 respectively, including conventional line-mode SIGINT. Startup failures and redirected --plain return 1. Invalid combinations retain CLI usage code 2.
 
 ## Offline acceptance
 

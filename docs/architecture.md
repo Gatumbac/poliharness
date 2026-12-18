@@ -180,7 +180,7 @@ Apply the [security policy](security.md) before each transfer. Keep the evidence
 
 Support multiple tool calls per turn, explicit registration, cancellation, bounded output and session reset. Preserve raw tool calls and opaque provider fields across requests. For Chat Completions, test bounded retries on 429 and 503 with cancellable delays of 2, 4, 8 and 16 seconds. Report unknown usage and prices as unavailable.
 
-Prefer standard Go packages for HTTP, JSON and testing. Phase 5C.1 added Bubble Tea, Lip Gloss and Bubbles v2 to the module. Only the headless tests in internal/tui import them. Keep terminal dependencies out of services and the engine. See the [dependency review](interactive-terminal.md#phase-5c1-dependency-review). Defer Cobra and Glamour. Evaluate GoReleaser separately for releases.
+Prefer standard Go packages for HTTP, JSON and testing. Phase 5C.1 added Bubble Tea, Lip Gloss and Bubbles v2 to the module. Phase 5C.2 links Bubble Tea in production. Lip Gloss and Bubbles remain test imports. The entry point owns signals and selects a single input owner. Explicit CLI prompts retain their stdin and stderr checks. Interactive startup requires terminal stdin and stdout and constructs no application services. Keep terminal dependencies out of services and the engine. See the [dependency review](interactive-terminal.md#phase-5c1-dependency-review). Defer Cobra and Glamour. Evaluate GoReleaser separately for releases.
 
 ## Development observations (2026-12-17)
 

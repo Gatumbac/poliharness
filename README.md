@@ -13,6 +13,12 @@ go build -o bin/poli ./cmd/poli
 
 The Spanish demo runs two scripted questions about a research proposal. The engine calls two in-memory tools and uses the conversation history for the follow-up. It cannot yet read your files, contact a model or connect to a course. Run `go test ./...` to check the prototype.
 
+## Interactive terminal
+
+Run `poli` in a terminal to open the minimal inline view. Exit with Esc, Ctrl+C or Ctrl+D. Use `poli --plain` for line input with `/help`, `/exit` and `/quit`. Both modes start without loading coursework, files or AI credentials. For now, use explicit commands for all academic and review actions.
+
+An unset, empty or dumb TERM selects line input. A nonempty NO_COLOR disables colors without changing keyboard navigation. Redirecting stdin or stdout keeps the original bare welcome and help output. Explicit `--plain` requires both streams to be terminals.
+
 ## Offline coursework
 
 These commands read synthetic data in memory without starting the agent. No account or model is required.
