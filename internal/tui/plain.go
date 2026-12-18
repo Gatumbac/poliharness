@@ -17,6 +17,13 @@ import (
 )
 
 func RunPlain(ctx context.Context, in *os.File, out io.Writer, factory demo.Factory, connections ...*interaction.Connections) error {
+	var c *interaction.Connections
+	if len(connections) > 0 {
+		c = connections[0]
+	}
+	return RunPlainPanel(ctx, in, out, factory, c, interaction.Coursework{})
+}
+func RunPlainPanel(ctx context.Context, in *os.File, out io.Writer, factory demo.Factory, c *interaction.Connections, data interaction.Coursework) error {
 	reader, err := cancelreader.NewReader(in)
 	if err != nil {
 		return err
@@ -29,21 +36,17 @@ func RunPlain(ctx context.Context, in *os.File, out io.Writer, factory demo.Fact
 			<-done
 		}
 	}()
-	var c *interaction.Connections
-	if len(connections) > 0 {
-		c = connections[0]
-	}
-	return plainLoop(ctx, reader, out, factory, in, c)
+	return plainLoop(ctx, reader, out, factory, in, c, data)
 }
 
 func plain(ctx context.Context, in io.Reader, out io.Writer, factory demo.Factory) error {
-	return plainLoop(ctx, in, out, factory, nil, nil)
+	return plainLoop(ctx, in, out, factory, nil, nil, interaction.Coursework{})
 }
 
 type singleByte struct{ io.Reader }
 
 func (s singleByte) Read(p []byte) (int, error) { return s.Reader.Read(p[:min(len(p), 1)]) }
-func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Factory, file *os.File, c *interaction.Connections) error {
+func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Factory, file *os.File, c *interaction.Connections, data interaction.Coursework) error {
 	const limit = 4096
 	r := bufio.NewReaderSize(singleByte{in}, limit+2)
 	m := model{ctx: ctx, workers: new(sync.WaitGroup), factory: factory}
@@ -54,6 +57,10 @@ func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Fa
 	}
 	defer m.workers.Wait()
 	defer m.discard()
+	m.data = data
+	if cmd := m.ensurePanel(); cmd != nil {
+		m.acceptPanel(cmd().(panelResult))
+	}
 	msg := "PoliHarness\n\n" + m.linear()
 	for ctx.Err() == nil {
 		if m.screen == keyEntry {
@@ -109,8 +116,14 @@ func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Fa
 		case "/exit", "/quit":
 			return nil
 		case "/help":
-			msg = "Elige un número. /back Volver · /home Inicio · /demo Demostración · /exit o /quit Salir\n" + m.linear()
+			msg = "Elige un número. /back Volver    /home Inicio    /demo Demostración    /courses Materias    /tasks Actividades    /week Semana    /connections Conexiones    /exit o /quit Salir\n" + m.linear()
 			continue
+		case "/courses", "/week", "/tasks", "/connections":
+			if !m.onPanel() || (!m.active() && input != "/connections") || m.snap.Tasks == nil && input != "/connections" {
+				msg = "Vuelve al inicio y elige una fuente académica.\n" + m.linear()
+				continue
+			}
+			target = map[string]screen{"/courses": coursesView, "/week": weekView, "/tasks": tasksView, "/connections": setup}[input]
 		case "/home":
 			target = home
 		case "/back":
@@ -130,6 +143,11 @@ func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Fa
 			m.focus = n - 1
 			target = choices[n-1].target
 		}
+		if cmd := m.rollover(target == refresh); cmd != nil {
+			m.acceptPanel(cmd().(panelResult))
+			msg = m.linear()
+			continue
+		}
 		m.syncAction(target)
 		msg = m.linear()
 	}
@@ -139,7 +157,7 @@ func (m model) linear() string {
 	p := m.page()
 	s := p.body + "\n\n"
 	for i, c := range p.choices {
-		s += fmt.Sprintf("%d. %s\n", i+1, c.label)
+		s += fmt.Sprintf("%d. %s\n", i+1, strings.ReplaceAll(c.label, "\n", "\n   "))
 	}
 	return s + "\nElige una opción o escribe /exit para salir.\n"
 }
@@ -149,8 +167,13 @@ func (m *model) syncAction(target screen) {
 		switch v := cmd().(type) {
 		case outcome:
 			m.receive(v)
+		case panelResult:
+			m.acceptPanel(v)
 		case accountResult:
 			m.applyAccount(v)
+			if next := m.ensurePanel(); next != nil {
+				m.acceptPanel(next().(panelResult))
+			}
 		}
 	}
 }

@@ -36,15 +36,9 @@ func runCLI(args []string) int {
 		Interactive: func() bool { return term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stderr.Fd())) },
 		Read:        readTerminal,
 		Provider:    newProvider,
-		Workspace: func() (*workspace.Service, error) {
-			store, e := config.New(".")
-			if e != nil {
-				return nil, e
-			}
-			return workspace.New(store, ".", "demo", "demo")
-		},
-		Now:    time.Now,
-		Source: func(t time.Time) academic.Source { return demo.NewCoursework(t) },
+		Workspace:   newWorkspace,
+		Now:         time.Now,
+		Source:      newSource,
 	})
 }
 
@@ -110,3 +104,12 @@ func newProvider() (*provider.Service, error) {
 	}
 	return provider.New(config.Settings{Dir: dir, ValidModel: registry.ValidModel}, credentials.FileStore{Dir: dir}, registry), nil
 }
+
+func newWorkspace() (*workspace.Service, error) {
+	store, e := config.New(".")
+	if e != nil {
+		return nil, e
+	}
+	return workspace.New(store, ".", "demo", "demo")
+}
+func newSource(t time.Time) academic.Source { return demo.NewCoursework(t) }

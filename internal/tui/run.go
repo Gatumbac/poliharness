@@ -26,7 +26,7 @@ func (in terminalInput) Read(p []byte) (int, error) {
 	return n, err
 }
 
-func Run(ctx context.Context, in, out *os.File, noColor bool, version string, factory demo.Factory, c *interaction.Connections) error {
+func Run(ctx context.Context, in, out *os.File, noColor bool, version string, factory demo.Factory, c *interaction.Connections, data ...interaction.Coursework) error {
 	ctx, cancel := context.WithCancel(ctx)
 	var workers sync.WaitGroup
 
@@ -36,6 +36,10 @@ func Run(ctx context.Context, in, out *os.File, noColor bool, version string, fa
 	}
 	root := model{ctx: ctx, workers: &workers, factory: factory, version: version, theme: theme{noColor: noColor}}
 	root.startSettings(c)
+	if len(data) > 0 {
+		root.data = data[0]
+		root.initial = root.ensurePanel()
+	}
 	defer c.Cancel()
 	defer root.secret.clear()
 	defer workers.Wait()

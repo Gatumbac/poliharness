@@ -9,6 +9,8 @@ import tea "charm.land/bubbletea/v2"
 import "charm.land/bubbles/v2/key"
 
 type model struct {
+	dashboard
+	initial tea.Cmd
 	settings
 	navigation
 	ctx           context.Context
@@ -24,7 +26,7 @@ type model struct {
 	exiting       bool
 }
 
-func (model) Init() tea.Cmd { return nil }
+func (m model) Init() tea.Cmd { return m.initial }
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch v := msg.(type) {
 	case tea.ColorProfileMsg, tea.BackgroundColorMsg:
@@ -33,8 +35,12 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, cmd
 	case tea.WindowSizeMsg:
 		m.width, m.height = v.Width, v.Height
+	case panelResult:
+		m.acceptPanel(v)
 	case accountResult:
 		m.applyAccount(v)
+		cmd := m.ensurePanel()
+		return m, cmd
 	case tea.PasteMsg:
 		if m.screen == keyEntry && !m.busy {
 			m.secret.add(v.Content)
@@ -42,6 +48,17 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case outcome:
 		m.receive(v)
 	case tea.KeyPressMsg:
+		if m.loading {
+			if v.String() == "esc" || v.String() == "ctrl+c" {
+				m.discard()
+				m.loading = false
+				m.panelError = true
+				return m, nil
+			}
+			if v.String() != "ctrl+d" {
+				return m, nil
+			}
+		}
 		if m.busy {
 			if v.String() == "ctrl+d" {
 				m.cancel()
@@ -54,7 +71,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return m, nil
 		}
-		if key.Matches(v, back) && m.screen == local && len(m.history) == 0 {
+		if key.Matches(v, back) && m.screen == local && !m.temporary && len(m.history) == 0 {
 			m.exiting = true
 			return m, tea.Quit
 		}
@@ -73,6 +90,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.cancel != nil {
 			return m, nil
 		}
+		force := m.onPanel() && m.active() && (v.String() == "r" || v.String() == "R" || key.Matches(v, confirm) && m.page().choices[m.focus].target == refresh)
+		if cmd := m.rollover(force); cmd != nil {
+			return m, cmd
+		}
 		if m.screen >= academic && (m.width < 12 || m.height < 4+len(m.page().choices)) {
 			return m, nil
 		}
@@ -84,6 +105,35 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, cmd
 		}
 		options := m.page().choices
+		if m.onPanel() {
+			switch v.String() {
+			case "tab", "shift+tab":
+				if m.screen == filtersView {
+					if m.focus <= len(m.snap.Courses) {
+						m.focus = len(m.snap.Courses) + 1
+					} else {
+						m.focus = 0
+					}
+					return m, nil
+				}
+			case "home":
+				m.focus = 0
+				return m, nil
+			case "end":
+				m.focus = len(options) - 1
+				return m, nil
+			case "r", "R":
+				if m.active() {
+					cmd := m.route(refresh)
+					return m, cmd
+				}
+			case "f", "F":
+				if m.screen == tasksView {
+					cmd := m.route(filtersView)
+					return m, cmd
+				}
+			}
+		}
 		switch v.Code {
 		case tea.KeyPgDown:
 			m.scroll = min(m.scroll+m.pageSize(), m.maxScroll())

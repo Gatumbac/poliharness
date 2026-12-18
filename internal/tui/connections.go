@@ -334,6 +334,9 @@ func (m *model) applyAccount(r accountResult) {
 		m.notice = "El modelo anterior ya no está disponible. Elige otro."
 	}
 	if r.target == local {
+		if m.saved != m.source {
+			m.dashboard = dashboard{data: m.data}
+		}
 		m.completed = true
 		m.saved = m.source
 		m.navigation = navigation{position: position{screen: local}}
@@ -366,6 +369,11 @@ func (m *model) releaseAttempt() {
 	m.service.Cancel()
 }
 func (m *model) route(target screen) tea.Cmd {
+	if m.data.Now != nil {
+		if cmd, ok := m.panelAction(target); ok {
+			return cmd
+		}
+	}
 	if m.service == nil {
 		return m.choose(target)
 	}

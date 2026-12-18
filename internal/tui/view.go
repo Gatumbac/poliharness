@@ -6,7 +6,13 @@ import (
 	"strings"
 )
 
-func (m model) pageSize() int { return max(1, m.height-len(m.page().choices)-3) }
+func (m model) pageSize() int {
+	if m.onPanel() {
+		space := max(1, m.height-2)
+		return max(1, space-min(len(m.page().choices), max(1, space/2)))
+	}
+	return max(1, m.height-len(m.page().choices)-3)
+}
 func (m model) bodyLines() []string {
 	return strings.Split(ansi.Hardwrap(ansi.Wordwrap(m.page().body, max(1, fit(m.width, m.height).width), ""), max(1, fit(m.width, m.height).width), false), "\n")
 }
@@ -17,6 +23,9 @@ func (m model) View() tea.View {
 	}
 	l := fit(m.width, m.height)
 	p := m.page()
+	if m.onPanel() && !m.busy {
+		return m.panelView(p, l)
+	}
 	options := []string{}
 	for i, c := range p.choices {
 		options = append(options, m.theme.option(c.label, m.focus == i))
@@ -81,6 +90,98 @@ func (m model) View() tea.View {
 	for i, s := range lines {
 		if s != "" {
 			lines[i] = indent + ansi.Truncate(s, l.width, "")
+		}
+	}
+	return tea.NewView(strings.Join(lines, "\n"))
+}
+
+// Keep the focused row visible even if the menu itself exceeds the terminal.
+func (m model) panelView(p page, l layout) tea.View {
+	width := max(1, l.width)
+	hint := "↑ ↓  Navegar    Enter  Abrir    Esc  Volver"
+	if m.screen == local && !m.temporary {
+		hint = "↑ ↓  Navegar    Enter  Abrir    Ctrl+C  Salir"
+	}
+	if m.screen == tasksView {
+		hint = "↑ ↓  Navegar   Enter  Abrir   F  Filtrar   Esc  Volver"
+	}
+	if m.loading {
+		hint = "Esc  Cancelar"
+	}
+	if width < 46 {
+		hint = "↑ ↓   Enter   Esc"
+	}
+	title := "PoliHarness"
+	if m.width >= 40 {
+		title = m.title(width)
+	}
+	body := m.bodyLines()
+	if strings.HasPrefix(p.body, "╭") {
+		body = nil
+		for _, line := range strings.Split(p.body, "\n") {
+			body = append(body, strings.Split(ansi.Hardwrap(line, width, false), "\n")...)
+		}
+	}
+	var rows []string
+	start, end := 0, 0
+	for i, c := range p.choices {
+		if i == m.focus {
+			start = len(rows)
+		}
+		parts := strings.Split(ansi.Hardwrap(ansi.Wordwrap(c.label, max(1, width-4), ""), max(1, width-4), false), "\n")
+		for j, line := range parts {
+			if j > 0 && width > 6 {
+				line = "  " + line
+			}
+			rows = append(rows, m.theme.option(line, i == m.focus && j == 0))
+		}
+		if i == m.focus {
+			end = len(rows)
+		}
+	}
+	space := max(1, m.height-2)
+	lines := []string{title}
+	extra := space - len(body) - len(rows)
+	if m.screen == local && l.artwork && extra >= 8 && !m.loading {
+		logo := m.logo
+		if logo == "" {
+			logo = mark
+		}
+		lines = append(strings.Split(logo, "\n"), "", title, headline)
+		extra -= 8
+	}
+	if extra >= 1 {
+		lines = append(lines, "")
+	}
+	if extra >= 2 {
+		body = append(body, "")
+	}
+	if extra < 0 {
+		if m.active() {
+			lines[0] = "Demo    PoliHarness"
+		}
+		n := min(len(body), max(1, space-min(len(rows), max(1, space/2))))
+		if n < len(body) {
+			off := min(m.scroll, len(body)-n)
+			body = body[off : off+n]
+			hint = "PgUp PgDn   Enter   Esc"
+		}
+		limit := max(1, space-len(body))
+		if len(rows) > limit {
+			off := min(start, max(0, end-limit))
+			rows = rows[off:min(len(rows), off+limit)]
+		}
+	}
+	lines = append(lines, body...)
+	lines = append(lines, rows...)
+	lines = append(lines, hint)
+	if m.height < 4 && len(rows) > 0 {
+		lines = rows
+	}
+	lines = lines[:min(len(lines), m.height)]
+	for i, line := range lines {
+		if line != "" {
+			lines[i] = strings.Repeat(" ", l.margin) + ansi.Truncate(line, width, "")
 		}
 	}
 	return tea.NewView(strings.Join(lines, "\n"))

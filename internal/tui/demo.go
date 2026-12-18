@@ -69,6 +69,9 @@ func (m *model) receive(r outcome) {
 	m.result = r
 }
 func (m model) page() page {
+	if m.onPanel() && !m.busy {
+		return m.panelPage()
+	}
 	if m.service != nil {
 		if m.busy || m.screen == setup || m.screen >= academic {
 			return m.accountPage()

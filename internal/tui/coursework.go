@@ -1,0 +1,212 @@
+package tui
+
+import (
+	"fmt"
+	a "github.com/Gatumbac/poliharness/internal/academic"
+	"strings"
+)
+
+var categories = []string{"Todas", "Pendientes", "Vencidas", "Para hoy", "Entregadas", "Sin fecha"}
+
+func (m model) panelPage() page {
+	s := m.snap
+	p := page{}
+	add := func(label string, target screen) { p.choices = append(p.choices, choice{label, target}) }
+	if m.loading {
+		return page{body: "Consultando datos de demostración…"}
+	}
+	switch m.screen {
+	case local:
+		if !m.active() {
+			p.body = "Empieza con un ejemplo"
+			if m.account.Active.ID != "" {
+				p.body = "Tu espacio de estudio"
+			}
+			p.body += "\nConsulta materias simuladas o prueba una revisión de ejemplo."
+			add("Explorar el panel de demostración", preview)
+			add("Probar una revisión de ejemplo", example)
+			add("Configurar conexiones", setup)
+			add("Ver comandos disponibles", commands)
+		} else {
+			if s.Tasks == nil {
+				p.body = "No pudimos consultar las actividades de demostración."
+				add("Volver a intentar", refresh)
+			} else {
+				p.body = m.summaryCard() + "\nDatos de demostración. Actualizados a las " + s.Now.Format("15:04") + "."
+				if s.LinkError {
+					p.body += "\nNo pudimos consultar los vínculos de esta carpeta."
+				} else if len(s.Links) > 0 {
+					p.body += "\nCarpeta vinculada: " + safeLabel(s.Folder)
+					if s.Inherited {
+						p.body += " (carpeta superior)"
+					}
+					if m.linked != nil {
+						add("Ver detalles de la actividad", linkedTask)
+					} else if len(s.Links) == 1 {
+						p.body += "\nActividad vinculada no disponible."
+					}
+					if len(s.Links) > 1 {
+						add("Elegir actividad vinculada", linksView)
+					}
+				} else if !m.temporary {
+					p.body += "\nCarpeta actual sin vínculos."
+				}
+				if m.linked == nil && s.Next != nil {
+					add("Ver próxima entrega", nextTask)
+				}
+				add("Consultar mi semana", weekView)
+				add("Ver actividades", tasksView)
+			}
+			if s.Courses != nil {
+				add("Ver materias", coursesView)
+			}
+			if m.temporary {
+				add("Salir del panel de demostración", leavePreview)
+			} else {
+				add("Configurar conexiones", setup)
+				add("Probar una revisión de ejemplo", example)
+			}
+			if s.Tasks != nil {
+				add("Actualizar datos", refresh)
+			}
+		}
+		p.body += "\n" + m.accountLine()
+		if m.notice != "" {
+			p.body += "\n" + m.notice
+		}
+	case linksView:
+		p.body = "Actividades vinculadas\nElige con cuál quieres trabajar."
+		for _, t := range s.Links {
+			if t == nil {
+				add("Actividad no disponible. Volver a intentar", refresh)
+				continue
+			}
+			add(safeLabel(t.Title)+"    "+m.courseName(t.CourseID), selectLink)
+		}
+		add("Continuar sin seleccionar", skipLink)
+	case coursesView:
+		p.body = "Mis materias"
+		for _, c := range s.Courses {
+			n, pending, unknown := 0, 0, 0
+			for _, t := range s.Tasks {
+				if t.CourseID == c.ID {
+					n++
+					if a.Pending.Matches(t, s.Now) {
+						pending++
+					}
+					if t.Submission.Status == "unknown" {
+						unknown++
+					}
+				}
+			}
+			label := safeLabel(c.Name)
+			if s.Tasks != nil {
+				label += fmt.Sprintf("\nActividades: %d    Pendientes: %d", n, pending)
+				if unknown > 0 {
+					label += fmt.Sprintf("    Sin confirmar: %d", unknown)
+				}
+			}
+			add(label, courseView)
+		}
+		if len(s.Courses) == 0 {
+			p.body += "\nNo hay materias disponibles."
+		}
+	case filtersView:
+		prior := m.history[len(m.history)-1]
+		p.body = "Filtrar actividades\nMateria: " + m.courseName(prior.course) + "    Estado: " + categories[prior.category]
+		add("Todas las materias", pickCourse)
+		for _, c := range s.Courses {
+			add(safeLabel(c.Name), pickCourse)
+		}
+		for _, label := range categories {
+			add("Estado: "+label, pickCategory)
+		}
+	case courseView, tasksView, weekView:
+		switch m.screen {
+		case courseView:
+			p.body = m.courseName(m.course)
+			for _, c := range s.Courses {
+				if c.ID == m.course && c.Code != "" {
+					p.body += "    " + safeLabel(c.Code)
+				}
+			}
+		case tasksView:
+			p.body = "Mis actividades\nMateria: " + m.courseName(m.course) + "    Estado: " + categories[m.category]
+		case weekView:
+			p.body = "Mi semana\n" + s.Week.Start.Format("02/01/2006") + " al " + s.Week.End.AddDate(0, 0, -1).Format("02/01/2006")
+		}
+		for i, t := range m.rows() {
+			label := safeLabel(t.Title) + "    " + date(t.Due, s.Now)
+			label += "\n" + m.status(t)
+			if m.screen != courseView {
+				label += "    " + m.courseName(t.CourseID)
+			}
+			if m.screen == weekView {
+				w := s.Week
+				switch {
+				case i == 0 && len(w.Overdue) > 0:
+					label = "Vencidas    " + label
+				case i == len(w.Overdue) && len(w.ThisWeek) > 0:
+					label = "Esta semana    " + label
+				case i == len(w.Overdue)+len(w.ThisWeek):
+					label = "Sin fecha    " + label
+				}
+			}
+			add(label, detailView)
+		}
+		if s.Tasks == nil {
+			p.body += "\nActividades no disponibles."
+			add("Volver a intentar", refresh)
+		} else if len(p.choices) == 0 {
+			p.body += "\nNo hay actividades en esta vista."
+		}
+		if m.screen == tasksView {
+			add("Filtrar actividades", filtersView)
+		}
+	case detailView:
+		d := m.detail
+		p.body = safeLabel(d.Title) + "\n" + m.courseName(d.CourseID) + "\nEstado: " + m.status(d.Assignment) + "\nEntrega: " + date(d.Due, s.Now)
+		if d.Unlock != nil {
+			p.body += "\nDisponible desde: " + date(d.Unlock, s.Now)
+		}
+		if d.Lock != nil {
+			p.body += "\nCierre: " + date(d.Lock, s.Now)
+		}
+		if d.Instructions != nil {
+			p.body += "\n\nInstrucciones\n" + strings.Join(cleanLines(*d.Instructions), "\n")
+		} else {
+			p.body += "\nInstrucciones no disponibles."
+		}
+		if d.Rubric != nil {
+			add(fmt.Sprintf("Consultar rúbrica (%d criterios)", len(d.Rubric.Criteria)), rubricView)
+		} else {
+			p.body += "\n" + map[string]string{"absent": "Sin rúbrica publicada.", "unsupported": "Esta fuente no permite consultar rúbricas.", "forbidden": "No tienes acceso a la rúbrica.", "unavailable": "No pudimos consultar la rúbrica."}[d.RubricStatus]
+			if d.RubricStatus == "unavailable" {
+				add("Volver a intentar", retryDetail)
+			}
+		}
+	case rubricView:
+		p.body = "Rúbrica de la actividad\n" + safeLabel(m.detail.Title)
+		for i, c := range m.detail.Rubric.Criteria {
+			p.body += fmt.Sprintf("\n\n%d. %s", i+1, safeLabel(c.Description))
+			for _, r := range c.Ratings {
+				p.body += fmt.Sprintf("\n  %s    %g puntos", safeLabel(r.Description), r.Points)
+			}
+		}
+	}
+	if m.screen != local {
+		p.body = "Datos de demostración\n" + p.body
+		p.choices = append(p.choices, goBack)
+	}
+	if m.panelError {
+		p.body = "Consulta interrumpida o no disponible. Vuelve a intentarlo.\n" + p.body
+	}
+	return p
+}
+func cleanLines(s string) []string {
+	lines := strings.Split(s, "\n")
+	for i := range lines {
+		lines[i] = safeLabel(lines[i])
+	}
+	return lines
+}

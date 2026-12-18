@@ -20,6 +20,8 @@ type choice struct {
 	target screen
 }
 type position struct {
+	course        string
+	category      int
 	screen        screen
 	focus, scroll int
 }
