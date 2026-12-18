@@ -77,3 +77,27 @@ func BenchmarkFirstDemo(b *testing.B) {
 		}
 	}
 }
+
+func TestDemoInterruptAndScroll(t *testing.T) {
+	m := model{width: 32, height: 12, ctx: t.Context(), workers: new(sync.WaitGroup), factory: demo.New}
+	defer m.workers.Wait()
+	cmd := m.choose(example)
+	next, _ := m.Update(tea.KeyPressMsg{Code: 'c', Mod: tea.ModCtrl})
+	m = next.(model)
+	m.receive(cmd().(outcome))
+	if m.exiting || m.screen != welcome || m.result.session != nil {
+		t.Fatal("interrupt failed")
+	}
+	m.receive(m.choose(example)().(outcome))
+	for i := 0; i < 10; i++ {
+		next, _ = m.Update(tea.KeyPressMsg{Code: tea.KeyPgDown})
+		m = next.(model)
+	}
+	if m.scroll == 0 || !strings.Contains(m.View().Content, "cronograma") {
+		t.Fatal(m.View().Content)
+	}
+	next, _ = m.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
+	if !strings.Contains(next.View().Content, "Demostración") {
+		t.Fatal("lost content after resize")
+	}
+}

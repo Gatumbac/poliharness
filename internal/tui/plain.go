@@ -4,12 +4,16 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"fmt"
+	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/muesli/cancelreader"
 	"io"
 	"os"
+	"strconv"
+	"sync"
 )
 
-func RunPlain(ctx context.Context, in *os.File, out io.Writer) error {
+func RunPlain(ctx context.Context, in *os.File, out io.Writer, factory demo.Factory) error {
 	reader, err := cancelreader.NewReader(in)
 	if err != nil {
 		return err
@@ -22,13 +26,16 @@ func RunPlain(ctx context.Context, in *os.File, out io.Writer) error {
 			<-done
 		}
 	}()
-	return plain(ctx, reader, out)
+	return plain(ctx, reader, out, factory)
 }
 
-func plain(ctx context.Context, in io.Reader, out io.Writer) error {
+func plain(ctx context.Context, in io.Reader, out io.Writer, factory demo.Factory) error {
 	const limit = 4096
 	r := bufio.NewReaderSize(in, limit+2)
-	msg := "PoliHarness\n\nEscribe /help para consultar las opciones o /exit para salir.\n"
+	m := model{ctx: ctx, workers: new(sync.WaitGroup), factory: factory}
+	defer m.workers.Wait()
+	defer m.discard()
+	msg := "PoliHarness\n\n" + m.linear()
 	for ctx.Err() == nil {
 		if _, err := io.WriteString(out, msg+"> "); err != nil {
 			return err
@@ -55,16 +62,44 @@ func plain(ctx context.Context, in io.Reader, out io.Writer) error {
 			msg = "La línea supera el límite de 4096 bytes.\n"
 			continue
 		}
-		switch string(bytes.TrimSpace(line)) {
+		input := string(bytes.TrimSpace(line))
+		var target screen
+		switch input {
 		case "/exit", "/quit":
 			return nil
 		case "/help":
-			msg = "/help    Consultar las opciones\n/exit    Salir\n/quit    Salir\n"
+			msg = "Elige un número. /back Volver · /home Inicio · /demo Demostración · /exit o /quit Salir\n" + m.linear()
+			continue
+		case "/home":
+			target = home
+		case "/back":
+			target = previous
+		case "/demo":
+			target = example
 		case "":
 			msg = ""
+			continue
 		default:
-			msg = "Escribe /help para consultar las opciones.\n"
+			choices := m.page().choices
+			n, e := strconv.Atoi(input)
+			if e != nil || n < 1 || n > len(choices) {
+				msg = "Elige un número del menú o escribe /help.\n"
+				continue
+			}
+			target = choices[n-1].target
 		}
+		if cmd := m.choose(target); cmd != nil {
+			m.receive(cmd().(outcome))
+		}
+		msg = m.linear()
 	}
 	return ctx.Err()
+}
+func (m model) linear() string {
+	p := m.page()
+	s := p.body + "\n\n"
+	for i, c := range p.choices {
+		s += fmt.Sprintf("%d. %s\n", i+1, c.label)
+	}
+	return s + "\nElige una opción o escribe /exit para salir.\n"
 }

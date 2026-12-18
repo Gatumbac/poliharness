@@ -66,7 +66,7 @@ func run(args []string) int {
 	}()
 	var err error
 	if selected == modePlain {
-		err = tui.RunPlain(ctx, os.Stdin, os.Stdout)
+		err = tui.RunPlain(ctx, os.Stdin, os.Stdout, demo.New)
 	} else {
 		err = tui.Run(ctx, os.Stdin, os.Stdout, os.Getenv("NO_COLOR") != "", version, demo.New)
 	}

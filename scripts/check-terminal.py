@@ -14,7 +14,7 @@ import time
 binary = os.path.abspath(sys.argv[1])
 
 
-def check(action, args=(), term="xterm-256color", background=None):
+def check(action, args=(), term="xterm-256color", background=None, walk=False):
     master, slave = pty.openpty()
     termios.tcsetwinsize(slave, (24, 80))
     original = termios.tcgetattr(slave)
@@ -44,6 +44,18 @@ def check(action, args=(), term="xterm-256color", background=None):
                         while b"38;2;" not in data:
                             assert time.monotonic() - start < 4 and select.select([master], [], [], 2)[0], data
                             data += os.read(master, 8192)
+                if walk:
+                    steps = [(b"2\n", b"cronograma"), (b"1\n", b"contactar"),
+                             (b"3\n", b"Bienvenido")] if plain else [
+                        (b"\x1b[B\r", b"cronograma"), (b"\r", b"contactar"),
+                        (b"\x1b[A\r", b"Bienvenido")]
+                    for keys, expected in steps:
+                        os.write(master, keys)
+                        frame = b""
+                        while expected not in frame:
+                            assert time.monotonic() - start < 6 and select.select([master], [], [], 2)[0], frame
+                            frame += os.read(master, 8192)
+                        data += frame
                 ready = time.monotonic()
                 termios.tcsetwinsize(slave, (12, 32))
                 proc.send_signal(signal.SIGWINCH)
@@ -89,6 +101,8 @@ with tempfile.TemporaryDirectory() as home:
     check(b"/quit\n", term="dumb")
     for background in (b"", b"0000/0000/0000", b"ffff/ffff/ffff"):
         check(b"\x03", background=background)
+    check(b"\x03", walk=True)
+    check(b"/quit\n", ("--plain",), walk=True)
     assert not os.listdir(home)
     for args, expected in [((), 0), (("--plain",), 1), (("--plain", "tasks"), 2),
                            (("tasks", "--json"), 0), (("version",), 0)]:
