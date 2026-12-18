@@ -14,21 +14,36 @@ import time
 binary = os.path.abspath(sys.argv[1])
 
 
-def check(action, args=(), term="xterm-256color"):
+def check(action, args=(), term="xterm-256color", background=None):
     master, slave = pty.openpty()
     termios.tcsetwinsize(slave, (24, 80))
     original = termios.tcgetattr(slave)
     plain = bool(args) or term == "dumb"
+    settings = dict(env, TERM=term)
+    if background is not None:
+        settings.pop("NO_COLOR")
+        settings["COLORTERM"] = "truecolor"
     start = time.monotonic()
     try:
         with subprocess.Popen([binary, *args], stdin=slave, stdout=slave,
-                              stderr=subprocess.PIPE, env=dict(env, TERM=term)) as proc:
+                              stderr=subprocess.PIPE, env=settings) as proc:
             try:
                 data = b""
                 target = b"> " if plain else b"PoliHarness"
                 while target not in data:
                     assert time.monotonic() - start < 4 and select.select([master], [], [], 4)[0], data
                     data += os.read(master, 8192)
+                if not plain:
+                    assert "█".encode() in data
+                if background is not None:
+                    while b"\x1b]11;?" not in data:
+                        assert select.select([master], [], [], 2)[0], data
+                        data += os.read(master, 8192)
+                    if background:
+                        os.write(master, b"\x1b]11;rgb:" + background + b"\x07")
+                        while b"38;2;" not in data:
+                            assert time.monotonic() - start < 4 and select.select([master], [], [], 2)[0], data
+                            data += os.read(master, 8192)
                 ready = time.monotonic()
                 termios.tcsetwinsize(slave, (12, 32))
                 proc.send_signal(signal.SIGWINCH)
@@ -49,7 +64,9 @@ def check(action, args=(), term="xterm-256color"):
                     assert not proc.stderr.read()
                     assert b"\x1b[?1049h" not in data
                     assert data.rfind(b"\x1b[?25l") <= data.rfind(b"\x1b[?25h")
-                    assert not re.search(rb"\x1b\[[0-9;:]+m", data), data
+                    if background is None:
+                        assert b"\x1b]11;?" not in data
+                        assert not re.search(rb"\x1b\[[0-9;:]+m", data), data
                     if plain:
                         assert b"\x1b" not in data
                 return (ready - start) * 1000, (end - ready) * 1000
@@ -70,6 +87,8 @@ with tempfile.TemporaryDirectory() as home:
     for action in (b"/help\n/exit\n", b"\x04", signal.SIGINT, signal.SIGTERM):
         check(action, ("--plain",))
     check(b"/quit\n", term="dumb")
+    for background in (b"", b"0000/0000/0000", b"ffff/ffff/ffff"):
+        check(b"\x03", background=background)
     assert not os.listdir(home)
     for args, expected in [((), 0), (("--plain",), 1), (("--plain", "tasks"), 2),
                            (("tasks", "--json"), 0), (("version",), 0)]:

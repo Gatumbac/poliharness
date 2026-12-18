@@ -1,6 +1,7 @@
 package tui
 
 import tea "charm.land/bubbletea/v2"
+import "charm.land/bubbles/v2/key"
 
 type model struct {
 	version       string
@@ -20,8 +21,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = v.Width, v.Height
 	case tea.KeyPressMsg:
-		switch v.String() {
-		case "ctrl+c", "ctrl+d", "esc":
+		if key.Matches(v, back, exit) {
 			m.exiting = true
 			return m, tea.Quit
 		}
