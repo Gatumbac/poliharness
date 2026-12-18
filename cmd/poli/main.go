@@ -22,8 +22,13 @@ import (
 )
 
 func main() {
+	os.Exit(runCLI(os.Args[1:]))
+}
+
+func runCLI(args []string) int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
-	code := cli.Run(ctx, os.Args[1:], os.Stdout, os.Stderr, cli.Dependencies{
+	defer stop()
+	return cli.Run(ctx, args, os.Stdout, os.Stderr, cli.Dependencies{
 		NewDemo:     demo.New,
 		Interactive: func() bool { return term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stderr.Fd())) },
 		Read:        readTerminal,
@@ -48,8 +53,6 @@ func main() {
 		Now:    time.Now,
 		Source: func(t time.Time) academic.Source { return demo.NewCoursework(t) },
 	})
-	stop()
-	os.Exit(code)
 }
 
 // Raw mode makes Ctrl+C observable even when the process handles SIGINT.
