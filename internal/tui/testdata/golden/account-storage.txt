@@ -1,0 +1,11 @@
+    PoliHarness                                          dev
+
+    epsilon
+
+    ¿Cómo quieres conservar tu clave?
+    La clave temporal se descarta al cerrar Poli.
+
+    › Solo durante esta sesión
+      Guardarla en este equipo
+
+    ↑ ↓  Navegar    Enter  Continuar    Esc  Volver

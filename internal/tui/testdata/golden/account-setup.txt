@@ -1,0 +1,14 @@
+    PoliHarness                                          dev
+
+    Configura tus conexiones
+
+    Plataforma académica · Sin configurar
+    Proveedor de IA · Sin conectar
+
+    Ambas conexiones son opcionales.
+
+    › Plataforma académica
+      Proveedor de IA
+      Continuar
+
+    ↑ ↓  Navegar    Enter  Continuar    Esc  Volver

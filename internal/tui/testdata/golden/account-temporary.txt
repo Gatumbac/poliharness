@@ -1,0 +1,9 @@
+    PoliHarness                                          dev
+
+    Se descartará la clave temporal. Cualquier conexión
+    guardada se conservará.
+
+    › Cancelar
+      Desconectar
+
+    ↑ ↓  Navegar    Enter  Continuar    Esc  Volver

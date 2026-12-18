@@ -1,0 +1,61 @@
+"""Run with a temporary go test -c ./internal/tui binary, never real providers."""
+import os
+import pathlib
+import pty
+import select
+import subprocess
+import sys
+import tempfile
+import termios
+import time
+
+marker = b"sample-token"
+
+
+def walk(home, mode, steps):
+    master, slave = pty.openpty()
+    termios.tcsetwinsize(slave, (30, 100))
+    original = termios.tcgetattr(slave)
+    env = dict(HOME=home, XDG_CONFIG_HOME=home, TERM="xterm-256color",
+               NO_COLOR="1", POLI_FAKE_TERMINAL=mode)
+    try:
+        with subprocess.Popen([sys.argv[1], "-test.run=^TestFakeTerminal$"],
+                              stdin=slave, stdout=slave, stderr=slave, env=env) as proc:
+            try:
+                for expected, keys in steps:
+                    deadline = time.monotonic() + 5
+                    frame = b""
+                    while expected.encode() not in frame:
+                        assert time.monotonic() < deadline and select.select([master], [], [], 4)[0], expected
+                        frame += os.read(master, 8192)
+                        assert marker not in frame
+                    os.write(master, keys)
+                assert proc.wait(timeout=5) == 0
+                while select.select([master], [], [], 0)[0]:
+                    assert marker not in os.read(master, 8192)
+                assert original == termios.tcgetattr(slave)
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+    finally:
+        os.close(master)
+        os.close(slave)
+
+
+for mode in ("plain", "inline"):
+    with tempfile.TemporaryDirectory() as home:
+        plain = mode == "plain"
+        enter = b"1\n" if plain else b"\r"
+        second = b"2\n" if plain else b"\x1b[B\r"
+        third = b"3\n" if plain else b"\x1b[B\x1b[B\r"
+        quit_keys = b"/exit\n" if plain else b"\x03"
+        start = [("Bienvenido", enter), ("Ambas", second), ("fake4", enter)]
+        walk(home, mode, start + [("oculta", marker + b"\x1b"), ("fake4", quit_keys)])
+        assert not os.listdir(home)
+        walk(home, mode, start + [("oculta", marker + b"\r"), ("alpha", second),
+                                 ("conservar", second), ("sin cifrar", second),
+                                 ("actualizada", enter), ("Ambas", third),
+                                 ("Opciones locales", quit_keys)])
+        walk(home, mode, [("beta", quit_keys)])
+        files = [p for p in pathlib.Path(home).rglob("*") if p.is_file()]
+        assert [p.name for p in files if marker in p.read_bytes()] == ["credentials.json"]
