@@ -1,5 +1,15 @@
 package main
 
+import (
+	"context"
+	"fmt"
+	"github.com/Gatumbac/poliharness/internal/tui"
+	"golang.org/x/term"
+	"os"
+	"os/signal"
+	"syscall"
+)
+
 type mode int
 
 const (
@@ -19,4 +29,44 @@ func selectMode(args []string, input, output bool, term string) mode {
 		return modePlain
 	}
 	return modeTUI
+}
+
+func run(args []string) int {
+	in, out := term.IsTerminal(int(os.Stdin.Fd())), term.IsTerminal(int(os.Stdout.Fd()))
+	selected := selectMode(args, in, out, os.Getenv("TERM"))
+	if selected != modeTUI {
+		return runCLI(args)
+	}
+	// Bubble Tea reads these directly from the process environment.
+	os.Unsetenv("TEA_TRACE")
+	os.Unsetenv("TEA_DEBUG")
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	signals := make(chan os.Signal, 1)
+	signal.Notify(signals, os.Interrupt, syscall.SIGTERM)
+	defer signal.Stop(signals)
+	done := make(chan int, 1)
+	go func() {
+		select {
+		case s := <-signals:
+			cancel()
+			if s == syscall.SIGTERM {
+				done <- 143
+			} else {
+				done <- 130
+			}
+		case <-ctx.Done():
+			done <- 0
+		}
+	}()
+	err := tui.Run(ctx, os.Stdin, os.Stdout, os.Getenv("NO_COLOR") != "")
+	cancel()
+	if code := <-done; code != 0 {
+		return code
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "No se pudo ejecutar la terminal de Poli. Consulta poli --help.")
+		return 1
+	}
+	return 0
 }

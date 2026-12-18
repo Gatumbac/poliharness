@@ -22,7 +22,7 @@ import (
 )
 
 func main() {
-	os.Exit(runCLI(os.Args[1:]))
+	os.Exit(run(os.Args[1:]))
 }
 
 func runCLI(args []string) int {
