@@ -17,6 +17,8 @@ func providerLabel(id string) string {
 		return "Gemini"
 	case "openrouter":
 		return "OpenRouter"
+	case "deepseek":
+		return "DeepSeek"
 	default:
 		return id
 	}
@@ -26,6 +28,8 @@ func keyPrompt(id string) string {
 	switch id {
 	case "openrouter":
 		return "Obtén tu clave en https://openrouter.ai/keys\nPoli la enviará a OpenRouter para validar la clave y consultar los modelos.\nIntroduce tu clave de OpenRouter para esta operación: "
+	case "deepseek":
+		return "Obtén tu clave en https://platform.deepseek.com/api_keys\nPoli la enviará a DeepSeek para consultar los modelos.\nIntroduce tu clave de DeepSeek para esta operación: "
 	default:
 		return "Obtén tu clave en https://aistudio.google.com/apikey\nPoli la enviará a Google para consultar los modelos.\nIntroduce tu clave de Gemini para esta operación: "
 	}

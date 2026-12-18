@@ -23,6 +23,7 @@ func TestAccounts(t *testing.T) {
 		return provider.New(config.Settings{Dir: dir}, credentials.FileStore{Dir: dir}, map[string]provider.Catalog{
 			"gemini":     testCatalog{[]string{"flash", "other"}},
 			"openrouter": testCatalog{[]string{"google/gemini-2.5-flash", "openai/gpt-4.1-mini"}},
+			"deepseek":   testCatalog{[]string{"deepseek-chat", "deepseek-reasoner"}},
 		}), nil
 	}}
 	const marker = "synthetic-private"
@@ -73,6 +74,17 @@ func TestAccounts(t *testing.T) {
 	if !strings.Contains(run("auth status --json", 0), `"google/gemini-2.5-flash"`) {
 		t.Fatal("wrong openrouter model")
 	}
+	run("auth logout", 0)
+	run("models --json", 1)
+	// Switch to DeepSeek and verify status, models, and logout.
+	run("auth login", 0, "3", marker, "1", "1", "s")
+	if !strings.Contains(run("auth status", 0), "Proveedor: DeepSeek") {
+		t.Fatal("missing DeepSeek label")
+	}
+	if !strings.Contains(run("auth status --json", 0), `"deepseek-chat"`) {
+		t.Fatal("wrong deepseek model")
+	}
+	run("models --json", 0)
 	run("auth logout", 0)
 	run("models --json", 1)
 }

@@ -101,3 +101,24 @@ func TestSwitchToOpenRouter(t *testing.T) {
 		t.Fatalf("still connected after logout: %v %v", ok, e)
 	}
 }
+
+func TestSwitchToDeepSeek(t *testing.T) {
+	c := t.Context()
+	store := &credentials.MemoryStore{}
+	settings := &fake{}
+	ds := &fake{models: []string{"deepseek-chat", "deepseek-reasoner"}}
+	s := New(settings, store, map[string]Catalog{"gemini": &fake{}, "openrouter": &fake{}, "deepseek": ds})
+	if len(s.Providers()) != 3 || s.Providers()[2] != "deepseek" {
+		t.Fatalf("unexpected providers: %v", s.Providers())
+	}
+	if _, e := s.Models(c, "deepseek", "ds-key"); e != nil {
+		t.Fatal(e)
+	}
+	if e := s.Select(c, "deepseek-chat", true); e != nil {
+		t.Fatal(e)
+	}
+	client, e := s.Client(c)
+	if e != nil || client.Target().Provider != "deepseek" || client.Target().Endpoint != config.DeepSeekBaseURL+"/chat/completions" {
+		t.Fatalf("unexpected client: %v", e)
+	}
+}

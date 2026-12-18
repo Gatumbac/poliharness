@@ -63,7 +63,7 @@ func New(p Settings, f CredentialStore, catalogs map[string]Catalog) *Service {
 
 func (s *Service) Providers() []string {
 	var out []string
-	for _, name := range []string{"gemini", "openrouter"} {
+	for _, name := range []string{"gemini", "openrouter", "deepseek"} {
 		if s.catalogs[name] != nil {
 			out = append(out, name)
 		}
