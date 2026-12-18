@@ -1,0 +1,123 @@
+package interaction
+
+import (
+	"context"
+	"errors"
+	"github.com/Gatumbac/poliharness/internal/review"
+)
+
+var ErrDismissed = errors.New("review dismissed")
+
+type SelectionKind int
+
+const (
+	SelectMode SelectionKind = iota
+	SelectTask
+	SelectLink
+)
+
+type Option struct{ Name, ID string }
+type Selection struct {
+	Kind    SelectionKind
+	Options []Option
+}
+
+func (u *opening) choose(ctx context.Context, s Selection, count int) (int, error) {
+	if ctx.Err() != nil {
+		return 0, ctx.Err()
+	}
+	i, e := u.ui.Choose(ctx, s)
+	if e != nil {
+		return 0, e
+	}
+	if ctx.Err() != nil {
+		return 0, ctx.Err()
+	}
+	if i < 0 || i >= count {
+		return 0, ErrChoice
+	}
+	return i, nil
+}
+func (u *opening) resolve(ctx context.Context) error {
+	if u.req.Mode == review.General {
+		u.service = review.New(nil, nil)
+		return nil
+	}
+	w, e := u.d.Workspace()
+	if e != nil {
+		return e
+	}
+	a := u.d.Academic()
+	u.service = review.New(w, a)
+	c, e := u.service.Resolve(ctx, u.req)
+	if e != nil {
+		return e
+	}
+	if c.Mode == "" && len(c.Choices) == 0 {
+		n, e := u.choose(ctx, Selection{Kind: SelectMode}, 4)
+		if e != nil {
+			return e
+		}
+		switch n {
+		case 0:
+			u.req.Mode = review.Local
+		case 1:
+			list, e := a.Tasks(ctx, "")
+			if e != nil {
+				return e
+			}
+			var options []Option
+			for _, v := range list {
+				options = append(options, Option{v.Title, v.CourseID})
+			}
+			i, e := u.choose(ctx, Selection{SelectTask, options}, len(options))
+			if e != nil {
+				return e
+			}
+			u.req.Course = list[i].CourseID
+			u.req.Assignment = list[i].ID
+		case 2:
+			u.req.Mode = review.General
+		case 3:
+			return ErrDismissed
+		}
+		c, e = u.service.Resolve(ctx, u.req)
+		if e != nil {
+			return e
+		}
+	}
+	if len(c.Choices) > 1 {
+		var options []Option
+		for _, v := range c.Choices {
+			options = append(options, Option{v.Course, v.Assignment})
+		}
+		i, e := u.choose(ctx, Selection{SelectLink, options}, len(options))
+		if e != nil {
+			return e
+		}
+		k := c.Choices[i].Key
+		if c.Mode == review.Local {
+			u.link = &k
+		} else {
+			u.req.Course = k.Course
+			u.req.Assignment = k.Assignment
+			c, e = u.service.Resolve(ctx, u.req)
+			if e != nil {
+				return e
+			}
+		}
+	}
+	u.req.Mode = c.Mode
+	if c.Task != nil {
+		u.summary.Course = c.Course.Name
+		u.summary.Assignment = c.Task.Title
+	}
+	if c.Task != nil {
+		u.req.Course = c.Task.CourseID
+		u.req.Assignment = c.Task.ID
+	}
+	if c.Mode == review.Local {
+		u.req.Instructions, e = u.ui.Instructions(ctx)
+	}
+	return e
+}
