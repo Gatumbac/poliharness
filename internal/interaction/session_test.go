@@ -131,3 +131,29 @@ func TestPendingApprovalCancellation(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
+func TestConversationWithoutReader(t *testing.T) {
+	calls, approvals := 0, 0
+	co := fixture(t, func(_ context.Context, r agent.CompletionRequest) (agent.CompletionResponse, error) {
+		calls++
+		if len(r.Tools) != 1 {
+			t.Fatal("unexpected tools")
+		}
+		return agent.CompletionResponse{Message: agent.Message{Role: agent.Assistant, Content: "ok"}}, nil
+	})
+	ui := prompts{approve: func(_ context.Context, a Approval) (bool, error) { approvals++; return !a.Files, nil }}
+	s, e := co.Open(t.Context(), Request{TaskOnly: true, Review: review.Request{Mode: review.Academic, Course: "research", Assignment: "proposal-01"}}, ui, Hooks{})
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	for _, q := range []string{"question", "follow-up"} {
+		r, e := s.Run(t.Context(), ParseTurn(q))
+		if e != nil || r.Report != nil || r.Reply != "ok" {
+			t.Fatal(e)
+		}
+	}
+	if calls != 2 || approvals != 1 {
+		t.Fatal(calls, approvals)
+	}
+}

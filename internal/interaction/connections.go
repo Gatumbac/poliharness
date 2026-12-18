@@ -114,3 +114,12 @@ func (c *Connections) Complete(ctx context.Context, source string) error {
 	}
 	return config.SaveOnboarding(ctx, d, source)
 }
+
+// ConversationProvider borrows the terminal's account, including temporary keys.
+// The terminal serializes opening with connection mutations.
+func (c *Connections) ConversationProvider() (*provider.Service, error) {
+	if c.service == nil {
+		return nil, provider.ErrUnknownProvider
+	}
+	return c.service, nil
+}
