@@ -72,7 +72,7 @@ fi
 export POLI_ENV_FILE="$PWD/.env"
 ```
 
-Edit the private file locally and fill in `POLI_API_KEY`. Never paste a key into a command, commit, issue or log. Keep it out of student projects. The template selects `POLI_PROVIDER=gemini` and `POLI_MODEL=gemini-3.5-flash-lite`. Set `POLI_PROVIDER=openrouter` (e.g. `openai/gpt-4.1-mini`) or `POLI_PROVIDER=deepseek` (e.g. `deepseek-chat`) to target those providers instead. Only Gemini, OpenRouter and DeepSeek are configured. No live model compatibility or quota is established by local tests.
+Edit the private file locally and fill in `POLI_API_KEY`. Never paste a key into a command, commit, issue or log. Keep it out of student projects. The template selects `POLI_PROVIDER=deepseek` and `POLI_MODEL=deepseek-flash`. Set `POLI_PROVIDER=openrouter` (e.g. `openai/gpt-4.1-mini`) or `POLI_PROVIDER=gemini` (e.g. `gemini-3.5-flash-lite`) to target those providers instead. Only Gemini, OpenRouter and DeepSeek are configured. No live model compatibility or quota is established by local tests.
 
 The development loader accepts only these three assignments, blank lines and full-line comments. Use unquoted values. There is no shell evaluation or automatic file discovery. Process variables override the explicitly selected file, including empty values. Without a file, the provider and model default to the template values. A key is always required to construct the development client.
 
