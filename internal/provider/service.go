@@ -10,6 +10,7 @@ import (
 
 	"os"
 	"slices"
+	"sync"
 )
 
 var (
@@ -47,14 +48,13 @@ type Settings interface {
 	Save(context.Context, config.Preferences) error
 }
 type Service struct {
-	prefs           Settings
-	file            CredentialStore
-	memory          credentials.MemoryStore
-	registry        Registry
-	temporary       *config.Preferences
-	pending         string
-	pendingProvider string
-	models          []string
+	prefs     Settings
+	file      CredentialStore
+	memory    credentials.MemoryStore
+	registry  Registry
+	temporary *config.Preferences
+	loginMu   sync.Mutex
+	active    *LoginAttempt
 }
 
 func New(p Settings, f CredentialStore, registry Registry) *Service {
@@ -74,6 +74,12 @@ func (s *Service) store(p config.Preferences) CredentialStore {
 	return s.file
 }
 func (s *Service) preferences(ctx context.Context) (config.Preferences, error) {
+	s.loginMu.Lock()
+	defer s.loginMu.Unlock()
+	return s.preferencesLocked(ctx)
+}
+
+func (s *Service) preferencesLocked(ctx context.Context) (config.Preferences, error) {
 	if s.temporary != nil {
 		return *s.temporary, nil
 	}
@@ -93,33 +99,41 @@ func (s *Service) Status(ctx context.Context) (config.Preferences, bool, error) 
 	}
 	return p, e == nil, e
 }
+
 func (s *Service) Models(ctx context.Context, providerName, key string) ([]string, error) {
-	s.pending = ""
-	s.pendingProvider = ""
-	s.models = nil
-	p, e := s.preferences(ctx)
-	if e != nil {
-		return nil, e
+	if ctx.Err() != nil {
+		return nil, ctx.Err()
 	}
-	if providerName == "" {
-		providerName = p.Provider
+	if providerName == "" || key == "" {
+		p, e := s.preferences(ctx)
+		if e != nil {
+			return nil, e
+		}
+		if providerName == "" {
+			providerName = p.Provider
+		}
+		if _, ok := s.Provider(providerName); !ok {
+			return nil, ErrUnknownProvider
+		}
+		if key == "" {
+			store := s.file
+			if providerName == p.Provider {
+				store = s.store(p)
+			}
+			key, e = store.Get(ctx, providerName)
+			if e != nil {
+				return nil, e
+			}
+		}
 	}
 	cat := s.registry.entries[providerName].Catalog
 	if cat == nil {
 		return nil, ErrUnknownProvider
 	}
-	candidate := key
-	if key == "" {
-		store := s.file
-		if providerName == p.Provider {
-			store = s.store(p)
-		}
-		key, e = store.Get(ctx, providerName)
-		if e != nil {
-			return nil, e
-		}
-	}
 	m, e := cat.List(ctx, key)
+	if ctx.Err() != nil {
+		return nil, ctx.Err()
+	}
 	if e != nil {
 		return nil, classifyCatalogError(ctx, e)
 	}
@@ -128,83 +142,12 @@ func (s *Service) Models(ctx context.Context, providerName, key string) ([]strin
 			return nil, ErrCatalog
 		}
 	}
-	s.pending = candidate
-	s.pendingProvider = providerName
-	s.models = slices.Clone(m)
-	return m, nil
-}
-
-func (s *Service) Select(ctx context.Context, model string, persist bool) error {
-	if !slices.Contains(s.models, model) {
-		return errors.New("unknown model")
-	}
-	p, e := s.preferences(ctx)
-	if e != nil {
-		return e
-	}
-	prevProvider := p.Provider
-	if s.pendingProvider != "" {
-		p.Provider = s.pendingProvider
-	}
-	p.Model = model
-	if s.pending == "" {
-		if s.temporary != nil {
-			s.temporary = &p
-			return nil
-		}
-		return s.prefs.Save(ctx, p)
-	}
-	defer func() {
-		s.pending = ""
-		s.pendingProvider = ""
-	}()
-	p.CredentialStore = "memory"
-	if persist {
-		p.CredentialStore = "file"
-	}
-	store := s.store(p)
-	old, e := store.Get(ctx, p.Provider)
-	if e != nil && e != os.ErrNotExist {
-		return e
-	}
-	if e = store.Set(ctx, p.Provider, s.pending); e != nil {
-		return e
-	}
-	// A temporary login never replaces a saved connection.
-	if !persist {
-		for _, check := range []string{p.Provider, prevProvider} {
-			if check == "" {
-				continue
-			}
-			if _, err := s.file.Get(ctx, check); err == nil {
-				s.temporary = &p
-				return nil
-			} else if err != os.ErrNotExist {
-				return err
-			}
-		}
-	}
-	if e = s.prefs.Save(ctx, p); e != nil {
-		undo := context.WithoutCancel(ctx)
-		var err error
-		if old == "" {
-			err = store.Delete(undo, p.Provider)
-		} else {
-			err = store.Set(undo, p.Provider, old)
-		}
-		if err != nil {
-			return ErrRestore
-		}
-	}
-	if e == nil {
-		s.temporary = nil
-	}
-	return e
+	return slices.Clone(m), nil
 }
 func (s *Service) Logout(ctx context.Context) error {
-	s.pending = ""
-	s.pendingProvider = ""
-	s.models = nil
+	s.loginMu.Lock()
+	defer s.loginMu.Unlock()
+	s.invalidateLogin()
 	s.temporary = nil
 	p, e := s.prefs.Load(ctx)
 	if e != nil {

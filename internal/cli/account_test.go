@@ -9,6 +9,7 @@ import (
 	"github.com/Gatumbac/poliharness/internal/private"
 	"github.com/Gatumbac/poliharness/internal/provider"
 	"github.com/Gatumbac/poliharness/internal/provider/builtin"
+	"io"
 	"strings"
 	"testing"
 )
@@ -127,4 +128,40 @@ func TestAccounts(t *testing.T) {
 	run("auth logout", 0)
 	entries = nil
 	run("auth login", 1)
+}
+
+func TestAbandonedLogin(t *testing.T) {
+	d := builtin.Descriptors()[0]
+	d.Catalog = testCatalog{[]string{"flash"}}
+	r, e := provider.NewRegistry(d)
+	if e != nil {
+		t.Fatal(e)
+	}
+	dir := private.Dir(t.TempDir() + "/user")
+	store := &credentials.MemoryStore{}
+	settings := config.Settings{Dir: dir, ValidModel: r.ValidModel}
+	s := provider.New(settings, store, r)
+	ctx := t.Context()
+	a, e := s.BeginLogin(ctx, d.ID, "saved")
+	if e != nil || a.Commit(ctx, "flash", true) != nil {
+		t.Fatal("setup")
+	}
+	for _, tc := range []struct {
+		err  error
+		code int
+	}{{context.Canceled, 130}, {io.EOF, 1}} {
+		var out, diag bytes.Buffer
+		deps := Dependencies{Provider: func() (*provider.Service, error) { return s, nil }, Read: func(secret bool) (string, error) {
+			if secret {
+				return "synthetic-candidate", nil
+			}
+			return "", tc.err
+		}}
+		if Run(ctx, []string{"auth", "login"}, &out, &diag, deps) != tc.code || strings.Contains(out.String()+diag.String(), "synthetic-candidate") {
+			t.Fatal("unsafe termination")
+		}
+		if key, _ := store.Get(ctx, d.ID); key != "saved" {
+			t.Fatal("replaced credential")
+		}
+	}
 }

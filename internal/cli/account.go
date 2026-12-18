@@ -29,7 +29,7 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 	cmd = strings.TrimSuffix(cmd, " --json")
 	activeLabel := "el proveedor"
 	fail := func(e error) int {
-		if ctx.Err() != nil || e == context.Canceled {
+		if e != provider.ErrRestore && (ctx.Err() != nil || e == context.Canceled) {
 			fmt.Fprintln(diag, "Operación cancelada.")
 			return 130
 		}
@@ -158,7 +158,23 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 			return fail(io.EOF)
 		}
 	}
-	models, e := s.Models(ctx, target, key)
+	var attempt *provider.LoginAttempt
+	var models []string
+	if cmd != "models" {
+		if key != "" {
+			attempt, e = s.BeginLogin(ctx, target, key)
+		} else {
+			attempt, e = s.BeginModelSelection(ctx)
+		}
+		if e == nil {
+			defer attempt.Cancel()
+			models = attempt.Models()
+		}
+	} else {
+		models, e = s.Models(ctx, target, key)
+	}
+	supplied := key != ""
+	key = ""
 	if e != nil {
 		return fail(e)
 	}
@@ -214,11 +230,12 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 			}
 		}
 	}
-	if e = s.Select(ctx, selected, persist); e != nil {
+	e = attempt.Commit(ctx, selected, persist)
+	if e != nil {
 		return fail(e)
 	}
 	fmt.Fprintln(out, "Modelo seleccionado:", selected)
-	if key != "" && !persist {
+	if supplied && !persist {
 		fmt.Fprintln(out, "La clave se descartará al terminar este comando. Si había una conexión guardada, se conservará.")
 	}
 	return 0

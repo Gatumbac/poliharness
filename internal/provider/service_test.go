@@ -42,8 +42,11 @@ func TestRollback(t *testing.T) {
 	m.Set(c, "gemini", "previous")
 	f := &fake{fail: true}
 	s := provider.New(f, m, testRegistry(t, map[string]provider.Catalog{"gemini": f}))
-	s.Models(c, "gemini", "candidate")
-	if s.Select(c, "flash", true) == nil {
+	a, e := s.BeginLogin(c, "gemini", "candidate")
+	if e != nil {
+		t.Fatal(e)
+	}
+	if a.Commit(c, "flash", true) == nil {
 		t.Fatal("expected failure")
 	}
 	if k, _ := m.Get(c, "gemini"); k != "previous" {
@@ -82,10 +85,11 @@ func TestSwitchToOpenRouter(t *testing.T) {
 	if len(s.Providers()) != 2 || s.Providers()[0].ID != "gemini" || s.Providers()[1].ID != "openrouter" {
 		t.Fatalf("unexpected providers: %v", s.Providers())
 	}
-	if _, e := s.Models(c, "openrouter", "or-key"); e != nil {
+	a, e := s.BeginLogin(c, "openrouter", "or-key")
+	if e != nil {
 		t.Fatal(e)
 	}
-	if e := s.Select(c, "openai/gpt-4.1-mini", true); e != nil {
+	if e := a.Commit(c, "openai/gpt-4.1-mini", true); e != nil {
 		t.Fatal(e)
 	}
 	p, ok, e := s.Status(c)
@@ -113,10 +117,11 @@ func TestSwitchToDeepSeek(t *testing.T) {
 	if len(s.Providers()) != 3 || s.Providers()[2].ID != "deepseek" {
 		t.Fatalf("unexpected providers: %v", s.Providers())
 	}
-	if _, e := s.Models(c, "deepseek", "ds-key"); e != nil {
+	a, e := s.BeginLogin(c, "deepseek", "ds-key")
+	if e != nil {
 		t.Fatal(e)
 	}
-	if e := s.Select(c, "deepseek-chat", true); e != nil {
+	if e := a.Commit(c, "deepseek-chat", true); e != nil {
 		t.Fatal(e)
 	}
 	client, e := s.Client(c)
