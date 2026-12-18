@@ -37,11 +37,11 @@ Conversation will be the primary way to ask Poli for help. Follow the [review pr
 
 Students should be able to install and use the binary without Go, environment files or manual configuration. Phase 4C.3 provides `poli auth login`, `poli auth logout`, `poli auth status`, `poli models` and `poli models select`. Hide key entry, validate the connection and offer compatible models from the provider catalog. The CLI and [planned onboarding](interactive-terminal.md) use the selected integration’s catalog without a hardcoded default. A catalog listing guarantees neither quota nor availability.
 
-Allow skipping AI and choosing session-only access or protected storage. Phase 5 will reuse these services for interactive onboarding.
+Allow skipping AI and choosing session-only access or protected storage. Phase 5E reuses these services for interactive onboarding in inline and plain modes.
 
 ## First session
 
-Phase 5D offers a welcome menu, setup guidance, a local command guide and a two-step offline demonstration in both terminal modes. The home experience below is planned.
+Phase 5E offers a welcome menu, independent connection setup, a local command guide and a two-step offline demonstration in both terminal modes. The home experience below is planned.
 
 Install a prebuilt binary with one command. Open Poli, choose a demo or configure connections, confirm the working folder and review permissions. All connections are optional and can be changed later. Keep folder associations outside the student's repository. Ask the student to choose when several assignments match.
 

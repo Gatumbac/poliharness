@@ -1,6 +1,6 @@
 # Interactive terminal design
 
-Phase 5A records the approved design. Phase 5B.1 delivered the provider registry. Phase 5B.2 delivered shared review coordination. At the Phase 4D.4 baseline (`e29c405`), bare `poli` still prints help, `poli review` supports follow-up, and coursework is synthetic. Phase 5C.1 installed the TUI modules for headless tests. Phase 5C.2 starts the minimal inline or linear interface on terminals. Phase 5C.3 adds the responsive POLI header. Phase 5D delivers the welcome menu and guided example. Connection forms and the returning home remain planned.
+Phase 5A records the approved design. Phase 5B.1 delivered the provider registry. Phase 5B.2 delivered shared review coordination. At the Phase 4D.4 baseline (`e29c405`), bare `poli` still prints help, `poli review` supports follow-up, and coursework is synthetic. Phase 5C.1 installed the TUI modules for headless tests. Phase 5C.2 starts the minimal inline or linear interface on terminals. Phase 5C.3 adds the responsive POLI header. Phase 5D delivers the welcome menu and guided example. Phase 5E adds connection management. The academic home remains planned.
 
 ## Student experience
 
@@ -233,11 +233,21 @@ On Linux amd64 with the same CGO-disabled settings, the executable grew from 13,
 
 ### Phase 5D welcome and guided demo
 
-Each launch starts at welcome with setup selected. Down and Enter start the example. Enter sends the follow-up in the same session. Repeating opens a fresh session. Esc returns to the originating menu and restores focus. Skipping setup exposes the example and local command guide. Plain mode accepts numbered choices and /demo. No onboarding preference is stored.
+At the 5D baseline each launch started at welcome with setup selected. Down and Enter start the example. Enter sends the follow-up in the same session. Repeating opens a fresh session. Esc returns to the originating menu and restores focus. Skipping setup exposes the example and local command guide. Plain mode accepts numbered choices and /demo. No onboarding preference is stored.
 
 Reserve space for actions before the wordmark (at least 60 columns and 17 rows on welcome). A bounded slice of wrapped lines handles paging with Page Up and Page Down. The inline and plain presentations share menu actions. All three presentations use the same scripted session implementation. The existing MIT x/ansi dependency is now direct for cell-aware wrapping and clipping.
 
 On Linux amd64 under the same CGO-disabled settings the executable grew from 13,265,575 to 13,321,585 bytes with 249 dependency entries unchanged. Median / p95 PTY startup took 28.87 / 31.61 ms and immediate exit took 515.46 / 519.60 ms in 30 runs. A first scripted result including agent creation took 18.41 µs/op excluding rendering. Root resize and menu view took 30.29 µs/op and 3,528 B/op. The PTY harness walks both modes. Only Linux amd64 ran natively.
+
+### Phase 5E connection management
+
+The welcome screen now opens independent academic and AI choices. Academic options are demo or skip. Completing or skipping setup saves version 1 onboarding.json and opens local options on future launches. The demo alone does not persist a choice. A missing or unsafe configuration can never silently authorize a provider request. Local key presence does not establish remote availability.
+
+Inline input supports typing and bracketed paste. The plain flow uses a dedicated hidden prompt with Esc cancellation. Both modes filter the returned catalog locally, four models per page. The current model is focused if listed. Changing a model preserves the current storage policy. New keys default to process memory. File storage and removal require explicit confirmation. A temporary connection can be ended without deleting a saved account.
+
+Build a temporary test binary with `go test -c -o /tmp/poli-onboarding.test ./internal/tui` and run `python3 scripts/check-onboarding.py /tmp/poli-onboarding.test`. This harness uses an isolated home and synthetic registry, checks cancellation, terminal attributes, credential isolation and startup after saving. The fake terminal entry point is absent from production.
+
+On Linux amd64 with the previous build flags, the executable grew from 13,321,585 to 13,396,291 bytes. The 249 dependencies still exclude clipboard support. Over 30 runs the median / p95 PTY first content took 29.77 / 53.25 ms and immediate exit took 515.50 / 530.71 ms. The menu resize and view benchmark reported 36.76 µs/op, 3,880 B/op and 38 allocations. Linux and macOS amd64 and arm64 builds passed. Only Linux amd64 ran natively.
 
 ## Offline acceptance
 

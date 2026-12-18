@@ -18,11 +18,11 @@ The review command can register restricted local reads and synthetic academic re
 
 ## Offline demonstration
 
-Welcome and guide screens never resolve saved credentials or workspace links. The example opens a fresh scripted agent only on request. Both questions are fixed. Only synthetic in-memory requirements and draft tools are registered. Repeating or leaving discards the session. No shell commands run from the guides.
+The first welcome menu and scripted demo do not resolve credentials. Returning local options and connection management check local status without contacting a catalog. No workspace links are needed. The example opens a fresh scripted agent only on request. Both questions are fixed. Only synthetic in-memory requirements and draft tools are registered. Repeating or leaving discards the session. No shell commands run from the guides.
 
 ## Terminal startup
 
-The interactive entry point clears TEA_TRACE and TEA_DEBUG before starting the renderer to prevent environment-triggered trace and panic files. Keep sensitive content out of panic values. Bubble Tea recovery can print a stack to stderr. The minimal view accepts no secrets. Plain input uses normal terminal echo and must never be used for key entry. Exit cannot clear emulator history.
+The interactive entry point clears TEA_TRACE and TEA_DEBUG before starting the renderer to prevent environment-triggered trace and panic files. Keep sensitive content out of panic values. Bubble Tea recovery can print a stack to stderr. A separate 4096-byte editor masks input and clears mutable buffers on transfer or abandonment. Inline paste rejects control characters. Plain mode limits ordinary reads to one byte at a time and switches to raw input before displaying the secret prompt. Paste only one key after the prompt. Plain lines terminate at a newline. Never enter a key into the search box. Secret strings passed to Go libraries cannot be guaranteed physically erased. The private onboarding.json stores only version, completion and academic source. Exit cannot clear emulator history.
 
 ## Development API keys
 

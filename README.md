@@ -17,7 +17,11 @@ The Spanish demo runs two scripted questions about a research proposal. The engi
 
 Run `poli` to open the welcome menu. Press Down and Enter to review a simulated research proposal. Press Enter again for the follow-up. Use arrows or Tab to navigate, Page Up and Page Down to scroll, and Esc to return or exit at welcome. Ctrl+C interrupts an active turn or exits at rest. Ctrl+D exits.
 
-The setup guide explains how to run `poli auth login` separately. Skipping setup opens local options and a command guide. The menu opens on every launch and saves no selection. Use `poli --plain` for numbered choices and `/help`, `/back`, `/home`, `/demo`, `/exit` or `/quit`. Enter 2 then 1 to try both demo turns. Free-form review remains available through `poli review`.
+Choose setup to select demo coursework or skip the academic source. AI is independent. Pick a provider, wait for the hidden key prompt, enter a single API key and confirm to contact its catalog. Type to filter models locally. Use Page Up and Page Down or the page choices. Session memory is the default. Saving an unencrypted private key requires separate confirmation. A catalog result does not guarantee quota or model availability.
+
+Completing setup or explicitly skipping it remembers your choice and opens local options on later launches. Exploring the example alone writes nothing. Manage connections from local options to change a model, replace a key, switch providers or disconnect. Ending a temporary overlay reveals the previously saved account. Removing a saved credential does not revoke it at the provider.
+
+Use `/buscar text` in the plain model picker and `/buscar` to reset the filter. Use `poli --plain` for numbered choices and `/help`, `/back`, `/home`, `/demo`, `/exit` or `/quit`. From the first welcome menu enter 2 then 1 to try both demo turns. Free-form review remains available through `poli review`.
 
 An unset, empty or dumb TERM selects line input. Color terminals can report their background for light or dark accents. A nonempty NO_COLOR disables colors without changing keyboard navigation. Redirecting stdin or stdout keeps the original bare welcome and help output. Explicit `--plain` requires both streams to be terminals.
 

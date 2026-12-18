@@ -53,6 +53,10 @@ Phase 4C.3 separates provider management from credential storage. The CLI builds
 
 The private directory holds config.json for preferences, credentials.json for optional plaintext keys and links.json for independent workspace links. The credential interface allows future OS keyring integration. The CLI uses Go's BSD-licensed x/term with x/sys to control echo and restore terminal state on Linux and macOS without CGO. Environment files remain development-only.
 
+## Interactive connections
+
+The entry point injects a lazy provider factory and a private directory resolver. A single interaction.Connections instance owns the service and active attempt for the process. The two presentations share menu actions, numbered pages and typed operation results. Inline work runs outside Update. Cancellation waits for the operation response before another mutation can start. A successful catalog retains its context through selection. EndTemporary removes only the active memory key. Login and model commits remain independent of the final onboarding preference write.
+
 ## Provider login attempts
 
 Phase 5B.3 separates read-only catalog queries from single-use login attempts. Keep one owner for provider changes. BeginLogin validates a candidate outside the mutation lock. BeginModelSelection uses the current connection without copying its credential into the attempt. Both return a private catalog snapshot through Models. Defer Cancel immediately and call Commit once after selection. A new attempt or logout invalidates the previous attempt by identity and cancels its context. Late results cannot replace the current selection.
