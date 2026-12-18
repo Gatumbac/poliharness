@@ -20,12 +20,13 @@ type decision struct {
 	approval bool
 }
 type chatEvent struct {
-	owner           *dialog
-	ask             *decision
-	activity, reply string
-	done            bool
-	err             error
-	info            interaction.SessionInfo
+	owner    *dialog
+	ask      *decision
+	activity string
+	result   interaction.Result
+	done     bool
+	err      error
+	info     interaction.SessionInfo
 }
 
 // One worker owns Open, every turn, and Close. Channel identity separates
@@ -34,8 +35,9 @@ type dialog struct {
 	ctx          context.Context
 	cancel       context.CancelFunc
 	events       chan chatEvent
-	questions    chan string
+	questions    chan interaction.Turn
 	closed       chan struct{}
+	assessment   bool
 	instructions string
 }
 
@@ -106,7 +108,11 @@ func scopeText(s interaction.Approval) string {
 	return text + "\nProveedor: " + safeLabel(t.Provider) + "\nModelo: " + safeLabel(t.Model) + "\nDestino: " + safeLabel(t.Endpoint)
 }
 func (d *dialog) Authorize(ctx context.Context, s interaction.Approval) (bool, error) {
-	text := "Autorizar conversación\n\n" + scopeText(s) + "\n\nPoli enviará tus preguntas y la conversación al proveedor."
+	title := "Autorizar conversación"
+	if d.assessment {
+		title = "Autorizar evaluación"
+	}
+	text := title + "\n\n" + scopeText(s) + "\n\nPoli enviará tus preguntas y la conversación al proveedor."
 	if s.Mode == review.Academic {
 		text += " Podrá incluir la actividad, sus instrucciones y la rúbrica."
 	}
@@ -143,9 +149,9 @@ func (d *dialog) run(co *interaction.Coordinator, q interaction.Request) {
 		select {
 		case <-d.ctx.Done():
 			return
-		case question := <-d.questions:
-			r, err := session.Run(d.ctx, interaction.Turn{Kind: interaction.FollowUp, Question: question})
-			d.emit(chatEvent{done: true, reply: r.Reply, err: err, info: session.Info()})
+		case turn := <-d.questions:
+			r, err := session.Run(d.ctx, turn)
+			d.emit(chatEvent{done: true, result: r, err: err, info: session.Info()})
 			if err != nil {
 				return
 			}
@@ -153,14 +159,14 @@ func (d *dialog) run(co *interaction.Coordinator, q interaction.Request) {
 	}
 }
 
-func (m *model) submitChat(line string) tea.Cmd {
+func (m *model) submitChat(line string, turn interaction.Turn) tea.Cmd {
 	c := &m.chat
 	if c.pending || strings.TrimSpace(line) == "" {
 		return nil
 	}
 	if c.live == nil {
 		ctx, cancel := context.WithCancel(m.ctx)
-		d := &dialog{ctx: ctx, cancel: cancel, events: make(chan chatEvent), questions: make(chan string, 1), closed: make(chan struct{}), instructions: c.instructions}
+		d := &dialog{ctx: ctx, cancel: cancel, events: make(chan chatEvent), questions: make(chan interaction.Turn, 1), closed: make(chan struct{}), assessment: turn.Kind == interaction.Assessment, instructions: c.instructions}
 		c.live = d
 		co := m.chatCoordinator
 		if co == nil {
@@ -178,7 +184,11 @@ func (m *model) submitChat(line string) tea.Cmd {
 	c.scroll = 0
 	c.notice = "Consultando…"
 	c.record("Tú\n" + line)
-	c.live.questions <- line
+	if turn.Kind == interaction.Assessment {
+		c.report = nil
+		c.notice = "Revisando el trabajo…"
+	}
+	c.live.questions <- turn
 	return c.live.wait
 }
 func (m *model) chatResult(e chatEvent) tea.Cmd {
@@ -204,7 +214,13 @@ func (m *model) chatResult(e chatEvent) tea.Cmd {
 			return nil
 		}
 		c.info = e.info
-		c.record("Poli\n" + e.reply)
+		if r := e.result.Report; r != nil {
+			c.report = r
+			c.record("Poli\n" + c.renderReport(0))
+			c.notice = "/report  Ver criterios"
+		} else {
+			c.record("Poli\n" + e.result.Reply)
+		}
 		return nil
 	}
 	if e.ask != nil {
@@ -218,6 +234,8 @@ func (m *model) chatResult(e chatEvent) tea.Cmd {
 }
 func chatError(err error) string {
 	switch {
+	case errors.Is(err, review.ErrAssessment):
+		return "No pude validar el informe. Vuelve a intentarlo con /review."
 	case errors.Is(err, interaction.ErrDismissed), errors.Is(err, context.Canceled):
 		return "Consulta cancelada. Los datos ya enviados no se pueden retirar."
 	case errors.Is(err, agent.AccessRejected), errors.Is(err, review.ErrModel):

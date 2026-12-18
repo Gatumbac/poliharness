@@ -25,6 +25,12 @@ func (m model) chatPlain() string {
 	return m.chatText() + "\nEscribe tu pregunta. /multiline permite varias líneas. /help muestra los comandos. /back abre el menú.\n"
 }
 func (m *model) plainTurn(line string, out io.Writer) error {
+	defer func() {
+		if m.chat.browsing {
+			m.chat.notice = m.chat.reportText()
+			m.chat.browsing = false
+		}
+	}()
 	c := &m.chat
 	var cmd tea.Cmd
 	if p := c.ask; p != nil {

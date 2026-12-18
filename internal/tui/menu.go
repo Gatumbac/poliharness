@@ -13,6 +13,7 @@ const (
 	home
 	previous
 	follow
+	reviewActivity
 )
 
 type choice struct {

@@ -166,6 +166,7 @@ func (m model) panelPage() page {
 	case detailView:
 		if m.canChat() {
 			add("Preguntar sobre esta actividad", askActivity)
+			add("Revisar mi trabajo", reviewActivity)
 		}
 		d := m.detail
 		p.body = safeLabel(d.Title) + "\n" + m.courseName(d.CourseID) + "\nEstado: " + m.status(d.Assignment) + "\nEntrega: " + date(d.Due, s.Now)

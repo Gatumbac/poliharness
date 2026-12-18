@@ -15,6 +15,11 @@ const openChat screen = 28
 const askActivity screen = 29
 
 type conversation struct {
+	intent                                string
+	report                                *review.Report
+	browsing                              bool
+	criterion                             int
+	detail                                bool
 	menu, pending, trimmed, multi, manual bool
 	draft, notice, instructions           string
 	cursor, index, scroll, bytes          int
@@ -64,9 +69,14 @@ func (m *model) decide(i int) tea.Cmd {
 		p.answer <- i
 		return c.live.wait
 	}
+	intent := c.intent
 	if i == 0 {
+		c.intent = ""
 		m.candidate = nil
 		return nil
+	}
+	if intent != "" && m.candidate == nil {
+		i++
 	}
 	if i >= 3 {
 		return m.pickActivity(m.snap.Tasks[i-3])
@@ -75,6 +85,9 @@ func (m *model) decide(i int) tea.Cmd {
 		t := *m.candidate
 		m.candidate = nil
 		m.setScope(activityRequest(t, i == 2), safeLabel(t.Title))
+		if intent != "" {
+			return m.chatLine(intent)
+		}
 		return nil
 	}
 	if i == 1 {
@@ -82,6 +95,7 @@ func (m *model) decide(i int) tea.Cmd {
 	} else {
 		m.setScope(interaction.Request{Review: review.Request{Mode: review.Local}}, "Carpeta local")
 		m.chat.manual = true
+		m.chat.intent = intent
 	}
 	return nil
 }
@@ -113,12 +127,25 @@ func (m *model) chatLine(line string) tea.Cmd {
 	c.notice = ""
 	c.scroll = 0
 	if c.manual && !strings.HasPrefix(line, "/") {
+		if line == "" && c.intent != "" {
+			c.notice = "Escribe los requisitos para evaluar tu trabajo."
+			return nil
+		}
 		c.manual = false
 		c.instructions = line
+		if c.intent != "" {
+			intent := c.intent
+			c.intent = ""
+			return m.chatLine(intent)
+		}
 		return nil
 	}
 	if line == "" {
 		return nil
+	}
+	if c.manual && strings.HasPrefix(line, "/") {
+		c.intent = ""
+		c.manual = false
 	}
 	switch line {
 	case "/exit", "/quit":
@@ -136,7 +163,7 @@ func (m *model) chatLine(line string) tea.Cmd {
 		m.endChat()
 		m.chat.notice = "Nueva conversación."
 	case "/help":
-		c.notice = "/context  /status  /new  /home  /courses  /tasks  /week\n/connections  /models  /demo  /back  /exit  /quit\nUsa // para enviar un mensaje que empiece con /."
+		c.notice = "/review [pregunta]  Evaluar    /report [n]  Ver informe\n/context  /status  /new  /home  /courses  /tasks  /week\n/connections  /models  /demo  /back  /exit  /quit\nUsa // para enviar un mensaje que empiece con /."
 	case "/status":
 		if c.live == nil {
 			c.notice = "Sin autorización vigente."
@@ -161,17 +188,36 @@ func (m *model) chatLine(line string) tea.Cmd {
 		}
 		return m.route(map[string]screen{"/courses": coursesView, "/tasks": tasksView, "/week": weekView}[line])
 	default:
-		if interaction.ParseTurn(line).Kind == interaction.Assessment {
-			c.notice = "Para una evaluación completa usa poli review en la terminal."
-			return nil
+		if line == "/report" || strings.HasPrefix(line, "/report ") {
+			return m.openReport(line)
 		}
-		if strings.HasPrefix(line, "//") {
+		turn := interaction.ParseTurn(line)
+		if turn.Kind == interaction.Assessment {
+			switch c.request(m.linked).Review.Mode {
+			case review.General:
+				c.intent = line
+				m.contextMenu()
+				c.ask.text = "¿Qué quieres evaluar? Cambiar de contexto cerrará la sesión actual."
+				c.ask.options = append(c.ask.options[:1], c.ask.options[2:]...)
+				return nil
+			case review.Local:
+				if c.instructions == "" {
+					if c.live != nil {
+						m.setScope(c.scope, c.title)
+					}
+					c.intent = line
+					c.manual = true
+					return nil
+				}
+			}
+		} else if strings.HasPrefix(line, "//") {
 			line = line[1:]
+			turn.Question = line
 		} else if strings.HasPrefix(line, "/") {
 			c.notice = "Comando desconocido. Escribe /help."
 			return nil
 		}
-		return m.submitChat(line)
+		return m.submitChat(line, turn)
 	}
 	return nil
 }
@@ -182,6 +228,10 @@ func (m *model) chatKey(k tea.KeyPressMsg) tea.Cmd {
 		m.endChat()
 		m.exiting = true
 		return tea.Quit
+	}
+	if c.browsing && key != "ctrl+c" {
+		m.reportKey(key)
+		return nil
 	}
 	if key == "esc" || key == "ctrl+c" {
 		if c.pending {
@@ -298,6 +348,9 @@ func (m model) chatText() string {
 		}
 		return c.ask.text
 	}
+	if c.browsing {
+		return c.reportText()
+	}
 	title := c.title
 	if title == "" {
 		title = "Consulta general"
@@ -331,7 +384,11 @@ func (m model) chatText() string {
 		s += "\n\n" + c.notice
 	}
 	if c.manual {
-		s += "\nInstrucciones del trabajo (opcional)"
+		if c.intent != "" {
+			s += "\nEscribe los requisitos de tu trabajo."
+		} else {
+			s += "\nInstrucciones del trabajo (opcional)"
+		}
 	}
 	return s
 }
@@ -356,6 +413,14 @@ func (m model) chatLines() ([]string, []string) {
 			}
 			footer = append(footer, hint)
 		}
+	} else if c.browsing {
+		footer = []string{"↑ ↓  Criterio    Enter  Detalle    Esc  Volver"}
+		if c.detail {
+			footer = []string{"← →  Cambiar criterio    Esc  Volver"}
+		}
+		if w < 46 {
+			footer = []string{"↑ ↓   Enter   Esc"}
+		}
 	} else if c.pending {
 		footer = []string{"Esc  Cancelar"}
 	} else {
@@ -364,6 +429,9 @@ func (m model) chatLines() ([]string, []string) {
 			s = "› Pregúntale a Poli"
 			if c.manual {
 				s = "› Escribe las instrucciones o pulsa Enter"
+				if c.intent != "" {
+					s = "› Escribe los requisitos"
+				}
 			}
 		}
 		footer = wrap(s)
@@ -393,7 +461,7 @@ func (m model) chatView() tea.View {
 	n := max(1, m.height-len(footer)-1)
 	limit := max(0, len(body)-n)
 	off := min(m.chat.scroll, limit)
-	if m.chat.ask == nil {
+	if m.chat.ask == nil && !m.chat.browsing {
 		off = limit - off
 	}
 	title := "PoliHarness"

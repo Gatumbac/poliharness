@@ -373,7 +373,10 @@ func (m *model) route(target screen) tea.Cmd {
 		m.chat.menu = false
 		return nil
 	}
-	if target == askActivity {
+	if target == askActivity || target == reviewActivity {
+		if target == reviewActivity {
+			m.chat.intent = "/review"
+		}
 		m.navigation = navigation{position: position{screen: local}}
 		m.chat.menu = false
 		return m.pickActivity(m.detail.Assignment)
