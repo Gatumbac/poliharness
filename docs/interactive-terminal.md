@@ -251,7 +251,7 @@ On Linux amd64 with the previous build flags, the executable grew from 13,321,58
 
 ### Phase 5F academic home
 
-The current home offers actions instead of a conversation composer. The demo uses America/Guayaquil and one reference instant per snapshot. Pending counts include pending and resubmission states across all dates. Today includes earlier outstanding deadlines on the same local day. The next deadline excludes overdue work. The next interaction after a deadline or date change refreshes the menu before using a stale selection.
+With AI omitted, home offers academic actions. The demo uses America/Guayaquil and one reference instant per snapshot. Pending counts include pending and resubmission states across all dates. Today includes earlier outstanding deadlines on the same local day. The next deadline excludes overdue work. The next interaction after a deadline or date change refreshes the menu before using a stale selection.
 
 Open courses, tasks or the week, then select a task for instructions and optional rubric levels. Use F to filter tasks, Tab to move between filter groups and R to reload from home. The numbered interface exposes the same choices plus `/courses`, `/tasks`, `/week` and `/connections`. Run `python3 scripts/check-coursework.py bin/poli` outside a project-local configuration directory. It isolates synthetic data and checks both modes, terminal restoration and unchanged associations.
 
@@ -265,6 +265,23 @@ Linux amd64 measurements against aae9403 used the 5C.2 build flags and 30 launch
 | PTY welcome | 28.39 / 31.58 | 30.30 / 49.25 |
 
 The welcome resize benchmark grew from 29.29 to 44.40 µs and from 3,880 to 5,544 B/op with the larger root model. The dashboard rendered in 297 µs with 28,151 B/op and 233 allocations. Timing samples include host load. The PTY harness observed the returning demo summary after 27.71 ms inline and 6.79 ms in plain mode in one run. Linux and macOS amd64 and arm64 compiled without CGO. Only Linux amd64 ran natively.
+
+### Phase 5G conversation
+
+With local credentials and a selected model the editor takes focus. Tab switches to the home menu. The task detail action opens a scope selector with task-only access selected. Use `/context` to start a general, local or academic conversation. The first submitted question opens consent and subsequent questions reuse the session. The terminal displays completed tool activity, retry notifications and complete replies. The structured report examples above remain 5H targets.
+
+Run `python3 scripts/check-conversation.py /tmp/poli-onboarding.test` against the same freshly compiled test binary as 5E. The test process replaces HTTP transport with an isolated synthetic responder. The production binary contains no fake terminal entry point.
+
+On Linux amd64 using the 5C.2 flags, the executable grew from 13,486,467 bytes at 39bcd72 to 13,580,240 bytes (+0.70%). Both builds have 249 dependency entries. Peak child RSS was 14,884 KiB for both runs. Median / p95 times in milliseconds over 30 launches after warm-up were:
+
+| Operation | Before | After |
+| --- | ---: | ---: |
+| Help | 6.73 / 11.25 | 5.10 / 6.51 |
+| Version | 7.66 / 10.10 | 4.92 / 6.58 |
+| Tasks JSON | 6.44 / 7.80 | 5.25 / 5.97 |
+| PTY welcome | 28.69 / 46.35 | 28.00 / 32.40 |
+
+Host load affects these measurements. An editor insert, backspace and render took about 37 µs. Rendering 100 synthetic messages took about 2.41 ms and 630 KB per operation. Linux and macOS amd64 and arm64 builds passed without CGO. Native execution was limited to Linux amd64.
 
 ## Offline acceptance
 

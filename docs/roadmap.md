@@ -99,7 +99,7 @@ Requires Phase 4. Follow the [interactive terminal design](interactive-terminal.
 - [x] 5D. Implement welcome and scripted demo. Reach a useful example with both connections skipped and no configuration files to edit.
 - [x] 5E. Verify independent onboarding, hidden input, dynamic catalogs, persistence, logout and recovery with fake providers.
 - [x] 5F. Match home, courses, tasks and week to direct commands with a fixed clock and zero model calls. Resolve ambiguous workspace links explicitly.
-- [ ] 5G. Exercise general, local and academic conversations, consent, activity, retries, cancellation and stale results.
+- [x] 5G. Exercise general, local and academic conversations, consent, activity, retries, cancellation and stale results.
 - [ ] 5H. Pass both five-criterion reports offline through the TUI with validated evidence, follow-up and reassessment.
 - [ ] 5I. Verify linear output, narrow terminals, accessibility, privacy, shutdown and CLI regression on Linux and macOS. Evaluate optional OS keyring storage independently behind the credential interface.
 

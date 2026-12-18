@@ -22,6 +22,12 @@ The executable shares lazy source and workspace factories across presentations. 
 
 The interaction layer projects nearest-root metadata onto course and assignment pairs. The terminal retains only the folder label, inheritance and task matches. The inline loop discards canceled operation IDs. The line reader drives the same actions synchronously. Filters, selection and preview data live in memory.
 
+## Interactive conversation
+
+A single terminal input owner resolves selections and consent. The dialog worker owns coordinator opening, serialized conversational turns and closure. Each session has its own event channel. The terminal rejects results from a replaced worker. Shutdown cancels its context before joining workers. The coordinator borrows the existing provider service, including temporary credentials. Connection changes close the dialog.
+
+The inline editor uses Bubble Tea key and paste events and UTF-8 cursor boundaries to avoid clipboard commands. The plain reader uses the same commands and decisions. Both presentations keep visible messages in memory, capped at 100 entries and 512 KiB. The engine independently manages conversation compaction.
+
 ## Implemented workspace
 
 The CLI validates links with the academic assignment reader. The workspace service owns directory resolution, per-link scopes, the LinkStore interface, bounded readers and the snapshot consent guard. Config implements LinkStore. The executable wires both lazily. See [workspace contracts](workspace.md). The internal review service owns the reader for each session.

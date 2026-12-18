@@ -24,6 +24,12 @@ The first welcome menu and scripted demo do not resolve credentials. The returni
 
 The dashboard reads local connection status and matching association metadata. It never opens a workspace reader, executes a shell, initializes generation or validates a credential remotely. The preview skips association lookup. Only explicit connection management can request a provider catalog. Terminal scrollback can retain displayed titles and folder labels.
 
+## Conversation consent
+
+A conversation opens on the first submitted question. General mode grants no tools. Academic mode starts with the selected task alone unless the student includes files. Local mode uses the permitted reader without academic identifiers. For an academic file request the student may explicitly request task-only access and must confirm the reduced scope separately. Dismissing the dialog denies the request. Inline approval defaults to cancellation and requires scrolling through the disclosure. Plain approval requires the displayed phrase.
+
+Scope changes and account management discard session state. Each transfer and retry remains subject to the same grant. Revocation prevents further authorized transfers and cannot recall previously sent data. Terminal scrollback may retain messages. Enter credentials only in the dedicated connection prompt.
+
 ## Terminal startup
 
 The interactive entry point clears TEA_TRACE and TEA_DEBUG before starting the renderer to prevent environment-triggered trace and panic files. Keep sensitive content out of panic values. Bubble Tea recovery can print a stack to stderr. A separate 4096-byte editor masks input and clears mutable buffers on transfer or abandonment. Inline paste rejects control characters. Plain mode limits ordinary reads to one byte at a time and switches to raw input before displaying the secret prompt. Paste only one key after the prompt. Plain lines terminate at a newline. Never enter a key into the search box. Secret strings passed to Go libraries cannot be guaranteed physically erased. The private onboarding.json stores only version, completion and academic source. Exit cannot clear emulator history.

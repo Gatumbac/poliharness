@@ -14,7 +14,7 @@ Follow the [terminal design guidance](product.md#first-session). Review this pag
 
 ## Interactive identity
 
-Phase 5C.3 implements the wordmark and header. Phase 5F shows the home summary and a keyboard menu. The conversation composer remains planned.
+Phase 5C.3 implements the wordmark and header. Phase 5F shows the home summary and a keyboard menu. Phase 5G focuses the conversation editor when a model and credential are present. Tab returns to the menu. Compact views prioritize the consent scope over artwork.
 
 Use “Tus materias, tus archivos y tu IA en una sola terminal.” Preserve the shadowed block POLI wordmark, blue and cyan accents, and one functional summary card on home. These are the only exceptions to the general guidance on decorative elements. Use a compact heading during conversation and omit borders and large artwork in linear output. See the [screen examples](interactive-terminal.md).
 

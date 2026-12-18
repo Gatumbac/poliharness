@@ -29,6 +29,16 @@ Use `/buscar text` in the plain model picker and `/buscar` to reset the filter. 
 
 An unset, empty or dumb TERM selects line input. Color terminals can report their background for light or dark accents. A nonempty NO_COLOR disables colors without changing keyboard navigation. Redirecting stdin or stdout keeps the original bare welcome and help output. Explicit `--plain` requires both streams to be terminals.
 
+## Conversation
+
+With a provider key and model selected, type a question at home. Press Tab for the academic menu and Tab again at home to resume typing. Use Up on an empty draft to copy a suggestion. Enter submits and Alt+Enter inserts a newline. Shift+Enter also works on terminals that distinguish it. Messages are limited to 4096 bytes.
+
+Use `/context` to choose general help, local files or a demo activity. A selected linked activity starts without files. Choose the activity with its folder to include files. Check the actual destination and scope before authorizing. **External conversations may incur provider charges**, even with synthetic coursework. The guided example and temporary preview stay offline.
+
+Use `/status` to inspect permission, `/new` to end the session and `/connections` or `/models` to manage the account. Esc cancels an active inline request. Already transmitted data cannot be recalled. Use `//` to send a literal leading slash. Use the separate `poli review` command for structured assessment.
+
+In `poli --plain`, use `/back` for the menu. Start a block with `/multiline` and finish with `/send` or discard with `/cancel`. For disclosure approval type the full Spanish option text shown, including accents. A number alone cancels. Ctrl+C interrupts the plain process.
+
 ## Offline coursework
 
 These commands read synthetic data in memory without starting the agent. No account or model is required.
