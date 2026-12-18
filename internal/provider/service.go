@@ -217,3 +217,22 @@ func (s *Service) ReviewClient(ctx context.Context, override, key string) (*chat
 	}
 	return chatcompletions.New(chatcompletions.Config{Provider: p.Provider, BaseURL: baseURL, Model: p.Model, APIKey: key})
 }
+
+// EndTemporary drops only process-local access, revealing any saved account.
+func (s *Service) EndTemporary(ctx context.Context) error {
+	s.loginMu.Lock()
+	defer s.loginMu.Unlock()
+	s.invalidateLogin()
+	p, e := s.preferencesLocked(ctx)
+	if e != nil {
+		return e
+	}
+	if p.CredentialStore != "memory" {
+		return ErrUnavailableModel
+	}
+	if e = s.memory.Delete(ctx, p.Provider); e != nil {
+		return e
+	}
+	s.temporary = nil
+	return nil
+}

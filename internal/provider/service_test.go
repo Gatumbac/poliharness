@@ -163,3 +163,18 @@ func TestRegistryValidation(t *testing.T) {
 		t.Fatal("missing validator")
 	}
 }
+
+func TestEndTemporary(t *testing.T) {
+	c := t.Context()
+	store := new(credentials.MemoryStore)
+	store.Set(c, "gemini", "saved")
+	s := provider.New(new(fake), store, testRegistry(t, map[string]provider.Catalog{"gemini": new(fake)}))
+	a, e := s.BeginLogin(c, "gemini", "candidate")
+	if e != nil || a.Commit(c, "flash", false) != nil || s.EndTemporary(c) != nil {
+		t.Fatal("temporary access")
+	}
+	p, ok, e := s.Status(c)
+	if e != nil || !ok || p.CredentialStore != "file" {
+		t.Fatal("saved connection lost")
+	}
+}
