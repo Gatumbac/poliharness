@@ -17,8 +17,8 @@ func TestEnvironment(t *testing.T) {
 	if e := os.WriteFile(path, []byte("# test\n\nPOLI_PROVIDER=gemini\nPOLI_MODEL=test\nPOLI_API_KEY=synthetic=\n"), 0600); e != nil {
 		t.Fatal(e)
 	}
-	_, model, key, e := Environment()
-	if e != nil || key != "" || model != "gemini-3.5-flash-lite" {
+	provider, model, key, e := Environment()
+	if e != nil || key != "" || provider != "" || model != "" {
 		t.Fatal("unexpected ambient configuration")
 	}
 	t.Setenv("POLI_ENV_FILE", path)

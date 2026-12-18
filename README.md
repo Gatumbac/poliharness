@@ -2,7 +2,7 @@
 
 Bring your coursework, files, and AI together in one terminal.
 
-**Status — offline coursework and interactive Gemini review.** Build with Go 1.26 from the repository root. The demo needs no credentials. Building downloads the Go terminal dependencies.
+**Status — offline coursework and interactive multi-provider review.** Build with Go 1.26 from the repository root. The demo needs no credentials. Building downloads the Go terminal dependencies.
 
 ```sh
 go build -o bin/poli ./cmd/poli
@@ -61,7 +61,7 @@ Private file storage requires confirmation and saves **unencrypted** credentials
 
 ## Optional provider development setup
 
-Phase 4C.1 adds an internal Chat Completions adapter. Offline commands and the default test suite need no API key. Provider setup, model discovery and interactive review can contact Gemini.
+Phase 4C.1 adds an internal Chat Completions adapter. Offline commands and the default test suite need no API key. Provider setup, model discovery and interactive review can contact the selected provider.
 
 For future live development, create a private file from the template only if it does not exist. Run from this checkout on Linux or macOS.
 
@@ -74,17 +74,17 @@ export POLI_ENV_FILE="$PWD/.env"
 
 Edit the private file locally and fill in `POLI_API_KEY`. Never paste a key into a command, commit, issue or log. Keep it out of student projects. The template selects `POLI_PROVIDER=deepseek` and `POLI_MODEL=deepseek-flash`. Set `POLI_PROVIDER=openrouter` (e.g. `openai/gpt-4.1-mini`) or `POLI_PROVIDER=gemini` (e.g. `gemini-3.5-flash-lite`) to target those providers instead. Only Gemini, OpenRouter and DeepSeek are configured. No live model compatibility or quota is established by local tests.
 
-The development loader accepts only these three assignments, blank lines and full-line comments. Use unquoted values. There is no shell evaluation or automatic file discovery. Process variables override the explicitly selected file, including empty values. Without a file, the provider and model default to the template values. A key is always required to construct the development client.
+The development loader accepts only these three assignments, blank lines and full-line comments. Use unquoted values. There is no shell evaluation or automatic file discovery. Process variables override the explicitly selected file, including empty values. Set both provider and model explicitly. There is no fallback. A key is always required to construct the development client.
 
-### Optional live Gemini check
+### Optional live provider check
 
-Check the project's active limits, billing and data terms in Google AI Studio before opting in. The following command sends synthetic prompts and generated tool results to Google. It can incur charges. Use a dedicated development key. Keep this out of CI.
+Check the project's active limits, billing and data terms with the selected provider before opting in. The following command sends synthetic prompts and generated tool results to the configured provider. It can incur charges. Use a dedicated development key. Keep this out of CI.
 
 ```sh
 POLI_ENV_FILE="$PWD/.env" POLI_LIVE_TESTS=1 go test -tags=integration -count=1 -v ./internal/provider/chatcompletions -run '^TestLive$'
 ```
 
-The suite targets Gemini 3.5 Flash Lite and takes up to five minutes. It allows at most 15 requests per execution, with seven seconds between request starts and no automatic retries. To isolate follow-up behavior replace the run pattern with `^TestLive$/^Conversation$` (up to six requests). Stop and check quota after HTTP 429. Timing includes pacing. Missing usage is unknown.
+The suite uses the configured provider and model and takes up to five minutes. It allows at most 15 requests per execution, with seven seconds between request starts and no automatic retries. To isolate follow-up behavior replace the run pattern with `^TestLive$/^Conversation$` (up to six requests). Stop and check quota after HTTP 429. Timing includes pacing. Missing usage is unknown.
 
 ### Optional live review checks
 
@@ -100,7 +100,7 @@ With `-v`, the development test reports request counts, timing, available usage,
 
 ## Interactive review
 
-Run from an interactive terminal. Use a synthetic project first. Review sends data to Gemini and can incur charges. Check your account limits and data terms. Put options before the optional question. Avoid sensitive content in shell arguments since the shell may retain them.
+Run from an interactive terminal. Use a synthetic project first. Review sends data to the selected provider and can incur charges. Check your account limits and data terms. Put options before the optional question. Avoid sensitive content in shell arguments since the shell may retain them.
 
 ```sh
 poli review --help

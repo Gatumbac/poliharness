@@ -141,21 +141,47 @@ func liveClient(t *testing.T) (context.Context, *cc.Client, *budget) {
 	if os.Getenv("POLI_LIVE_TESTS") != "1" || os.Getenv("CI") != "" {
 		t.Skip("live checks disabled")
 	}
+	return configuredClient(t)
+}
+
+func configuredClient(t *testing.T) (context.Context, *cc.Client, *budget) {
+	t.Helper()
 	name, model, key, e := credentials.Environment()
-	if e != nil || name != "gemini" || model != "gemini-3.5-flash-lite" {
-		t.Fatal("expected explicit Gemini Flash Lite development configuration")
+	baseURL, err := config.BaseURL(name)
+	if e != nil || err != nil || !config.ValidModel(name, model) {
+		t.Fatal("expected explicit development provider and model")
 	}
 	b := &budget{}
-	client, e := cc.New(cc.Config{Provider: "gemini", BaseURL: config.GeminiBaseURL, Model: model, APIKey: key, HTTPClient: &http.Client{Transport: b}, DisableRetries: true})
+	client, e := cc.New(cc.Config{Provider: name, BaseURL: baseURL, Model: model, APIKey: key, HTTPClient: &http.Client{Transport: b}, DisableRetries: true})
 	if e != nil {
 		t.Fatal("invalid development credentials")
 	}
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Minute)
 	t.Cleanup(cancel)
 	t.Cleanup(func() {
-		t.Logf("provider=gemini model=%s requests=%d remaining=%d stopped=%t", model, b.total, b.left, b.stopped)
+		t.Logf("provider=%s model=%s requests=%d remaining=%d stopped=%t", name, model, b.total, b.left, b.stopped)
 	})
 	return ctx, client, b
+}
+
+func TestLiveClientConfiguration(t *testing.T) {
+	t.Setenv("POLI_ENV_FILE", filepath.Join(t.TempDir(), "config"))
+	if err := os.WriteFile(os.Getenv("POLI_ENV_FILE"), nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("POLI_API_KEY", "synthetic")
+	for _, tc := range []struct{ name, model, base string }{
+		{"deepseek", "test-model", config.DeepSeekBaseURL},
+		{"openrouter", "vendor/test", config.OpenRouterBaseURL},
+	} {
+		t.Setenv("POLI_PROVIDER", tc.name)
+		t.Setenv("POLI_MODEL", tc.model)
+		_, client, b := configuredClient(t)
+		target := client.Target()
+		if target.Provider != tc.name || target.Model != tc.model || target.Endpoint != tc.base+"/chat/completions" || b.total != 0 {
+			t.Fatal("unexpected live client configuration")
+		}
+	}
 }
 
 // Use an explicit selector so a broad test pattern cannot combine paid suites.

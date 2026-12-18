@@ -277,7 +277,7 @@ type scriptedReview struct {
 }
 
 func (p scriptedReview) Target() consent.Target {
-	return consent.Target{Provider: "gemini", Model: "synthetic", Endpoint: "https://example.invalid/chat/completions"}
+	return consent.Target{Provider: "synthetic", Model: "synthetic", Endpoint: "https://example.invalid/chat/completions"}
 }
 
 func (p scriptedReview) Complete(_ context.Context, r agent.CompletionRequest) (agent.CompletionResponse, error) {

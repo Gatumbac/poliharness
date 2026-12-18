@@ -73,8 +73,9 @@ Requires Phases 2 and 3. Select the task and confirm inherited or unscoped roots
 - [x] 4D.3. Implement `poli review`, targeted questions, temporary model selection, activity display and follow-up with refreshed evidence.
 - [ ] 4D.4. Validate the complete experience and stabilize review behavior.
 - [x] 4D.4A. Exercise both five-criterion reports through the CLI with synthetic files, follow-up, rejected evidence and graded and assignment-only variants.
-- [x] 4D.4B. Prepare isolated, [opt-in Gemini review checks](../README.md#optional-live-review-checks).
-- [ ] Validate proposal and inventory with Gemini in separately authorized runs.
+- [x] 4D.4B. Prepare isolated, [opt-in provider review checks](../README.md#optional-live-review-checks).
+- [ ] Validate proposal with DeepSeek in a separately authorized run.
+- [ ] Validate inventory with DeepSeek in a separately authorized run.
 - [x] 4D.4C. Stabilize offline reassessment scope, file diagnostics and partial evidence checks.
 - [ ] Review live results, address any remaining regressions and close 4D.4.
 
