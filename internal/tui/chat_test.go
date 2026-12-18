@@ -26,7 +26,7 @@ func (fakeTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	if req.URL.Host != "example.invalid" {
 		return nil, fmt.Errorf("unexpected host")
 	}
-	return &http.Response{StatusCode: 200, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(`{"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"Respuesta sintética"}}]}`))}, nil
+	return &http.Response{StatusCode: 200, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(scriptedResponse(req)))}, nil
 }
 
 type fakeLinks struct{ workspace.LinkStore }
@@ -34,6 +34,7 @@ type fakeLinks struct{ workspace.LinkStore }
 func (fakeLinks) Load(context.Context) ([]workspace.Link, error) { return nil, nil }
 
 type chatProvider struct {
+	answer       string
 	retry        func()
 	useTool      bool
 	calls, tools int
@@ -51,6 +52,9 @@ func (p *chatProvider) Complete(ctx context.Context, r agent.CompletionRequest) 
 		return agent.CompletionResponse{Message: agent.Message{Role: agent.Assistant, Calls: []agent.ToolCall{{ID: "call", Name: "get_assignment", Arguments: []byte("{}")}}}}, nil
 	}
 	p.tools = len(r.Tools)
+	if p.answer != "" {
+		return agent.CompletionResponse{Message: agent.Message{Role: agent.Assistant, Content: p.answer}}, nil
+	}
 	if p.started != nil {
 		close(p.started)
 		<-ctx.Done()
@@ -106,7 +110,6 @@ func TestConversationModes(t *testing.T) {
 				t.Fatal(p, m.chat.notice)
 			}
 			send("/status")
-			send("/review")
 			send("/new")
 			if p.calls != 2 || m.chat.live != nil || len(m.chat.history) != 0 {
 				t.Fatal("session retained")
@@ -130,7 +133,7 @@ func TestChatCancellation(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("not started")
 	}
-	if m.submitChat("duplicate") != nil {
+	if m.submitChat("duplicate", interaction.Turn{}) != nil {
 		t.Fatal("double send")
 	}
 	m.chatKey(tea.KeyPressMsg{Code: tea.KeyEsc})

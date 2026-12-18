@@ -1,0 +1,276 @@
+package tui
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	a "github.com/Gatumbac/poliharness/internal/academic"
+	"github.com/Gatumbac/poliharness/internal/agent"
+	"github.com/Gatumbac/poliharness/internal/interaction"
+	"github.com/Gatumbac/poliharness/internal/provider/chatcompletions"
+	"github.com/Gatumbac/poliharness/internal/review"
+	"github.com/Gatumbac/poliharness/internal/workspace"
+	"io"
+	"net/http"
+	"os"
+	"strings"
+	"testing"
+)
+
+func reviewPanel() interaction.Coursework {
+	d := panelData()
+	root := os.Getenv("XDG_CONFIG_HOME") + "/work"
+	if _, err := os.Stat(root); err == nil {
+		d.Workspace = func() (*workspace.Service, error) { return workspace.New(fakeLinks{}, root, "demo", "demo") }
+	}
+	return d
+}
+
+// Drive real tools through the isolated PTY transport. The test owns all files.
+func scriptedResponse(req *http.Request) string {
+	var input struct {
+		Messages []struct{ Role, Content string }
+	}
+	if json.NewDecoder(req.Body).Decode(&input) != nil || len(input.Messages) == 0 {
+		return ""
+	}
+	last := input.Messages[len(input.Messages)-1]
+	msg := map[string]any{"role": "assistant", "content": "Respuesta sintética"}
+	finish := "stop"
+	if strings.Contains(last.Content, "Evaluate the request") {
+		finish = "tool_calls"
+		calls := []any{}
+		add := func(name, args string) {
+			calls = append(calls, map[string]any{"id": fmt.Sprint(len(calls) + 1), "type": "function", "function": map[string]string{"name": name, "arguments": args}})
+		}
+		add("get_assignment", "{}")
+		for _, file := range []string{"proposal.md", "inventory.go", "README.md", "inventory_test.go"} {
+			if _, e := os.Stat(os.Getenv("XDG_CONFIG_HOME") + "/work/" + file); e == nil {
+				add("read_file", fmt.Sprintf(`{"path":%q}`, file))
+			}
+		}
+		msg["tool_calls"] = calls
+		delete(msg, "content")
+	} else if last.Role == "tool" {
+		msg["content"] = scriptedFindings(strings.Contains(last.Content, "proposal.md"), strings.Contains(last.Content, "Updated") || strings.Contains(fmt.Sprint(input.Messages), "Updated"))
+	}
+	data, _ := json.Marshal(map[string]any{"choices": []any{map[string]any{"finish_reason": finish, "message": msg}}})
+	return string(data)
+}
+func scriptedFindings(proposal, updated bool) string {
+	refs := []review.Citation{{Path: "inventory.go", Start: 10, End: 14}, {Path: "inventory.go", Start: 15, End: 23}, {Path: "README.md", Start: 1, End: 2}, {Path: "inventory_test.go", Start: 1, End: 12}}
+	reasons := []string{"Rechazas cantidades negativas.", "Guardas los registros, pero inicias sin datos.", "El README no explica la instalación.", "Hay una prueba sin resultado de ejecución.", "Falta el apéndice."}
+	steps := []string{"Conserva la validación.", "Recupera los registros al iniciar.", "Documenta la instalación.", "Comparte el resultado.", "Solicita el apéndice."}
+	if proposal {
+		refs = []review.Citation{{Path: "proposal.md", Start: 1, End: 3}, {Path: "proposal.md", Start: 4, End: 8}, {Path: "proposal.md", Start: 1, End: 12}, {Path: "proposal.md", Start: 9, End: 12}}
+		reasons = []string{"Relacionas el viaje con la asistencia.", "Mencionas 30 estudiantes sin explicar su selección.", "Falta el cronograma.", "La encuesta original no está disponible.", "Se desconoce la versión de la plantilla."}
+		steps = []string{"Conserva la pregunta.", "Explica el reclutamiento.", "Añade fechas.", "Comparte la encuesta.", "Consulta la versión con tu docente."}
+	}
+	statuses := []review.Status{review.Satisfied, review.Partial, review.Missing, review.Unverified, review.Unknown}
+	if updated {
+		statuses[2] = review.Satisfied
+		refs[2].Start = refs[2].End + 1
+		refs[2].End++
+		reasons[2] = "Corrección comprobada."
+		steps[2] = "Conserva el cambio."
+	}
+	var findings []review.Finding
+	for i, status := range statuses {
+		f := review.Finding{Criterion: fmt.Sprintf("R%d", i+1), Source: "rubric", Status: status, Explanation: reasons[i], Next: steps[i], Evidence: []review.Citation{}}
+		if i < 4 {
+			f.Evidence = append(f.Evidence, refs[i])
+		}
+		findings = append(findings, f)
+	}
+	b, _ := json.Marshal(map[string]any{"findings": findings})
+	return string(b)
+}
+
+func TestReviewNavigation(t *testing.T) {
+	m := chatModel(t, new(chatProvider))
+	defer m.endChat()
+	m.snap = m.data.Load(context.Background(), true)
+	m.chatLine("/review")
+	if m.chat.ask == nil {
+		t.Fatal("missing selector")
+	}
+	m.decide(0)
+	if m.chat.intent != "" {
+		t.Fatal("retained intent")
+	}
+	m.chatLine("/review")
+	m.decide(1)
+	m.chatLine("")
+	if !m.chat.manual {
+		t.Fatal("empty requirements")
+	}
+	m.endChat()
+	var r review.Report
+	if err := json.Unmarshal([]byte(scriptedFindings(true, false)), &r); err != nil {
+		t.Fatal(err)
+	}
+	m.chat.report = &r
+	m.chatLine("/report 2")
+	chatGolden(t, m, "review-detail")
+	m.reportKey("right")
+	if m.chat.criterion != 3 {
+		t.Fatal("next")
+	}
+	m.width, m.height = 40, 12
+	chatGolden(t, m, "review-small")
+	m.reportKey("esc")
+	m.reportKey("end")
+	if m.chat.scroll == 0 {
+		t.Fatal("scroll")
+	}
+	m.reportKey("esc")
+	m.plainTurn("/report 4", io.Discard)
+	if !strings.Contains(m.chat.notice, "Sin verificar") || m.chat.live != nil {
+		t.Fatal("local report")
+	}
+	m.chatLine("/new")
+	if m.chat.report != nil {
+		t.Fatal("stale report")
+	}
+}
+
+func TestReviewScenarios(t *testing.T) {
+	for _, tc := range []struct {
+		course, id string
+		files      []string
+	}{
+		{"research", "proposal-01", []string{"proposal.md"}},
+		{"programming", "inventory-01", []string{"inventory.go", "README.md", "inventory_test.go"}},
+	} {
+		t.Run(tc.id, func(t *testing.T) {
+			root := t.TempDir()
+			t.Setenv("XDG_CONFIG_HOME", root)
+			if err := os.Mkdir(root+"/work", 0700); err != nil {
+				t.Fatal(err)
+			}
+			for _, name := range tc.files {
+				data, err := os.ReadFile("../provider/chatcompletions/testdata/review/" + name)
+				if err != nil || os.WriteFile(root+"/work/"+name, data, 0600) != nil {
+					t.Fatal("fixture")
+				}
+			}
+			m := chatModel(t, new(chatProvider))
+			defer m.endChat()
+			m.data = reviewPanel()
+			m.snap = m.data.Load(t.Context(), true)
+			m.chatCoordinator = interaction.New(interaction.Dependencies{Workspace: m.data.Workspace, Academic: func() *a.Service { return m.snap.Service }, ReviewClient: func(context.Context, string) (agent.Provider, error) {
+				return chatcompletions.New(chatcompletions.Config{Provider: "fake4", BaseURL: "https://example.invalid", HTTPClient: &http.Client{Transport: fakeTransport{}}, APIKey: "sample-token", Model: "alpha"})
+			}})
+			m.detail.Assignment = a.Assignment{ID: tc.id, CourseID: tc.course}
+			m.route(reviewActivity)
+			send := func(line string) {
+				t.Helper()
+				if err := m.plainTurn(line, io.Discard); err != nil {
+					t.Fatal(err)
+				}
+			}
+			send("3")
+			send("Autorizar esta sesión")
+			r := m.chat.report
+			if r == nil || len(r.Findings) != 5 || r.Estimate != nil || len(r.Rejections) != 0 {
+				t.Fatal("invalid assessment", m.chat.notice)
+			}
+			for i, status := range []review.Status{review.Satisfied, review.Partial, review.Missing, review.Unverified, review.Unknown} {
+				f := r.Findings[i]
+				if f.Status != status || f.Source != "rubric" || len(f.Evidence) != map[bool]int{true: 1}[i < 4] {
+					t.Fatal(i, f.Status)
+				}
+			}
+			m.height = 60
+			m.width = 120
+			m.chatLine("/report")
+			chatGolden(t, m, "review-"+tc.id)
+			m.reportKey("esc")
+			send("Explica")
+			if m.chat.report != r {
+				t.Fatal("follow-up lost report")
+			}
+			send("/review Comprueba la muestra")
+			if m.chat.report == nil || !m.chat.report.Targeted || m.chat.report.Estimate != nil {
+				t.Fatal("targeted")
+			}
+			send("/new")
+			if m.chat.report != nil {
+				t.Fatal("scope leak")
+			}
+		})
+	}
+}
+
+func BenchmarkReviewNavigation(b *testing.B) {
+	m := chatModel(b, new(chatProvider))
+	defer m.endChat()
+	var r review.Report
+	json.Unmarshal([]byte(scriptedFindings(true, false)), &r)
+	m.chat.report = &r
+	m.chatLine("/report 1")
+	b.ReportAllocs()
+	b.ResetTimer()
+	for b.Loop() {
+		m.reportKey("right")
+		m.chatView()
+		m.reportKey("left")
+	}
+}
+
+func TestReviewRestrictedScopes(t *testing.T) {
+	for _, localOnly := range []bool{true, false} {
+		t.Run(fmt.Sprint(localOnly), func(t *testing.T) {
+			p := new(chatProvider)
+			m := chatModel(t, p)
+			defer m.endChat()
+			send := func(line string) {
+				t.Helper()
+				if err := m.plainTurn(line, io.Discard); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if localOnly {
+				p.answer = `{"findings":[{"criterion":"Objetivos","source":"user","passage":"Incluye objetivos","status":"unknown","explanation":"Falta el documento.","next_step":"Comparte el informe.","evidence":[]}]}`
+				send("/review")
+				send("2")
+				send("Incluye objetivos")
+			} else {
+				p.answer = `{"findings":[{"criterion":"R1","source":"rubric","status":"unknown","explanation":"No tengo el borrador.","next_step":"Incluye tu carpeta.","evidence":[]}]}`
+				m.chat.scope = activityRequest(a.Assignment{CourseID: "research", ID: "proposal-01"}, false)
+				send("/review")
+			}
+			if p.calls != 0 || m.chat.ask == nil {
+				t.Fatal("approval")
+			}
+			send("Autorizar esta sesión")
+			r := m.chat.report
+			if r == nil || len(r.Findings) == 0 || r.Findings[0].Status != review.Unknown || r.Estimate != nil || len(r.Rejections) > 0 {
+				t.Fatal("invalid limited report", m.chat.notice)
+			}
+			if localOnly {
+				if p.tools != 3 || r.Findings[0].Source != "user" {
+					t.Fatal("local source")
+				}
+			} else if p.tools != 1 || m.chat.info.Files {
+				t.Fatal("file access")
+			}
+			p.answer = "invalid-marker"
+			send("Revisa los cambios")
+			if m.chat.report != nil || !strings.Contains(m.chat.notice, "validar") || strings.Contains(m.chatText(), p.answer) {
+				t.Fatal("invalid reassessment retained")
+			}
+		})
+	}
+}
+
+func TestReportScorePresentation(t *testing.T) {
+	m := chatModel(t, new(chatProvider))
+	for _, points := range []float64{0, 5} {
+		m.chat.report = &review.Report{Estimate: &review.Estimate{Points: points, Maximum: 5}}
+		text := m.chat.renderReport(0)
+		if !strings.Contains(text, fmt.Sprintf("%.0f/5", points)) || !strings.Contains(text, "docente") {
+			t.Fatal("missing estimate")
+		}
+	}
+}

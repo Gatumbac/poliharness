@@ -29,7 +29,7 @@ def walk(home, mode, steps):
                         assert time.monotonic() < deadline and select.select([master], [], [], 4)[0], expected
                         frame += os.read(master, 8192)
                         assert marker not in frame
-                    os.write(master, keys)
+                    os.write(master, keys() if callable(keys) else keys)
                 assert proc.wait(timeout=5) == 0
                 while select.select([master], [], [], 0)[0]:
                     assert marker not in os.read(master, 8192)
