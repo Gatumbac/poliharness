@@ -9,6 +9,7 @@ import (
 const (
 	GeminiBaseURL     = "https://generativelanguage.googleapis.com/v1beta/openai"
 	OpenRouterBaseURL = "https://openrouter.ai/api/v1"
+	DeepSeekBaseURL   = "https://api.deepseek.com"
 )
 
 func BaseURL(provider string) (string, error) {
@@ -17,6 +18,8 @@ func BaseURL(provider string) (string, error) {
 		return GeminiBaseURL, nil
 	case "openrouter":
 		return OpenRouterBaseURL, nil
+	case "deepseek":
+		return DeepSeekBaseURL, nil
 	default:
 		return "", errors.New("unsupported provider")
 	}

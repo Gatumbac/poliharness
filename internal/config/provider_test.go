@@ -15,9 +15,11 @@ func TestDevelopmentProvider(t *testing.T) {
 	}{
 		{"gemini", "fake", GeminiBaseURL + "/chat/completions", true},
 		{"openrouter", "fake", OpenRouterBaseURL + "/chat/completions", true},
+		{"deepseek", "fake", DeepSeekBaseURL + "/chat/completions", true},
 		{"unknown", "fake", "", false},
 		{"gemini", "", "", false},
 		{"openrouter", "", "", false},
+		{"deepseek", "", "", false},
 	} {
 		t.Setenv("POLI_PROVIDER", tc.provider)
 		t.Setenv("POLI_API_KEY", tc.key)

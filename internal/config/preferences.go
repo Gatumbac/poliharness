@@ -26,7 +26,7 @@ func ValidModel(provider, model string) bool {
 		return false
 	}
 	switch provider {
-	case "gemini":
+	case "gemini", "deepseek":
 		return geminiModelID.MatchString(model)
 	case "openrouter":
 		return openRouterModelID.MatchString(model) && !strings.HasSuffix(model, ":")
