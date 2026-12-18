@@ -35,17 +35,7 @@ func runCLI(args []string) int {
 		NewDemo:     demo.New,
 		Interactive: func() bool { return term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stderr.Fd())) },
 		Read:        readTerminal,
-		Provider: func() (*provider.Service, error) {
-			dir, e := private.New()
-			if e != nil {
-				return nil, e
-			}
-			registry, e := builtin.Registry()
-			if e != nil {
-				return nil, e
-			}
-			return provider.New(config.Settings{Dir: dir, ValidModel: registry.ValidModel}, credentials.FileStore{Dir: dir}, registry), nil
-		},
+		Provider:    newProvider,
 		Workspace: func() (*workspace.Service, error) {
 			store, e := config.New(".")
 			if e != nil {
@@ -107,4 +97,16 @@ func readTerminal(hidden bool) (string, error) {
 		}
 	}
 	return "", io.ErrShortBuffer
+}
+
+func newProvider() (*provider.Service, error) {
+	dir, e := private.New()
+	if e != nil {
+		return nil, e
+	}
+	registry, e := builtin.Registry()
+	if e != nil {
+		return nil, e
+	}
+	return provider.New(config.Settings{Dir: dir, ValidModel: registry.ValidModel}, credentials.FileStore{Dir: dir}, registry), nil
 }

@@ -6,14 +6,17 @@ import (
 	"context"
 	"fmt"
 	"github.com/Gatumbac/poliharness/internal/demo"
+	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/muesli/cancelreader"
+	"golang.org/x/term"
 	"io"
 	"os"
 	"strconv"
+	"strings"
 	"sync"
 )
 
-func RunPlain(ctx context.Context, in *os.File, out io.Writer, factory demo.Factory) error {
+func RunPlain(ctx context.Context, in *os.File, out io.Writer, factory demo.Factory, connections ...*interaction.Connections) error {
 	reader, err := cancelreader.NewReader(in)
 	if err != nil {
 		return err
@@ -26,17 +29,45 @@ func RunPlain(ctx context.Context, in *os.File, out io.Writer, factory demo.Fact
 			<-done
 		}
 	}()
-	return plain(ctx, reader, out, factory)
+	var c *interaction.Connections
+	if len(connections) > 0 {
+		c = connections[0]
+	}
+	return plainLoop(ctx, reader, out, factory, in, c)
 }
 
 func plain(ctx context.Context, in io.Reader, out io.Writer, factory demo.Factory) error {
+	return plainLoop(ctx, in, out, factory, nil, nil)
+}
+
+type singleByte struct{ io.Reader }
+
+func (s singleByte) Read(p []byte) (int, error) { return s.Reader.Read(p[:min(len(p), 1)]) }
+func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Factory, file *os.File, c *interaction.Connections) error {
 	const limit = 4096
-	r := bufio.NewReaderSize(in, limit+2)
+	r := bufio.NewReaderSize(singleByte{in}, limit+2)
 	m := model{ctx: ctx, workers: new(sync.WaitGroup), factory: factory}
+	if c != nil {
+		m.startSettings(c)
+		defer c.Cancel()
+		defer m.secret.clear()
+	}
 	defer m.workers.Wait()
 	defer m.discard()
 	msg := "PoliHarness\n\n" + m.linear()
 	for ctx.Err() == nil {
+		if m.screen == keyEntry {
+			target, e := m.hidden(file, in, out)
+			if e == io.EOF {
+				return nil
+			}
+			if e != nil {
+				return e
+			}
+			m.syncAction(target)
+			msg = m.linear()
+			continue
+		}
 		if _, err := io.WriteString(out, msg+"> "); err != nil {
 			return err
 		}
@@ -63,6 +94,16 @@ func plain(ctx context.Context, in io.Reader, out io.Writer, factory demo.Factor
 			continue
 		}
 		input := string(bytes.TrimSpace(line))
+		if m.screen == catalog && (input == "/buscar" || strings.HasPrefix(input, "/buscar ")) {
+			q := strings.TrimSpace(strings.TrimPrefix(input, "/buscar"))
+			if safeInput(q) && len(q) <= 128 {
+				m.filter = q
+				m.offset = 0
+				m.focus = 0
+			}
+			msg = m.linear()
+			continue
+		}
 		var target screen
 		switch input {
 		case "/exit", "/quit":
@@ -86,11 +127,10 @@ func plain(ctx context.Context, in io.Reader, out io.Writer, factory demo.Factor
 				msg = "Elige un número del menú o escribe /help.\n"
 				continue
 			}
+			m.focus = n - 1
 			target = choices[n-1].target
 		}
-		if cmd := m.choose(target); cmd != nil {
-			m.receive(cmd().(outcome))
-		}
+		m.syncAction(target)
 		msg = m.linear()
 	}
 	return ctx.Err()
@@ -102,4 +142,63 @@ func (m model) linear() string {
 		s += fmt.Sprintf("%d. %s\n", i+1, c.label)
 	}
 	return s + "\nElige una opción o escribe /exit para salir.\n"
+}
+
+func (m *model) syncAction(target screen) {
+	if cmd := m.route(target); cmd != nil {
+		switch v := cmd().(type) {
+		case outcome:
+			m.receive(v)
+		case accountResult:
+			m.applyAccount(v)
+		}
+	}
+}
+
+// Switch modes before displaying the prompt. The line reader never reads ahead.
+func (m *model) hidden(file *os.File, in io.Reader, out io.Writer) (target screen, err error) {
+	fd := int(file.Fd())
+	state, e := term.MakeRaw(fd)
+	if e != nil {
+		return previous, e
+	}
+	defer func() {
+		if target != catalog || err != nil {
+			m.secret.clear()
+		}
+		if e := term.Restore(fd, state); e != nil {
+			err = e
+		}
+		fmt.Fprintln(out)
+	}()
+	if _, e = io.WriteString(out, strings.ReplaceAll(m.page().body, "\n", "\r\n")+" (Esc para cancelar) "); e != nil {
+		return previous, e
+	}
+	var b [1]byte
+	defer clear(b[:])
+	for {
+		if _, e = io.ReadFull(in, b[:]); e != nil {
+			return previous, e
+		}
+		switch b[0] {
+		case 3, 27:
+			return previous, nil
+		case 4:
+			return previous, io.EOF
+		case 8, 127:
+			m.secret.erase()
+		case 13, 10:
+			if m.secret.n == 0 || m.secret.invalid || !safeInput(string(m.secret.buf[:m.secret.n])) {
+				return previous, nil
+			}
+			return catalog, nil
+		default:
+			if m.secret.n == 4096 || b[0] < 32 {
+				m.secret.invalid = true
+				continue
+			}
+			m.secret.buf[m.secret.n] = b[0]
+			m.secret.n++
+		}
+	}
 }

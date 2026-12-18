@@ -69,6 +69,25 @@ func (m *model) receive(r outcome) {
 	m.result = r
 }
 func (m model) page() page {
+	if m.service != nil {
+		if m.busy || m.screen == setup || m.screen >= academic {
+			return m.accountPage()
+		}
+		if m.screen == local {
+			p := guide(local)
+			p.body = "Opciones locales\n\n" + m.summary()
+			if m.notice != "" {
+				p.body += "\n" + m.notice
+			}
+			p.choices[2].label = "Administrar conexiones"
+			return p
+		}
+		if m.screen == welcome && m.notice != "" {
+			p := guide(welcome)
+			p.body += "\n" + m.notice
+			return p
+		}
+	}
 	if m.screen != example {
 		return guide(m.screen)
 	}

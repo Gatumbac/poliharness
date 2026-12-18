@@ -13,9 +13,10 @@ import (
 
 // Connections is owned by one interactive loop. Operations are serialized.
 type Connections struct {
-	New     func() (*provider.Service, error)
-	service *provider.Service
-	attempt *provider.LoginAttempt
+	Directory func() (private.Dir, error)
+	New       func() (*provider.Service, error)
+	service   *provider.Service
+	attempt   *provider.LoginAttempt
 }
 type Account struct {
 	Providers       []provider.Info
@@ -99,15 +100,15 @@ func (c *Connections) Disconnect(ctx context.Context, a Account) error {
 	}
 	return c.service.Logout(ctx)
 }
-func Onboarding(ctx context.Context) (config.Onboarding, error) {
-	d, e := private.New()
+func (c *Connections) Onboarding(ctx context.Context) (config.Onboarding, error) {
+	d, e := c.Directory()
 	if e != nil {
 		return config.Onboarding{}, e
 	}
 	return config.LoadOnboarding(ctx, d)
 }
-func Complete(ctx context.Context, source string) error {
-	d, e := private.New()
+func (c *Connections) Complete(ctx context.Context, source string) error {
+	d, e := c.Directory()
 	if e != nil {
 		return e
 	}

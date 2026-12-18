@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"github.com/Gatumbac/poliharness/internal/demo"
+	"github.com/Gatumbac/poliharness/internal/interaction"
+	"github.com/Gatumbac/poliharness/internal/private"
 	"github.com/Gatumbac/poliharness/internal/tui"
 	"golang.org/x/term"
 	"os"
@@ -64,11 +66,12 @@ func run(args []string) int {
 			done <- 0
 		}
 	}()
+	c := &interaction.Connections{Directory: private.New, New: newProvider}
 	var err error
 	if selected == modePlain {
-		err = tui.RunPlain(ctx, os.Stdin, os.Stdout, demo.New)
+		err = tui.RunPlain(ctx, os.Stdin, os.Stdout, demo.New, c)
 	} else {
-		err = tui.Run(ctx, os.Stdin, os.Stdout, os.Getenv("NO_COLOR") != "", version, demo.New)
+		err = tui.Run(ctx, os.Stdin, os.Stdout, os.Getenv("NO_COLOR") != "", version, demo.New, c)
 	}
 	cancel()
 	if code := <-done; code != 0 {

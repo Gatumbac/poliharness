@@ -22,6 +22,9 @@ func (m model) View() tea.View {
 		options = append(options, m.theme.option(c.label, m.focus == i))
 	}
 	if m.height < 4+len(options) || m.width < 12 {
+		if m.screen >= academic {
+			return tea.NewView(ansi.Truncate("Amplía la terminal o pulsa Esc", m.width, ""))
+		}
 		s := "Esc"
 		if len(options) > 0 {
 			s = options[m.focus]
@@ -42,6 +45,9 @@ func (m model) View() tea.View {
 	}
 	if m.cancel != nil {
 		hint = "Esc  Cancelar"
+	}
+	if m.screen == keyEntry && !m.busy {
+		hint = "Enter  Comprobar    Esc  Cancelar"
 	}
 	if len(body) > m.pageSize() {
 		start := min(m.scroll, m.maxScroll())

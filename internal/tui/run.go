@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"github.com/Gatumbac/poliharness/internal/demo"
+	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/charmbracelet/colorprofile"
 	"io"
 	"os"
@@ -25,16 +26,21 @@ func (in terminalInput) Read(p []byte) (int, error) {
 	return n, err
 }
 
-func Run(ctx context.Context, in, out *os.File, noColor bool, version string, factory demo.Factory) error {
+func Run(ctx context.Context, in, out *os.File, noColor bool, version string, factory demo.Factory, c *interaction.Connections) error {
 	ctx, cancel := context.WithCancel(ctx)
 	var workers sync.WaitGroup
-	defer workers.Wait()
-	defer cancel()
+
 	opts := []tea.ProgramOption{tea.WithContext(ctx), tea.WithInput(terminalInput{in}), tea.WithOutput(out), tea.WithoutSignalHandler()}
 	if noColor {
 		opts = append(opts, tea.WithColorProfile(colorprofile.ASCII))
 	}
-	_, err := tea.NewProgram(model{ctx: ctx, workers: &workers, factory: factory, version: version, theme: theme{noColor: noColor}}, opts...).Run()
+	root := model{ctx: ctx, workers: &workers, factory: factory, version: version, theme: theme{noColor: noColor}}
+	root.startSettings(c)
+	defer c.Cancel()
+	defer root.secret.clear()
+	defer workers.Wait()
+	defer cancel()
+	_, err := tea.NewProgram(root, opts...).Run()
 	if errors.Is(err, errInputClosed) {
 		return nil
 	}
