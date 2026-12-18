@@ -27,11 +27,11 @@ func (c Coursework) ListAssignments(ctx context.Context, course string) ([]a.Ass
 	}
 	switch course {
 	case "research":
-		add("proposal-01", "Propuesta de investigación", "Investiga cómo se relaciona la duración del viaje a la universidad con la asistencia. Incluye muestra, reclutamiento, cronograma y fuentes según la plantilla departamental.", "pending", 4)
+		add("proposal-01", "Propuesta de investigación", "Formula una pregunta sobre la relación entre el tiempo de viaje a la universidad y la asistencia. Indica el tamaño de la muestra y explica cómo invitarás a los participantes. Incluye un cronograma de recolección y análisis. Contrasta las cifras con sus fuentes originales. Sigue la plantilla del departamento.", "pending", 4)
 		add("draft", "Borrador", "Entrega el primer borrador.", "submitted", 0)
 		tasks[1].Submission = a.Submission{Status: "submitted", Late: true, Attempt: 1}
 	case "programming":
-		add("inventory-01", "Gestor de inventario", "Rechaza cantidades negativas, guarda y recupera el inventario, documenta la instalación en el README y supera las pruebas automatizadas. Consulta el apéndice.", "pending", -1)
+		add("inventory-01", "Gestor de inventario", "Rechaza cantidades negativas. Guarda el inventario y recupera los registros al iniciar una nueva sesión. Documenta la instalación en el README. Comprueba que las pruebas automatizadas se ejecutan con éxito. Sigue los requisitos del apéndice.", "pending", -1)
 		tasks[0].Submission.Missing = true
 		add("draft", "Borrador", "Corrige el diseño inicial.", "resubmit", 2)
 		add("tests", "Pruebas", "Entrega los resultados.", "pending", 8)

@@ -27,6 +27,7 @@ type scenario struct {
 	files          []string
 	reasons, steps [5]string
 	refs           [4]review.Citation
+	requiredLines  [4][]int // Facts a citation must cover. Omissions require the entire file.
 }
 
 var proposalCase = scenario{
@@ -45,6 +46,8 @@ var proposalCase = scenario{
 		"Contrasta la cifra con la tabla 2 de la encuesta.",
 		"Pregunta qué versión debes usar.",
 	},
+	// Research question, sample size, whole draft, survey claim and attribution.
+	requiredLines: [4][]int{{3}, {5}, nil, {10, 11, 12}},
 	refs: [4]review.Citation{
 		{Path: "proposal.md", Start: 1, End: 3},
 		{Path: "proposal.md", Start: 4, End: 8},
@@ -68,6 +71,8 @@ var inventoryCase = scenario{
 		"Ejecuta la prueba y comparte el resultado.",
 		"Solicita el apéndice.",
 	},
+	// Negative guard and return, save and restart, whole README, test and assertion.
+	requiredLines: [4][]int{{11, 12}, {18, 20, 23}, nil, {5, 8, 9}},
 	refs: [4]review.Citation{
 		{Path: "inventory.go", Start: 10, End: 14},
 		{Path: "inventory.go", Start: 15, End: 23},
@@ -181,18 +186,86 @@ func checkReport(t *testing.T, s scenario, report string) {
 			continue
 		}
 		if i < len(s.refs) {
-			ref := s.refs[i]
-			if !strings.Contains(block, fmt.Sprintf("%s, líneas %d a %d\n", ref.Path, ref.Start, ref.End)) {
-				t.Errorf("wrong evidence for R%d expected_range=%d-%d", i+1, ref.Start, ref.End)
-				for _, line := range strings.Split(block, "\n") {
-					if v, found := strings.CutPrefix(line, "  "+ref.Path+", líneas "); found {
-						var start, end int
-						if n, _ := fmt.Sscanf(v, "%d a %d", &start, &end); n == 2 && start >= 1 && end >= start && end <= 23 {
-							t.Logf("criterion=R%d cited_range=%d-%d", i+1, start, end)
-						}
-					}
-				}
+			if !s.covers(i, block) {
+				t.Errorf("stage=evidence criterion=R%d reason=incomplete_coverage", i+1)
+			} else if !strings.Contains(block, citationLine(s.refs[i])) {
+				t.Logf("stage=evidence criterion=R%d equivalent_range=true", i+1)
 			}
+		} else if strings.Contains(block, ", líneas ") {
+			t.Error("unexpected draft citation for an unspecified external requirement")
+		}
+	}
+}
+
+func citationLine(ref review.Citation) string {
+	return fmt.Sprintf("  %s, líneas %d a %d\n", ref.Path, ref.Start, ref.End)
+}
+
+// The report has already passed the application's path, range and snapshot
+// checks. Check the facts in the fixture independently of paragraph boundaries.
+func (s scenario) covers(i int, block string) bool {
+	ref := s.refs[i]
+	required := s.requiredLines[i]
+	if len(required) == 0 {
+		return strings.Contains(block, "\n"+citationLine(ref))
+	}
+	// Each fixture includes a reference reaching the end of each file.
+	last := 0
+	for _, other := range s.refs {
+		if other.Path == ref.Path {
+			last = max(last, other.End)
+		}
+	}
+	covered := make(map[int]bool)
+	for _, line := range strings.Split(block, "\n") {
+		v, found := strings.CutPrefix(line, "  "+ref.Path+", líneas ")
+		if !found {
+			continue
+		}
+		var start, end int
+		if n, _ := fmt.Sscanf(v, "%d a %d", &start, &end); n != 2 || start < 1 || end < start || fmt.Sprintf("%d a %d", start, end) != v {
+			continue
+		}
+		if end > last || (start == 1 && end == last && (ref.Start != 1 || ref.End != last)) {
+			continue
+		}
+		for _, n := range required {
+			if start <= n && n <= end {
+				covered[n] = true
+			}
+		}
+	}
+	return len(covered) == len(required)
+}
+
+func TestReviewCitationCoverage(t *testing.T) {
+	for _, tc := range []struct {
+		s      scenario
+		i      int
+		path   string
+		ranges [][2]int
+		want   bool
+	}{
+		{proposalCase, 0, "proposal.md", [][2]int{{2, 3}}, true},
+		{proposalCase, 0, "proposal.md", [][2]int{{1, 2}}, false},
+		{proposalCase, 0, "proposal.md", [][2]int{{1, 12}}, false},
+		{proposalCase, 0, "proposal.md", [][2]int{{1, 999}}, false},
+		{proposalCase, 1, "proposal.md", [][2]int{{6, 8}}, false},
+		{proposalCase, 2, "proposal.md", [][2]int{{1, 11}}, false},
+		{proposalCase, 3, "proposal.md", [][2]int{{10, 11}}, false},
+		{inventoryCase, 0, "inventory.go", [][2]int{{9, 15}}, true},
+		{inventoryCase, 1, "inventory.go", [][2]int{{17, 20}}, false},
+		{inventoryCase, 1, "inventory.go", [][2]int{{18, 21}, {23, 23}}, true},
+		{inventoryCase, 2, "README.md", [][2]int{{1, 1}}, false},
+		{inventoryCase, 3, "inventory.go", [][2]int{{1, 12}}, false},
+		{inventoryCase, 3, "inventory_test.go", [][2]int{{5, 12}}, true},
+	} {
+		block := "\n"
+		for _, r := range tc.ranges {
+			block += citationLine(review.Citation{Path: tc.path, Start: r[0], End: r[1]})
+		}
+		if tc.s.covers(tc.i, block) != tc.want {
+			t.Errorf("unexpected coverage for %s R%d", tc.s.id, tc.i+1)
 		}
 	}
 }
@@ -245,6 +318,11 @@ func TestReviewScenarios(t *testing.T) {
 	for _, s := range []scenario{proposalCase, inventoryCase} {
 		t.Run(s.id, func(t *testing.T) {
 			report := runReview(t.Context(), t, s, scriptedReview{t, s, false}, checkReport)
+			for i, ref := range s.refs {
+				if !strings.Contains(report, citationLine(ref)) {
+					t.Errorf("scripted range changed for R%d", i+1)
+				}
+			}
 			for i, step := range s.steps {
 				if !strings.Contains(report, step) || !strings.Contains(report, s.reasons[i]) {
 					t.Errorf("missing explanation or action for R%d", i+1)

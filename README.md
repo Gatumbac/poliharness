@@ -94,7 +94,7 @@ Obtain explicit approval for **one** run after checking billing, quota and data 
 POLI_ENV_FILE="$PWD/.env" POLI_LIVE_TESTS=1 POLI_LIVE_REVIEW=proposal go test -tags=integration -count=1 -v ./internal/provider/chatcompletions -run '^TestLiveReview$'
 ```
 
-The same model, pacing and five-minute deadline apply. An HTTP failure stops the run. Both suites skip in CI. The review check injects a bounded client into the interactive CLI, supplies synthetic input and keeps report text in memory. It checks the five expected statuses, citations and score suppression. A mismatch requires investigation, including alternative valid citation ranges. Passing structural checks alone cannot establish teaching quality.
+The same model, pacing and five-minute deadline apply. An HTTP failure stops the run. Both suites skip in CI. The review check injects a bounded client into the interactive CLI, supplies synthetic input and keeps report text in memory. It checks the five expected statuses, citations and score suppression. Evidence checks accept [equivalent ranges](docs/review.md#offline-acceptance-checks) covering the same source facts. Omissions require the complete document. Passing structural checks alone cannot establish teaching quality.
 
 With `-v`, the development test reports request counts, timing, available usage, tool call counts and response sizes. Failures identify the stage and a bounded reason such as `stage=assessment reason=markdown_fence` or an HTTP status. When every finding fails decoding, the first rejection is reported. These diagnostics omit field names, raw errors, prompts, file contents and responses. The student CLI keeps its localized messages.
 

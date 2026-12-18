@@ -101,8 +101,9 @@ func TestReview(t *testing.T) {
 			}
 			return reply(call("read_file", `{"path":"inventory.go","start_line":2,"end_line":4}`))
 		case 5:
-			if !strings.Contains(last.Content, "return err") {
-				t.Fatal(last)
+			var view excerpt
+			if json.Unmarshal([]byte(last.Content), &view) != nil || view.Text != "2| if quantity < 0 {\n3|  return err\n4| }" {
+				t.Fatal("incorrect line numbers for a partial read")
 			}
 		case 6:
 			if len(req.Messages) < 10 {
@@ -130,6 +131,22 @@ func TestReview(t *testing.T) {
 		t.Fatal(step, ev)
 	}
 }
+func TestNumberedRead(t *testing.T) {
+	for _, tc := range []struct {
+		start     int
+		raw, want string
+	}{
+		{0, "", ""},
+		{1, "", "1| "},
+		{99, "línea\n\n101| content", "99| línea\n100| \n101| 101| content"},
+	} {
+		ev := workspace.Evidence{StartLine: tc.start, Excerpt: tc.raw}
+		if got := numbered(ev); got.Text != tc.want || got.Start != tc.start {
+			t.Error("read view changed source lines")
+		}
+	}
+}
+
 func TestBoundaries(t *testing.T) {
 	tasks, key, r := setup(t)
 	cases := []struct{ name, args, want string }{

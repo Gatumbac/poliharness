@@ -3,6 +3,7 @@ package tools
 import (
 	"context"
 	"encoding/json"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -120,6 +121,22 @@ func (b binding) list(ctx context.Context, _ map[string]json.RawMessage) (string
 		res.Partial = true
 	}
 }
+
+// Number only the model-facing view. Citation checks, hashes and evidence
+// budgets use the original source without presentation prefixes.
+func numbered(e workspace.Evidence) excerpt {
+	view := public(e)
+	if e.StartLine == 0 {
+		return view
+	}
+	lines := strings.Split(e.Excerpt, "\n")
+	for i, line := range lines {
+		lines[i] = strconv.Itoa(e.StartLine+i) + "| " + line
+	}
+	view.Text = strings.Join(lines, "\n")
+	return view
+}
+
 func (b binding) read(ctx context.Context, args map[string]json.RawMessage) (string, error) {
 	p := value(args["path"])
 	if p == "" {
@@ -149,7 +166,7 @@ func (b binding) read(ctx context.Context, args map[string]json.RawMessage) (str
 			excerpt
 			Total   int  `json:"total_lines"`
 			Partial bool `json:"partial"`
-		}{public(ev), total, ev.StartLine > 1 || ev.EndLine < total})
+		}{numbered(ev), total, ev.StartLine > 1 || ev.EndLine < total})
 		if len(data) <= b.limit {
 			if total == 0 {
 				return string(data), nil

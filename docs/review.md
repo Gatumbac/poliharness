@@ -4,7 +4,7 @@ Phase 4D.3 exposes interactive review with optional targeted questions. Use `pol
 
 ## Available internally
 
-Phase 4B tests the [native tools](architecture.md#native-review-tools) with a scripted local provider. The agent can fetch a selected task, list scoped paths, search literal text and read up to 100 lines per request. With no range it reads the first page. Check the returned line range, total and partial flag before requesting more. An oversized line cannot establish an omission.
+Phase 4B tests the [native tools](architecture.md#native-review-tools) with a scripted local provider. The agent can fetch a selected task, list scoped paths, search literal text and read up to 100 lines per request. With no range it reads the first page. Each line in a read result starts with its one-based number and a vertical bar. Use the numbers for citations and omit the prefixes from exact quotations. Check the returned line range, total and partial flag before requesting more. An oversized line cannot establish an omission.
 
 The session retains exact delivered excerpts separately from chat history. Repeated identical evidence is stored once. Changed text at the same location is retained separately. Evidence capture does not validate academic conclusions. Use `/review` to inspect changes under the existing grant.
 
@@ -57,6 +57,8 @@ Each finding includes the `criterion`, its `source` and source reference, a `sta
 | `missing` | Complete inspection of the relevant scope establishes the omission. |
 | `unverified` | A relevant claim or artifact exists but independent confirmation is unavailable. |
 | `unknown` | The requirement or available information is too incomplete to assess. |
+
+Resolve unavailable specifications and claims requiring independent verification before evaluating completion. For a multi-part requirement, check every part. The existence of a test, a citation or a heading alone cannot establish the corresponding outcome.
 
 The model interprets instructions, requests evidence and proposes conclusions. Poli controls access, limits, disclosure and presentation. Keep a session evidence record separate from compacted messages. Identify each excerpt by workspace, relative path, inclusive line range and the exact inspected text. Reject unknown criteria, invalid statuses, invented paths and unseen ranges. Withhold invalid findings and explain what could not be validated. A valid citation does not establish that the interpretation is correct.
 
@@ -146,5 +148,7 @@ Both findings use `assignment` and cite the corresponding sentence. If only line
 ## Offline acceptance checks
 
 Run `go test ./internal/provider/chatcompletions -run '^TestReview(Scenarios|RubricAvailability)$'` from the module root. The tests drive the interactive CLI with scripted input and an isolated workspace. Compare the explanations and actions in the two scripts with the [product scenarios](product.md#acceptance-scenario--research-proposal) and the numbered files under `testdata/review`. The scripts exercise evidence validation and rendering. They cannot measure a model's reasoning.
+
+The scripts assert the reference ranges exactly. Live checks also accept alternate ranges covering the same facts in the expected file. For example, the inventory review must cite both persistence and empty startup, either together or separately. A missing section still requires a single full-document citation. All five statuses, sources and the score policy remain mandatory.
 
 The proposal follow-up checks that a rejected citation never reaches the conversation. Separate cases cover an unofficial score, a draft without a rubric, misleading file instructions and an unavailable document. The sample inventory test is evidence of a test definition only. The review never executes it.

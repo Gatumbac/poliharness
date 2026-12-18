@@ -28,10 +28,10 @@ Phase 4B provides an internal session for offline integration tests. The caller 
 | --- | --- | --- |
 | `get_assignment` | Empty object | Academic task detail including rubric availability |
 | `list_files` | Empty object | Authorized relative paths |
-| `read_file` | Relative path and optional pair of inclusive line numbers | One workspace snapshot with total line count |
+| `read_file` | Relative path and optional pair of inclusive line numbers | Numbered lines from one workspace snapshot with total line count |
 | `search_files` | Literal query | Matching lines from the reader |
 
-Only academic sessions register get_assignment. File tools require a matching authorized reader. General sessions register no tools. A provider wrapper records complete excerpts present in the completion request after agent compaction. Each session owns its own evidence collection. Discard it when changing context.
+Only academic sessions register get_assignment. File tools require a matching authorized reader. General sessions register no tools. A provider wrapper records complete excerpts present in the completion request after agent compaction. Read results include line numbers in the tool output budget. The evidence record retains only original source lines, without added numbering. Each session owns its own evidence collection. Discard it when changing context.
 
 ## Assistance sessions
 
