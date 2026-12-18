@@ -1,0 +1,13 @@
+    PoliHarness                                          dev
+
+    Datos de demostración
+    Mis materias
+
+    › Metodología de la Investigación
+        Actividades: 2    Pendientes: 1
+      Programación
+        Actividades: 3    Pendientes: 3
+      Sistemas de Información
+        Actividades: 2    Pendientes: 0    Sin confirmar: 1
+      Volver
+    ↑ ↓  Navegar    Enter  Abrir    Esc  Volver

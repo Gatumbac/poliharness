@@ -1,0 +1,20 @@
+    PoliHarness                                          dev
+
+    ╭─ Tu semana ──────────────────────────────────────────╮
+    │ Materias: 3    Pendientes en total: 4    Hoy: 1      │
+    │ Próxima entrega                                      │
+    │ Metodología de la Investigación                      │
+    │ Propuesta de investigación    Hoy 23:59              │
+    ╰──────────────────────────────────────────────────────╯
+    Datos de demostración. Actualizados a las 10:00.
+    Carpeta actual sin vínculos.
+    IA: Sin configurar
+
+    › Ver próxima entrega
+      Consultar mi semana
+      Ver actividades
+      Ver materias
+      Configurar conexiones
+      Probar una revisión de ejemplo
+      Actualizar datos
+    ↑ ↓  Navegar    Enter  Abrir    Ctrl+C  Salir

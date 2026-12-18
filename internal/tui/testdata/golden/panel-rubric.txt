@@ -1,0 +1,24 @@
+    Demo    PoliHarness
+    Datos de demostración
+    Rúbrica de la actividad
+    Propuesta de investigación
+
+    1. Pregunta de investigación
+      Completo    2.5 puntos
+      Parcial    1.25 puntos
+      Sin evidencia    0 puntos
+
+    2. Muestra y reclutamiento
+      Completo    2.5 puntos
+      Sin evidencia    0 puntos
+
+    3. Cronograma
+      Completo    2.5 puntos
+      Parcial    1.25 puntos
+      Sin evidencia    0 puntos
+
+    4. Verificación de estadísticas
+      Completo    2.5 puntos
+      Sin evidencia    0 puntos
+    › Volver
+    PgUp PgDn   Enter   Esc

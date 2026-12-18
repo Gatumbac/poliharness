@@ -1,0 +1,24 @@
+    ██████╗  ██████╗ ██╗     ██╗
+    ██╔══██╗██╔═══██╗██║     ██║
+    ██████╔╝██║   ██║██║     ██║
+    ██╔═══╝ ██║   ██║██║     ██║
+    ██║     ╚██████╔╝███████╗██║
+    ╚═╝      ╚═════╝ ╚══════╝╚═╝
+
+    PoliHarness                                          dev
+    Tus materias, tus archivos y tu IA en una sola terminal.
+    ╭─ Tu semana ──────────────────────────────────────────╮
+    │ Materias: 3    Pendientes en total: 4    Hoy: 1      │
+    │ Próxima entrega                                      │
+    │ Metodología de la Investigación                      │
+    │ Propuesta de investigación    Hoy 23:59              │
+    ╰──────────────────────────────────────────────────────╯
+    Datos de demostración. Actualizados a las 10:00.
+    Proveedor: Sample    Modelo: alpha
+    › Ver próxima entrega
+      Consultar mi semana
+      Ver actividades
+      Ver materias
+      Salir del panel de demostración
+      Actualizar datos
+    ↑ ↓  Navegar    Enter  Abrir    Esc  Volver

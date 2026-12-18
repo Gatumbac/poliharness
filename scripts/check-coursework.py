@@ -1,0 +1,71 @@
+"""Exercise the compiled academic panel with isolated synthetic associations."""
+import json
+import os
+import pathlib
+import pty
+import select
+import subprocess
+import sys
+import tempfile
+import termios
+import time
+
+exe = os.path.abspath(sys.argv[1])
+
+
+def walk(plain, steps):
+    master, slave = pty.openpty()
+    termios.tcsetwinsize(slave, (35, 100))
+    original = termios.tcgetattr(slave)
+    args = [exe, "--plain"] if plain else [exe]
+    start = time.monotonic()
+    proc = subprocess.Popen(args, cwd=project, env=env, stdin=slave,
+                            stdout=slave, stderr=slave)
+    try:
+        for i, (expected, keys) in enumerate(steps):
+            frame = b""
+            deadline = time.monotonic() + 5
+            while expected.encode() not in frame:
+                assert time.monotonic() < deadline and select.select([master], [], [], 4)[0], expected
+                frame += os.read(master, 8192)
+                assert root.encode() not in frame
+                if plain:
+                    assert b"\x1b" not in frame
+            if i == 0:
+                print(args[-1], expected, round((time.monotonic()-start)*1000, 2), "ms")
+            os.write(master, keys)
+        assert proc.wait(timeout=5) == 0
+        assert original == termios.tcgetattr(slave)
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait()
+        os.close(master)
+        os.close(slave)
+
+
+with tempfile.TemporaryDirectory() as root:
+    project = pathlib.Path(root, "project")
+    project.mkdir()
+    env = dict(HOME=root, XDG_CONFIG_HOME=root, TERM="xterm-256color", NO_COLOR="1")
+    config = pathlib.Path(root, "poliharness")
+    config.mkdir(mode=0o700)
+    prefs = config / "onboarding.json"
+    prefs.write_text(json.dumps(dict(version=1, completed=True, academicSource="demo")))
+    prefs.chmod(0o600)
+    walk(True, [("Tu semana", b"/courses\n"), ("Mis materias", b"1\n"),
+                ("Propuesta", b"/week\n"), ("Mi semana", b"/tasks\n"),
+                ("Mis actividades", b"8\n"), ("Filtrar actividades", b"2\n"),
+                ("Mis actividades", b"2\n"), ("Instrucciones", b"1\n"),
+                ("Muestra y reclutamiento", b"/quit\n")])
+    walk(False, [("Tu semana", b"\x1b[B\r"), ("Mi semana", b"\r"),
+                 ("Instrucciones", b"\x03")])
+    for task in ("inventory-01", "tests"):
+        subprocess.run([exe, "link", "--course", "programming", "--id", task],
+                       cwd=project, env=env, check=True, stdout=subprocess.DEVNULL)
+    before = (config / "links.json").read_bytes()
+    for plain in (True, False):
+        walk(plain, [("Actividades vinculadas", b"1\n" if plain else b"\r"),
+                     ("Tu trabajo actual", b"/exit\n" if plain else b"\x03")])
+    assert before == (config / "links.json").read_bytes()
+    assert not list(project.iterdir())

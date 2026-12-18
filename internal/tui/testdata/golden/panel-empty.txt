@@ -1,0 +1,10 @@
+    PoliHarness                                          dev
+
+    Datos de demostración
+    Mis actividades
+    Materia: Sistemas de Información    Estado: Pendientes
+    No hay actividades en esta vista.
+
+    › Filtrar actividades
+      Volver
+    ↑ ↓  Navegar   Enter  Abrir   F  Filtrar   Esc  Volver

@@ -55,9 +55,9 @@ func TestFakeTerminal(t *testing.T) {
 	}
 	var err error
 	if mode == "plain" {
-		err = RunPlain(t.Context(), os.Stdin, os.Stdout, demo.New, fakeConnections())
+		err = RunPlainPanel(t.Context(), os.Stdin, os.Stdout, demo.New, fakeConnections(), panelData())
 	} else {
-		err = Run(t.Context(), os.Stdin, os.Stdout, true, "dev", demo.New, fakeConnections())
+		err = Run(t.Context(), os.Stdin, os.Stdout, true, "dev", demo.New, fakeConnections(), panelData())
 	}
 	if err != nil {
 		t.Fatal(err)

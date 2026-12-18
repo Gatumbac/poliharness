@@ -1,0 +1,18 @@
+    PoliHarness                                          dev
+
+    Datos de demostración
+    Filtrar actividades
+    Materia: Todas    Estado: Todas
+
+    › Todas las materias
+      Metodología de la Investigación
+      Programación
+      Sistemas de Información
+      Estado: Todas
+      Estado: Pendientes
+      Estado: Vencidas
+      Estado: Para hoy
+      Estado: Entregadas
+      Estado: Sin fecha
+      Volver
+    ↑ ↓  Navegar    Enter  Abrir    Esc  Volver

@@ -1,0 +1,18 @@
+    ██████╗  ██████╗ ██╗     ██╗
+    ██╔══██╗██╔═══██╗██║     ██║
+    ██████╔╝██║   ██║██║     ██║
+    ██╔═══╝ ██║   ██║██║     ██║
+    ██║     ╚██████╔╝███████╗██║
+    ╚═╝      ╚═════╝ ╚══════╝╚═╝
+
+    PoliHarness                                          dev
+    Tus materias, tus archivos y tu IA en una sola terminal.
+
+    No pudimos consultar las actividades de demostración.
+    IA: Sin configurar
+
+    › Volver a intentar
+      Ver materias
+      Configurar conexiones
+      Probar una revisión de ejemplo
+    ↑ ↓  Navegar    Enter  Abrir    Ctrl+C  Salir

@@ -1,0 +1,159 @@
+package tui
+
+import (
+	a "github.com/Gatumbac/poliharness/internal/academic"
+	"github.com/Gatumbac/poliharness/internal/demo"
+	"github.com/Gatumbac/poliharness/internal/interaction"
+	"github.com/charmbracelet/x/ansi"
+	"os"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+)
+
+func panelData() interaction.Coursework {
+	return interaction.Coursework{Now: func() time.Time { return time.Date(2026, 12, 18, 15, 0, 0, 0, time.UTC) }, Source: func(n time.Time) a.Source { return demo.NewCoursework(n) }}
+}
+func TestPanel(t *testing.T) {
+	m := model{ctx: t.Context(), workers: new(sync.WaitGroup), width: 80, height: 24, version: "dev"}
+	m.data = panelData()
+	m.screen = local
+	m.saved = "demo"
+	m.completed = true
+	m.acceptPanel(m.ensurePanel()().(panelResult))
+	gold := func(name string) {
+		t.Helper()
+		path := "testdata/golden/panel-" + name + ".txt"
+		got := m.View().Content + "\n"
+		if os.Getenv("UPDATE_POLI_GOLDEN") == "1" {
+			if e := os.WriteFile(path, []byte(got), 0644); e != nil {
+				t.Fatal(e)
+			}
+		}
+		want, e := os.ReadFile(path)
+		if e != nil || string(want) != got {
+			t.Fatal(name, got)
+		}
+		for _, size := range [][2]int{{120, 40}, {80, 24}, {80, 16}, {60, 20}, {40, 16}, {32, 12}, {20, 6}} {
+			v := m
+			v.width, v.height = size[0], size[1]
+			lines := strings.Split(v.View().Content, "\n")
+			if len(lines) > v.height {
+				t.Fatal(size)
+			}
+			for _, line := range lines {
+				if ansi.StringWidth(line) > v.width {
+					t.Fatal(line)
+				}
+			}
+		}
+	}
+	gold("home")
+	m.width = 120
+	m.height = 40
+	gold("wide")
+	m.width = 80
+	m.height = 24
+	m.syncAction(nextTask)
+	gold("detail")
+	m.syncAction(rubricView)
+	gold("rubric")
+	m.syncAction(previous)
+	m.syncAction(previous)
+	m.syncAction(weekView)
+	gold("week")
+	m.syncAction(previous)
+	m.syncAction(coursesView)
+	gold("courses")
+	m.focus = 1
+	m.syncAction(courseView)
+	gold("course")
+	m.syncAction(previous)
+	m.syncAction(previous)
+	m.syncAction(tasksView)
+	gold("tasks")
+	m.syncAction(filtersView)
+	gold("filters")
+	m.focus = 3
+	m.syncAction(pickCourse)
+	m.syncAction(filtersView)
+	m.focus = 5
+	m.syncAction(pickCategory)
+	if len(m.rows()) != 0 {
+		t.Fatal(m.rows())
+	}
+	gold("empty")
+	m.syncAction(previous)
+	m.snap.Links = []*a.Assignment{&m.snap.Tasks[0], nil}
+	m.snap.Folder = "sample"
+	m.syncAction(linksView)
+	gold("links")
+	m.syncAction(selectLink)
+	gold("linked")
+	m.snap.Tasks = nil
+	gold("error")
+	m.saved = ""
+	gold("offline")
+	m.account.Active.ID = "sample"
+	m.account.Active.DisplayName = "Sample"
+	m.account.Model = "alpha"
+	m.account.Present = true
+	gold("ai")
+	m.syncAction(preview)
+	gold("preview")
+	m.syncAction(leavePreview)
+	if m.active() {
+		t.Fatal("preview persisted")
+	}
+	if strings.ContainsAny(safeLabel("a\x1b\r\n"), "\x1b\r\n") {
+		t.Fatal("controls")
+	}
+}
+func BenchmarkPanel(b *testing.B) {
+	m := model{width: 80, height: 24}
+	m.screen = local
+	m.saved = "demo"
+	m.data = panelData()
+	m.snap = m.data.Load(b.Context(), true)
+	b.ResetTimer()
+	for b.Loop() {
+		_ = m.View()
+	}
+}
+
+func TestCanceledAndStalePanel(t *testing.T) {
+	m := model{ctx: t.Context(), workers: new(sync.WaitGroup)}
+	m.screen = local
+	m.saved = "demo"
+	m.data = panelData()
+	old := m.ensurePanel()
+	m.discard()
+	m.loading = false
+	current := m.ensurePanel()
+	m.acceptPanel(old().(panelResult))
+	if !m.loading || m.loaded {
+		t.Fatal("accepted stale snapshot")
+	}
+	m.acceptPanel(current().(panelResult))
+	calls := 0
+	now := m.snap.Now.AddDate(0, 0, 3)
+	m.data.Now = func() time.Time { calls++; return now }
+	m.acceptPanel(m.rollover(false)().(panelResult))
+	if calls != 1 || !m.snap.Now.Equal(now) {
+		t.Fatal(calls, m.snap.Now)
+	}
+	m.syncAction(tasksView)
+	m.syncAction(filtersView)
+	m.focus = 2
+	m.syncAction(pickCourse)
+	m.focus = 1
+	m.syncAction(detailView)
+	if m.detail.CourseID != "programming" || m.detail.ID != "draft" {
+		t.Fatal(m.detail.ID)
+	}
+	m.syncAction(previous)
+	if m.focus != 1 || m.course != "programming" {
+		t.Fatal("lost filter")
+	}
+}

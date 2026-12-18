@@ -1,0 +1,20 @@
+    ██████╗  ██████╗ ██╗     ██╗
+    ██╔══██╗██╔═══██╗██║     ██║
+    ██████╔╝██║   ██║██║     ██║
+    ██╔═══╝ ██║   ██║██║     ██║
+    ██║     ╚██████╔╝███████╗██║
+    ╚═╝      ╚═════╝ ╚══════╝╚═╝
+
+    PoliHarness                                          dev
+    Tus materias, tus archivos y tu IA en una sola terminal.
+
+    Empieza con un ejemplo
+    Consulta materias simuladas o prueba una revisión de
+    ejemplo.
+    IA: Sin configurar
+
+    › Explorar el panel de demostración
+      Probar una revisión de ejemplo
+      Configurar conexiones
+      Ver comandos disponibles
+    ↑ ↓  Navegar    Enter  Abrir    Ctrl+C  Salir

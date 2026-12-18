@@ -1,0 +1,24 @@
+    PoliHarness                                          dev
+
+    Datos de demostración
+    Mis actividades
+    Materia: Todas    Estado: Todas
+
+    › Gestor de inventario    13/12/2026 23:59
+        Vencida. Pendiente    Programación
+      Borrador    14/12/2026 23:59
+        Entregada con retraso    Metodología de la
+        Investigación
+      Borrador    16/12/2026 23:59
+        Vencida. Requiere otra entrega    Programación
+      Diagrama    17/12/2026 23:59
+        Exonerada    Sistemas de Información
+      Propuesta de investigación    Hoy 23:59
+        Pendiente    Metodología de la Investigación
+      Pruebas    22/12/2026 23:59
+        Pendiente    Programación
+      Análisis de procesos    Sin fecha de entrega
+        Estado sin confirmar    Sistemas de Información
+      Filtrar actividades
+      Volver
+    ↑ ↓  Navegar   Enter  Abrir   F  Filtrar   Esc  Volver

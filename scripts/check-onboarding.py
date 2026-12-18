@@ -55,7 +55,7 @@ for mode in ("plain", "inline"):
         walk(home, mode, start + [("oculta", marker + b"\r"), ("alpha", second),
                                  ("conservar", second), ("sin cifrar", second),
                                  ("actualizada", enter), ("Ambas", third),
-                                 ("Opciones locales", quit_keys)])
+                                 ("Tu espacio de estudio", quit_keys)])
         walk(home, mode, [("beta", quit_keys)])
         files = [p for p in pathlib.Path(home).rglob("*") if p.is_file()]
         assert [p.name for p in files if marker in p.read_bytes()] == ["credentials.json"]

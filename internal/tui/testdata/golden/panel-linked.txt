@@ -1,0 +1,21 @@
+    PoliHarness                                          dev
+
+    ╭─ Tu trabajo actual ──────────────────────────────────╮
+    │ Gestor de inventario                                 │
+    │ Programación                                         │
+    │ Vencida. Pendiente                                   │
+    │ 13/12/2026 23:59                                     │
+    ╰──────────────────────────────────────────────────────╯
+    Datos de demostración. Actualizados a las 10:00.
+    Carpeta vinculada: sample
+    IA: Sin configurar
+
+    › Ver detalles de la actividad
+      Elegir actividad vinculada
+      Consultar mi semana
+      Ver actividades
+      Ver materias
+      Configurar conexiones
+      Probar una revisión de ejemplo
+      Actualizar datos
+    ↑ ↓  Navegar    Enter  Abrir    Ctrl+C  Salir
