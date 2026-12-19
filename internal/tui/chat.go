@@ -6,6 +6,7 @@ import (
 	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/Gatumbac/poliharness/internal/review"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/rivo/uniseg"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -303,13 +304,18 @@ func (m *model) chatKey(k tea.KeyPressMsg) tea.Cmd {
 	case "alt+enter", "shift+enter":
 		c.insert("\n")
 	case "left", "backspace":
-		_, n := utf8.DecodeLastRuneInString(c.draft[:c.cursor])
+		n := 0
+		for g := uniseg.NewGraphemes(c.draft[:c.cursor]); g.Next(); {
+			n = len(g.Str())
+		}
 		if key == "backspace" {
 			c.draft = c.draft[:c.cursor-n] + c.draft[c.cursor:]
 		}
 		c.cursor -= n
 	case "right", "delete":
-		_, n := utf8.DecodeRuneInString(c.draft[c.cursor:])
+		g := uniseg.NewGraphemes(c.draft[c.cursor:])
+		g.Next()
+		n := len(g.Str())
 		if key == "delete" {
 			c.draft = c.draft[:c.cursor] + c.draft[c.cursor+n:]
 		} else {

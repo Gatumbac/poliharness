@@ -296,3 +296,70 @@ func chatGolden(t *testing.T, m *model, name string) {
 		t.Fatal(name, s)
 	}
 }
+
+func TestGraphemeNavigation(t *testing.T) {
+	m := chatModel(t, new(chatProvider))
+	for _, cluster := range []string{"a\u0301", "👍🏽", "🇪🇨", "中"} {
+		m.chat.insert(cluster)
+		for _, key := range []rune{tea.KeyLeft, tea.KeyRight, tea.KeyBackspace} {
+			m.chatKey(tea.KeyPressMsg{Code: key})
+			want := 0
+			if key == tea.KeyRight {
+				want = len(cluster)
+			}
+			if m.chat.cursor != want {
+				t.Fatal(cluster, key)
+			}
+		}
+		if m.chat.draft != "" {
+			t.Fatal(cluster)
+		}
+	}
+}
+func TestResizePendingApprovalAndShutdown(t *testing.T) {
+	p := new(chatProvider)
+	m := chatModel(t, p)
+	for range 20 {
+		if err := m.plainTurn("question", io.Discard); err != nil {
+			t.Fatal(err)
+		}
+		old := m.chat.live
+		for _, d := range [][2]int{{0, 0}, {1, 1}, {19, 5}, {20, 6}, {24, 8}, {40, 30}, {80, 8}, {80, 24}} {
+			m.width, m.height = d[0], d[1]
+			_ = m.View()
+			if m.chat.ask == nil || m.chat.index != 0 {
+				t.Fatal(d)
+			}
+		}
+		m.endChat()
+		m.workers.Wait()
+		select {
+		case <-old.closed:
+		default:
+			t.Fatal("worker still running")
+		}
+		m.chatResult(chatEvent{owner: old, activity: "obsolete"})
+		if len(m.chat.history) != 0 || p.calls != 0 {
+			t.Fatal("stale state")
+		}
+	}
+}
+
+func BenchmarkSessionReset(b *testing.B) {
+	p := new(chatProvider)
+	m := chatModel(b, p)
+	defer m.endChat()
+	b.ReportAllocs()
+	b.ResetTimer()
+	for b.Loop() {
+		for _, input := range []string{"question", "Autorizar esta sesión", "/new"} {
+			if err := m.plainTurn(input, io.Discard); err != nil {
+				b.Fatal(err)
+			}
+		}
+		m.workers.Wait()
+		if m.chat.live != nil || len(m.chat.history) != 0 || m.chat.report != nil {
+			b.Fatal("private state retained")
+		}
+	}
+}
