@@ -156,6 +156,8 @@ When rubric access is unsupported, offer an assignment-only review and label inf
 
 Add future adapters through explicit wiring and shared contract tests. No dynamic plugin loader or simultaneous account routing is needed.
 
+Reader tests use internal/academictest with a fresh source factory and an explicit course-to-assignment inventory. Keep this package out of production imports.
+
 ### Direct command
 
 ```mermaid

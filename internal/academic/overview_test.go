@@ -36,10 +36,13 @@ func (s *countedSource) ListAssignments(ctx context.Context, id string) ([]a.Ass
 	}
 	return s.Source.ListAssignments(ctx, id)
 }
-func (s *countedSource) GetRubric(context.Context, string, string) (*a.Rubric, error) {
+func (s *countedSource) GetRubric(context.Context, string, string) (a.Rubric, error) {
 	s.rubrics++
-	return nil, a.ErrForbidden
+	return a.Rubric{}, a.ErrForbidden
 }
+
+var _ a.RubricReader = (*countedSource)(nil)
+
 func TestOverviewParity(t *testing.T) {
 	n := time.Date(2026, 12, 18, 10, 0, 0, 0, time.UTC)
 	src := &countedSource{Source: demo.NewCoursework(n)}

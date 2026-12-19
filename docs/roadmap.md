@@ -123,6 +123,7 @@ Aula Virtual Espol (Canvas) is the only planned campus integration for the first
   - [x] 6B.1. Resolve a single academic identity, cancel stale operations, isolate workspace links and verify source labels with synthetic readers. Demo remains the only available source.
   - [x] 6B.2. Retain valid courses, report incomplete totals and distinguish empty, forbidden, expired and unavailable results.
   - [ ] 6B.3. Exercise shared academic reader contracts across synthetic sources.
+    - [x] 6B.3.1. Verify reader inventories, ownership and detail identity against demo and independent synthetic data.
 - [ ] **6C · Canvas transport.** Test read-only requests against local HTTP fixtures. Enforce authorized origins, pagination limits, timeouts and cancellation. Verify 401, 403, 404, 429, 503, bounded retries, expiration, revocation and logout without disclosing credentials.
 - [ ] **6D · Canvas coursework.** Run the same reader contracts against `internal/lms/canvas`. Verify courses, activities, safe HTML, effective deadlines, nested TODO `assignment.due_at` and deterministic week boundaries across time zones.
 - [ ] **6E · Submissions and rubrics.** Distinguish unknown, late and resubmitted work. Preserve fractional ratings, advisory rubrics and restricted or missing requirements.
