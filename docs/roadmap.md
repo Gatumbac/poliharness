@@ -106,13 +106,13 @@ Requires Phase 4. Follow the [interactive terminal design](interactive-terminal.
 
 ### Phase 6 · P1 · Independent integrations
 
-Both tracks depend on Phase 4 and can proceed independently. Only 6A.1 is delivered here. Later increments describe proposed work requiring separate approval. Keep live checks out of CI and obtain independent authorization for each run.
+Both tracks depend on Phase 4 and can proceed independently. 6A.1 and 6A.2 are complete. Later increments describe proposed work requiring separate approval. Keep live checks out of CI and obtain independent authorization for each run.
 
 #### 6A · Provider compatibility
 
 - [x] Verify a second provider through Gemini basic checks and DeepSeek academic acceptance in Phase 4. A fourth provider is unnecessary for this milestone.
 - [x] 6A.1. Publish the [provider evidence matrix](research/ai-providers.md), billing boundaries and academic milestones. OpenRouter live generation and all live 5G and 5H checks remain pending.
-- [ ] 6A.2. Extend local round-trip tests for opaque reasoning fields, routed metadata, multiple calls and malformed responses. Preserve raw calls through follow-up and reject invalid responses safely.
+- [x] 6A.2. Extend local round-trip tests for opaque reasoning fields, routed metadata, multiple calls and malformed responses. Preserve raw calls through follow-up and reject invalid responses safely.
 - [ ] 6A.3. Assess authorized API and subscription options against desktop redirects, permissions, storage, revocation and billing. Record feasibility per provider without silently changing provider, model or billing method.
 
 #### Academic integration milestones

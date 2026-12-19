@@ -32,6 +32,12 @@ All three use the shared [Chat Completions adapter](../../internal/provider/chat
 
 Generation uses bearer authentication, rejects redirects and limits responses to 4 MiB. The default attempt timeout is 60 seconds. Only 429 and 503 trigger automatic retries, with cancelable waits of 2, 4, 8 and 16 seconds. Each external attempt must pass the [session disclosure checks](../security.md). Never switch provider, model or billing method silently. Live checks require separate authorization per run and synthetic inputs under the [README limits](../../README.md#optional-live-provider-check).
 
+## Offline protocol checks (6A.2)
+
+The [local HTTP tests](../../internal/provider/chatcompletions/protocol_test.go) replay [synthetic fixtures](../../internal/provider/chatcompletions/testdata/protocol) through the real agent and selected assignment tool. They check Gemini call signatures, [DeepSeek reasoning content](https://api-docs.deepseek.com/guides/thinking_mode/), [OpenRouter reasoning details](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens) and unknown fields across tool results and follow-up. The fixtures exercise the shared adapter without establishing live model compatibility.
+
+Two reads of the same task carry distinct result markers to verify call order and IDs. Duplicate IDs reject the whole response before execution. Valid JSON with a non-object argument reaches the engine, which returns a controlled tool error. Tests also cover revocation, fresh sessions, history copying and compaction. Run the focused checks with `go test -count=10 -run '^TestProtocol' ./internal/provider/chatcompletions ./internal/agent`.
+
 ## Authentication research
 
 Official references reviewed on 2026-12-18. These options are research for 6A.3. PoliHarness currently accepts API keys only. OAuth delegates authorization. A consumer subscription alone establishes neither API access nor credits.

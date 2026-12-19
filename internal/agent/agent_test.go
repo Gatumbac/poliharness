@@ -224,3 +224,26 @@ func TestHistoryBudget(t *testing.T) {
 		t.Fatal(calls)
 	}
 }
+
+func TestProtocolHistoryIsolation(t *testing.T) {
+	s := Session{history: []Message{
+		{Role: Assistant, Metadata: map[string]json.RawMessage{"opaque": []byte("123")}, Calls: []ToolCall{{ID: "a", Raw: []byte(`{"id":"a"}`), Arguments: []byte("{}")}}},
+		{Role: ToolResult, CallID: "a", Content: "long synthetic result"},
+		{Role: Assistant}, {Role: User}, {Role: Assistant}, {Role: User},
+	}}
+	copy := s.Messages()
+	copy[0].Metadata["opaque"][0] = '9'
+	copy[0].Calls[0].Raw[0] = 'x'
+	copy[0].Calls[0].Arguments[0] = 'x'
+	if !compact(s.history, 1) || s.history[1].Content != "[compacted]" {
+		t.Fatal("missing compaction")
+	}
+	m := s.Messages()[0]
+	if string(m.Metadata["opaque"]) != "123" || string(m.Calls[0].Raw) != `{"id":"a"}` || string(m.Calls[0].Arguments) != "{}" {
+		t.Fatal("protocol history corrupted")
+	}
+	s.Reset()
+	if len(s.Messages()) != 0 {
+		t.Fatal("history survived reset")
+	}
+}

@@ -1,0 +1,22 @@
+{
+  "choices": [
+    {
+      "finish_reason": "tool_calls",
+      "message": {
+        "role": "assistant",
+        "content": "Checking",
+        "tool_calls": [
+          {
+            "id": "first",
+            "type": "function",
+            "function": {
+              "name": "get_assignment",
+              "arguments": "{}"
+            }
+          }
+        ],
+        "reasoning_content": "synthetic trace"
+      }
+    }
+  ]
+}
