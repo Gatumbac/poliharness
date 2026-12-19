@@ -27,6 +27,9 @@ type countedSource struct {
 
 func (s *countedSource) ListCourses(ctx context.Context) ([]a.Course, error) {
 	s.courses++
+	if s.courses > 1 {
+		return nil, a.ErrUnavailable
+	}
 	return s.Source.ListCourses(ctx)
 }
 func (s *countedSource) ListAssignments(ctx context.Context, id string) ([]a.Assignment, error) {
@@ -67,6 +70,7 @@ func TestOverviewParity(t *testing.T) {
 			t.Fatal(filter, got)
 		}
 	}
+	src.courses = 0
 	src.fail = true
 	o, e = a.New(src, n).Overview(t.Context())
 	if e == nil || o.Tasks != nil || len(o.Courses) != 3 {

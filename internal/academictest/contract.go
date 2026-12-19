@@ -3,7 +3,10 @@ package academictest
 import (
 	"context"
 	"errors"
+	"reflect"
+	"strings"
 	"testing"
+	"time"
 
 	a "github.com/Gatumbac/poliharness/internal/academic"
 )
@@ -54,5 +57,29 @@ func RunReaderContract(t *testing.T, newSource Factory, want Inventory) {
 	cancel()
 	if _, err := s.ListCourses(canceled); !errors.Is(err, context.Canceled) {
 		t.Fatal("ignored cancellation")
+	}
+}
+
+// RunServiceContract checks an independently specified order and week partition.
+func RunServiceContract(t *testing.T, f Factory, now time.Time, order, overdue, week, undated string) {
+	t.Helper()
+	o, err := a.New(f(t), now).Overview(t.Context())
+	keys := func(rows []a.Assignment) string {
+		var ids []string
+		for _, v := range rows {
+			ids = append(ids, v.CourseID+"/"+v.ID)
+		}
+		return strings.Join(ids, " ")
+	}
+	if err != nil || o.Coverage.Loaded != len(o.Courses) || !reflect.DeepEqual(o.Week.Coverage, o.Coverage) || keys(o.Tasks) != order || keys(o.Week.Overdue) != overdue || keys(o.Week.ThisWeek) != week || keys(o.Week.Undated) != undated {
+		t.Fatal("unexpected overview or weekly partition")
+	}
+}
+
+func RunRubricContract(t *testing.T, f Factory, now time.Time, c, id, status string) {
+	t.Helper()
+	d, err := a.New(f(t), now).Task(t.Context(), c, id)
+	if err != nil || d.ID != id || d.CourseID != c || d.RubricStatus != status || (d.Rubric != nil) != (status == "available") {
+		t.Fatal("rubric fallback")
 	}
 }
