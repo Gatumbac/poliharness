@@ -1,6 +1,6 @@
 # Terminal acceptance
 
-Phase 5I ran offline on Linux amd64. Native macOS and assistive technology checks remain open. Cross-compilation covers Linux and Darwin on amd64 and arm64 with CGO disabled. Neither a build nor an automated PTY measures screen reader usability.
+[Run 50442896172](https://github.com/Gatumbac/poliharness/actions/runs/50442896172) at 909406c passed native tests, all five PTYs per host and CGO-free smoke tests on Linux amd64, Linux arm64, macOS Intel and macOS Apple Silicon. Cross builds, quality and security passed. Terminal.app, VoiceOver and Linux screen reader usability remain manual checks.
 
 ## Reproduce
 
@@ -51,3 +51,17 @@ Compared b43af99 with the 5I production code using the same CGO-disabled build w
 Five 100 ms samples showed composer and criterion navigation medians increasing from 49.24 to 59.08 and 101.14 to 121.36 microseconds. Five longer 500 ms candidate samples gave 45.49 and 97.29 microseconds with unchanged allocation counts (40 and 49). Timing varies with host load. Session creation, synthetic approval, reply and reset took 67.92 microseconds and 94 allocations per cycle. These are allocation measurements, not retained heap measurements.
 
 All five PTYs and existing golden fixtures passed. The race-enabled coverage run measured 75.4% of TUI statements. Pending approval cancellation exercises 20 resize and shutdown cycles, checks explicit worker completion and rejects stale results. This does not establish a process-wide descriptor or heap leak guarantee.
+
+## Continuous integration
+
+[CI](https://github.com/Gatumbac/poliharness/actions/workflows/ci.yml) runs on main pushes, pull requests targeting main and manual dispatch. The public repository guard limits execution to standard public runners. The quality, vulnerability, native and cross-build jobs must all pass for CI result to succeed. No branch policy is changed.
+
+Use the go.mod toolchain (Go 1.26.12) and Python 3.13 to reproduce CI. Each native job checks its host architecture, builds with the race detector for tests and runs the five PTY suites. It separately smoke-tests version, help and tasks JSON with CGO disabled. Cross builds use -trimpath and report binary sizes without uploading binaries. Benchmarks remain local.
+
+The first [run](https://github.com/Gatumbac/poliharness/actions/runs/50442020338) exposed vulnerable standard library calls with Go 1.26.0 and a Darwin terminal restoration discrepancy. Keep security checks enabled and use the patched toolchain.
+
+### Session lifetime
+
+Run `go test -count=1 -v ./internal/tui -run 'TestSessionLifetime|TestHistoryExhaustion'` in isolation for measurements. After warming the Go runtime poller, ten standalone repetitions on Linux amd64 retained seven descriptors and two goroutines at each checkpoint across 20,000 cycles. Peak RSS reached 17,240 KiB. Post-GC heap went from 335,128 to 378,504 bytes. A separate history exhaustion check requires a new authorization after reaching the budget. These checks cover the scripted workload only.
+
+The Darwin PTY comparison ignores only PENDIN, a transient request to reprocess input. It still verifies echo, canonical mode, signal processing, control bytes and speeds. The harness drains output while awaiting exit to avoid backpressure during colored redraws. Inline reassessment matches the changed suffix because incremental rendering can retain part of the prior line. Plain output still requires the full phrase.

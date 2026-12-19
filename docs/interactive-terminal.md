@@ -309,3 +309,7 @@ Use temporary stores, local HTTP fixtures, the real engine and scripted provider
 ### Phase 5I validation
 
 See [terminal acceptance](terminal-acceptance.md) for reproducible checks and platform limits. The composer uses the existing uniseg module directly to step over graphemes. Input sanitation still rejects format controls. Secret entry remains separate.
+
+### Phase 5I.9 continuous integration
+
+[Native acceptance](terminal-acceptance.md) uses separate host checks for Linux and macOS on amd64 and arm64. A cancellation that overlaps automatic cleanup now reports a closed session. The resource test checks both worker completion and release of visible session state.
