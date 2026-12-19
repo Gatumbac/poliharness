@@ -21,3 +21,10 @@ def configuration(home):
     if sys.platform == "darwin":
         base /= "Library/Application Support"
     return base / "poliharness"
+
+
+def terminal_state(fd):
+    """Round-trip the initial PTY defaults before measuring restoration."""
+    import termios
+    termios.tcsetattr(fd, termios.TCSANOW, termios.tcgetattr(fd))
+    return termios.tcgetattr(fd)

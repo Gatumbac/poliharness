@@ -5,7 +5,7 @@ import pty
 import select
 import subprocess
 import sys
-from terminal_fixture import private_home
+from terminal_fixture import private_home, terminal_state
 import termios
 import time
 
@@ -15,7 +15,7 @@ marker = b"sample-token"
 def walk(home, mode, steps):
     master, slave = pty.openpty()
     termios.tcsetwinsize(slave, (30, 100))
-    original = termios.tcgetattr(slave)
+    original = terminal_state(slave)
     env = dict(HOME=home, XDG_CONFIG_HOME=home, TERM="xterm-256color",
                NO_COLOR="1", POLI_FAKE_TERMINAL=mode)
     try:
@@ -33,7 +33,7 @@ def walk(home, mode, steps):
                 assert proc.wait(timeout=5) == 0
                 while select.select([master], [], [], 0)[0]:
                     assert marker not in os.read(master, 8192)
-                assert original == termios.tcgetattr(slave)
+                assert original == termios.tcgetattr(slave), (original, termios.tcgetattr(slave))
             finally:
                 if proc.poll() is None:
                     proc.kill()

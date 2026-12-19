@@ -6,7 +6,7 @@ import pty
 import select
 import subprocess
 import sys
-from terminal_fixture import configuration, private_home
+from terminal_fixture import configuration, private_home, terminal_state
 import termios
 import time
 
@@ -16,7 +16,7 @@ exe = os.path.abspath(sys.argv[1])
 def walk(plain, steps):
     master, slave = pty.openpty()
     termios.tcsetwinsize(slave, (35, 100))
-    original = termios.tcgetattr(slave)
+    original = terminal_state(slave)
     args = [exe, "--plain"] if plain else [exe]
     start = time.monotonic()
     proc = subprocess.Popen(args, cwd=project, env=env, stdin=slave,
@@ -35,7 +35,7 @@ def walk(plain, steps):
                 print(args[-1], expected, round((time.monotonic()-start)*1000, 2), "ms")
             os.write(master, keys)
         assert proc.wait(timeout=5) == 0
-        assert original == termios.tcgetattr(slave)
+        assert original == termios.tcgetattr(slave), (original, termios.tcgetattr(slave))
     finally:
         if proc.poll() is None:
             proc.kill()

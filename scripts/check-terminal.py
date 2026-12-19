@@ -7,7 +7,7 @@ import select
 import signal
 import subprocess
 import sys
-from terminal_fixture import private_home
+from terminal_fixture import private_home, terminal_state
 import termios
 import time
 
@@ -17,7 +17,7 @@ binary = os.path.abspath(sys.argv[1])
 def check(action, args=(), term="xterm-256color", background=None, walk=False):
     master, slave = pty.openpty()
     termios.tcsetwinsize(slave, (24, 80))
-    original = termios.tcgetattr(slave)
+    original = terminal_state(slave)
     plain = bool(args) or term == "dumb"
     settings = dict(env, TERM=term)
     if background is not None:
@@ -71,7 +71,7 @@ def check(action, args=(), term="xterm-256color", background=None, walk=False):
                 if master >= 0:
                     while select.select([master], [], [], 0)[0]:
                         data += os.read(master, 8192)
-                    assert original == termios.tcgetattr(slave)
+                    assert original == termios.tcgetattr(slave), (original, termios.tcgetattr(slave))
                     assert code == (128 + action if isinstance(action, int) else 0), (action, code, proc.stderr.read())
                     assert not proc.stderr.read()
                     assert b"\x1b[?1049h" not in data
@@ -119,7 +119,7 @@ with private_home() as home:
     for sig in (signal.SIGINT, signal.SIGTERM):
         for hidden in (False, True):
             master, slave = pty.openpty()
-            original = termios.tcgetattr(slave)
+            original = terminal_state(slave)
             try:
                 with subprocess.Popen([binary, "auth", "login"], env=env,
                                       stdin=slave, stdout=slave, stderr=slave) as proc:
