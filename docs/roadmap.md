@@ -106,12 +106,29 @@ Requires Phase 4. Follow the [interactive terminal design](interactive-terminal.
 
 ### Phase 6 · P1 · Independent integrations
 
-Both tracks require Phase 4 and can proceed independently. Risks include billing, credential disclosure and unavailable institutional authorization.
+Both tracks depend on Phase 4 and can proceed independently. Only 6A.1 is delivered here. Later increments describe proposed work requiring separate approval. Keep live checks out of CI and obtain independent authorization for each run.
 
-- [ ] Verify a second provider against the integration introduced in Phase 4C. Evaluate subscription access only through authorized mechanisms.
-- [ ] Run the same reader contracts against `internal/lms/canvas` with local HTTP fixtures, including nested `assignment.due_at`. Gate real multiuser access on [authorization](research/canvas-authentication.md).
+#### 6A · Provider compatibility
 
-Test pagination, 401, 403, 429, 503, expired credentials and logout. Verify opaque model fields survive round trips. Separate opt-in live tests from offline validation. Never switch billing methods silently.
+- [x] Verify a second provider through Gemini basic checks and DeepSeek academic acceptance in Phase 4. A fourth provider is unnecessary for this milestone.
+- [x] 6A.1. Publish the [provider evidence matrix](research/ai-providers.md), billing boundaries and academic milestones. OpenRouter live generation and all live 5G and 5H checks remain pending.
+- [ ] 6A.2. Extend local round-trip tests for opaque reasoning fields, routed metadata, multiple calls and malformed responses. Preserve raw calls through follow-up and reject invalid responses safely.
+- [ ] 6A.3. Assess authorized API and subscription options against desktop redirects, permissions, storage, revocation and billing. Record feasibility per provider without silently changing provider, model or billing method.
+
+#### Academic integration milestones
+
+Canvas is the first planned LMS. Keep one academic connection active independently of AI. Use synthetic fixtures through 6G. Each step from 6C through 6H builds on the preceding academic step.
+
+- [ ] **6B · Academic integration foundations.** Resolve platform, institution and account independently of demo data. Share reader contracts across sources. Preserve valid courses on partial failures and distinguish incomplete results from empty lists.
+- [ ] **6C · Canvas transport.** Test read-only requests against local HTTP fixtures. Enforce authorized origins, pagination limits, timeouts and cancellation. Verify 401, 403, 404, 429, 503, bounded retries, expiration, revocation and logout without disclosing credentials.
+- [ ] **6D · Canvas coursework.** Run the same reader contracts against `internal/lms/canvas`. Verify courses, activities, safe HTML, effective deadlines, nested TODO `assignment.due_at` and deterministic week boundaries across time zones.
+- [ ] **6E · Submissions and rubrics.** Distinguish unknown, late and resubmitted work. Preserve fractional ratings, advisory rubrics and restricted or missing requirements.
+- [ ] **6F · Academic connection experience.** Verify independent setup without environment files, accurate source labels, CLI and JSON compatibility, inline and plain refresh, cancellation and stale response rejection. Keep demo offline.
+- [ ] **6G · Contextual review and privacy.** Test both academic scenarios with simulated Canvas and AI. Bind links and tools to the selected account and task. Start with coursework alone, require explicit folder access and check each external attempt under one revocable session grant.
+- [ ] **6H · Individual acceptance.** After offline acceptance, compare separately authorized personal reads with visible coursework, deadlines, submissions and rubrics. Check disconnection. Record discrepancies without retaining student content or transmitting it to AI.
+- [ ] **6I · Institutional authorization.** Research may begin during 6B. Gate multiuser access on [institutional approval](research/canvas-authentication.md), an authorized desktop flow, minimum scopes, tested credential lifecycle and account isolation. Individual acceptance cannot clear this gate.
+
+Later candidates include published grades, instructor feedback, announcements, modules, document downloads, PDF extraction, multimodal processing, persistent caching and other LMS integrations. None is scheduled here.
 
 ### Phase 7 · P1 · Distribution
 

@@ -25,3 +25,11 @@ Keep credential retrieval separate from academic operations. Planned `poli auth 
 [Canvas OAuth guidance](https://developerdocs.instructure.com/services/canvas/oauth2/file.oauth) requires OAuth for multiuser applications and prohibits asking other users to generate and paste personal tokens. Local storage does not resolve authorization. Keep club demonstrations synthetic while institutional requirements remain unresolved.
 
 Confirm desktop client support, permitted redirect URIs, minimum read scopes, refresh and revocation behavior, student rubric visibility and permission to share coursework externally. Never embed a confidential client secret in a distributed binary.
+
+## Phase 6 availability gates
+
+Reviewed on 2026-12-18. The personal testing design above is limited to separately authorized individual research. Start with temporary credentials. System keyring support remains deferred. Automatic personal token renewal and token chaining are outside the approved scope.
+
+The [Canvas OAuth endpoints](https://developerdocs.instructure.com/services/canvas/oauth2/file.oauth_endpoints) describe an authorization code exchange involving a client secret. A distributed executable cannot protect a shared confidential secret. ESPOL support for a public desktop client using PKCE without that secret remains unconfirmed. No intermediary service is approved.
+
+Before enabling multiuser access, obtain institutional approval for registration, redirects, minimum read scopes, refresh and revocation. Verify isolation across institutions and accounts. Confirm external processing permissions separately before sharing coursework with an AI provider. Keep public demonstrations synthetic while authorization remains unresolved.

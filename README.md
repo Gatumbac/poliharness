@@ -87,6 +87,8 @@ poli models --json
 poli auth logout
 ```
 
+See [provider compatibility and live evidence](docs/research/ai-providers.md) for tested scenarios and billing limits.
+
 Login lets you choose between Gemini, OpenRouter and DeepSeek, hides key input, validates access against the provider catalog and lets you pick a model by number or exact model ID. New installations have no default provider or model. Run `poli auth login` before using models or review. OpenRouter lists models advertising `tools` support. A listing does not guarantee tool compatibility, availability or quota. Login and both model commands contact the provider for key verification and catalog requests only. They never generate content or send coursework.
 
 Private file storage requires confirmation and saves **unencrypted** credentials. Temporary keys last for one command. A temporary login preserves an existing saved connection. Without a saved key, interactive catalog commands prompt again and JSON listing fails without prompting. Status is local and does not verify access. Logout deletes the local key for the active provider, retaining model preferences and links. Revoke compromised keys at the provider.
