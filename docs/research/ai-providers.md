@@ -38,9 +38,15 @@ The [local HTTP tests](../../internal/provider/chatcompletions/protocol_test.go)
 
 Two reads of the same task carry distinct result markers to verify call order and IDs. Duplicate IDs reject the whole response before execution. Valid JSON with a non-object argument reaches the engine, which returns a controlled tool error. Tests also cover revocation, fresh sessions, history copying and compaction. Run the focused checks with `go test -count=10 -run '^TestProtocol' ./internal/provider/chatcompletions ./internal/agent`.
 
+## Provider decision (6A.3)
+
+On 2026-12-19 the owner closed 6A. Gemini, OpenRouter and DeepSeek with personal API keys meet current needs. Keep the existing storage choices and provider billing arrangements. Defer AI OAuth, consumer subscription integrations and additional providers until a concrete student need justifies revisiting them. No fallback, sponsored access or new charges are authorized by this decision.
+
+Revisit only with explicit approval and current evidence for desktop redirects, minimum permissions, storage, revocation and who pays. Pending live checks remain pending. This decision applies only to AI. [Canvas authorization](canvas-authentication.md) remains a separate requirement for multiuser access.
+
 ## Authentication research
 
-Official references reviewed on 2026-12-18. These options are research for 6A.3. PoliHarness currently accepts API keys only. OAuth delegates authorization. A consumer subscription alone establishes neither API access nor credits.
+Official references reviewed on 2026-12-18. PoliHarness currently accepts API keys only. OAuth delegates authorization. A consumer subscription alone establishes neither API access nor credits.
 
 - Google documents [OAuth](https://ai.google.dev/gemini-api/docs/oauth) and [Gemini API billing](https://ai.google.dev/gemini-api/docs/billing). Verify desktop eligibility, scopes and the billed project before considering a connection.
 - [OpenRouter OAuth with PKCE](https://openrouter.ai/docs/guides/overview/auth/oauth) issues a user-controlled API key and charges the user's credits. Confirm redirect support, limits and revocation before adopting it.
