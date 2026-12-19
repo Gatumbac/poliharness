@@ -93,3 +93,7 @@ CI uses standard GitHub-hosted runners only for public repositories. It reads re
 The event loop owns one academic connection. Each attempt gets a new generation and cancellation context. Replacing or expiring it cancels panel and academic review work, rejects late messages and releases the snapshot. Transport and login remain unavailable.
 
 The academic service rejects an entire course listing containing a foreign assignment and rejects mismatched detail IDs before reading rubrics. Both failures use the existing unavailable classification. Parent cancellation discards the result even when a reader returns success.
+
+### Canvas transport
+
+The offline-tested client restricts GET requests to the fixed ESPOL HTTPS API, refuses redirects and limits decoded JSON bodies to 4 MiB. Only tests substitute a local TLS transport. The executable still uses demo coursework.
