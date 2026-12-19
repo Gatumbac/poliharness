@@ -82,7 +82,16 @@ type Service struct {
 
 func New(source Source, now time.Time) *Service { return &Service{source, now} }
 func (s *Service) Courses(ctx context.Context) ([]Course, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	courses, err := s.source.ListCourses(ctx)
+	if ctx.Err() != nil {
+		return nil, ctx.Err()
+	}
+	if err != nil {
+		return nil, err
+	}
 	if courses == nil {
 		courses = []Course{}
 	}
@@ -97,15 +106,37 @@ func (s *Service) Tasks(ctx context.Context, course string) ([]Assignment, error
 			return nil, err
 		}
 	}
-	return s.tasks(ctx, courses)
+	r, err := s.tasks(ctx, courses)
+	if r.Coverage.Partial() {
+		return nil, ErrUnavailable
+	}
+	return r.Tasks, err
 }
-func (s *Service) tasks(ctx context.Context, courses []Course) ([]Assignment, error) {
+func (s *Service) tasks(ctx context.Context, courses []Course) (TaskResult, error) {
+	coverage := Coverage{Total: len(courses)}
 	tasks := []Assignment{}
+	allForbidden := true
 	for _, c := range courses {
-		list, err := s.source.ListAssignments(ctx, c.ID)
-		if err != nil {
-			return nil, err
+		if ctx.Err() != nil {
+			return TaskResult{}, ctx.Err()
 		}
+		list, err := s.source.ListAssignments(ctx, c.ID)
+		if ctx.Err() != nil {
+			return TaskResult{}, ctx.Err()
+		}
+		if err != nil {
+			if errors.Is(err, ErrExpired) || errors.Is(err, context.Canceled) {
+				return TaskResult{}, err
+			}
+			reason := issueReason(err)
+			coverage.Issues = append(coverage.Issues, CourseIssue{c.ID, reason})
+			allForbidden = allForbidden && reason == "forbidden"
+			if len(courses) == 1 && reason == "not_found" {
+				return TaskResult{Coverage: coverage}, ErrNotFound
+			}
+			continue
+		}
+		coverage.Loaded++
 		for _, a := range list {
 			tasks = append(tasks, s.local(a))
 		}
@@ -124,7 +155,14 @@ func (s *Service) tasks(ctx context.Context, courses []Course) ([]Assignment, er
 		}
 		return cmp.Or(cmp.Compare(a.CourseID, b.CourseID), cmp.Compare(a.ID, b.ID))
 	})
-	return tasks, nil
+	if coverage.Total > 0 && coverage.Loaded == 0 {
+		err := ErrUnavailable
+		if allForbidden {
+			err = ErrForbidden
+		}
+		return TaskResult{Coverage: coverage}, err
+	}
+	return TaskResult{Tasks: tasks, Coverage: coverage}, nil
 }
 func (s *Service) local(a Assignment) Assignment {
 	for _, p := range []**time.Time{&a.Due, &a.Unlock, &a.Lock} {

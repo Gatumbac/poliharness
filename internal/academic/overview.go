@@ -40,6 +40,7 @@ func (f Filter) Matches(a Assignment, now time.Time) bool {
 }
 
 type Overview struct {
+	Coverage       Coverage
 	Now            time.Time
 	Courses        []Course
 	Tasks          []Assignment
@@ -56,7 +57,11 @@ func (s *Service) Overview(ctx context.Context) (o Overview, err error) {
 		o.Courses = nil
 		return
 	}
-	o.Tasks, err = s.tasks(ctx, o.Courses)
+	r, err := s.tasks(ctx, o.Courses)
+	if err != nil && len(r.Coverage.Issues) == 0 {
+		return Overview{}, err
+	}
+	o.Tasks, o.Coverage = r.Tasks, r.Coverage
 	if err != nil {
 		return
 	}

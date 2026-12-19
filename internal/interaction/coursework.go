@@ -36,6 +36,10 @@ func (c Coursework) Load(ctx context.Context, temporary bool) (s Snapshot) {
 	now := c.Now().In(loc)
 	s.Service = academic.New(c.Source(now), now)
 	s.Overview, s.Error = s.Service.Overview(ctx)
+	if s.Coverage.Partial() {
+		s.Tasks = nil
+		s.Error = academic.ErrUnavailable
+	}
 	if s.Error != nil {
 		return
 	}

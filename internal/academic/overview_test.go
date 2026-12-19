@@ -70,3 +70,58 @@ func TestOverviewParity(t *testing.T) {
 		t.Fatal("partial load")
 	}
 }
+
+type unreliable struct {
+	a.Source
+	failures []error
+	calls    int
+	cancel   context.CancelFunc
+}
+
+func (s *unreliable) ListCourses(context.Context) ([]a.Course, error) {
+	var rows []a.Course
+	for i := range s.failures {
+		rows = append(rows, a.Course{ID: string(rune('a' + i))})
+	}
+	return rows, nil
+}
+func (s *unreliable) ListAssignments(_ context.Context, id string) ([]a.Assignment, error) {
+	e := s.failures[s.calls]
+	s.calls++
+	if s.cancel != nil {
+		s.cancel()
+	}
+	if id == "b" && e == nil {
+		return nil, nil
+	}
+	return []a.Assignment{{CourseID: id, ID: id, Submission: a.Submission{Status: "pending"}}}, e
+}
+func TestCoverage(t *testing.T) {
+	for _, tc := range []struct {
+		failures             []error
+		loaded, tasks, calls int
+		err                  error
+	}{
+		{nil, 0, 0, 0, nil},
+		{[]error{nil, nil, nil, nil, nil, nil}, 6, 5, 6, nil},
+		{[]error{a.ErrForbidden, nil, nil, nil, nil, nil}, 5, 4, 6, nil},
+		{[]error{nil, nil, a.ErrUnavailable}, 2, 1, 3, nil},
+		{[]error{a.ErrForbidden, nil}, 1, 0, 2, nil},
+		{[]error{a.ErrForbidden, a.ErrForbidden}, 0, 0, 2, a.ErrForbidden},
+		{[]error{a.ErrForbidden, a.ErrUnavailable}, 0, 0, 2, a.ErrUnavailable},
+		{[]error{nil, a.ErrExpired, nil}, 0, 0, 2, a.ErrExpired},
+	} {
+		src := &unreliable{failures: tc.failures}
+		o, e := a.New(src, time.Unix(0, 0)).Overview(t.Context())
+		if e != tc.err || o.Coverage.Loaded != tc.loaded || o.Pending != tc.tasks || len(o.Week.Undated) != tc.tasks || src.calls != tc.calls || (e == nil && o.Tasks == nil) {
+			t.Fatal(tc, o, e)
+		}
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	src := &unreliable{failures: []error{nil, nil}, cancel: cancel}
+	o, e := a.New(src, time.Unix(0, 0)).Overview(ctx)
+	if e != context.Canceled || src.calls != 1 || o.Tasks != nil {
+		t.Fatal(o, e)
+	}
+}
