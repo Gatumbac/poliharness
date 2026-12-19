@@ -141,3 +141,7 @@ The temporary Python extraction used public HTML only. Index SHA-256: `883caed4e
 3. Extract `tr.request-param` cells for name, flag and type, with explicit `code.enum` choices. Point to a matching named anchor on a selected page or fall back to the combined index.
 4. Selected page stems: `announcements`, `assignment_groups`, `assignments`, `calendar_events`, `courses`, `discussion_topics`, `enrollments`, `files`, `groups`, `modules`, `pages`, `planner`, `quizzes`, `rubrics`, `smart_search`, `submissions`, `users`. In page order sorted by filename, find named object headings and collect quoted keys at two-space indentation from the next example. Inspect changes in formatting before treating a diff as a schema change.
 5. Compare counts, verify every scope against its route and review changed fields manually. Retain only structural metadata and engineering notes. Never store student responses or a raw HTML mirror.
+
+### Offline pagination contract
+
+Follow validated next links on the same collection path. Reject incomplete results, cycles and collections exceeding 50 pages, 5,000 items or 32 MiB. These are local limits, not observed server limits.
