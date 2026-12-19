@@ -35,7 +35,7 @@ def walk(plain, steps):
                 print(args[-1], expected, round((time.monotonic()-start)*1000, 2), "ms")
             os.write(master, keys)
         assert proc.wait(timeout=5) == 0
-        assert original == termios.tcgetattr(slave), (original, termios.tcgetattr(slave))
+        assert original == terminal_state(slave), (original, terminal_state(slave))
     finally:
         if proc.poll() is None:
             proc.kill()

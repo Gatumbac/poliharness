@@ -26,14 +26,14 @@ def walk(home, mode, steps):
                     deadline = time.monotonic() + 5
                     frame = b""
                     while expected.encode() not in frame:
-                        assert time.monotonic() < deadline and select.select([master], [], [], 4)[0], expected
+                        assert time.monotonic() < deadline and select.select([master], [], [], 4)[0], (mode, expected)
                         frame += os.read(master, 8192)
                         assert marker not in frame
                     os.write(master, keys() if callable(keys) else keys)
                 assert proc.wait(timeout=5) == 0
                 while select.select([master], [], [], 0)[0]:
                     assert marker not in os.read(master, 8192)
-                assert original == termios.tcgetattr(slave), (original, termios.tcgetattr(slave))
+                assert original == terminal_state(slave), (original, terminal_state(slave))
             finally:
                 if proc.poll() is None:
                     proc.kill()

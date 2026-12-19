@@ -24,7 +24,9 @@ def configuration(home):
 
 
 def terminal_state(fd):
-    """Round-trip the initial PTY defaults before measuring restoration."""
+    """Compare settings independently of Darwin's pending input reprocessing."""
     import termios
-    termios.tcsetattr(fd, termios.TCSANOW, termios.tcgetattr(fd))
-    return termios.tcgetattr(fd)
+    state = termios.tcgetattr(fd)
+    if sys.platform == "darwin":
+        state[3] &= ~termios.PENDIN
+    return state

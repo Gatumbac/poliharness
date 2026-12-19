@@ -41,7 +41,8 @@ for mode, proposal in itertools.product(("plain", "inline"), (True, False)):
             ("Criterio 2", b"Explica" + send if plain else b"\x1b"),
         ] + ([] if plain else [("Criterio 2", b"\x1b"), ("Pregúntale", b"Explica" + send)]) + [
             ("Respuesta sintética", update),
-            ("Corrección comprobada", b"/new" + send),
+            # Inline repaint can reuse the previous line prefix. Match the unique changed suffix.
+            ("Corrección comprobada" if plain else "comprobada", b"/new" + send),
             ("Nueva", b"/review" + send),
             ("evaluar", enter),
             ("Consulta general", b"/exit" + send),

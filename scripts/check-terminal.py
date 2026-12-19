@@ -71,7 +71,7 @@ def check(action, args=(), term="xterm-256color", background=None, walk=False):
                 if master >= 0:
                     while select.select([master], [], [], 0)[0]:
                         data += os.read(master, 8192)
-                    assert original == termios.tcgetattr(slave), (original, termios.tcgetattr(slave))
+                    assert original == terminal_state(slave), (original, terminal_state(slave))
                     assert code == (128 + action if isinstance(action, int) else 0), (action, code, proc.stderr.read())
                     assert not proc.stderr.read()
                     assert b"\x1b[?1049h" not in data
@@ -128,7 +128,7 @@ with private_home() as home:
                             frame = b""
                             target = b"Introduce tu clave" if step else b"Elige el"
                             deadline = time.monotonic() + 4
-                            while target not in frame or termios.tcgetattr(slave) == original:
+                            while target not in frame or terminal_state(slave) == original:
                                 assert time.monotonic() < deadline, "prompt not ready"
                                 if select.select([master], [], [], .01)[0]:
                                     frame += os.read(master, 4096)
@@ -136,7 +136,7 @@ with private_home() as home:
                                 os.write(master, b"1\r")
                         proc.send_signal(sig)
                         assert proc.wait(timeout=4) == 128 + sig
-                        assert termios.tcgetattr(slave) == original
+                        assert terminal_state(slave) == original
                     finally:
                         if proc.poll() is None:
                             proc.kill()
