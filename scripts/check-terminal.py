@@ -66,7 +66,13 @@ def check(action, args=(), term="xterm-256color", background=None, walk=False):
                     os.write(master, action)
                 else:
                     proc.send_signal(action)
-                code = proc.wait(timeout=4)
+                # Drain color redraws while waiting. A full PTY output queue
+                # can block the renderer before it restores the terminal.
+                deadline = time.monotonic() + 4
+                while master >= 0 and proc.poll() is None and time.monotonic() < deadline:
+                    if select.select([master], [], [], .02)[0]:
+                        data += os.read(master, 8192)
+                code = proc.wait(timeout=max(0, deadline - time.monotonic()))
                 end = time.monotonic()
                 if master >= 0:
                     while select.select([master], [], [], 0)[0]:

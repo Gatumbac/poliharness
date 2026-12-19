@@ -57,6 +57,13 @@ func TestSessionLifetime(t *testing.T) {
 		}
 	}
 	cycle(true)
+	// Initialize the runtime poller before counting descriptors in standalone test binaries.
+	reader, writer, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	reader.Close()
+	writer.Close()
 	baseline := sample()
 	start := time.Now()
 	for range 4 {
