@@ -1,6 +1,6 @@
 # Terminal acceptance
 
-[Run 50442896172](https://github.com/Gatumbac/poliharness/actions/runs/50442896172) at 909406c passed native tests, all five PTYs per host and CGO-free smoke tests on Linux amd64, Linux arm64, macOS Intel and macOS Apple Silicon. Cross builds, quality and security passed. Terminal.app, VoiceOver and Linux screen reader usability remain manual checks.
+[Run 50442896172](https://github.com/Gatumbac/poliharness/actions/runs/50442896172) at 909406c passed native tests, all five PTYs per host and CGO-free smoke tests on Linux amd64, Linux arm64, macOS Intel and macOS Apple Silicon. Cross builds, quality and security passed. The [final 5I.9 run](https://github.com/Gatumbac/poliharness/actions/runs/50443192982) at `40c1b46` confirmed these results. Phase 5 is complete. Human accessibility testing remains pending.
 
 ## Reproduce
 
@@ -31,6 +31,10 @@ done
 ```
 
 The first two suites use production dispatch. The other three use synthetic providers in the test executable. Check both modes, rejected authorization, session reset, proposal-01 and inventory-01, report navigation and reassessment. Authentication signal probes stop before submitting any key. SIGINT and SIGTERM must restore visible and hidden prompts and exit with 130 and 143. A typed control key follows the active screen's binding.
+
+## Manual release checks
+
+Record each result in the [Phase 7 checklist](roadmap.md#phase-7--p1--distribution) before publishing the first binary. Use synthetic data and the offline harness for consent prompts.
 
 On a native Mac repeat the commands with an isolated home. Confirm the application support directory, permissions, resize during pending operations and terminal restoration in Terminal.app. With VoiceOver, navigate the numbered plain menus, read consent through the final choice, cancel and return to the panel. Repeat with an available Linux screen reader. Record OS, architecture, terminal and results separately. Never record private transcripts.
 

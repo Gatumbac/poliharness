@@ -85,7 +85,7 @@ The first proposal run at e2c129d rejected R4. After clarifying citation instruc
 
 ## Student beta
 
-### Phase 5 · P1 · Interactive terminal
+### Phase 5 · P1 · Interactive terminal (complete)
 
 Requires Phase 4. Follow the [interactive terminal design](interactive-terminal.md). The registry is available to the CLI. The welcome menu and offline demo are available. Interactive account setup is available. Phase 5F provides the interactive academic home with demo coursework.
 
@@ -101,9 +101,8 @@ Requires Phase 4. Follow the [interactive terminal design](interactive-terminal.
 - [x] 5F. Match home, courses, tasks and week to direct commands with a fixed clock and zero model calls. Resolve ambiguous workspace links explicitly.
 - [x] 5G. Exercise general, local and academic conversations, consent, activity, retries, cancellation and stale results.
 - [x] 5H. Pass both five-criterion reports offline through the TUI with validated evidence, follow-up and reassessment.
-- [ ] 5I. Verify linear output, narrow terminals, accessibility, privacy, shutdown and CLI regression on Linux and macOS. Evaluate optional OS keyring storage independently behind the credential interface.
+- [x] 5I. Verify linear output, narrow terminals, accessibility, privacy, shutdown and CLI regression on Linux and macOS. Evaluate optional OS keyring storage independently behind the credential interface.
   - [x] 5I.9. [CI and native terminal acceptance](terminal-acceptance.md) passed on Linux and macOS, amd64 and arm64. Keyring implementation deferred.
-  - [ ] Verify Terminal.app, VoiceOver and a Linux screen reader manually.
 
 ### Phase 6 · P1 · Independent integrations
 
@@ -118,6 +117,11 @@ Test pagination, 401, 403, 429, 503, expired credentials and logout. Verify opaq
 
 Requires Phase 5 and checks for each enabled integration. A compromised installer can bypass application safeguards.
 
+Before the first public binary release, complete the [manual terminal checks](terminal-acceptance.md#manual-release-checks) on the release candidate.
+
+- [ ] Verify keyboard navigation, resizing and terminal restoration in Terminal.app.
+- [ ] Verify plain mode with VoiceOver on macOS.
+- [ ] Verify plain mode with a Linux screen reader.
 - [ ] Use the [website headline](brand.md) on the installation page.
 - [ ] Produce signed Linux and macOS binaries, a one-command installer and manual recovery instructions.
 
