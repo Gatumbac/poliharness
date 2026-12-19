@@ -313,3 +313,7 @@ See [terminal acceptance](terminal-acceptance.md) for reproducible checks and pl
 ### Phase 5I.9 continuous integration
 
 [Native acceptance](terminal-acceptance.md) uses separate host checks for Linux and macOS on amd64 and arm64. A cancellation that overlaps automatic cleanup now reports a closed session. The resource test checks both worker completion and release of visible session state.
+
+### Partial coursework
+
+Both terminal modes use the same coverage snapshot. Counts, filters and the next known deadline describe loaded courses only. A failed course keeps its name and a reason instead of zero counts. Refresh replaces the snapshot. A missing linked assignment stays associated and cannot silently select another task. Academic expiration clears the session. A restricted task stops its review without disconnecting other courses.

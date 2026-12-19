@@ -50,6 +50,7 @@ type Detail struct {
 	RubricStatus string  `json:"rubric_status"`
 }
 type Week struct {
+	Coverage Coverage     `json:"-"`
 	Start    time.Time    `json:"start"`
 	End      time.Time    `json:"end"`
 	Overdue  []Assignment `json:"overdue"`
@@ -97,20 +98,16 @@ func (s *Service) Courses(ctx context.Context) ([]Course, error) {
 	}
 	return courses, err
 }
-func (s *Service) Tasks(ctx context.Context, course string) ([]Assignment, error) {
+func (s *Service) Tasks(ctx context.Context, course string) (TaskResult, error) {
 	courses := []Course{{ID: course}}
 	if course == "" {
 		var err error
 		courses, err = s.Courses(ctx)
 		if err != nil {
-			return nil, err
+			return TaskResult{}, err
 		}
 	}
-	r, err := s.tasks(ctx, courses)
-	if r.Coverage.Partial() {
-		return nil, ErrUnavailable
-	}
-	return r.Tasks, err
+	return s.tasks(ctx, courses)
 }
 func (s *Service) tasks(ctx context.Context, courses []Course) (TaskResult, error) {
 	coverage := Coverage{Total: len(courses)}
@@ -206,11 +203,13 @@ func (s *Service) Week(ctx context.Context) (Week, error) {
 	if err != nil {
 		return Week{}, err
 	}
-	return group(tasks, s.now), nil
+	w := group(tasks.Tasks, s.now)
+	w.Coverage = tasks.Coverage
+	return w, nil
 }
 func group(tasks []Assignment, now time.Time) Week {
 	start := Monday(now)
-	w := Week{start, start.AddDate(0, 0, 7), []Assignment{}, []Assignment{}, []Assignment{}}
+	w := Week{Start: start, End: start.AddDate(0, 0, 7), Overdue: []Assignment{}, ThisWeek: []Assignment{}, Undated: []Assignment{}}
 	for _, a := range tasks {
 		switch {
 		case a.Due == nil:

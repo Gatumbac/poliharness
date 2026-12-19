@@ -100,7 +100,9 @@ func coursework(ctx context.Context, args []string, out, diag io.Writer, deps De
 		key = "task"
 		result, err = s.Task(ctx, course, id)
 	default:
-		result, err = s.Tasks(ctx, course)
+		var r a.TaskResult
+		r, err = s.Tasks(ctx, course)
+		result = r.Tasks
 	}
 	if ctx.Err() != nil || errors.Is(err, context.Canceled) {
 		fmt.Fprintln(diag, "Consulta cancelada.")

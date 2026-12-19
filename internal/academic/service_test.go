@@ -29,7 +29,8 @@ func TestContracts(t *testing.T) {
 			if e != nil || len(courses) != 3 {
 				t.Fatal(courses, e)
 			}
-			tasks, e := s.Tasks(ctx, "")
+			r, e := s.Tasks(ctx, "")
+			tasks := r.Tasks
 			if e != nil || len(tasks) != 7 {
 				t.Fatal(tasks, e)
 			}

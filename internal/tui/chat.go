@@ -54,6 +54,9 @@ func (m *model) contextMenu() {
 		opts = append(opts, safeLabel(t.Title)+"    "+m.courseName(t.CourseID))
 	}
 	m.chat.ask = &decision{text: "Contexto de la conversación\nCambiar de contexto cerrará la sesión actual.", options: opts}
+	if m.snap.Coverage.Partial() {
+		m.chat.ask.text += "\n" + m.coverageMessage()
+	}
 	m.chat.index = 0
 	m.chat.scroll = 0
 }
@@ -183,7 +186,11 @@ func (m *model) chatLine(line string) tea.Cmd {
 	case "/demo":
 		return m.route(example)
 	case "/courses", "/tasks", "/week":
-		if m.snap.Tasks == nil {
+		if m.snap.Tasks == nil && !(line == "/courses" && m.snap.Courses != nil) {
+			if m.snap.Error != nil {
+				c.notice = m.academicFailure()
+				return nil
+			}
 			c.notice = "Selecciona una fuente académica en /connections."
 			return nil
 		}
@@ -379,6 +386,12 @@ func (m model) chatText() string {
 	}
 	s := "Contexto: " + title
 	if len(c.history) == 0 {
+		if m.active() && m.snap.Error != nil {
+			s = m.academicFailure() + "\n" + s
+		}
+		if m.campus.State() == interaction.Expired {
+			s = "La sesión de Aula Virtual Espol expiró. Vuelve a conectarte.\n" + s
+		}
 		if m.active() && m.snap.Tasks != nil {
 			s = m.summaryCard() + "\n" + m.data.Identity.Label() + ".\n" + s
 		}

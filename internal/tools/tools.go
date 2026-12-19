@@ -47,7 +47,7 @@ func (s *Session) Send(ctx context.Context, prompt string) (agent.Result, error)
 			s.Close()
 		}
 	}()
-	return s.session.Send(ctx, prompt)
+	return s.runTurn(ctx, prompt, s.session.Send)
 }
 
 type tool struct {
@@ -156,6 +156,11 @@ func NewSession(cfg agent.Config, tasks TaskReader, key workspace.Key, r *worksp
 	b := binding{s, r, limit}
 	assignment := tool{"get_assignment", "Read the selected assignment, instructions and optional rubric.", emptySchema, func(ctx context.Context, _ map[string]json.RawMessage) (string, error) {
 		d, e := tasks.Task(ctx, key.Course, key.Assignment)
+		if errors.Is(e, academic.ErrExpired) || errors.Is(e, academic.ErrForbidden) {
+			if stop, ok := ctx.Value(stopTurn{}).(context.CancelCauseFunc); ok {
+				stop(e)
+			}
+		}
 		if e != nil {
 			return "", e
 		}
@@ -204,7 +209,7 @@ func (s *Session) Assess(ctx context.Context, prompt string) (agent.Result, erro
 	s.record = nil
 	s.used = 0
 	defer clear(s.pending)
-	return s.engine.Run(ctx, prompt)
+	return s.runTurn(ctx, prompt, s.engine.Run)
 }
 
 // FollowUp attaches a replaceable report without putting it into persistent turn history.
@@ -212,4 +217,19 @@ func (s *Session) FollowUp(ctx context.Context, prompt, report string) (agent.Re
 	s.supplement = report
 	defer func() { s.supplement = "" }()
 	return s.Send(ctx, prompt)
+}
+
+// The engine normally reports tool failures to the model. Loss of access
+// must stop the turn before another provider request can be made.
+type stopTurn struct{}
+
+func (s *Session) runTurn(ctx context.Context, prompt string, run func(context.Context, string) (agent.Result, error)) (agent.Result, error) {
+	child, cancel := context.WithCancelCause(ctx)
+	defer cancel(nil)
+	r, err := run(context.WithValue(child, stopTurn{}, cancel), prompt)
+	if cause := context.Cause(child); errors.Is(cause, academic.ErrExpired) || errors.Is(cause, academic.ErrForbidden) {
+		s.Close()
+		return agent.Result{}, cause
+	}
+	return r, err
 }

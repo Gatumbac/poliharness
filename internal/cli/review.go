@@ -79,6 +79,9 @@ func (u *reviewUI) choose(labels []string) (int, error) {
 }
 
 func (u *reviewUI) Choose(ctx context.Context, s interaction.Selection) (int, error) {
+	if s.Notice != "" {
+		fmt.Fprintln(u.diag, s.Notice)
+	}
 	if s.Kind == interaction.SelectMode {
 		fmt.Fprintln(u.diag, "Esta carpeta no tiene actividades vinculadas.")
 		return u.choose([]string{"Revisar esta carpeta", "Seleccionar una actividad de ejemplo", "Hacer una consulta general", "Salir"})

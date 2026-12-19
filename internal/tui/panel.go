@@ -39,6 +39,7 @@ type dashboard struct {
 	data                                   interaction.Coursework
 	snap                                   interaction.Snapshot
 	temporary, loading, panelError, loaded bool
+	detailForbidden                        bool
 	linked                                 *a.Assignment
 	detail                                 a.Detail
 }
@@ -70,6 +71,7 @@ func (m *model) fetch(task *a.Assignment) tea.Cmd {
 	m.discard()
 	m.loading = true
 	m.panelError = false
+	m.detailForbidden = false
 	ctx, cancel := context.WithCancel(m.academicContext())
 	m.cancel = cancel
 	data, tmp, service := m.data, m.temporary, m.snap.Service
@@ -89,6 +91,11 @@ func (m *model) acceptPanel(r panelResult) {
 	if !m.loading || r.id != m.id {
 		return
 	}
+	if errors.Is(r.err, context.Canceled) || errors.Is(r.snapshot.Error, context.Canceled) {
+		m.discard()
+		m.loading = false
+		return
+	}
 	if errors.Is(r.err, a.ErrExpired) || errors.Is(r.snapshot.Error, a.ErrExpired) {
 		m.disconnectCampus(true)
 		return
@@ -102,6 +109,7 @@ func (m *model) acceptPanel(r panelResult) {
 	if r.task {
 		if r.err != nil {
 			m.panelError = true
+			m.detailForbidden = errors.Is(r.err, a.ErrForbidden)
 			return
 		}
 		m.detail = r.detail
@@ -117,7 +125,7 @@ func (m *model) acceptPanel(r panelResult) {
 	m.snap = r.snapshot
 	m.linked = nil
 	for _, t := range m.snap.Links {
-		if t != nil && (len(m.snap.Links) == 1 || old != nil && old.CourseID == t.CourseID && old.ID == t.ID) {
+		if t != nil && (len(m.snap.Links) == 1 && old == nil || old != nil && old.CourseID == t.CourseID && old.ID == t.ID) {
 			m.linked = t
 		}
 	}
@@ -157,6 +165,7 @@ func (m *model) panelAction(target screen) (tea.Cmd, bool) {
 		return nil, false
 	}
 	m.panelError = false
+	m.detailForbidden = false
 	if target == previous && m.screen == local {
 		return nil, true
 	}
@@ -280,13 +289,24 @@ func (m model) summaryCard() string {
 	s := m.snap
 	title := "Tu semana"
 	lines := []string{fmt.Sprintf("Materias: %d    Pendientes en total: %d    Hoy: %d", len(s.Courses), s.Pending, s.Today)}
+	next, empty := "Próxima entrega", "No hay próximas entregas con fecha."
+	if s.Coverage.Partial() {
+		lines = []string{fmt.Sprintf("Pendientes encontrados: %d    Hoy: %d", s.Pending, s.Today)}
+		next = "Próxima entrega disponible"
+		empty = "No encontramos próximas entregas en las materias consultadas."
+	} else if s.Error != nil {
+		return m.academicFailure()
+	}
 	if t := m.linked; t != nil {
 		title = "Tu trabajo actual"
 		lines = []string{safeLabel(t.Title), m.courseName(t.CourseID), m.status(*t), date(t.Due, s.Now)}
 	} else if t := s.Next; t != nil {
-		lines = append(lines, "Próxima entrega", m.courseName(t.CourseID), safeLabel(t.Title)+"    "+date(t.Due, s.Now))
+		lines = append(lines, next, m.courseName(t.CourseID), safeLabel(t.Title)+"    "+date(t.Due, s.Now))
 	} else {
-		lines = append(lines, "No hay próximas entregas con fecha.")
+		lines = append(lines, empty)
+	}
+	if s.Coverage.Partial() {
+		lines = append(lines, strings.Split(m.coverageMessage(), "\n")...)
 	}
 	if m.width < 60 || m.height < 18 {
 		return title + "\n" + strings.Join(lines, "\n")
@@ -352,6 +372,9 @@ func (m *model) disconnectCampus(expired bool) {
 	m.endChat()
 	m.lifetime = nil
 	m.saved = ""
+	if expired {
+		m.notice = "La sesión de Aula Virtual Espol expiró. Vuelve a conectarte."
+	}
 	m.dashboard = dashboard{data: interaction.Coursework{Now: m.data.Now, LocalWorkspace: m.data.LocalWorkspace}}
 	m.navigation = navigation{}
 	m.screen = local

@@ -309,3 +309,28 @@ func TestCompactedBeforeDelivery(t *testing.T) {
 		t.Fatal(e, s.Evidence())
 	}
 }
+
+type lostAccess struct{ err error }
+
+func (l lostAccess) Task(context.Context, string, string) (academic.Detail, error) {
+	return academic.Detail{}, l.err
+}
+func TestAccessLossStopsTurn(t *testing.T) {
+	for _, reason := range []error{academic.ErrExpired, academic.ErrForbidden} {
+		calls := 0
+		p := script(func(agent.CompletionRequest) agent.Message {
+			calls++
+			if calls > 1 {
+				t.Fatal("provider called after access loss")
+			}
+			return reply(call("get_assignment", "{}"))
+		})
+		s, e := NewSession(agent.Config{Provider: p}, lostAccess{reason}, workspace.Key{Course: "1", Assignment: "2"}, nil)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if _, e = s.Send(t.Context(), "review"); e != reason || calls != 1 {
+			t.Fatal(e, calls)
+		}
+	}
+}

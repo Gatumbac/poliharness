@@ -75,7 +75,14 @@ func (d *dialog) Choose(ctx context.Context, s interaction.Selection) (int, erro
 	for _, o := range s.Options {
 		options = append(options, safeLabel(o.Name)+"    "+safeLabel(o.ID))
 	}
-	i, e := d.ask(ctx, "Elige el vínculo que limita la lectura", options, false)
+	title := "Elige el vínculo que limita la lectura"
+	if s.Kind == interaction.SelectTask {
+		title = "Elige una actividad"
+	}
+	if s.Notice != "" {
+		title += "\n" + s.Notice
+	}
+	i, e := d.ask(ctx, title, options, false)
 	return i - 1, e
 }
 func (d *dialog) Instructions(context.Context) (string, error) { return d.instructions, nil }
@@ -242,6 +249,8 @@ func (m *model) chatResult(e chatEvent) tea.Cmd {
 }
 func chatError(err error) string {
 	switch {
+	case errors.Is(err, a.ErrForbidden):
+		return "No tienes acceso a esta actividad."
 	case errors.Is(err, review.ErrAssessment):
 		return "No pude validar el informe. Vuelve a intentarlo con /review."
 	case errors.Is(err, interaction.ErrDismissed), errors.Is(err, context.Canceled):

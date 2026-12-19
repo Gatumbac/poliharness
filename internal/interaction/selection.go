@@ -20,6 +20,7 @@ type Option struct{ Name, ID string }
 type Selection struct {
 	Kind    SelectionKind
 	Options []Option
+	Notice  string
 }
 
 func (u *opening) choose(ctx context.Context, s Selection, count int) (int, error) {
@@ -70,15 +71,22 @@ func (u *opening) resolve(ctx context.Context) error {
 				return e
 			}
 			var options []Option
-			for _, v := range list {
+			if len(list.Tasks) == 0 {
+				return review.ErrSelection
+			}
+			for _, v := range list.Tasks {
 				options = append(options, Option{v.Title, v.CourseID})
 			}
-			i, e := u.choose(ctx, Selection{SelectTask, options}, len(options))
+			sel := Selection{Kind: SelectTask, Options: options}
+			if list.Coverage.Partial() {
+				sel.Notice = CoverageNotice(list.Coverage)
+			}
+			i, e := u.choose(ctx, sel, len(options))
 			if e != nil {
 				return e
 			}
-			u.req.Course = list[i].CourseID
-			u.req.Assignment = list[i].ID
+			u.req.Course = list.Tasks[i].CourseID
+			u.req.Assignment = list.Tasks[i].ID
 		case 2:
 			u.req.Mode = review.General
 		case 3:
@@ -94,7 +102,7 @@ func (u *opening) resolve(ctx context.Context) error {
 		for _, v := range c.Choices {
 			options = append(options, Option{v.Course, v.Assignment})
 		}
-		i, e := u.choose(ctx, Selection{SelectLink, options}, len(options))
+		i, e := u.choose(ctx, Selection{Kind: SelectLink, Options: options}, len(options))
 		if e != nil {
 			return e
 		}

@@ -50,12 +50,12 @@ func TestOverviewParity(t *testing.T) {
 	s := a.New(src.Source, n)
 	courses, _ := s.Courses(t.Context())
 	tasks, _ := s.Tasks(t.Context(), "")
-	if !reflect.DeepEqual(courses, o.Courses) || !reflect.DeepEqual(tasks, o.Tasks) {
+	if !reflect.DeepEqual(courses, o.Courses) || !reflect.DeepEqual(tasks.Tasks, o.Tasks) {
 		t.Fatal("inconsistent snapshot")
 	}
 	for filter, want := range map[a.Filter]int{a.All: 7, a.Pending: 4, a.Today: 1, a.Submitted: 1, a.Overdue: 2, a.Undated: 1} {
 		got := 0
-		for _, task := range tasks {
+		for _, task := range tasks.Tasks {
 			if filter.Matches(task, n) {
 				got++
 			}

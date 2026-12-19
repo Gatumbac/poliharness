@@ -1,8 +1,10 @@
 package tui
 
 import (
+	"errors"
 	"fmt"
 	a "github.com/Gatumbac/poliharness/internal/academic"
+	"github.com/Gatumbac/poliharness/internal/interaction"
 	"strings"
 )
 
@@ -34,7 +36,7 @@ func (m model) panelPage() page {
 			if s.Tasks == nil {
 				p.body = "No pudimos consultar las actividades de demostración."
 				if m.data.Identity.Source == a.ESPOL {
-					p.body = "No pudimos consultar Aula Virtual Espol."
+					p.body = m.academicFailure()
 				}
 				add("Volver a intentar", refresh)
 			} else {
@@ -58,7 +60,11 @@ func (m model) panelPage() page {
 					p.body += "\nCarpeta actual sin vínculos."
 				}
 				if m.linked == nil && s.Next != nil {
-					add("Ver próxima entrega", nextTask)
+					label := "Ver próxima entrega"
+					if s.Coverage.Partial() {
+						label += " disponible"
+					}
+					add(label, nextTask)
 				}
 				add("Consultar mi semana", weekView)
 				add("Ver actividades", tasksView)
@@ -106,7 +112,9 @@ func (m model) panelPage() page {
 				}
 			}
 			label := safeLabel(c.Name)
-			if s.Tasks != nil {
+			if reason := s.Coverage.Reason(c.ID); reason != "" {
+				label += "\n" + interaction.CourseReason(reason)
+			} else if s.Tasks != nil {
 				label += fmt.Sprintf("\nActividades: %d    Pendientes: %d", n, pending)
 				if unknown > 0 {
 					label += fmt.Sprintf("    Sin confirmar: %d", unknown)
@@ -122,7 +130,11 @@ func (m model) panelPage() page {
 		p.body = "Filtrar actividades\nMateria: " + m.courseName(prior.course) + "    Estado: " + categories[prior.category]
 		add("Todas las materias", pickCourse)
 		for _, c := range s.Courses {
-			add(safeLabel(c.Name), pickCourse)
+			label := safeLabel(c.Name)
+			if reason := s.Coverage.Reason(c.ID); reason != "" {
+				label += " · " + interaction.CourseReason(reason)
+			}
+			add(label, pickCourse)
 		}
 		for _, label := range categories {
 			add("Estado: "+label, pickCategory)
@@ -160,14 +172,21 @@ func (m model) panelPage() page {
 			}
 			add(label, detailView)
 		}
-		if s.Tasks == nil {
+		if reason := s.Coverage.Reason(m.course); reason != "" && m.screen != weekView {
+			p.body += "\n" + interaction.CourseReason(reason)
+			add("Volver a intentar", refresh)
+		} else if s.Tasks == nil {
 			p.body += "\nActividades no disponibles."
 			if m.data.Identity.Source == a.ESPOL {
-				p.body = "No pudimos consultar Aula Virtual Espol."
+				p.body = m.academicFailure()
 			}
 			add("Volver a intentar", refresh)
 		} else if len(p.choices) == 0 {
-			p.body += "\nNo hay actividades en esta vista."
+			if s.Coverage.Partial() {
+				p.body += "\nNo encontramos actividades en las materias consultadas para esta vista."
+			} else {
+				p.body += "\nNo hay actividades en esta vista."
+			}
 		}
 		if m.screen == tasksView {
 			add("Filtrar actividades", filtersView)
@@ -211,10 +230,15 @@ func (m model) panelPage() page {
 		add("Conversar con Poli", openChat)
 	}
 	if m.screen != local {
+		if s.Coverage.Partial() && m.screen != detailView && m.screen != rubricView {
+			p.body += "\n" + m.coverageMessage()
+		}
 		p.body = m.data.Identity.Label() + "\n" + p.body
 		p.choices = append(p.choices, goBack)
 	}
-	if m.panelError {
+	if m.detailForbidden {
+		p.body = "No tienes acceso a esta actividad.\n" + p.body
+	} else if m.panelError {
 		p.body = "Consulta interrumpida o no disponible. Vuelve a intentarlo.\n" + p.body
 	}
 	return p
@@ -225,4 +249,19 @@ func cleanLines(s string) []string {
 		lines[i] = safeLabel(lines[i])
 	}
 	return lines
+}
+
+func (m model) academicFailure() string {
+	if errors.Is(m.snap.Error, a.ErrForbidden) {
+		return "Acceso restringido. Revisa tus permisos en Aula Virtual Espol."
+	}
+	return "No pudimos consultar Aula Virtual Espol. Inténtalo de nuevo."
+}
+func (m model) coverageMessage() string {
+	c := m.snap.Coverage
+	lines := []string{interaction.CoverageNotice(c)}
+	for _, issue := range c.Issues {
+		lines = append(lines, m.courseName(issue.CourseID)+": "+interaction.CourseReason(issue.Reason)+".")
+	}
+	return strings.Join(lines, "\n")
 }

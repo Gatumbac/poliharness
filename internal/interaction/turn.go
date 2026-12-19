@@ -3,6 +3,7 @@ package interaction
 import (
 	"context"
 	"errors"
+	"github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/review"
 	"strings"
 )
@@ -92,6 +93,10 @@ func (s *Session) Run(ctx context.Context, t Turn) (out Result, err error) {
 				err = s.ctx.Err()
 			}
 			out = Result{}
+			s.cancel()
+			s.inner.Close()
+		}
+		if errors.Is(err, academic.ErrExpired) || errors.Is(err, academic.ErrForbidden) {
 			s.cancel()
 			s.inner.Close()
 		}

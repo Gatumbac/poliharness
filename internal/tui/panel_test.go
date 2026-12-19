@@ -1,9 +1,11 @@
 package tui
 
 import (
+	"context"
 	a "github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/Gatumbac/poliharness/internal/interaction"
+	"github.com/Gatumbac/poliharness/internal/workspace"
 	"github.com/charmbracelet/x/ansi"
 	"os"
 	"strings"
@@ -183,5 +185,71 @@ func TestCampusLatePanel(t *testing.T) {
 	m.acceptPanel(r)
 	if m.snap.Service != nil || m.data.Source != nil || m.active() || m.campus.State() != interaction.Expired {
 		t.Fatal("expired data retained")
+	}
+}
+
+type campusAccess struct {
+	a.Source
+	restricted bool
+}
+
+func (c *campusAccess) ListAssignments(ctx context.Context, id string) ([]a.Assignment, error) {
+	if c.restricted && id == "research" {
+		return nil, a.ErrForbidden
+	}
+	return c.Source.ListAssignments(ctx, id)
+}
+
+type campusLinks struct {
+	workspace.LinkStore
+	root string
+}
+
+func (l campusLinks) Load(context.Context) ([]workspace.Link, error) {
+	return []workspace.Link{{Key: workspace.Key{Workspace: l.root, Source: a.ESPOL, Account: "42", Course: "research", Assignment: "proposal-01"}}}, nil
+}
+func TestPartialPanelRecovery(t *testing.T) {
+	m := model{ctx: t.Context(), workers: new(sync.WaitGroup), width: 100, height: 35}
+	m.screen = local
+	m.completed = true
+	d := panelData()
+	d.Identity = a.Identity{Source: a.ESPOL, Account: "42"}
+	d.Origin = a.ESPOLOrigin
+	src := &campusAccess{Source: d.Source(d.Now())}
+	d.Source = func(time.Time) a.Source { return src }
+	root := t.TempDir()
+	d.Workspace = func() (*workspace.Service, error) { return workspace.New(campusLinks{root: root}, root, a.ESPOL, "42") }
+	m.useCoursework(d)
+	defer m.disconnectCampus(false)
+	refreshPanel := func() { m.acceptPanel(m.fetch(nil)().(panelResult)) }
+	refreshPanel()
+	if m.linked == nil {
+		t.Fatal("missing link")
+	}
+	src.restricted = true
+	refreshPanel()
+	if m.linked != nil || len(m.snap.Links) != 1 || m.snap.Coverage.Loaded != 2 {
+		t.Fatal("unavailable link reused")
+	}
+	for _, body := range []string{m.linear(), m.View().Content} {
+		if !strings.Contains(body, "2 de 3") || strings.Contains(body, "Pendientes en total") {
+			t.Fatal(body)
+		}
+	}
+	m.screen = coursesView
+	row := m.panelPage().choices[0].label
+	if !strings.Contains(row, "Acceso restringido") || strings.Contains(row, "Pendientes: 0") {
+		t.Fatal(row)
+	}
+	m.screen = local
+	m.contextMenu()
+	if !strings.Contains(m.chat.ask.text, "2 de 3") {
+		t.Fatal("missing coverage")
+	}
+	m.endChat()
+	src.restricted = false
+	refreshPanel()
+	if m.linked == nil || m.snap.Coverage.Partial() || strings.Contains(m.linear(), "2 de 3") {
+		t.Fatal("stale coverage")
 	}
 }

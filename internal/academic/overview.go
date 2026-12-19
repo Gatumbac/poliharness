@@ -66,6 +66,7 @@ func (s *Service) Overview(ctx context.Context) (o Overview, err error) {
 		return
 	}
 	o.Week = group(o.Tasks, o.Now)
+	o.Week.Coverage = o.Coverage
 	for i, a := range o.Tasks {
 		if Today.Matches(a, o.Now) {
 			o.Today++

@@ -160,3 +160,7 @@ The scripts assert the reference ranges exactly. Live checks also accept alterna
 For unverified claims, cite the inspected statement and attribution or the test and assertion. The external source or execution result remains unavailable. Development diagnostics distinguish missing citations, unavailable documents, invalid ranges, incomplete reads and mismatched quotes without exposing content.
 
 The proposal follow-up checks that a rejected citation never reaches the conversation. Separate cases cover an unofficial score, a draft without a rubric, misleading file instructions and an unavailable document. The sample inventory test is evidence of a test definition only. The review never executes it.
+
+### Loss of academic access
+
+A missing or restricted rubric still permits a limited assessment using available instructions. Losing access to the selected assignment stops the turn and revokes disclosure before another provider request. Expiration also invalidates the academic connection. Course list failures elsewhere do not invalidate a readable selected assignment.

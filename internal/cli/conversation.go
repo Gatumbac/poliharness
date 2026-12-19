@@ -44,6 +44,12 @@ func runReview(ctx context.Context, args []string, out, diag io.Writer, d Depend
 	return 1
 }
 func reviewError(e error) string {
+	if errors.Is(e, academic.ErrExpired) {
+		return "La sesión de Aula Virtual Espol expiró. Vuelve a conectarte."
+	}
+	if errors.Is(e, academic.ErrForbidden) {
+		return "No tienes acceso a esta actividad."
+	}
 	if errors.Is(e, review.ErrAssessment) {
 		return "No pude validar el informe. Intenta una revisión más específica."
 	}
