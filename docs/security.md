@@ -85,3 +85,7 @@ See [Canvas authentication](research/canvas-authentication.md) for the first pla
 External conversations check a 512 KiB serialized message budget after tool compaction, before generation and before retaining the final reply. A limit failure clears agent history and ends the dialog. Start again with /new in the interactive terminal. Dropping references cannot securely erase Go heap copies or terminal scrollback.
 
 Keep memory as the default. The optional private file remains unencrypted. Defer [go-keyring](https://github.com/zalando/go-keyring) behind CredentialStore. Its MIT-licensed implementation uses D-Bus Secret Service on Linux and the security executable on macOS. Headless sessions may lack an unlocked collection. Evaluate cancellation, unlock prompts, provider isolation, logout, command length limits, transitive dependencies and CGO-free native builds before adoption. Never migrate automatically or fall back silently to a file.
+
+## Continuous integration
+
+CI uses standard GitHub-hosted runners only for public repositories. It reads repository contents without persisting checkout credentials. No application secrets, integration build tags, provider requests, deployment jobs or artifact uploads are required. Tool installation, Go modules and the vulnerability database require network access. Review pinned action commits before upgrades.

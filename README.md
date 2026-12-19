@@ -1,5 +1,9 @@
 # PoliHarness
 
+[![CI](https://github.com/Gatumbac/poliharness/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Gatumbac/poliharness/actions/workflows/ci.yml)
+
+CI targets Linux and macOS on amd64 and arm64. See [terminal acceptance](docs/terminal-acceptance.md) for verified results.
+
 Bring your coursework, files, and AI together in one terminal.
 
 **Status — offline coursework and interactive multi-provider review.** Build with Go 1.26 from the repository root. The demo needs no credentials. Building downloads the Go terminal dependencies.
