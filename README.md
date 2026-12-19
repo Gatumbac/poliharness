@@ -6,7 +6,7 @@ CI targets Linux and macOS on amd64 and arm64. See [terminal acceptance](docs/te
 
 Bring your coursework, files, and AI together in one terminal.
 
-**Status — offline coursework and interactive multi-provider review.** Build with Go 1.26 from the repository root. The demo needs no credentials. Building downloads the Go terminal dependencies.
+**Status — offline coursework and interactive multi-provider review.** Build with Go 1.26 from the repository root. The demo needs no credentials. Aula Virtual Espol (Canvas) is planned. Academic identity and session isolation are tested offline. No campus login or network reader is available yet. Building downloads the Go terminal dependencies.
 
 ```sh
 go build -o bin/poli ./cmd/poli

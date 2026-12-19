@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	a "github.com/Gatumbac/poliharness/internal/academic"
+	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/charmbracelet/x/ansi"
 	"strings"
@@ -161,6 +162,13 @@ func (m *model) panelAction(target screen) (tea.Cmd, bool) {
 	}
 	switch target {
 	case preview:
+		if m.lifetime != nil {
+			return nil, true
+		}
+		if m.data.Source == nil {
+			m.data.Identity = a.DemoIdentity()
+			m.data.Source = func(now time.Time) a.Source { return demo.NewCoursework(now) }
+		}
 		m.focus = 0
 		m.temporary = true
 		return m.fetch(nil), true

@@ -107,3 +107,11 @@ func TestCalendar(t *testing.T) {
 		t.Fatal(w, e)
 	}
 }
+
+func TestExpiredRubricStopsDetail(t *testing.T) {
+	now := time.Unix(0, 0)
+	s := a.New(failing{demo.NewCoursework(now), a.ErrExpired}, now)
+	if _, e := s.Task(t.Context(), "research", "proposal-01"); !errors.Is(e, a.ErrExpired) {
+		t.Fatal(e)
+	}
+}

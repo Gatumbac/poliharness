@@ -106,7 +106,7 @@ Requires Phase 4. Follow the [interactive terminal design](interactive-terminal.
 
 ### Phase 6 · P1 · Independent integrations
 
-Both tracks depend on Phase 4 and can proceed independently. 6A is complete. Next is 6B.1, planning academic identity and permissions. Later increments describe proposed work requiring separate approval. Keep live checks out of CI and obtain independent authorization for each run.
+Both tracks depend on Phase 4 and can proceed independently. 6A and 6B.1 are complete. Next is 6B.2, partial results and academic errors. Later increments describe proposed work requiring separate approval. Keep live checks out of CI and obtain independent authorization for each run.
 
 #### 6A · Provider compatibility
 
@@ -117,9 +117,12 @@ Both tracks depend on Phase 4 and can proceed independently. 6A is complete. Nex
 
 #### Academic integration milestones
 
-Canvas is the first planned LMS. Keep one academic connection active independently of AI. Use synthetic fixtures through 6G. Each step from 6C through 6H builds on the preceding academic step.
+Aula Virtual Espol (Canvas) is the only planned campus integration for the first release. Keep one academic connection active independently of AI. Use synthetic fixtures through 6G. Each step from 6C through 6H builds on the preceding academic step.
 
 - [ ] **6B · Academic integration foundations.** Resolve platform, institution and account independently of demo data. Share reader contracts across sources. Preserve valid courses on partial failures and distinguish incomplete results from empty lists.
+  - [x] 6B.1. Resolve a single academic identity, cancel stale operations, isolate workspace links and verify source labels with synthetic readers. Demo remains the only available source.
+  - [ ] 6B.2. Retain valid courses, report incomplete totals and distinguish empty, forbidden, expired and unavailable results.
+  - [ ] 6B.3. Exercise shared academic reader contracts across synthetic sources.
 - [ ] **6C · Canvas transport.** Test read-only requests against local HTTP fixtures. Enforce authorized origins, pagination limits, timeouts and cancellation. Verify 401, 403, 404, 429, 503, bounded retries, expiration, revocation and logout without disclosing credentials.
 - [ ] **6D · Canvas coursework.** Run the same reader contracts against `internal/lms/canvas`. Verify courses, activities, safe HTML, effective deadlines, nested TODO `assignment.due_at` and deterministic week boundaries across time zones.
 - [ ] **6E · Submissions and rubrics.** Distinguish unknown, late and resubmitted work. Preserve fractional ratings, advisory rubrics and restricted or missing requirements.

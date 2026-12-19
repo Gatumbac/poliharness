@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/Gatumbac/poliharness/internal/demo"
+	"github.com/Gatumbac/poliharness/internal/provider"
 )
 
 func TestCommands(t *testing.T) {
@@ -133,8 +134,22 @@ func (campusFixture) ListCourses(context.Context) ([]a.Course, error) {
 	return []a.Course{{ID: "fixture"}}, nil
 }
 
+func (campusFixture) ListAssignments(context.Context, string) ([]a.Assignment, error) {
+	return []a.Assignment{{ID: "work", CourseID: "fixture", Title: "Ensayo"}}, nil
+}
+func (campusFixture) GetAssignment(ctx context.Context, course, id string) (a.Assignment, error) {
+	tasks, _ := campusFixture{}.ListAssignments(ctx, course)
+	return tasks[0], nil
+}
 func TestCampusOutput(t *testing.T) {
 	d := Dependencies{Identity: a.Identity{Source: a.ESPOL, Account: "student-42"}, Origin: a.ESPOLOrigin, Now: func() time.Time { return time.Unix(0, 0) }, Source: func(time.Time) a.Source { return campusFixture{} }}
+	d.Provider = func() (*provider.Service, error) { t.Fatal("AI service initialized while browsing"); return nil, nil }
+	for _, args := range []string{"tasks", "tasks --course fixture --id work", "week --timezone UTC", "week --json"} {
+		var out, diag bytes.Buffer
+		if Run(t.Context(), strings.Fields(args), &out, &diag, d) != 0 || strings.Contains(out.String(), "demo") {
+			t.Fatal(args, diag.String())
+		}
+	}
 	for _, args := range [][]string{{"courses"}, {"courses", "--json"}} {
 		var out, diag bytes.Buffer
 		if Run(t.Context(), args, &out, &diag, d) != 0 || strings.Contains(out.String(), "student-42") {

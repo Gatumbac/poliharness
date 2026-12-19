@@ -6,7 +6,7 @@ The first audience is students in computing and other technology programs. Every
 
 ## Platform choice
 
-Students choose an academic connection independently of their AI provider. Gemini, OpenRouter and DeepSeek are [registered AI providers](research/ai-providers.md). Canvas is the first planned LMS, with ESPOL as a potential validation environment. Other universities and schools may use Moodle, Google Classroom or institutional systems. These are future candidates. Support one academic connection at a time initially.
+Students choose an academic connection independently of their AI provider. Gemini, OpenRouter and DeepSeek are [registered AI providers](research/ai-providers.md). The first release targets one student connection to **Aula Virtual Espol** (Canvas at ESPOL). There is no institution picker or custom server setting. Only offline demonstration coursework is currently available.
 
 Show only available integrations during onboarding. Explain missing capabilities and let students skip either connection. Follow the [brand guide](brand.md) for the welcome screen.
 

@@ -366,7 +366,7 @@ func (m model) chatText() string {
 	}
 	q := c.request(m.linked)
 	if q.Review.Mode == review.Academic {
-		if m.data.Identity.Source == "demo" {
+		if m.data.Identity.Source == a.Demo {
 			title += " (demostración)"
 		} else {
 			title += " (" + m.data.Identity.Label() + ")"

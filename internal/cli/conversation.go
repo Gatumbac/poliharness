@@ -102,7 +102,7 @@ func (u *reviewUI) start(ctx context.Context) error {
 				fmt.Fprintln(u.diag, "Analizando tu consulta...")
 			}
 		}}
-	s, e := co.Open(ctx, interaction.Request{Review: u.req, Model: u.model, Question: u.question}, u, h)
+	s, e := co.Open(ctx, interaction.Request{TaskOnly: d.Identity.Source == academic.ESPOL, Review: u.req, Model: u.model, Question: u.question}, u, h)
 	if e != nil {
 		return e
 	}
