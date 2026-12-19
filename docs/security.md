@@ -79,3 +79,9 @@ Per-file SHA-256 fingerprints stay local. Before accepting citations, the valida
 Use synthetic fixtures by default. Review authentication, scopes, revocation and institutional authorization separately for each LMS. Isolate credentials and folder links by platform, trusted instance and account. Test that switching platforms never forwards tokens or reuses another account’s assignment. Authorizing an LMS never grants permission to send its data to an AI provider.
 
 See [Canvas authentication](research/canvas-authentication.md) for the first planned adapter.
+
+## Session lifetime and optional keyrings
+
+External conversations check a 512 KiB serialized message budget after tool compaction, before generation and before retaining the final reply. A limit failure clears agent history and ends the dialog. Start again with /new in the interactive terminal. Dropping references cannot securely erase Go heap copies or terminal scrollback.
+
+Keep memory as the default. The optional private file remains unencrypted. Defer [go-keyring](https://github.com/zalando/go-keyring) behind CredentialStore. Its MIT-licensed implementation uses D-Bus Secret Service on Linux and the security executable on macOS. Headless sessions may lack an unlocked collection. Evaluate cancellation, unlock prompts, provider isolation, logout, command length limits, transitive dependencies and CGO-free native builds before adoption. Never migrate automatically or fall back silently to a file.

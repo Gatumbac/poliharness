@@ -176,3 +176,5 @@ The project grew out of an AI club at ESPOL. Building a small agent engine lets 
 - [Contributing](CONTRIBUTING.md) and [agent instructions](AGENTS.md)
 
 Released under the [MIT License](LICENSE).
+
+See [terminal acceptance](docs/terminal-acceptance.md) for offline checks, measured Linux results and pending native macOS validation. Use `/new` to start again after reaching the 512 KiB conversation history limit.

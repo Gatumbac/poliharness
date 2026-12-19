@@ -9,6 +9,7 @@ The command injects the same lazy demo factory into the CLI and both interactive
 Each session runs sequentially in memory. Each send allows ten provider calls by default. The final call must return a reply before any further tools can run. Failed sends preserve prior history and count reported usage. Missing prices or incomplete usage leave cost unknown.
 
 Successful tool payloads default to 16 KiB before the truncation marker. Above an approximate 120,000-byte threshold, compact older tool results while keeping the last four messages intact. This threshold does not guarantee a token limit. Trace callbacks receive event kinds and turn numbers only.
+External coordinator sessions also enforce a 512 KiB serialized history budget after compaction. The agent rejects oversized history without splitting tool exchanges.
 
 ## Implemented academic queries
 

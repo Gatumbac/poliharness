@@ -102,6 +102,7 @@ Requires Phase 4. Follow the [interactive terminal design](interactive-terminal.
 - [x] 5G. Exercise general, local and academic conversations, consent, activity, retries, cancellation and stale results.
 - [x] 5H. Pass both five-criterion reports offline through the TUI with validated evidence, follow-up and reassessment.
 - [ ] 5I. Verify linear output, narrow terminals, accessibility, privacy, shutdown and CLI regression on Linux and macOS. Evaluate optional OS keyring storage independently behind the credential interface.
+  - Linux amd64 offline checks passed. Native macOS and screen reader checks remain open. Keyring implementation deferred. See [acceptance](terminal-acceptance.md).
 
 ### Phase 6 · P1 · Independent integrations
 

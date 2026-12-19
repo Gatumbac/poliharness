@@ -305,3 +305,7 @@ Host load affects these measurements. An editor insert, backspace and render too
 Follow the [milestones](roadmap.md) and [validation commands](../AGENTS.md). Drive updates with typed events, fixed clocks and channel barriers. Compare synthetic golden views at 120x40, 100x30, 80x24, 60x20, 40x16 and 32x12. Check focus, themes, plain output, Unicode, hostile control sequences, resizing and terminal restoration.
 
 Use temporary stores, local HTTP fixtures, the real engine and scripted providers. Exercise double submission, pending approval, retry cancellation, late catalog replies, provider switches and shutdown. Assert zero transfers on denial, no leaked secrets and no stranded readers. Replay both five-criterion scenarios, including follow-up and partial evidence. Verify CLI output, exit codes and zero model calls for academic commands. Live checks require separate explicit approval for every run.
+
+### Phase 5I validation
+
+See [terminal acceptance](terminal-acceptance.md) for reproducible checks and platform limits. The composer uses the existing uniseg module directly to step over graphemes. Input sanitation still rejects format controls. Secret entry remains separate.
