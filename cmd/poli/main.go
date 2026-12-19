@@ -6,10 +6,10 @@ import (
 	"github.com/Gatumbac/poliharness/internal/private"
 	"github.com/Gatumbac/poliharness/internal/provider"
 	"github.com/Gatumbac/poliharness/internal/provider/builtin"
+	"github.com/muesli/cancelreader"
 	"golang.org/x/term"
 	"io"
 	"os"
-	"os/signal"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -27,14 +27,13 @@ func main() {
 	os.Exit(run(os.Args[1:]))
 }
 
-func runCLI(args []string) int {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
-	defer stop()
+func runCLI(ctx context.Context, args []string) int {
+
 	return cli.Run(ctx, args, os.Stdout, os.Stderr, cli.Dependencies{
 		Version:     version,
 		NewDemo:     demo.New,
 		Interactive: func() bool { return term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stderr.Fd())) },
-		Read:        readTerminal,
+		Read:        func(hidden bool) (string, error) { return readTerminal(ctx, hidden) },
 		Provider:    newProvider,
 		Workspace:   newWorkspace,
 		Now:         time.Now,
@@ -43,20 +42,36 @@ func runCLI(args []string) int {
 }
 
 // Raw mode makes Ctrl+C observable even when the process handles SIGINT.
-func readTerminal(hidden bool) (string, error) {
+func readTerminal(ctx context.Context, hidden bool) (string, error) {
 	fd := int(os.Stdin.Fd())
 	if !term.IsTerminal(fd) {
 		return "", io.EOF
 	}
+	reader, e := cancelreader.NewReader(os.Stdin)
+	if e != nil {
+		return "", e
+	}
+	defer reader.Close()
+	done := make(chan struct{})
+	stop := context.AfterFunc(ctx, func() { reader.Cancel(); close(done) })
+	defer func() {
+		if !stop() {
+			<-done
+		}
+	}()
 	state, e := term.MakeRaw(fd)
 	if e != nil {
 		return "", e
 	}
 	defer term.Restore(fd, state)
-	var line []byte
+	line := make([]byte, 0, 4097)
+	defer clear(line[:cap(line)])
 	var b [1]byte
 	for len(line) <= 4096 {
-		if _, e = io.ReadFull(os.Stdin, b[:]); e != nil {
+		if ctx.Err() != nil {
+			return "", ctx.Err()
+		}
+		if _, e = io.ReadFull(reader, b[:]); e != nil {
 			return "", e
 		}
 		switch b[0] {

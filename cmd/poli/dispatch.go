@@ -38,10 +38,7 @@ func selectMode(args []string, input, output bool, term string) mode {
 func run(args []string) int {
 	in, out := term.IsTerminal(int(os.Stdin.Fd())), term.IsTerminal(int(os.Stdout.Fd()))
 	selected := selectMode(args, in, out, os.Getenv("TERM"))
-	if selected == modeCLI {
-		return runCLI(args)
-	}
-	if !in || !out {
+	if selected != modeCLI && (!in || !out) {
 		fmt.Fprintln(os.Stderr, "Abre una terminal para usar poli --plain.")
 		return 1
 	}
@@ -67,6 +64,14 @@ func run(args []string) int {
 			done <- 0
 		}
 	}()
+	if selected == modeCLI {
+		result := runCLI(ctx, args)
+		cancel()
+		if code := <-done; code != 0 {
+			return code
+		}
+		return result
+	}
 	c := &interaction.Connections{Directory: private.New, New: newProvider}
 	data := interaction.Coursework{Now: time.Now, Source: newSource, Workspace: newWorkspace, LocalWorkspace: newLocalWorkspace}
 	var err error

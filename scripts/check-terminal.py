@@ -113,3 +113,31 @@ with private_home() as home:
             assert p.stdout.startswith(b"Bienvenido a PoliHarness\nUso: poli")
         elif "--json" in args:
             json.loads(p.stdout)
+
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        for hidden in (False, True):
+            master, slave = pty.openpty()
+            original = termios.tcgetattr(slave)
+            try:
+                with subprocess.Popen([binary, "auth", "login"], env=env,
+                                      stdin=slave, stdout=slave, stderr=slave) as proc:
+                    try:
+                        for step in range(1 + hidden):
+                            frame = b""
+                            target = b"Introduce tu clave" if step else b"Elige el"
+                            deadline = time.monotonic() + 4
+                            while target not in frame or termios.tcgetattr(slave) == original:
+                                assert time.monotonic() < deadline, "prompt not ready"
+                                if select.select([master], [], [], .01)[0]:
+                                    frame += os.read(master, 4096)
+                            if hidden and not step:
+                                os.write(master, b"1\r")
+                        proc.send_signal(sig)
+                        assert proc.wait(timeout=4) == 128 + sig
+                        assert termios.tcgetattr(slave) == original
+                    finally:
+                        if proc.poll() is None:
+                            proc.kill()
+            finally:
+                os.close(master)
+                os.close(slave)
