@@ -3,6 +3,8 @@ package tui
 import (
 	"context"
 	a "github.com/Gatumbac/poliharness/internal/academic"
+	at "github.com/Gatumbac/poliharness/internal/academictest"
+	"github.com/Gatumbac/poliharness/internal/agent"
 	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/Gatumbac/poliharness/internal/workspace"
@@ -251,5 +253,40 @@ func TestPartialPanelRecovery(t *testing.T) {
 	refreshPanel()
 	if m.linked == nil || m.snap.Coverage.Partial() || strings.Contains(m.linear(), "2 de 3") {
 		t.Fatal("stale coverage")
+	}
+}
+
+func TestIndependentPanel(t *testing.T) {
+	m := model{ctx: t.Context(), workers: new(sync.WaitGroup), width: 100, height: 35}
+	m.completed = true
+	m.factory = func() (*agent.Agent, error) { panic("unexpected agent construction") }
+	m.screen = local
+	d := panelData()
+	d.Identity = a.Identity{Source: a.ESPOL, Account: "private-account"}
+	d.Origin = a.ESPOLOrigin
+	clocks, sources := 0, 0
+	clock := d.Now
+	d.Now = func() time.Time { clocks++; return clock() }
+	d.Source = func(now time.Time) a.Source { sources++; return at.New(now) }
+	m.useCoursework(d)
+	defer m.disconnectCampus(false)
+	m.acceptPanel(m.fetch(nil)().(panelResult))
+	if len(m.snap.Tasks) != 6 {
+		t.Fatal("missing coursework")
+	}
+	service := m.snap.Service
+	m.screen = tasksView
+	for _, body := range []string{m.linear(), m.View().Content} {
+		if !strings.Contains(body, "Informe") || strings.Contains(body, d.Identity.Account) {
+			t.Fatal("unexpected activity output")
+		}
+	}
+	m.acceptPanel(m.fetch(&m.snap.Tasks[0])().(panelResult))
+	if clocks != 1 || sources != 1 || m.snap.Service != service || m.detail.ID != "report" {
+		t.Fatal("detail did not reuse snapshot")
+	}
+	m.acceptPanel(m.fetch(nil)().(panelResult))
+	if clocks != 2 || sources != 2 || m.snap.Service == service {
+		t.Fatal("refresh did not replace snapshot")
 	}
 }
