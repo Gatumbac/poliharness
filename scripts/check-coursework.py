@@ -6,7 +6,7 @@ import pty
 import select
 import subprocess
 import sys
-import tempfile
+from terminal_fixture import configuration, private_home
 import termios
 import time
 
@@ -44,12 +44,12 @@ def walk(plain, steps):
         os.close(slave)
 
 
-with tempfile.TemporaryDirectory() as root:
+with private_home() as root:
     project = pathlib.Path(root, "project")
     project.mkdir()
     env = dict(HOME=root, XDG_CONFIG_HOME=root, TERM="xterm-256color", NO_COLOR="1")
-    config = pathlib.Path(root, "poliharness")
-    config.mkdir(mode=0o700)
+    config = configuration(root)
+    config.mkdir(mode=0o700, parents=True)
     prefs = config / "onboarding.json"
     prefs.write_text(json.dumps(dict(version=1, completed=True, academicSource="demo")))
     prefs.chmod(0o600)

@@ -5,7 +5,7 @@ import pty
 import select
 import subprocess
 import sys
-import tempfile
+from terminal_fixture import private_home
 import termios
 import time
 
@@ -44,7 +44,7 @@ def walk(home, mode, steps):
 
 if __name__ == "__main__":
     for mode in ("plain", "inline"):
-        with tempfile.TemporaryDirectory() as home:
+        with private_home() as home:
             plain = mode == "plain"
             enter = b"1\n" if plain else b"\r"
             second = b"2\n" if plain else b"\x1b[B\r"

@@ -7,7 +7,7 @@ import select
 import signal
 import subprocess
 import sys
-import tempfile
+from terminal_fixture import private_home
 import termios
 import time
 
@@ -91,7 +91,7 @@ def check(action, args=(), term="xterm-256color", background=None, walk=False):
         os.close(slave)
 
 
-with tempfile.TemporaryDirectory() as home:
+with private_home() as home:
     env = dict(HOME=home, XDG_CONFIG_HOME=home, NO_COLOR="1",
                TEA_TRACE=os.path.join(home, "trace"), TEA_DEBUG="1")
     for action in (b"\x1b", b"\x03", b"\x04", signal.SIGINT, signal.SIGTERM, None):

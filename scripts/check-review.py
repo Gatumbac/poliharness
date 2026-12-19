@@ -2,13 +2,13 @@
 import itertools
 import pathlib
 import runpy
-import tempfile
+from terminal_fixture import private_home
 
 helpers = runpy.run_path(str(pathlib.Path(__file__).with_name("check-onboarding.py")))
 walk, marker = helpers["walk"], helpers["marker"]
 
 for mode, proposal in itertools.product(("plain", "inline"), (True, False)):
-    with tempfile.TemporaryDirectory() as home:
+    with private_home() as home:
         plain = mode == "plain"
         enter = b"1\n" if plain else b"\r"
         second = b"2\n" if plain else b"\x1b[B\r"
