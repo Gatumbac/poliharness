@@ -2,6 +2,7 @@ package agent
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 )
 
@@ -13,6 +14,7 @@ type Config struct {
 	Trace                               func(Event)
 	Pricing                             *Pricing
 	MaxTurns, OutputBytes, ContextBytes int
+	HistoryBytes                        int
 }
 
 type Agent struct{ cfg Config }
@@ -62,6 +64,10 @@ func (s *Session) Send(ctx context.Context, prompt string) (r Result, err error)
 		if compact(ms, a.cfg.ContextBytes-len(a.cfg.SystemPrompt)) {
 			a.emit("compact", n)
 		}
+		if !a.fitsHistory(ms) {
+			s.Reset()
+			return r, ErrHistoryLimit
+		}
 		a.emit("start", n)
 		messages := clone(ms)
 		if a.cfg.SystemPrompt != "" {
@@ -89,6 +95,13 @@ func (s *Session) Send(ctx context.Context, prompt string) (r Result, err error)
 		}
 		ms = append(ms, msg)
 		if len(msg.Calls) == 0 {
+			if a.cfg.HistoryBytes > 0 {
+				compact(ms, a.cfg.ContextBytes-len(a.cfg.SystemPrompt))
+				if !a.fitsHistory(ms) {
+					s.Reset()
+					return r, ErrHistoryLimit
+				}
+			}
 			s.history = clone(ms)
 			r.Reply = msg.Content
 			return r, nil
@@ -111,4 +124,15 @@ func (s *Session) Send(ctx context.Context, prompt string) (r Result, err error)
 		}
 	}
 	return r, ErrMaxTurns
+}
+
+var ErrHistoryLimit = errors.New("conversation history limit reached")
+
+// Count complete messages, including opaque provider fields, without slicing tool exchanges.
+func (a *Agent) fitsHistory(ms []Message) bool {
+	if a.cfg.HistoryBytes <= 0 {
+		return true
+	}
+	data, err := json.Marshal(ms)
+	return err == nil && len(data) <= a.cfg.HistoryBytes
 }

@@ -200,3 +200,27 @@ func TestSystemPrompt(t *testing.T) {
 		t.Fatal("system leaked into history")
 	}
 }
+
+func TestHistoryBudget(t *testing.T) {
+	calls := 0
+	a, _ := New(Config{HistoryBytes: 512, Provider: model(func(r CompletionRequest) Message {
+		calls++
+		return Message{Role: Assistant, Content: "ok", Metadata: map[string]json.RawMessage{"opaque": json.RawMessage(`"` + strings.Repeat("x", 180) + `"`)}}
+	})})
+	s := a.NewSession()
+	for _, prompt := range []string{strings.Repeat("p", 513), "a", "b"} {
+		_, err := s.Send(t.Context(), prompt)
+		if prompt == "a" {
+			if err != nil {
+				t.Fatal(err)
+			}
+			continue
+		}
+		if !errors.Is(err, ErrHistoryLimit) || len(s.Messages()) != 0 {
+			t.Fatal(err)
+		}
+	}
+	if calls != 2 {
+		t.Fatal(calls)
+	}
+}

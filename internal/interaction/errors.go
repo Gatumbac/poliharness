@@ -14,6 +14,8 @@ func reviewFailureCode(err error) string {
 		return code
 	}
 	switch {
+	case errors.Is(err, agent.ErrHistoryLimit):
+		return "history_limit"
 	case errors.Is(err, agent.ErrMaxTurns):
 		return "turn_limit"
 	case errors.Is(err, context.Canceled):

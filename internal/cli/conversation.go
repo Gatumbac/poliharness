@@ -67,6 +67,8 @@ func reviewError(e error) string {
 		return loginRequired
 	case consent.ErrDenied, consent.ErrRequired, workspace.ErrDenied:
 		return "No se autorizó el acceso o el envío."
+	case agent.ErrHistoryLimit:
+		return "La conversación alcanzó su límite. Inicia otra revisión."
 	case agent.ErrMaxTurns:
 		return "La revisión quedó incompleta al alcanzar el límite de consultas."
 	}

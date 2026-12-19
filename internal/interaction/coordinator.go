@@ -119,7 +119,7 @@ func (co *Coordinator) Open(parent context.Context, q Request, ui Prompter, h Ho
 		c.OnRetry(h.Retry)
 	}
 	p := permission{opening: u, ctx: ctx, target: t.Target()}
-	o := review.Options{Activity: h.Activity, Agent: agent.Config{Provider: client}, Files: u.req.Mode != review.General && !(q.TaskOnly && u.req.Mode == review.Academic), LocalLink: u.link, Confirm: p.confirm, Approve: p.approve}
+	o := review.Options{Activity: h.Activity, Agent: agent.Config{Provider: client, HistoryBytes: 512 << 10}, Files: u.req.Mode != review.General && !(q.TaskOnly && u.req.Mode == review.Academic), LocalLink: u.link, Confirm: p.confirm, Approve: p.approve}
 	s, e := u.service.Open(ctx, u.req, o)
 	if ctx.Err() != nil && e != nil {
 		return nil, ctx.Err()

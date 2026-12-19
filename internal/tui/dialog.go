@@ -244,6 +244,8 @@ func chatError(err error) string {
 		return "Alcanzaste el límite de solicitudes. Revisa tu cuota."
 	case errors.Is(err, agent.TimedOut), errors.Is(err, context.DeadlineExceeded):
 		return "Se agotó el tiempo de espera. Inténtalo de nuevo."
+	case errors.Is(err, agent.ErrHistoryLimit):
+		return "La conversación alcanzó su límite. Usa /new para comenzar otra."
 	case errors.Is(err, agent.ErrMaxTurns):
 		return "Se alcanzó el límite de pasos. Prueba una pregunta más específica."
 	case errors.Is(err, agent.Unavailable):
