@@ -43,7 +43,13 @@ type Reader struct {
 type Confirm func(root string, scopes []string) bool
 
 func (s *Service) Open(ctx context.Context, key Key, confirm Confirm) (*Reader, error) {
-	links, inherited, e := s.Status(ctx)
+	if s.source == "" {
+		return nil, ErrDenied
+	}
+	return s.openLink(ctx, key, confirm)
+}
+func (s *Service) openLink(ctx context.Context, key Key, confirm Confirm) (*Reader, error) {
+	links, inherited, e := s.nearest(ctx)
 	if e != nil {
 		return nil, e
 	}
@@ -229,12 +235,25 @@ func Sensitive(text string) bool   { return sensitive.MatchString(text) }
 
 // OpenTemporary never persists a link. Existing links remain an upper bound.
 func (s *Service) OpenTemporary(ctx context.Context, selected *Key, confirm Confirm) (*Reader, error) {
-	links, _, err := s.Status(ctx)
+	links, _, err := s.nearest(ctx)
 	if err != nil {
 		return nil, err
 	}
 	if confirm == nil {
 		return nil, ErrDenied
+	}
+	if s.source == "" && selected != nil {
+		match := false
+		for i, l := range links {
+			if scopeChoice(i, l) == *selected {
+				selected = &links[i].Key
+				match = true
+				break
+			}
+		}
+		if !match {
+			return nil, ErrDenied
+		}
 	}
 	if len(links) > 0 {
 		if selected == nil {
@@ -243,7 +262,7 @@ func (s *Service) OpenTemporary(ctx context.Context, selected *Key, confirm Conf
 			}
 			selected = &links[0].Key
 		}
-		r, e := s.Open(ctx, *selected, func(string, []string) bool { return true })
+		r, e := s.openLink(ctx, *selected, func(string, []string) bool { return true })
 		if e != nil {
 			return nil, e
 		}
@@ -270,7 +289,7 @@ func (s *Service) OpenTemporary(ctx context.Context, selected *Key, confirm Conf
 
 // OpenForTask attaches an unlinked selection only to this temporary reader.
 func (s *Service) OpenForTask(ctx context.Context, k Key, confirm Confirm) (*Reader, error) {
-	if k.Course == "" || k.Assignment == "" || k != s.Selection(k.Course, k.Assignment) {
+	if s.source == "" || k.Course == "" || k.Assignment == "" || k != s.Selection(k.Course, k.Assignment) {
 		return nil, ErrDenied
 	}
 	r, e := s.OpenTemporary(ctx, nil, confirm)

@@ -46,7 +46,7 @@ The internal reader uses Go os.Root, checks path components and file identity, a
 
 ## Temporary readers
 
-An unlinked folder requires explicit local approval even for a single command. Opening it never writes an association. Without an academic account, the local workspace service checks the nearest links across sources. Existing restrictions still apply. Select one link when several apply. Temporary readers use the same exclusions and limits as persistent associations.
+An unlinked folder requires explicit local approval even for a single command. Opening it never writes an association. Without an academic account, the local workspace service checks the nearest links across sources. Existing restrictions still apply. Select one scope when several apply. Local choices show relative scope labels without course, assignment or student identifiers. Academic status requires a bound identity. Temporary readers use the same exclusions and limits as persistent associations.
 
 ## Evidence and disclosure
 

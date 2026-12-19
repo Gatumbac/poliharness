@@ -246,3 +246,56 @@ func TestAggregateLimit(t *testing.T) {
 		t.Fatal(e, len(v.Evidence))
 	}
 }
+
+func TestOverlappingCampusLinks(t *testing.T) {
+	root, _ := project(t)
+	store, e := config.New(root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	ctx := t.Context()
+	for _, pair := range [][2]string{{"demo", "demo"}, {"canvas-espol", "41"}, {"canvas-espol", "42"}} {
+		s, e := w.New(store, root, pair[0], pair[1])
+		if e != nil {
+			t.Fatal(e)
+		}
+		if e = s.Link(ctx, "1", "2", nil, false); e != nil {
+			t.Fatal(e)
+		}
+	}
+	local, e := w.NewLocal(store, root)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if links, _, e := local.Status(ctx); e != nil || len(links) != 0 {
+		t.Fatal("local identity leak")
+	}
+	if _, e := local.OpenTemporary(ctx, nil, func(string, []string) bool { return true }); e != w.ErrConflict {
+		t.Fatal("ambiguous local access", e)
+	}
+	choices, _, e := local.LocalChoices(ctx)
+	if e != nil || len(choices) != 3 || choices[0].Account != "" || choices[0].Source != "" || choices[0].Assignment != "." {
+		t.Fatal("unsafe local choices")
+	}
+	reader, e := local.OpenTemporary(ctx, &choices[1].Key, func(string, []string) bool { return true })
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer reader.Close()
+	if reader.Key() != (w.Key{Workspace: root}) {
+		t.Fatal("academic identity retained")
+	}
+	for _, id := range []string{"41", "42", "41"} {
+		s, e := w.New(store, root, "canvas-espol", id)
+		if e != nil {
+			t.Fatal(e)
+		}
+		links, _, e := s.Status(ctx)
+		if e != nil || len(links) != 1 || links[0].Account != id || links[0].Source != "canvas-espol" {
+			t.Fatal("cross-account association")
+		}
+		if _, e := local.Open(ctx, links[0].Key, nil); e != w.ErrDenied {
+			t.Fatal("local reader accessed academic link")
+		}
+	}
+}

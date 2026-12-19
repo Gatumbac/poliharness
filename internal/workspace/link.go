@@ -119,6 +119,39 @@ func (s *Service) Unlink(ctx context.Context, course, id string) error {
 	})
 }
 func (s *Service) Status(ctx context.Context) ([]Link, bool, error) {
+	links, inherited, err := s.nearest(ctx)
+	if s.source == "" {
+		return nil, inherited, err
+	}
+	return links, inherited, err
+}
+
+// LocalChoices exposes scope labels only. The selected scope is resolved
+// again and confirmed before any temporary reader is returned.
+func (s *Service) LocalChoices(ctx context.Context) ([]Link, bool, error) {
+	if s.source != "" {
+		return s.Status(ctx)
+	}
+	links, inherited, err := s.nearest(ctx)
+	if err != nil {
+		return nil, false, err
+	}
+	choices := make([]Link, len(links))
+	for i, l := range links {
+		choices[i].Key = scopeChoice(i, l)
+	}
+	return choices, inherited, nil
+}
+func scopeChoice(i int, l Link) Key {
+	label := strings.Join(l.Scopes, ", ")
+	if label == "" {
+		label = "."
+	}
+	return Key{Workspace: l.Workspace, Course: fmt.Sprintf("Carpeta %d", i+1), Assignment: label}
+}
+
+// Local readers enforce inherited limits without exposing academic associations.
+func (s *Service) nearest(ctx context.Context) ([]Link, bool, error) {
 	all, e := s.store.Load(ctx)
 	if e != nil {
 		return nil, false, e

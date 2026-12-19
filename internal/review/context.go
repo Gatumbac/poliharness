@@ -65,7 +65,11 @@ func (s *Service) Resolve(ctx context.Context, q Request) (Context, error) {
 		}
 		return empty, ErrSelection
 	}
-	links, inherited, e := s.workspace.Status(ctx)
+	lookup := s.workspace.Status
+	if q.Mode == Local {
+		lookup = s.workspace.LocalChoices
+	}
+	links, inherited, e := lookup(ctx)
 	if e != nil {
 		return empty, e
 	}

@@ -47,6 +47,11 @@ func (c Coursework) Load(ctx context.Context, temporary bool) (s Snapshot) {
 		s.LinkError = true
 		return
 	}
+	key := w.Selection("", "")
+	if key.Source != c.Identity.Source || key.Account != c.Identity.Account {
+		s.LinkError = true
+		return
+	}
 	links, inherited, e := w.Status(ctx)
 	if e != nil {
 		s.LinkError = true

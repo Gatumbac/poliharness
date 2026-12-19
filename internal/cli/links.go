@@ -66,6 +66,10 @@ func links(ctx context.Context, args []string, out, diag io.Writer, deps Depende
 	if e != nil {
 		return fail(e)
 	}
+	k := s.Selection("", "")
+	if !deps.Identity.Valid(deps.Origin) || k.Source != deps.Identity.Source || k.Account != deps.Identity.Account {
+		return fail(w.ErrDenied)
+	}
 	var src academic.Source
 	if cmd != "unlink" {
 		zone, e := time.LoadLocation(academic.DefaultZone)
