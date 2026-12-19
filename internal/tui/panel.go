@@ -3,6 +3,7 @@ package tui
 import (
 	tea "charm.land/bubbletea/v2"
 	"context"
+	"errors"
 	"fmt"
 	a "github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/interaction"
@@ -68,7 +69,7 @@ func (m *model) fetch(task *a.Assignment) tea.Cmd {
 	m.discard()
 	m.loading = true
 	m.panelError = false
-	ctx, cancel := context.WithCancel(m.ctx)
+	ctx, cancel := context.WithCancel(m.academicContext())
 	m.cancel = cancel
 	data, tmp, service := m.data, m.temporary, m.snap.Service
 	r := panelResult{id: m.id, task: task != nil}
@@ -85,6 +86,10 @@ func (m *model) fetch(task *a.Assignment) tea.Cmd {
 }
 func (m *model) acceptPanel(r panelResult) {
 	if !m.loading || r.id != m.id {
+		return
+	}
+	if errors.Is(r.err, a.ErrExpired) || errors.Is(r.snapshot.Error, a.ErrExpired) {
+		m.disconnectCampus(true)
 		return
 	}
 	m.discard()
@@ -303,4 +308,43 @@ func (m *model) rollover(force bool) tea.Cmd {
 	cmd := m.route(refresh)
 	m.data.Now = clock
 	return cmd
+}
+
+func (m model) academicContext() context.Context {
+	if m.lifetime != nil {
+		return m.lifetime
+	}
+	return m.ctx
+}
+
+func (m *model) useCoursework(data interaction.Coursework) {
+	if m.lifetime != nil {
+		m.disconnectCampus(false)
+	}
+	if data.Identity.Source == a.ESPOL {
+		life, g := m.campus.Begin(m.ctx)
+		if !m.campus.Connect(g, data.Identity, data.Origin) {
+			return
+		}
+		m.lifetime, m.generation = life, g
+		m.saved = data.Identity.Source
+	}
+	m.data = data
+}
+
+func (m *model) disconnectCampus(expired bool) {
+	if expired {
+		if !m.campus.Expire(m.generation) {
+			return
+		}
+	} else {
+		m.campus.Disconnect()
+	}
+	m.discard()
+	m.endChat()
+	m.lifetime = nil
+	m.saved = ""
+	m.dashboard = dashboard{data: interaction.Coursework{Now: m.data.Now, LocalWorkspace: m.data.LocalWorkspace}}
+	m.navigation = navigation{}
+	m.screen = local
 }

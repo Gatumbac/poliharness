@@ -165,7 +165,12 @@ func (m *model) submitChat(line string, turn interaction.Turn) tea.Cmd {
 		return nil
 	}
 	if c.live == nil {
-		ctx, cancel := context.WithCancel(m.ctx)
+		q := c.request(m.linked)
+		parent := m.ctx
+		if q.Review.Mode == review.Academic {
+			parent = m.academicContext()
+		}
+		ctx, cancel := context.WithCancel(parent)
 		d := &dialog{ctx: ctx, cancel: cancel, events: make(chan chatEvent), questions: make(chan interaction.Turn, 1), closed: make(chan struct{}), assessment: turn.Kind == interaction.Assessment, instructions: c.instructions}
 		c.live = d
 		co := m.chatCoordinator
@@ -177,7 +182,6 @@ func (m *model) submitChat(line string, turn interaction.Turn) tea.Cmd {
 			}
 			co = interaction.New(interaction.Dependencies{Workspace: ws, Academic: func() *a.Service { return service }, Provider: m.service.ConversationProvider})
 		}
-		q := c.request(m.linked)
 		m.workers.Go(func() { d.run(co, q) })
 	}
 	c.pending = true
@@ -200,6 +204,10 @@ func (m *model) chatResult(e chatEvent) tea.Cmd {
 		return c.live.wait
 	}
 	if e.done {
+		if errors.Is(e.err, a.ErrExpired) && m.lifetime != nil {
+			m.disconnectCampus(true)
+			return nil
+		}
 		c.pending = false
 		c.ask = nil
 		c.notice = ""

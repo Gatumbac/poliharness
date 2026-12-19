@@ -58,7 +58,7 @@ func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Fa
 	defer m.workers.Wait()
 	defer m.discard()
 	defer m.endChat()
-	m.data = data
+	m.useCoursework(data)
 	if cmd := m.ensurePanel(); cmd != nil {
 		m.acceptPanel(cmd().(panelResult))
 	}

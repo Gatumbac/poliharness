@@ -17,6 +17,7 @@ type Coursework struct {
 	LocalWorkspace func() (*workspace.Service, error)
 }
 type Snapshot struct {
+	Error error
 	academic.Overview
 	Service              *academic.Service
 	Links                []*academic.Assignment
@@ -34,7 +35,10 @@ func (c Coursework) Load(ctx context.Context, temporary bool) (s Snapshot) {
 	}
 	now := c.Now().In(loc)
 	s.Service = academic.New(c.Source(now), now)
-	s.Overview, _ = s.Service.Overview(ctx)
+	s.Overview, s.Error = s.Service.Overview(ctx)
+	if s.Error != nil {
+		return
+	}
 	if temporary || c.Workspace == nil || ctx.Err() != nil {
 		return
 	}

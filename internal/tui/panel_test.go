@@ -157,3 +157,31 @@ func TestCanceledAndStalePanel(t *testing.T) {
 		t.Fatal("lost filter")
 	}
 }
+
+func TestCampusLatePanel(t *testing.T) {
+	m := model{ctx: t.Context(), workers: new(sync.WaitGroup)}
+	m.screen = local
+	d := panelData()
+	d.Identity = a.Identity{Source: a.ESPOL, Account: "41"}
+	d.Origin = a.ESPOLOrigin
+	m.useCoursework(d)
+	late := m.ensurePanel()().(panelResult)
+	old := m.lifetime
+	d.Identity.Account = "42"
+	m.useCoursework(d)
+	fresh := m.ensurePanel()().(panelResult)
+	m.acceptPanel(late)
+	if m.loaded || old.Err() == nil {
+		t.Fatal("stale panel")
+	}
+	m.acceptPanel(fresh)
+	if !m.loaded || !strings.Contains(m.panelPage().body, "Aula Virtual Espol") {
+		t.Fatal("missing panel")
+	}
+	r := m.fetch(nil)().(panelResult)
+	r.snapshot.Error = a.ErrExpired
+	m.acceptPanel(r)
+	if m.snap.Service != nil || m.data.Source != nil || m.active() || m.campus.State() != interaction.Expired {
+		t.Fatal("expired data retained")
+	}
+}

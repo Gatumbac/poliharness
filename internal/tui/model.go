@@ -11,6 +11,9 @@ import (
 )
 
 type model struct {
+	campus          interaction.AcademicConnection
+	lifetime        context.Context
+	generation      uint64
 	chat            conversation
 	candidate       *a.Assignment
 	chatCoordinator *interaction.Coordinator

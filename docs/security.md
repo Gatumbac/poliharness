@@ -89,3 +89,5 @@ Keep memory as the default. The optional private file remains unencrypted. Defer
 ## Continuous integration
 
 CI uses standard GitHub-hosted runners only for public repositories. It reads repository contents without persisting checkout credentials. No application secrets, integration build tags, provider requests, deployment jobs or artifact uploads are required. Tool installation, Go modules and the vulnerability database require network access. Review pinned action commits before upgrades.
+
+The event loop owns one academic connection. Each attempt gets a new generation and cancellation context. Replacing or expiring it cancels panel and academic review work, rejects late messages and releases the snapshot. Transport and login remain unavailable.
