@@ -105,6 +105,8 @@ with private_home() as home:
     check(b"/quit\n", ("--plain",), walk=True)
     assert not os.listdir(home)
     for args, expected in [((), 0), (("--plain",), 1), (("--plain", "tasks"), 2),
+                           (("courses", "--json"), 0), (("week", "--json"), 0),
+                           (("--help",), 0), (("-h",), 0), (("demo",), 0),
                            (("tasks", "--json"), 0), (("version",), 0)]:
         p = subprocess.run([binary, *args], env=env, input=b"", capture_output=True, timeout=4)
         assert p.returncode == expected and b"\x1b" not in p.stdout + p.stderr
@@ -141,3 +143,19 @@ with private_home() as home:
             finally:
                 os.close(master)
                 os.close(slave)
+
+    for tty_input in (True, False):
+        master, slave = pty.openpty()
+        try:
+            for args, expected in [((), 0), (("--plain",), 1)]:
+                proc = subprocess.run([binary, *args], env=env, timeout=4,
+                                      stdin=slave if tty_input else subprocess.DEVNULL,
+                                      stdout=subprocess.PIPE if tty_input else slave,
+                                      stderr=subprocess.PIPE)
+                assert proc.returncode == expected
+                if not args:
+                    output = proc.stdout if tty_input else os.read(master, 4096)
+                    assert output.startswith(b"Bienvenido a PoliHarness")
+        finally:
+            os.close(master)
+            os.close(slave)
