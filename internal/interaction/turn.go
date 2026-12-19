@@ -67,6 +67,10 @@ func (s *Session) Initial() (Turn, bool) {
 // the session but must leave Close to the owner after Run returns.
 func (s *Session) Run(ctx context.Context, t Turn) (out Result, err error) {
 	if !s.mu.TryLock() {
+		// Background cleanup may hold the lock after cancellation.
+		if s.ctx.Err() != nil {
+			return out, review.ErrClosed
+		}
 		return out, ErrBusy
 	}
 	defer s.mu.Unlock()
