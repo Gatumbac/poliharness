@@ -18,6 +18,8 @@ import (
 )
 
 type Dependencies struct {
+	Identity      a.Identity
+	Origin        string
 	Version       string
 	Interactive   func() bool
 	ReviewFailure func(stage, reason string) // Optional diagnostics for development tests.
@@ -36,7 +38,7 @@ func coursework(ctx context.Context, args []string, out, diag io.Writer, deps De
 	f.SetOutput(io.Discard)
 	machine := f.Bool("json", false, "")
 	var course, id string
-	zone := "America/Guayaquil"
+	zone := a.DefaultZone
 	if cmd != "courses" {
 		f.StringVar(&zone, "timezone", zone, "")
 	}
@@ -64,9 +66,13 @@ func coursework(ctx context.Context, args []string, out, diag io.Writer, deps De
 	if err != nil {
 		return invalid()
 	}
-	base, err := time.LoadLocation("America/Guayaquil")
+	base, err := time.LoadLocation(a.DefaultZone)
 	if err != nil {
-		fmt.Fprintln(diag, "No se pudo cargar la zona horaria de la demostración.")
+		fmt.Fprintln(diag, "No se pudo cargar la zona horaria académica.")
+		return 1
+	}
+	if !deps.Identity.Valid(deps.Origin) {
+		fmt.Fprintln(diag, "Revisa la conexión académica.")
 		return 1
 	}
 	now := deps.Now()
@@ -105,13 +111,13 @@ func coursework(ctx context.Context, args []string, out, diag io.Writer, deps De
 		return 1
 	}
 	if *machine {
-		data := map[string]any{"source": "demo", key: result}
+		data := map[string]any{"source": deps.Identity.Source, key: result}
 		if cmd != "courses" {
 			data["timezone"] = zone
 		}
 		err = json.NewEncoder(out).Encode(data)
 	} else {
-		_, err = io.WriteString(out, render(result, zone, names))
+		_, err = io.WriteString(out, render(result, zone, names, deps.Identity))
 	}
 	if err != nil {
 		fmt.Fprintln(diag, "No se pudo escribir el resultado.")
@@ -127,7 +133,7 @@ func clean(text string) string {
 		return r
 	}, text)
 }
-func render(result any, zone string, names map[string]string) string {
+func render(result any, zone string, names map[string]string, id a.Identity) string {
 	var b strings.Builder
 	print := func(format string, args ...any) { fmt.Fprintf(&b, format+"\n", args...) }
 	statuses := map[string]string{"pending": "Pendiente", "submitted": "Entregada", "resubmit": "Reentrega requerida", "excused": "Exonerada", "unknown": "Estado desconocido"}
@@ -211,7 +217,11 @@ func render(result any, zone string, names map[string]string) string {
 			}
 		}
 	}
-	print("\nDatos simulados")
+	if id.Source == a.Demo {
+		print("\nDatos simulados")
+	} else {
+		print("\n" + id.Label())
+	}
 	if _, ok := result.([]a.Course); !ok {
 		print("Zona horaria: %s", clean(zone))
 	}

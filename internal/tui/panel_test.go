@@ -13,7 +13,7 @@ import (
 )
 
 func panelData() interaction.Coursework {
-	return interaction.Coursework{Now: func() time.Time { return time.Date(2026, 12, 18, 15, 0, 0, 0, time.UTC) }, Source: func(n time.Time) a.Source { return demo.NewCoursework(n) }}
+	return interaction.Coursework{Identity: a.DemoIdentity(), Now: func() time.Time { return time.Date(2026, 12, 18, 15, 0, 0, 0, time.UTC) }, Source: func(n time.Time) a.Source { return demo.NewCoursework(n) }}
 }
 func TestPanel(t *testing.T) {
 	m := model{ctx: t.Context(), workers: new(sync.WaitGroup), width: 80, height: 24, version: "dev"}

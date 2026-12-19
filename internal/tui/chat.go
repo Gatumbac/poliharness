@@ -104,7 +104,7 @@ func (m *model) pickActivity(t a.Assignment) tea.Cmd {
 	m.candidate = &t
 	m.chat.index = 1
 	m.chat.scroll = 0
-	m.chat.ask = &decision{text: "Datos de demostración\n" + safeLabel(t.Title) + "\n¿Qué quieres consultar?", options: []string{"Cancelar", "Solo la actividad", "La actividad y mi carpeta"}}
+	m.chat.ask = &decision{text: m.data.Identity.Label() + "\n" + safeLabel(t.Title) + "\n¿Qué quieres consultar?", options: []string{"Cancelar", "Solo la actividad", "La actividad y mi carpeta"}}
 	return nil
 }
 func (m *model) setScope(q interaction.Request, title string) {
@@ -366,7 +366,11 @@ func (m model) chatText() string {
 	}
 	q := c.request(m.linked)
 	if q.Review.Mode == review.Academic {
-		title += " (demostración)"
+		if m.data.Identity.Source == "demo" {
+			title += " (demostración)"
+		} else {
+			title += " (" + m.data.Identity.Label() + ")"
+		}
 		if q.TaskOnly || c.info.Mode != "" && !c.info.Files {
 			title += "\nArchivos: Sin acceso"
 		} else {
@@ -376,7 +380,7 @@ func (m model) chatText() string {
 	s := "Contexto: " + title
 	if len(c.history) == 0 {
 		if m.active() && m.snap.Tasks != nil {
-			s = m.summaryCard() + "\nDatos de demostración.\n" + s
+			s = m.summaryCard() + "\n" + m.data.Identity.Label() + ".\n" + s
 		}
 		s += "\n" + m.accountLine() + "\n\n↑  " + m.suggestion()
 	}

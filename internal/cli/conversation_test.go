@@ -86,7 +86,7 @@ func TestInteractiveReview(t *testing.T) {
 	}))
 	defer srv.Close()
 	var out, diag bytes.Buffer
-	d := Dependencies{Interactive: func() bool { return true }, Now: time.Now, Source: func(now time.Time) academic.Source { return demo.NewCoursework(now) },
+	d := Dependencies{Interactive: func() bool { return true }, Now: time.Now, Identity: academic.DemoIdentity(), Source: func(now time.Time) academic.Source { return demo.NewCoursework(now) },
 		Workspace: func() (*workspace.Service, error) {
 			store, e := config.New(root)
 			if e != nil {
@@ -160,7 +160,7 @@ func TestReviewDevelopmentDiagnostics(t *testing.T) {
 	d := Dependencies{
 		Interactive: func() bool { return true },
 		Now:         time.Now,
-		Source:      func(now time.Time) academic.Source { return demo.NewCoursework(now) },
+		Identity:    academic.DemoIdentity(), Source: func(now time.Time) academic.Source { return demo.NewCoursework(now) },
 		Workspace: func() (*workspace.Service, error) {
 			root := t.TempDir()
 			store, err := config.New(root)

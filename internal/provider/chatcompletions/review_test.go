@@ -100,6 +100,7 @@ func runReview(ctx context.Context, t *testing.T, s scenario, p agent.Provider, 
 	var report string
 	stage, reason := "setup", "other"
 	deps := cli.Dependencies{
+		Identity: academic.DemoIdentity(),
 		ReviewFailure: func(s, r string) {
 			if s == "finding" {
 				t.Logf("stage=finding reason=%s", r)

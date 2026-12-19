@@ -13,6 +13,9 @@ func (m model) panelPage() page {
 	p := page{}
 	add := func(label string, target screen) { p.choices = append(p.choices, choice{label, target}) }
 	if m.loading {
+		if m.data.Identity.Source == a.ESPOL {
+			return page{body: "Consultando Aula Virtual Espol…"}
+		}
 		return page{body: "Consultando datos de demostración…"}
 	}
 	switch m.screen {
@@ -30,9 +33,12 @@ func (m model) panelPage() page {
 		} else {
 			if s.Tasks == nil {
 				p.body = "No pudimos consultar las actividades de demostración."
+				if m.data.Identity.Source == a.ESPOL {
+					p.body = "No pudimos consultar Aula Virtual Espol."
+				}
 				add("Volver a intentar", refresh)
 			} else {
-				p.body = m.summaryCard() + "\nDatos de demostración. Actualizados a las " + s.Now.Format("15:04") + "."
+				p.body = m.summaryCard() + "\n" + m.data.Identity.Label() + ". Actualizados a las " + s.Now.Format("15:04") + "."
 				if s.LinkError {
 					p.body += "\nNo pudimos consultar los vínculos de esta carpeta."
 				} else if len(s.Links) > 0 {
@@ -156,6 +162,9 @@ func (m model) panelPage() page {
 		}
 		if s.Tasks == nil {
 			p.body += "\nActividades no disponibles."
+			if m.data.Identity.Source == a.ESPOL {
+				p.body = "No pudimos consultar Aula Virtual Espol."
+			}
 			add("Volver a intentar", refresh)
 		} else if len(p.choices) == 0 {
 			p.body += "\nNo hay actividades en esta vista."
@@ -202,7 +211,7 @@ func (m model) panelPage() page {
 		add("Conversar con Poli", openChat)
 	}
 	if m.screen != local {
-		p.body = "Datos de demostración\n" + p.body
+		p.body = m.data.Identity.Label() + "\n" + p.body
 		p.choices = append(p.choices, goBack)
 	}
 	if m.panelError {

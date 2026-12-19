@@ -9,6 +9,8 @@ import (
 )
 
 type Coursework struct {
+	Identity       academic.Identity
+	Origin         string
 	Now            func() time.Time
 	Source         func(time.Time) academic.Source
 	Workspace      func() (*workspace.Service, error)
@@ -23,7 +25,10 @@ type Snapshot struct {
 }
 
 func (c Coursework) Load(ctx context.Context, temporary bool) (s Snapshot) {
-	loc, e := time.LoadLocation("America/Guayaquil")
+	if !c.Identity.Valid(c.Origin) {
+		return
+	}
+	loc, e := time.LoadLocation(academic.DefaultZone)
 	if e != nil {
 		return
 	}

@@ -41,7 +41,7 @@ func TestDemo(t *testing.T) {
 type limited struct{ a.Source }
 
 func TestDirect(t *testing.T) {
-	deps := Dependencies{Now: func() time.Time { return time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC) }, Source: func(now time.Time) a.Source { return demo.NewCoursework(now) }}
+	deps := Dependencies{Now: func() time.Time { return time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC) }, Identity: a.DemoIdentity(), Source: func(now time.Time) a.Source { return demo.NewCoursework(now) }}
 	// A nil agent factory makes any accidental initialization fail the test.
 	for _, tc := range []struct{ args, key, label string }{
 		{"courses", "courses", "Programación"},
@@ -95,7 +95,7 @@ func TestDirect(t *testing.T) {
 }
 
 func TestPresentation(t *testing.T) {
-	deps := Dependencies{NewDemo: demo.New, Now: func() time.Time { return time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC) }, Source: func(now time.Time) a.Source { return demo.NewCoursework(now) }}
+	deps := Dependencies{NewDemo: demo.New, Now: func() time.Time { return time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC) }, Identity: a.DemoIdentity(), Source: func(now time.Time) a.Source { return demo.NewCoursework(now) }}
 	for _, args := range []string{"demo", "courses", "tasks", "tasks --course programming --id inventory-01", "week", "--help"} {
 		var out, diag bytes.Buffer
 		if Run(t.Context(), strings.Fields(args), &out, &diag, deps) != 0 || strings.ContainsAny(out.String(), "·•—–;|→") {
@@ -117,12 +117,41 @@ func TestPresentation(t *testing.T) {
 		}
 	}
 	title := "A · B; plan-01.md"
-	if !strings.Contains(render([]a.Assignment{{Title: title}}, "UTC", nil), title) {
+	if !strings.Contains(render([]a.Assignment{{Title: title}}, "UTC", nil, a.DemoIdentity()), title) {
 		t.Fatal("changed supplied title")
 	}
 	var b strings.Builder
 	writeScopes(&b, []string{title}, "", false)
 	if !strings.Contains(b.String(), title) {
 		t.Fatal("changed supplied path")
+	}
+}
+
+type campusFixture struct{ a.Source }
+
+func (campusFixture) ListCourses(context.Context) ([]a.Course, error) {
+	return []a.Course{{ID: "fixture"}}, nil
+}
+
+func TestCampusOutput(t *testing.T) {
+	d := Dependencies{Identity: a.Identity{Source: a.ESPOL, Account: "student-42"}, Origin: a.ESPOLOrigin, Now: func() time.Time { return time.Unix(0, 0) }, Source: func(time.Time) a.Source { return campusFixture{} }}
+	for _, args := range [][]string{{"courses"}, {"courses", "--json"}} {
+		var out, diag bytes.Buffer
+		if Run(t.Context(), args, &out, &diag, d) != 0 || strings.Contains(out.String(), "student-42") {
+			t.Fatal(diag.String())
+		}
+		if len(args) == 1 {
+			if !strings.Contains(out.String(), d.Identity.Label()) {
+				t.Fatal(out.String())
+			}
+			continue
+		}
+		var result struct {
+			Source  string
+			Courses []a.Course
+		}
+		if json.Unmarshal(out.Bytes(), &result) != nil || result.Source != a.ESPOL || len(result.Courses) != 1 || result.Courses[0].ID != "fixture" {
+			t.Fatal(out.String())
+		}
 	}
 }

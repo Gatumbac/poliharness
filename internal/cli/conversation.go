@@ -15,6 +15,7 @@ import (
 	"github.com/Gatumbac/poliharness/internal/workspace"
 	"io"
 	"strings"
+	"time"
 )
 
 func runReview(ctx context.Context, args []string, out, diag io.Writer, d Dependencies) int {
@@ -80,7 +81,11 @@ func (u *reviewUI) start(ctx context.Context) error {
 	co := interaction.New(interaction.Dependencies{
 		Workspace: d.Workspace, Provider: d.Provider, ReviewClient: d.ReviewClient,
 		Academic: func() *academic.Service {
-			now := d.Now()
+			loc, err := time.LoadLocation(academic.DefaultZone)
+			if err != nil || !d.Identity.Valid(d.Origin) {
+				return nil
+			}
+			now := d.Now().In(loc)
 			return academic.New(d.Source(now), now)
 		},
 	})

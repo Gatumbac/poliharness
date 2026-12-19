@@ -68,7 +68,7 @@ func links(ctx context.Context, args []string, out, diag io.Writer, deps Depende
 	}
 	var src academic.Source
 	if cmd != "unlink" {
-		zone, e := time.LoadLocation("America/Guayaquil")
+		zone, e := time.LoadLocation(academic.DefaultZone)
 		if e != nil {
 			return fail(e)
 		}

@@ -48,7 +48,9 @@ type panelResult struct {
 	err      error
 }
 
-func (m model) active() bool { return m.saved == "demo" || m.temporary }
+func (m model) active() bool {
+	return m.data.Identity.Valid(m.data.Origin) && (m.saved == m.data.Identity.Source || m.temporary && m.data.Identity.Source == a.Demo)
+}
 func (m model) onPanel() bool {
 	switch m.screen {
 	case local, coursesView, courseView, tasksView, filtersView, weekView, detailView, rubricView, linksView:

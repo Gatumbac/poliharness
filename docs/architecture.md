@@ -208,3 +208,5 @@ Flash Lite passed text generation and each of the four synthetic tool checks ind
 ### Academic identity (6B.1)
 
 The reserved demo pair remains `demo/demo`. The internal `canvas-espol` source binds an opaque student ID to the exact HTTPS origin `https://aulavirtual.espol.edu.ec`. Credentials and presentation labels are not identity keys. Only demo is available to students.
+
+CLI, inline and plain coursework use the same identity, source factory and workspace binding. Demo generation uses America/Guayaquil even when the CLI renders a different time zone. Alternative sources are test-only.

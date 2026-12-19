@@ -18,6 +18,7 @@ import (
 	"github.com/Gatumbac/poliharness/internal/cli"
 	"github.com/Gatumbac/poliharness/internal/config"
 	"github.com/Gatumbac/poliharness/internal/demo"
+	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/Gatumbac/poliharness/internal/workspace"
 )
 
@@ -29,15 +30,16 @@ func main() {
 
 func runCLI(ctx context.Context, args []string) int {
 
+	data := demoCoursework()
 	return cli.Run(ctx, args, os.Stdout, os.Stderr, cli.Dependencies{
 		Version:     version,
 		NewDemo:     demo.New,
 		Interactive: func() bool { return term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stderr.Fd())) },
 		Read:        func(hidden bool) (string, error) { return readTerminal(ctx, hidden) },
 		Provider:    newProvider,
-		Workspace:   newWorkspace,
-		Now:         time.Now,
-		Source:      newSource,
+		Identity:    data.Identity, Origin: data.Origin, Workspace: data.Workspace,
+		Now:    data.Now,
+		Source: data.Source,
 	})
 }
 
@@ -120,14 +122,21 @@ func newProvider() (*provider.Service, error) {
 	return provider.New(config.Settings{Dir: dir, ValidModel: registry.ValidModel}, credentials.FileStore{Dir: dir}, registry), nil
 }
 
-func newWorkspace() (*workspace.Service, error) {
-	store, e := config.New(".")
-	if e != nil {
-		return nil, e
-	}
-	return workspace.New(store, ".", "demo", "demo")
+func demoCoursework() interaction.Coursework {
+	return coursework(academic.DemoIdentity(), "", func(t time.Time) academic.Source { return demo.NewCoursework(t) })
 }
-func newSource(t time.Time) academic.Source { return demo.NewCoursework(t) }
+func coursework(id academic.Identity, origin string, source func(time.Time) academic.Source) interaction.Coursework {
+	return interaction.Coursework{Identity: id, Origin: origin, Now: time.Now, Source: source, LocalWorkspace: newLocalWorkspace, Workspace: func() (*workspace.Service, error) {
+		if !id.Valid(origin) {
+			return nil, workspace.ErrDenied
+		}
+		store, e := config.New(".")
+		if e != nil {
+			return nil, e
+		}
+		return workspace.New(store, ".", id.Source, id.Account)
+	}}
+}
 
 func newLocalWorkspace() (*workspace.Service, error) {
 	store, err := config.New(".")

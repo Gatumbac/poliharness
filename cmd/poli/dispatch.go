@@ -11,7 +11,6 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
-	"time"
 )
 
 type mode int
@@ -73,7 +72,7 @@ func run(args []string) int {
 		return result
 	}
 	c := &interaction.Connections{Directory: private.New, New: newProvider}
-	data := interaction.Coursework{Now: time.Now, Source: newSource, Workspace: newWorkspace, LocalWorkspace: newLocalWorkspace}
+	data := demoCoursework()
 	var err error
 	if selected == modePlain {
 		err = tui.RunPlainPanel(ctx, os.Stdin, os.Stdout, demo.New, c, data)

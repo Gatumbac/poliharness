@@ -48,6 +48,9 @@ func (u *opening) resolve(ctx context.Context) error {
 		return e
 	}
 	a := u.d.Academic()
+	if a == nil && u.req.Mode != review.Local {
+		return review.ErrSelection
+	}
 	u.service = review.New(w, a)
 	c, e := u.service.Resolve(ctx, u.req)
 	if e != nil {

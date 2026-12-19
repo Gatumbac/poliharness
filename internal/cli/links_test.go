@@ -23,7 +23,7 @@ func TestWorkspaceCommands(t *testing.T) {
 			return nil, e
 		}
 		return w.New(store, root, "demo", "demo")
-	}, Now: func() time.Time { return time.Unix(0, 0) }, Source: func(now time.Time) academic.Source { return demo.NewCoursework(now) }}
+	}, Now: func() time.Time { return time.Unix(0, 0) }, Identity: academic.DemoIdentity(), Source: func(now time.Time) academic.Source { return demo.NewCoursework(now) }}
 	for _, tc := range []struct {
 		cmd, want string
 		code      int
