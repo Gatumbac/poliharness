@@ -184,3 +184,7 @@ The project grew out of an AI club at ESPOL. Building a small agent engine lets 
 Released under the [MIT License](LICENSE).
 
 See [terminal acceptance](docs/terminal-acceptance.md) for offline checks, native Linux and macOS results and pending manual accessibility checks. Use `/new` to start again after reaching the 512 KiB conversation history limit.
+
+### Partial academic results
+
+With a partially available source, `poli tasks` and `poli week` return exit code 3 with usable results on stdout and warnings on stderr. Only partial JSON responses add `status: "partial"` and `coverage` with `totalCourses`, `loadedCourses` and per-course `issues` (`courseId`, `reason`). Complete and empty queries return 0. Failed queries return 1, invalid arguments 2 and canceled queries 130. Partial reads are currently tested with synthetic sources only.

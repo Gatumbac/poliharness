@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"github.com/Gatumbac/poliharness/internal/academic"
@@ -48,6 +49,10 @@ func links(ctx context.Context, args []string, out, diag io.Writer, deps Depende
 		if ctx.Err() != nil {
 			fmt.Fprintln(diag, "Operación cancelada.")
 			return 130
+		}
+		if errors.Is(e, academic.ErrExpired) {
+			fmt.Fprintln(diag, "La sesión de Aula Virtual Espol expiró. Vuelve a conectarte.")
+			return 1
 		}
 		message := map[error]string{w.ErrConflict: "Cambió la carpeta o el permiso de lectura. Usa --replace para actualizar el vínculo.", w.ErrMissing: "No hay un vínculo para esa tarea en esta carpeta.", academic.ErrNotFound: "No encontramos la tarea. Revisa los identificadores de la materia y la tarea."}[e]
 		if message == "" {
@@ -117,6 +122,9 @@ func links(ctx context.Context, args []string, out, diag io.Writer, deps Depende
 			task, err := src.GetAssignment(ctx, l.Course, l.Assignment)
 			if ctx.Err() != nil {
 				return fail(ctx.Err())
+			}
+			if errors.Is(err, academic.ErrExpired) {
+				return fail(err)
 			}
 			row := association{Link: l, Available: err == nil}
 			title := "No disponible"

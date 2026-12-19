@@ -118,7 +118,7 @@ func TestPresentation(t *testing.T) {
 		}
 	}
 	title := "A · B; plan-01.md"
-	if !strings.Contains(render([]a.Assignment{{Title: title}}, "UTC", nil, a.DemoIdentity()), title) {
+	if !strings.Contains(render([]a.Assignment{{Title: title}}, "UTC", nil, a.DemoIdentity(), false), title) {
 		t.Fatal("changed supplied title")
 	}
 	var b strings.Builder
@@ -167,6 +167,48 @@ func TestCampusOutput(t *testing.T) {
 		}
 		if json.Unmarshal(out.Bytes(), &result) != nil || result.Source != a.ESPOL || len(result.Courses) != 1 || result.Courses[0].ID != "fixture" {
 			t.Fatal(out.String())
+		}
+	}
+}
+
+type partialCampus struct {
+	campusFixture
+	calls int
+}
+
+func (p *partialCampus) ListCourses(context.Context) ([]a.Course, error) {
+	p.calls++
+	return []a.Course{{ID: "fixture"}, {ID: "blocked", Name: "Historia"}}, nil
+}
+func (p *partialCampus) ListAssignments(ctx context.Context, id string) ([]a.Assignment, error) {
+	if id == "blocked" {
+		return nil, a.ErrForbidden
+	}
+	return p.campusFixture.ListAssignments(ctx, id)
+}
+func TestPartialCLI(t *testing.T) {
+	for _, args := range []string{"week", "tasks", "tasks --json", "week --json", "tasks --course blocked"} {
+		src := new(partialCampus)
+		d := Dependencies{Identity: a.Identity{Source: a.ESPOL, Account: "42"}, Origin: a.ESPOLOrigin, Now: func() time.Time { return time.Unix(0, 0) }, Source: func(time.Time) a.Source { return src }}
+		var out, diag bytes.Buffer
+		code := Run(t.Context(), strings.Fields(args), &out, &diag, d)
+		if strings.Contains(args, "blocked") {
+			if code != 1 || out.Len() != 0 || !strings.Contains(diag.String(), "restringido") {
+				t.Fatal(code, diag.String())
+			}
+			continue
+		}
+		if code != 3 || src.calls != 1 || !strings.Contains(diag.String(), "Historia") || !strings.Contains(out.String(), "Ensayo") {
+			t.Fatal(args, code, out.String(), diag.String())
+		}
+		if strings.Contains(args, "json") {
+			var data struct {
+				Status   string
+				Coverage a.Coverage
+			}
+			if json.Unmarshal(out.Bytes(), &data) != nil || data.Status != "partial" || data.Coverage.Reason("blocked") != "forbidden" || data.Coverage.Loaded != 1 || data.Coverage.Total != 2 {
+				t.Fatal(out.String())
+			}
 		}
 	}
 }

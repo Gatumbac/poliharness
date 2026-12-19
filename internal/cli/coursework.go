@@ -6,6 +6,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/Gatumbac/poliharness/internal/provider"
 	"io"
 	"strings"
@@ -79,31 +80,38 @@ func coursework(ctx context.Context, args []string, out, diag io.Writer, deps De
 	s := a.New(deps.Source(now.In(base)), now.In(loc))
 	var result any
 	key := cmd
+	var o a.Overview
+	names := map[string]string{}
 	switch {
 	case cmd == "courses":
 		result, err = s.Courses(ctx)
-	case cmd == "week":
-		result, err = s.Week(ctx)
+	case course == "":
+		o, err = s.Overview(ctx)
+		result = o.Tasks
+		if cmd == "week" {
+			result = o.Week
+		}
+		if cmd == "week" || o.Coverage.Partial() {
+			for _, c := range o.Courses {
+				names[c.ID] = c.Name
+			}
+		}
 	case id != "":
 		key = "task"
 		result, err = s.Task(ctx, course, id)
 	default:
 		result, err = s.Tasks(ctx, course)
 	}
-	names := map[string]string{}
-	if cmd == "week" && !*machine && err == nil {
-		if courses, e := s.Courses(ctx); e == nil {
-			for _, c := range courses {
-				names[c.ID] = c.Name
-			}
-		}
-	}
-	if ctx.Err() != nil {
+	if ctx.Err() != nil || errors.Is(err, context.Canceled) {
 		fmt.Fprintln(diag, "Consulta cancelada.")
 		return 130
 	}
 	if err != nil {
-		if errors.Is(err, a.ErrNotFound) {
+		if errors.Is(err, a.ErrExpired) {
+			fmt.Fprintln(diag, "La sesión de Aula Virtual Espol expiró. Vuelve a conectarte.")
+		} else if errors.Is(err, a.ErrForbidden) {
+			fmt.Fprintln(diag, "Acceso restringido. Revisa tus permisos en Aula Virtual Espol.")
+		} else if errors.Is(err, a.ErrNotFound) {
 			fmt.Fprintln(diag, "No encontramos la materia o la tarea. Revisa los identificadores.")
 		} else {
 			fmt.Fprintln(diag, "No pudimos consultar la información. Inténtalo de nuevo.")
@@ -112,16 +120,31 @@ func coursework(ctx context.Context, args []string, out, diag io.Writer, deps De
 	}
 	if *machine {
 		data := map[string]any{"source": deps.Identity.Source, key: result}
+		if o.Coverage.Partial() {
+			data["status"] = "partial"
+			data["coverage"] = o.Coverage
+		}
 		if cmd != "courses" {
 			data["timezone"] = zone
 		}
 		err = json.NewEncoder(out).Encode(data)
 	} else {
-		_, err = io.WriteString(out, render(result, zone, names, deps.Identity))
+		_, err = io.WriteString(out, render(result, zone, names, deps.Identity, o.Coverage.Partial()))
 	}
 	if err != nil {
 		fmt.Fprintln(diag, "No se pudo escribir el resultado.")
 		return 1
+	}
+	if o.Coverage.Partial() {
+		fmt.Fprintln(diag, interaction.CoverageNotice(o.Coverage))
+		for _, issue := range o.Coverage.Issues {
+			name := names[issue.CourseID]
+			if name == "" {
+				name = issue.CourseID
+			}
+			fmt.Fprintf(diag, "%s: %s.\n", clean(name), interaction.CourseReason(issue.Reason))
+		}
+		return 3
 	}
 	return 0
 }
@@ -133,7 +156,7 @@ func clean(text string) string {
 		return r
 	}, text)
 }
-func render(result any, zone string, names map[string]string, id a.Identity) string {
+func render(result any, zone string, names map[string]string, id a.Identity, partial bool) string {
 	var b strings.Builder
 	print := func(format string, args ...any) { fmt.Fprintf(&b, format+"\n", args...) }
 	statuses := map[string]string{"pending": "Pendiente", "submitted": "Entregada", "resubmit": "Reentrega requerida", "excused": "Exonerada", "unknown": "Estado desconocido"}
@@ -141,7 +164,11 @@ func render(result any, zone string, names map[string]string, id a.Identity) str
 	list := func(title string, tasks []a.Assignment) {
 		print("\n%s", title)
 		if len(tasks) == 0 {
-			print("Sin tareas.")
+			if partial {
+				print("Sin tareas en las materias consultadas.")
+			} else {
+				print("Sin tareas.")
+			}
 		}
 		for _, t := range tasks {
 			due := "Sin fecha de entrega"
