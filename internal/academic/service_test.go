@@ -67,10 +67,11 @@ type calendar []entry
 func (calendar) ListCourses(context.Context) ([]a.Course, error) {
 	return []a.Course{{ID: "test"}}, nil
 }
-func (c calendar) ListAssignments(context.Context, string) ([]a.Assignment, error) {
+func (c calendar) ListAssignments(_ context.Context, course string) ([]a.Assignment, error) {
 	var list []a.Assignment
 	for _, item := range c {
 		task := item.Assignment
+		task.CourseID = course
 		if item.Extension != nil {
 			task.Due = item.Extension
 		}

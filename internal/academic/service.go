@@ -118,6 +118,9 @@ func (s *Service) tasks(ctx context.Context, courses []Course) (TaskResult, erro
 			return TaskResult{}, ctx.Err()
 		}
 		list, err := s.source.ListAssignments(ctx, c.ID)
+		if err == nil && slices.ContainsFunc(list, func(v Assignment) bool { return v.CourseID != c.ID }) {
+			err = ErrUnavailable
+		}
 		if ctx.Err() != nil {
 			return TaskResult{}, ctx.Err()
 		}
@@ -171,13 +174,28 @@ func (s *Service) local(a Assignment) Assignment {
 	return a
 }
 func (s *Service) Task(ctx context.Context, course, id string) (Detail, error) {
+	if err := ctx.Err(); err != nil {
+		return Detail{}, err
+	}
 	a, err := s.source.GetAssignment(ctx, course, id)
+	if ctx.Err() != nil {
+		return Detail{}, ctx.Err()
+	}
 	if err != nil {
 		return Detail{}, err
 	}
+	if a.ID != id || a.CourseID != course {
+		return Detail{}, ErrUnavailable
+	}
 	d := Detail{Assignment: s.local(a), RubricStatus: "unsupported"}
 	if r, ok := s.source.(RubricReader); ok {
+		if ctx.Err() != nil {
+			return Detail{}, ctx.Err()
+		}
 		rubric, e := r.GetRubric(ctx, course, id)
+		if ctx.Err() != nil {
+			return Detail{}, ctx.Err()
+		}
 		switch {
 		case e == nil:
 			d.Rubric = &rubric
@@ -192,7 +210,10 @@ func (s *Service) Task(ctx context.Context, course, id string) (Detail, error) {
 			d.RubricStatus = "unavailable"
 		}
 	}
-	return d, ctx.Err()
+	if ctx.Err() != nil {
+		return Detail{}, ctx.Err()
+	}
+	return d, nil
 }
 func Monday(t time.Time) time.Time {
 	y, m, d := t.Date()

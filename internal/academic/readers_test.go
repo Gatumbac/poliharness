@@ -104,3 +104,49 @@ func TestEffectiveBoundaries(t *testing.T) {
 		}
 	}
 }
+
+type brokenDetail struct {
+	a.Source
+	row    a.Assignment
+	cancel context.CancelFunc
+	called bool
+}
+
+func (b *brokenDetail) GetAssignment(context.Context, string, string) (a.Assignment, error) {
+	b.called = true
+	if b.cancel != nil {
+		b.cancel()
+	}
+	return b.row, nil
+}
+func (b *brokenDetail) GetRubric(context.Context, string, string) (a.Rubric, error) {
+	panic("unexpected rubric read")
+}
+func TestRejectForeignData(t *testing.T) {
+	now := time.Unix(0, 0)
+	s := at.New(now)
+	s.Rows["history"] = append(s.Rows["history"], s.Rows["biology"][0])
+	s.Fail["ethics"] = context.DeadlineExceeded
+	r, e := a.New(s, now).Tasks(t.Context(), "")
+	if e != nil || r.Coverage.Loaded != 4 || r.Coverage.Reason("history") != "unavailable" || r.Coverage.Reason("ethics") != "unavailable" || len(r.Tasks) != 5 {
+		t.Fatal("invalid coverage")
+	}
+	for _, row := range []a.Assignment{{CourseID: "biology", ID: "report"}, {CourseID: "history", ID: "other"}} {
+		b := &brokenDetail{Source: s, row: row}
+		if _, e := a.New(b, now).Task(t.Context(), "history", "report"); !errors.Is(e, a.ErrUnavailable) {
+			t.Fatal("foreign detail")
+		}
+	}
+	for _, early := range []bool{true, false} {
+		ctx, cancel := context.WithCancel(t.Context())
+		b := &brokenDetail{Source: s, row: s.Rows["history"][0], cancel: cancel}
+		if early {
+			cancel()
+		}
+		d, e := a.New(b, now).Task(ctx, "history", "report")
+		cancel()
+		if !errors.Is(e, context.Canceled) || d.ID != "" || b.called == early {
+			t.Fatal("cancellation boundary")
+		}
+	}
+}
