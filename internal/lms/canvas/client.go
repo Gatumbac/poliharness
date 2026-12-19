@@ -17,6 +17,9 @@ import (
 )
 
 type Client struct {
+	retries       int
+	now           func() time.Time
+	wait          func(context.Context, time.Duration) error
 	mu            sync.Mutex
 	stop          context.CancelCauseFunc
 	gate          chan struct{}
@@ -34,7 +37,7 @@ func NewClient(parent context.Context, token string) (*Client, error) {
 		return nil, a.ErrUnavailable
 	}
 	life, stop := context.WithCancelCause(parent)
-	c := &Client{stop: stop, gate: make(chan struct{}, 1), origin: a.ESPOLOrigin, token: token, parent: life, limit: 4 << 20, http: &http.Client{Transport: &http.Transport{}, Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+	c := &Client{now: time.Now, wait: sleep, stop: stop, gate: make(chan struct{}, 1), origin: a.ESPOLOrigin, token: token, parent: life, limit: 4 << 20, http: &http.Client{Transport: &http.Transport{}, Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 	context.AfterFunc(life, c.Close)
 	return c, nil
 }
@@ -68,7 +71,7 @@ func (c *Client) get(ctx context.Context, route string, q url.Values) (json.RawM
 	})
 }
 
-func (c *Client) request(ctx context.Context, u *url.URL) (json.RawMessage, http.Header, error) {
+func (c *Client) attempt(ctx context.Context, u *url.URL) (json.RawMessage, http.Header, error) {
 	if !c.valid(u) {
 		return nil, nil, a.ErrUnavailable
 	}
@@ -91,11 +94,16 @@ func (c *Client) request(ctx context.Context, u *url.URL) (json.RawMessage, http
 	defer res.Body.Close()
 	if res.StatusCode != 200 {
 		switch res.StatusCode {
+		case 429, 503:
+			return nil, res.Header, transient
 		case 401:
 			c.stop(a.ErrExpired)
 			c.Close()
 			return nil, nil, a.ErrExpired
 		case 403:
+			if exhausted(res) {
+				return nil, res.Header, transient
+			}
 			return nil, nil, a.ErrForbidden
 		case 404:
 			return nil, nil, a.ErrNotFound
@@ -133,6 +141,7 @@ func (c *Client) operation(parent context.Context, run func(context.Context) (js
 	case c.gate <- struct{}{}:
 		defer func() { <-c.gate }()
 		if ctx.Err() == nil && c.parent.Err() == nil {
+			c.retries = 4
 			data, err = run(ctx)
 		}
 	case <-ctx.Done():

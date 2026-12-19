@@ -97,3 +97,5 @@ The academic service rejects an entire course listing containing a foreign assig
 ### Canvas transport
 
 The offline-tested client restricts GET requests to the fixed ESPOL HTTPS API, refuses redirects and limits decoded JSON bodies to 4 MiB. Only tests substitute a local TLS transport. The executable still uses demo coursework.
+
+Canvas reads are serialized. Allow 15 seconds per attempt and one minute per operation, including up to two retries per page and four across pages. Retry only 429, 503 or a 403 with zero remaining quota or the synthetic structured rate_limit_exceeded code. Honor Retry-After up to ten seconds and stop on longer delays. Live research must disable automatic retries.
