@@ -1,7 +1,9 @@
 package canvas
 
 import (
+	"context"
 	"fmt"
+	a "github.com/Gatumbac/poliharness/internal/academic"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -49,5 +51,33 @@ func TestBoundary(t *testing.T) {
 	b, e := c.get(t.Context(), route, nil)
 	if e != nil || string(b) != "9007199254740993" || calls.Load() != 2 {
 		t.Fatal("unexpected transfer")
+	}
+}
+
+func TestLifetime(t *testing.T) {
+	for code, want := range map[int]error{401: a.ErrExpired, 403: a.ErrForbidden, 404: a.ErrNotFound, 500: a.ErrUnavailable} {
+		var calls atomic.Int32
+		c := fixture(t, func(w http.ResponseWriter, r *http.Request) { calls.Add(1); http.Error(w, "private", code) })
+		for range 2 {
+			if _, e := c.get(t.Context(), route, nil); e != want {
+				t.Fatal(code)
+			}
+		}
+		if (calls.Load() == 1) != (code == 401) {
+			t.Fatal("invalid session state")
+		}
+	}
+	started := make(chan struct{})
+	c := fixture(t, func(w http.ResponseWriter, r *http.Request) { close(started); <-r.Context().Done() })
+	done := make(chan error, 1)
+	go func() { _, e := c.get(t.Context(), route, nil); done <- e }()
+	<-started
+	c.Close()
+	c.Close()
+	if <-done != context.Canceled {
+		t.Fatal("close")
+	}
+	if _, e := c.get(t.Context(), route, nil); e != context.Canceled {
+		t.Fatal("reuse")
 	}
 }

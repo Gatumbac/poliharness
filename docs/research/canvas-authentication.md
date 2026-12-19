@@ -33,3 +33,5 @@ Reviewed on 2026-12-18. The personal testing design above is limited to separate
 The [Canvas OAuth endpoints](https://developerdocs.instructure.com/services/canvas/oauth2/file.oauth_endpoints) describe an authorization code exchange involving a client secret. A distributed executable cannot protect a shared confidential secret. ESPOL support for a public desktop client using PKCE without that secret remains unconfirmed. No intermediary service is approved.
 
 Before enabling multiuser access, obtain institutional approval for registration, redirects, minimum read scopes, refresh and revocation. Verify isolation across institutions and accounts. Confirm external processing permissions separately before sharing coursework with an AI provider. Keep public demonstrations synthetic while authorization remains unresolved.
+
+A Canvas client belongs to one connection lifetime. Closing it cancels reads and releases its token reference locally. A 401 expires the client. Neither action renews or remotely deletes a token.

@@ -10,12 +10,16 @@ import (
 	"net/url"
 	"path"
 	"strings"
+	"sync"
 	"time"
 
 	a "github.com/Gatumbac/poliharness/internal/academic"
 )
 
 type Client struct {
+	mu            sync.Mutex
+	stop          context.CancelCauseFunc
+	gate          chan struct{}
 	origin, token string
 	http          *http.Client
 	parent        context.Context
@@ -29,7 +33,10 @@ func NewClient(parent context.Context, token string) (*Client, error) {
 	if token == "" || strings.IndexFunc(token, func(r rune) bool { return r <= 32 || r > 126 }) >= 0 {
 		return nil, a.ErrUnavailable
 	}
-	return &Client{origin: a.ESPOLOrigin, token: token, parent: parent, limit: 4 << 20, http: &http.Client{Transport: &http.Transport{}, Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
+	life, stop := context.WithCancelCause(parent)
+	c := &Client{stop: stop, gate: make(chan struct{}, 1), origin: a.ESPOLOrigin, token: token, parent: life, limit: 4 << 20, http: &http.Client{Transport: &http.Transport{}, Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+	context.AfterFunc(life, c.Close)
+	return c, nil
 }
 
 func (c *Client) valid(u *url.URL) bool {
@@ -55,8 +62,10 @@ func (c *Client) get(ctx context.Context, route string, q url.Values) (json.RawM
 		return nil, a.ErrUnavailable
 	}
 	u.RawQuery = q.Encode()
-	data, _, err := c.request(ctx, u)
-	return data, err
+	return c.operation(ctx, func(ctx context.Context) (json.RawMessage, error) {
+		data, _, err := c.request(ctx, u)
+		return data, err
+	})
 }
 
 func (c *Client) request(ctx context.Context, u *url.URL) (json.RawMessage, http.Header, error) {
@@ -67,7 +76,13 @@ func (c *Client) request(ctx context.Context, u *url.URL) (json.RawMessage, http
 	if e != nil {
 		return nil, nil, a.ErrUnavailable
 	}
+	c.mu.Lock()
+	if ctx.Err() != nil || c.parent.Err() != nil {
+		c.mu.Unlock()
+		return nil, nil, a.ErrUnavailable
+	}
 	req.Header.Set("Authorization", "Bearer "+c.token)
+	c.mu.Unlock()
 	req.Header.Set("Accept", "application/json")
 	res, e := c.http.Do(req)
 	if e != nil {
@@ -75,6 +90,16 @@ func (c *Client) request(ctx context.Context, u *url.URL) (json.RawMessage, http
 	}
 	defer res.Body.Close()
 	if res.StatusCode != 200 {
+		switch res.StatusCode {
+		case 401:
+			c.stop(a.ErrExpired)
+			c.Close()
+			return nil, nil, a.ErrExpired
+		case 403:
+			return nil, nil, a.ErrForbidden
+		case 404:
+			return nil, nil, a.ErrNotFound
+		}
 		return nil, nil, a.ErrUnavailable
 	}
 	typ, _, e := mime.ParseMediaType(res.Header.Get("Content-Type"))
@@ -86,4 +111,43 @@ func (c *Client) request(ctx context.Context, u *url.URL) (json.RawMessage, http
 		return nil, nil, a.ErrUnavailable
 	}
 	return data, res.Header, nil
+}
+
+func (c *Client) Close() {
+	c.stop(context.Canceled)
+	c.mu.Lock()
+	c.token = ""
+	c.mu.Unlock()
+	c.http.CloseIdleConnections()
+}
+
+// Serialize complete operations so pagination and retries share one deadline.
+func (c *Client) operation(parent context.Context, run func(context.Context) (json.RawMessage, error)) (json.RawMessage, error) {
+	ctx, cancel := context.WithTimeout(parent, time.Minute)
+	defer cancel()
+	detach := context.AfterFunc(c.parent, cancel)
+	defer detach()
+	var data json.RawMessage
+	var err error
+	select {
+	case c.gate <- struct{}{}:
+		defer func() { <-c.gate }()
+		if ctx.Err() == nil && c.parent.Err() == nil {
+			data, err = run(ctx)
+		}
+	case <-ctx.Done():
+	}
+	if parent.Err() != nil {
+		return nil, parent.Err()
+	}
+	if c.parent.Err() != nil {
+		if context.Cause(c.parent) == a.ErrExpired {
+			return nil, a.ErrExpired
+		}
+		return nil, c.parent.Err()
+	}
+	if ctx.Err() != nil {
+		return nil, a.ErrUnavailable
+	}
+	return data, err
 }
