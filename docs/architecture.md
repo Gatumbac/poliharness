@@ -212,3 +212,7 @@ Flash Lite passed text generation and each of the four synthetic tool checks ind
 The reserved demo pair remains `demo/demo`. The internal `canvas-espol` source binds an opaque student ID to the exact HTTPS origin `https://aulavirtual.espol.edu.ec`. Credentials and presentation labels are not identity keys. Only demo is available to students.
 
 CLI, inline and plain coursework use the same identity, source factory and workspace binding. Demo generation uses America/Guayaquil even when the CLI renders a different time zone. Alternative sources are test-only.
+
+### Canvas HTTP boundary
+
+The internal Canvas client accepts a connection lifetime and a temporary token. Future readers use get for raw JSON and list for complete arrays of raw JSON elements. Validate and map those elements inside the adapter before returning academic types. Each operation accepts its own cancellation context. Local TLS fixtures exercise the transport without wiring it into the executable.

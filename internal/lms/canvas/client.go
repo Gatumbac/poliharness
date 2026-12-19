@@ -17,16 +17,18 @@ import (
 )
 
 type Client struct {
-	retries       int
-	now           func() time.Time
-	wait          func(context.Context, time.Duration) error
-	mu            sync.Mutex
-	stop          context.CancelCauseFunc
-	gate          chan struct{}
-	origin, token string
-	http          *http.Client
-	parent        context.Context
-	limit         int64
+	retries         int
+	now             func() time.Time
+	wait            func(context.Context, time.Duration) error
+	mu              sync.Mutex
+	stop            context.CancelCauseFunc
+	gate            chan struct{}
+	origin, token   string
+	http            *http.Client
+	parent          context.Context
+	limit           int64
+	collectionLimit int
+	retryBudget     int
 }
 
 func NewClient(parent context.Context, token string) (*Client, error) {
@@ -37,7 +39,7 @@ func NewClient(parent context.Context, token string) (*Client, error) {
 		return nil, a.ErrUnavailable
 	}
 	life, stop := context.WithCancelCause(parent)
-	c := &Client{now: time.Now, wait: sleep, stop: stop, gate: make(chan struct{}, 1), origin: a.ESPOLOrigin, token: token, parent: life, limit: 4 << 20, http: &http.Client{Transport: &http.Transport{}, Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+	c := &Client{collectionLimit: 32 << 20, retryBudget: 4, now: time.Now, wait: sleep, stop: stop, gate: make(chan struct{}, 1), origin: a.ESPOLOrigin, token: token, parent: life, limit: 4 << 20, http: &http.Client{Transport: &http.Transport{}, Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 	context.AfterFunc(life, c.Close)
 	return c, nil
 }
@@ -141,7 +143,7 @@ func (c *Client) operation(parent context.Context, run func(context.Context) (js
 	case c.gate <- struct{}{}:
 		defer func() { <-c.gate }()
 		if ctx.Err() == nil && c.parent.Err() == nil {
-			c.retries = 4
+			c.retries = c.retryBudget
 			data, err = run(ctx)
 		}
 	case <-ctx.Done():

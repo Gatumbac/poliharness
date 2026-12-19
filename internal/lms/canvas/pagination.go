@@ -107,7 +107,7 @@ func (c *Client) list(parent context.Context, route string, q url.Values) ([]jso
 				return nil, e
 			}
 			total += len(data)
-			if total > 32<<20 {
+			if total > c.collectionLimit {
 				return nil, a.ErrUnavailable
 			}
 			var page []json.RawMessage

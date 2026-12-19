@@ -106,7 +106,7 @@ Requires Phase 4. Follow the [interactive terminal design](interactive-terminal.
 
 ### Phase 6 · P1 · Independent integrations
 
-Both tracks depend on Phase 4 and can proceed independently. 6A and 6B are complete. Next is planning for 6C, Canvas transport. Later increments describe proposed work requiring separate approval. Keep live checks out of CI and obtain independent authorization for each run.
+Both tracks depend on Phase 4 and can proceed independently. 6A through 6C are complete offline. Next is planning for 6D, Canvas coursework. Later increments describe proposed work requiring separate approval. Keep live checks out of CI and obtain independent authorization for each run.
 
 #### 6A · Provider compatibility
 
@@ -127,11 +127,12 @@ Aula Virtual Espol (Canvas) is the only planned campus integration for the first
     - [x] 6B.3.2. Check service ordering, calendar boundaries, rubric fallback and wrapped errors.
     - [x] 6B.3.3. Reject mismatched coursework and canceled details.
     - [x] 6B.3.4. Check independent source compatibility in commands and both terminal presentations.
-- [ ] **6C · Canvas transport.** Test read-only requests against local HTTP fixtures. Enforce authorized origins, pagination limits, timeouts and cancellation. Verify 401, 403, 404, 429, 503, bounded retries, expiration, revocation and logout without disclosing credentials.
+- [x] **6C · Canvas transport.** Test read-only requests against local HTTP fixtures. Enforce authorized origins, pagination limits, timeouts and cancellation. Verify 401, 403, 404, 429, 503, bounded retries, expiration, revocation and logout without disclosing credentials.
   - [x] 6C.1. Restrict authenticated GET and bound JSON.
   - [x] 6C.2. Invalidate expired sessions and cancel pending reads.
   - [x] 6C.3. Bound pagination to the original collection.
   - [x] 6C.4. Limit transient retries across pages.
+  - [x] 6C.5. Verify isolation and offline transport acceptance.
 - [ ] **6D · Canvas coursework.** Run the same reader contracts against `internal/lms/canvas`. Verify courses, activities, safe HTML, effective deadlines, nested TODO `assignment.due_at` and deterministic week boundaries across time zones.
 - [ ] **6E · Submissions and rubrics.** Distinguish unknown, late and resubmitted work. Preserve fractional ratings, advisory rubrics and restricted or missing requirements.
 - [ ] **6F · Academic connection experience.** Verify independent setup without environment files, accurate source labels, CLI and JSON compatibility, inline and plain refresh, cancellation and stale response rejection. Keep demo offline.
