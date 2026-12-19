@@ -204,3 +204,7 @@ Prefer standard Go packages for HTTP, JSON and testing. Phase 5C.1 added Bubble 
 An initial manual check listed both Gemini 4 Hydrogen and Gemini 3.5 Flash Lite. Hydrogen timed out before headers at 60 seconds. A separate reported HTTP 503 indicated high demand. Neither observation establishes billing eligibility or permanent availability.
 
 Flash Lite passed text generation and each of the four synthetic tool checks individually. The initial live suite stopped on HTTP 429 during conversation at request 13. A separate paced conversation run passed in six requests, recovering both the original title and a generated file marker. The complete paced suite has not been run as one batch. No billing amount was verified.
+
+### Academic identity (6B.1)
+
+The reserved demo pair remains `demo/demo`. The internal `canvas-espol` source binds an opaque student ID to the exact HTTPS origin `https://aulavirtual.espol.edu.ec`. Credentials and presentation labels are not identity keys. Only demo is available to students.
