@@ -148,4 +148,4 @@ Follow validated next links on the same collection path. Reject incomplete resul
 
 ### Offline coursework acceptance
 
-The local TLS reader implements CourseReader and AssignmentReader. Consumer tests inject it into the CLI and academic snapshot loader. The executable still selects demo coursework. Canvas delivery status remains unknown and rubric access unsupported until Phase 6E. Recheck effective dates and access in separately authorized individual acceptance.
+The local TLS reader implements CourseReader and AssignmentReader. Consumer tests inject it into the CLI and academic snapshot loader. The executable still selects demo coursework. Embedded submissions now distinguish pending work, resubmission requests, excused activities and submitted attempts. Missing evidence stays unknown. Recheck effective dates and access in separately authorized individual acceptance.

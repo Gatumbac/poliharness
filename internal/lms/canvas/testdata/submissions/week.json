@@ -1,0 +1,7 @@
+[
+ {"course_id":1,"id":1,"name":"Informe","due_at":"2026-12-14T12:00:00Z","submission":{"user_id":7,"assignment_id":1,"workflow_state":"submitted","late":true,"attempt":2}},
+ {"course_id":1,"id":2,"name":"Corrección","due_at":"2026-12-15T12:00:00Z","submission":{"workflow_state":"submitted","redo_request":true,"attempt":1}},
+ {"course_id":1,"id":3,"name":"Ensayo","due_at":"2026-12-17T18:00:00Z","submission":{"workflow_state":"unsubmitted","missing":true}},
+ {"course_id":1,"id":4,"name":"Lectura","due_at":null,"submission":{"excused":true}},
+ {"course_id":1,"id":5,"name":"Análisis","due_at":null}
+]
