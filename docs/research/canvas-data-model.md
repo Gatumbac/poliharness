@@ -57,3 +57,7 @@ Record where a requirement came from, including course, assignment, criterion an
 Embedded criteria were confirmed on one assignment. Test fractional points and unequal rating counts alongside absent rubric fields. Compare dated and undated tasks and a submitted attempt against the UI. Verify effective deadlines, advisory rubric behavior, identity aliases, access to other material types and planner behavior. Record only field names, types, status categories and discrepancies. Keep the [authentication constraints](canvas-authentication.md) in effect. Never commit a browser session, HAR, signed URL or real coursework.
 
 The offline reader suite in internal/academictest checks normalized inventories, weekly partitions and rubric fallback. Reuse it with local Canvas responses in 6D and 6E. Wire decoding and pagination require separate adapter tests.
+
+### Offline deadline resolution
+
+Request effective student dates. Explicit null means undated. Missing or conflicting due dates trigger at most ten detail reads per course. Only when detail still omits the field, consult one TODO collection for matching nested assignment dates. Unresolved dates invalidate that course. The entire lookup has a one-minute deadline. These rules are tested with synthetic fixtures only.

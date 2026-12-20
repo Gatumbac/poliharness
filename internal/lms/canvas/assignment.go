@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"net/url"
-	"reflect"
 	"time"
 
 	a "github.com/Gatumbac/poliharness/internal/academic"
@@ -40,48 +39,22 @@ func decode(raw json.RawMessage, course, id string) (a.Assignment, bool, error) 
 }
 func assignments(course string) string { return "/api/v1/courses/" + course + "/assignments" }
 func dates() url.Values                { return url.Values{"override_assignment_dates": {"true"}} }
+
+var _ a.Source = (*Client)(nil)
+
 func (c *Client) GetAssignment(ctx context.Context, course, id string) (a.Assignment, error) {
 	if !validID(course) || !validID(id) {
 		return a.Assignment{}, a.ErrNotFound
 	}
-	raw, e := c.get(ctx, assignments(course)+"/"+id, dates())
+	rows, e := c.resolve(ctx, course, id)
 	if e != nil {
 		return a.Assignment{}, e
 	}
-	row, known, e := decode(raw, course, id)
-	if e != nil || !known {
-		return a.Assignment{}, a.ErrUnavailable
-	}
-	return row, nil
+	return rows[0], nil
 }
 func (c *Client) ListAssignments(ctx context.Context, course string) ([]a.Assignment, error) {
 	if !validID(course) {
 		return nil, a.ErrNotFound
 	}
-	rows, e := c.list(ctx, assignments(course), dates())
-	if e != nil {
-		return nil, e
-	}
-	out := []a.Assignment{}
-	seen := map[string]int{}
-	for _, raw := range rows {
-		if ctx.Err() != nil {
-			return nil, ctx.Err()
-		}
-		row, known, e := decode(raw, course, "")
-		if e != nil || !known {
-			return nil, a.ErrUnavailable
-		}
-		if i, ok := seen[row.ID]; ok {
-			if !reflect.DeepEqual(out[i], row) {
-				return nil, a.ErrUnavailable
-			}
-			continue
-		}
-		seen[row.ID] = len(out)
-		out = append(out, row)
-	}
-	return out, nil
+	return c.resolve(ctx, course, "")
 }
-
-var _ a.Source = (*Client)(nil)
