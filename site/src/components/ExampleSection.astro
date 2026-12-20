@@ -1,8 +1,7 @@
 ---
-import demoOutput from '../data/demo-output.txt?raw';
 import { getDictionary, type Locale } from '../i18n/index.ts';
 import { statusLabels, statusOrder } from '../lib/review-statuses.ts';
-import CodeBlock from './CodeBlock.astro';
+import SectionHeading from './SectionHeading.astro';
 
 interface Props {
   locale: Locale;
@@ -12,18 +11,10 @@ const { locale } = Astro.props;
 const dict = getDictionary(locale);
 ---
 
-<section id="example" aria-labelledby="example-title">
-  <div class="container">
-    <h2 id="example-title">{dict.example.title}</h2>
-    <p class="intro">{dict.example.intro}</p>
-    <figure>
-      <CodeBlock text={demoOutput.trimEnd()} label={dict.example.sampleLabel} lang="es" wrap />
-      <figcaption>{dict.example.caption}</figcaption>
-    </figure>
-
-    <h3>{dict.example.legendTitle}</h3>
-    <p class="intro">{dict.example.legendIntro}</p>
-    <dl>
+<section id="example" class="section band" aria-labelledby="example-title">
+  <div class="container narrow">
+    <SectionHeading id="example-title" title={dict.example.title} intro={dict.example.intro} />
+    <dl class="rows panel">
       {
         statusOrder.map((status) => (
           <div class="row">
@@ -35,57 +26,3 @@ const dict = getDictionary(locale);
     </dl>
   </div>
 </section>
-
-<style>
-  section {
-    padding-top: var(--space-16);
-  }
-
-  .intro {
-    margin-top: var(--space-3);
-    color: var(--text-muted);
-  }
-
-  figure {
-    margin: var(--space-6) 0 0;
-    max-width: 48rem;
-  }
-
-  figcaption {
-    margin-top: var(--space-2);
-    max-width: var(--measure);
-    color: var(--text-muted);
-    font-size: var(--text-small);
-  }
-
-  h3 {
-    margin-top: var(--space-12);
-  }
-
-  dl {
-    margin: var(--space-6) 0 0;
-    border-top: 1px solid var(--border);
-  }
-
-  .row {
-    display: grid;
-    gap: var(--space-1) var(--space-8);
-    padding-block: var(--space-4);
-    border-bottom: 1px solid var(--border);
-  }
-
-  dt {
-    font-weight: 650;
-  }
-
-  dd {
-    margin: 0;
-    max-width: var(--measure);
-  }
-
-  @media (min-width: 48rem) {
-    .row {
-      grid-template-columns: 12rem 1fr;
-    }
-  }
-</style>

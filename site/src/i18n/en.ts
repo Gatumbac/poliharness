@@ -13,7 +13,7 @@ export const en: Dictionary = {
   skip: 'Skip to content',
   nav: {
     label: 'Main',
-    example: 'Example',
+    example: 'Review',
     today: 'What works today',
     install: 'Install',
     privacy: 'Privacy',
@@ -24,6 +24,9 @@ export const en: Dictionary = {
     lead: 'Poli compares your work with the rubric and shows what is missing, with the lines that back it up. It only reads: it never edits your files.',
     install: 'Install Poli',
     today: 'See what works today',
+    sampleLabel: 'Output of poli demo',
+    sampleCaption:
+      'Real output of poli demo, unchanged. It answers a question about a research proposal, with simulated data and no connection to an external AI. You can reproduce it with the same command. Poli speaks Spanish only. In short: the research question is defined, the sample is described but recruitment is missing, and the timeline is missing.',
   },
   what: {
     title: 'What Poli does',
@@ -41,15 +44,9 @@ export const en: Dictionary = {
     },
   },
   example: {
-    title: 'Example',
+    title: 'How to read a review',
     intro:
-      'This is how Poli answers a question about a research proposal. It is the real output of poli demo, with simulated data and no connection to an external AI.',
-    sampleLabel: 'Output of poli demo',
-    caption:
-      'Real output of poli demo, unchanged. You can reproduce it with the same command. Poli speaks Spanish only. In short: the research question is defined, the sample is described but recruitment is missing, and the timeline is missing.',
-    legendTitle: 'The five states of a review',
-    legendIntro:
-      'The example shows three. A full review report uses these five, always with words as well as symbols.',
+      'The example above shows three states. A full review report uses these five, always with words as well as symbols.',
     statuses: {
       satisfied: 'The inspected evidence supports the whole criterion within the stated scope.',
       partial: 'The evidence supports one part and points out what is still missing.',

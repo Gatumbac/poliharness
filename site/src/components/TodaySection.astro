@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import availabilityFile from '../data/availability.json';
 import { formatDate, getDictionary, type Locale } from '../i18n/index.ts';
 import { sortByIds } from '../lib/order.ts';
+import SectionHeading from './SectionHeading.astro';
 import StatusBadge from './StatusBadge.astro';
 
 interface Props {
@@ -18,24 +19,25 @@ const items = sortByIds(
 );
 ---
 
-<section id="today" aria-labelledby="today-title">
-  <div class="container">
-    <h2 id="today-title">{dict.today.title}</h2>
-    <p class="intro">{dict.today.intro}</p>
-    <ul>
+<section id="today" class="section" aria-labelledby="today-title">
+  <div class="container narrow">
+    <SectionHeading id="today-title" title={dict.today.title} intro={dict.today.intro} />
+    <ul class="rows panel">
       {
         items.map(({ data }) => (
-          <li>
-            <div class="head">
+          <li class="row">
+            <div class="term">
               <h3>{data.title[locale]}</h3>
               <StatusBadge state={data.state} label={dict.state[data.state]} />
             </div>
-            <p>{data.summary[locale]}</p>
-            {data.state === 'available' && (
-              <p class="meta">
-                {dict.today.confirmed} {formatDate(data.confirmedOn, locale)}
-              </p>
-            )}
+            <div>
+              <p>{data.summary[locale]}</p>
+              {data.state === 'available' && (
+                <p class="meta">
+                  {dict.today.confirmed} {formatDate(data.confirmedOn, locale)}
+                </p>
+              )}
+            </div>
           </li>
         ))
       }
@@ -44,31 +46,10 @@ const items = sortByIds(
 </section>
 
 <style>
-  section {
-    padding-top: var(--space-16);
-  }
-
-  .intro {
-    margin-top: var(--space-3);
-    color: var(--text-muted);
-  }
-
-  ul {
-    margin-top: var(--space-8);
-    border-top: 1px solid var(--border);
-  }
-
-  li {
-    padding-block: var(--space-6);
-    border-bottom: 1px solid var(--border);
-  }
-
-  .head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2) var(--space-4);
-    margin-bottom: var(--space-2);
+  .term {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2);
   }
 
   .meta {

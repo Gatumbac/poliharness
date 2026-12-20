@@ -1,5 +1,6 @@
 ---
 import { getDictionary, type Locale } from '../i18n/index.ts';
+import SectionHeading from './SectionHeading.astro';
 
 interface Props {
   locale: Locale;
@@ -10,52 +11,42 @@ const dict = getDictionary(locale);
 const items = [dict.what.coursework, dict.what.files, dict.what.ai];
 ---
 
-<section id="what" aria-labelledby="what-title">
+<section id="what" class="section" aria-labelledby="what-title">
   <div class="container">
-    <h2 id="what-title">{dict.what.title}</h2>
-    <dl>
+    <SectionHeading id="what-title" title={dict.what.title} />
+    <ul>
       {
         items.map((item) => (
-          <div class="row">
-            <dt>{item.title}</dt>
-            <dd>{item.body}</dd>
-          </div>
+          <li>
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+          </li>
         ))
       }
-    </dl>
+    </ul>
   </div>
 </section>
 
 <style>
-  section {
-    padding-top: var(--space-16);
-  }
-
-  dl {
-    margin: var(--space-8) 0 0;
-    border-top: 1px solid var(--border);
-  }
-
-  .row {
+  /* Three equivalent ideas in three equal columns. */
+  ul {
     display: grid;
-    gap: var(--space-2) var(--space-8);
-    padding-block: var(--space-6);
-    border-bottom: 1px solid var(--border);
+    gap: var(--space-8);
   }
 
-  dt {
-    font-size: var(--text-h3);
-    font-weight: 650;
+  li {
+    padding-top: var(--space-4);
+    border-top: 2px solid var(--accent);
   }
 
-  dd {
-    margin: 0;
-    max-width: var(--measure);
+  h3 {
+    margin-bottom: var(--space-2);
   }
 
   @media (min-width: 48rem) {
-    .row {
-      grid-template-columns: 12rem 1fr;
+    ul {
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-12);
     }
   }
 </style>

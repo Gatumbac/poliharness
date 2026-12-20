@@ -12,7 +12,7 @@ export const es = {
   skip: 'Saltar al contenido',
   nav: {
     label: 'Principal',
-    example: 'Ejemplo',
+    example: 'Revisión',
     today: 'Qué funciona hoy',
     install: 'Instalación',
     privacy: 'Privacidad',
@@ -23,6 +23,9 @@ export const es = {
     lead: 'Poli compara tu trabajo con la rúbrica y te muestra qué falta, con las líneas que lo respaldan. Solo lee: no edita tus archivos.',
     install: 'Instalar Poli',
     today: 'Ver qué funciona hoy',
+    sampleLabel: 'Salida de poli demo',
+    sampleCaption:
+      'Salida real de poli demo, sin cambios. Responde una pregunta sobre una propuesta de investigación, con datos simulados y sin conexión a una IA externa. Puedes reproducirla con el mismo comando.',
   },
   what: {
     title: 'Qué hace Poli',
@@ -40,14 +43,9 @@ export const es = {
     },
   },
   example: {
-    title: 'Ejemplo',
+    title: 'Cómo se lee una revisión',
     intro:
-      'Así responde Poli a una pregunta sobre una propuesta de investigación. Es la salida real de poli demo, con datos simulados y sin conexión a una IA externa.',
-    sampleLabel: 'Salida de poli demo',
-    caption: 'Salida real de poli demo, sin cambios. Puedes reproducirla con el mismo comando.',
-    legendTitle: 'Los cinco estados de una revisión',
-    legendIntro:
-      'El ejemplo muestra tres. El informe completo de una revisión usa estos cinco, siempre con palabras además de los símbolos.',
+      'El ejemplo de arriba muestra tres estados. El informe completo de una revisión usa estos cinco, siempre con palabras además de los símbolos.',
     statuses: {
       satisfied: 'La evidencia revisada respalda todo el criterio dentro del alcance indicado.',
       partial: 'La evidencia respalda una parte y señala lo que falta.',

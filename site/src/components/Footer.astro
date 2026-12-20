@@ -24,17 +24,37 @@ const repo = 'https://github.com/Gatumbac/poliharness';
 
 <style>
   footer {
-    margin-top: var(--space-16);
-    padding-block: var(--space-8);
+    padding-block: var(--space-12);
     border-top: 1px solid var(--border);
     color: var(--text-muted);
     font-size: var(--text-small);
+    text-align: center;
+  }
+
+  .container {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-4);
   }
 
   ul {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: var(--space-2) var(--space-6);
-    margin-bottom: var(--space-3);
+  }
+
+  a {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  p {
+    max-width: 38rem;
   }
 </style>

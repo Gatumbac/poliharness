@@ -1,5 +1,6 @@
 ---
 import { getDictionary, type Locale } from '../i18n/index.ts';
+import SectionHeading from './SectionHeading.astro';
 
 interface Props {
   locale: Locale;
@@ -16,28 +17,21 @@ const items = [
 ];
 ---
 
-<section id="privacy" aria-labelledby="privacy-title">
-  <div class="container">
-    <h2 id="privacy-title">{dict.privacy.title}</h2>
-    <ul>
+<section id="privacy" class="section band" aria-labelledby="privacy-title">
+  <div class="container narrow">
+    <SectionHeading id="privacy-title" title={dict.privacy.title} />
+    <ul class="panel">
       {items.map((item) => <li>{item}</li>)}
     </ul>
   </div>
 </section>
 
 <style>
-  section {
-    padding-top: var(--space-16);
-  }
-
-  ul {
-    margin-top: var(--space-6);
-    border-top: 1px solid var(--border);
-  }
-
   li {
-    max-width: var(--measure);
-    padding-block: var(--space-4);
-    border-bottom: 1px solid var(--border);
+    padding: var(--space-4) var(--space-6);
+  }
+
+  li + li {
+    border-top: 1px solid var(--border);
   }
 </style>

@@ -1,0 +1,84 @@
+---
+import demoOutput from '../data/demo-output.txt?raw';
+import { getDictionary, type Locale } from '../i18n/index.ts';
+import TerminalWindow from './TerminalWindow.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+---
+
+<section class="hero">
+  <div class="container">
+    <h1 lang={locale}>{dict.hero.headline}</h1>
+    <p class="lead">{dict.hero.lead}</p>
+    <p class="actions">
+      <a class="button" href="#install">{dict.hero.install}</a>
+      <a class="button secondary" href="#today">{dict.hero.today}</a>
+    </p>
+    <figure>
+      <TerminalWindow command="poli demo" label={dict.hero.sampleLabel} text={demoOutput.trimEnd()} lang="es" />
+      <figcaption>{dict.hero.sampleCaption}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  /* Two soft tints that mirror each other: blue on the left, cyan on the right. */
+  .hero {
+    padding-block: var(--space-24) var(--space-16);
+    background:
+      radial-gradient(42rem 26rem at 28% -6rem, color-mix(in srgb, var(--accent) var(--wash-1), transparent), transparent 70%),
+      radial-gradient(42rem 26rem at 72% -6rem, color-mix(in srgb, var(--accent-2) var(--wash-2), transparent), transparent 70%);
+    text-align: center;
+  }
+
+  .container {
+    display: grid;
+    justify-items: center;
+  }
+
+  h1 {
+    max-width: 23ch;
+  }
+
+  .lead {
+    margin-top: var(--space-6);
+    max-width: 38rem;
+    font-size: var(--text-lead);
+    color: var(--text-muted);
+  }
+
+  /* Stacked buttons share one width on a narrow screen and sit side by side on a wide one. */
+  .actions {
+    display: grid;
+    gap: var(--space-3);
+    width: min(100%, 20rem);
+    margin-top: var(--space-8);
+    text-align: center;
+  }
+
+  @media (min-width: 36rem) {
+    .actions {
+      display: flex;
+      justify-content: center;
+      width: auto;
+      gap: var(--space-4);
+    }
+  }
+
+  figure {
+    width: min(100%, 46rem);
+    margin: var(--space-16) 0 0;
+  }
+
+  figcaption {
+    margin: var(--space-3) auto 0;
+    max-width: 38rem;
+    color: var(--text-muted);
+    font-size: var(--text-small);
+  }
+</style>
