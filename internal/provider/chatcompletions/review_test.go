@@ -378,7 +378,7 @@ func TestReviewRubricAvailability(t *testing.T) {
 	}
 	draft := scenario{course: "research", id: "draft", files: []string{"draft.md"}}
 	report = runReview(t.Context(), t, draft, rubricScript{scriptedReview{t, draft, false}, false}, nil)
-	for _, want := range []string{"La actividad no tiene rúbrica.", "Sin verificar: Borrador", "Fuente: Instrucciones de la actividad", "Se descartaron"} {
+	for _, want := range []string{"El detalle de la actividad no incluye una rúbrica.", "Sin verificar: Borrador", "Fuente: Instrucciones de la actividad", "Se descartaron"} {
 		if !strings.Contains(report, want) {
 			t.Error("missing assignment-only finding or limitation")
 		}

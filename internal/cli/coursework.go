@@ -230,13 +230,18 @@ func render(result any, zone string, names map[string]string, id a.Identity, par
 			print("No disponibles.")
 		}
 		if v.Rubric == nil {
-			reason := map[string]string{"unsupported": "La fuente no admite rúbricas.", "absent": "La tarea no tiene rúbrica.", "forbidden": "Acceso a la rúbrica restringido.", "unavailable": "Rúbrica temporalmente no disponible."}
+			reason := map[string]string{"unsupported": "La fuente no admite rúbricas.", "absent": "El detalle de la actividad no incluye una rúbrica.", "forbidden": "Acceso a la rúbrica restringido.", "unavailable": "Rúbrica temporalmente no disponible."}
 			print("\n%s Solo se muestra el enunciado.", reason[v.RubricStatus])
 		} else {
-			if v.Rubric.Graded {
+			if v.Rubric.GradingUnknown {
+				print("\nRúbrica de la actividad")
+			} else if v.Rubric.Graded {
 				print("\nRúbrica calificable")
 			} else {
 				print("\nRúbrica orientativa")
+			}
+			if note := interaction.RubricNotice(v.Rubric); note != "" {
+				print("%s", note)
 			}
 			for _, c := range v.Rubric.Criteria {
 				if c.Points == nil {
@@ -244,11 +249,17 @@ func render(result any, zone string, names map[string]string, id a.Identity, par
 				} else {
 					print("  %s  %s (%g puntos)", clean(c.ID), clean(c.Description), *c.Points)
 				}
+				if c.LongDescription != "" {
+					print("    %s", clean(c.LongDescription))
+				}
 				for _, r := range c.Ratings {
 					if r.Points == nil {
 						print("    %s", clean(r.Description))
 					} else {
 						print("    %g  %s", *r.Points, clean(r.Description))
+					}
+					if r.LongDescription != "" {
+						print("      %s", clean(r.LongDescription))
 					}
 				}
 			}

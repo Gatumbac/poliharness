@@ -164,3 +164,5 @@ The proposal follow-up checks that a rejected citation never reaches the convers
 ### Loss of academic access
 
 A missing or restricted rubric still permits a limited assessment using available instructions. Losing access to the selected assignment stops the turn and revokes disclosure before another provider request. Expiration also invalidates the academic connection. Course list failures elsewhere do not invalidate a readable selected assignment.
+
+Hidden points, unknown grading, ranges, free-form rubrics and incomplete discrete scales support qualitative feedback only. A selectable scale must have published zero and maximum levels. Never infer hidden points from text.

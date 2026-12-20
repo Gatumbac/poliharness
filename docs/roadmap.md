@@ -144,6 +144,7 @@ Aula Virtual Espol (Canvas) is the only planned campus integration for the first
   - [x] 6E.2. Check weekly counters and account isolation.
   - [x] 6E.3. Support combined details and nullable points.
   - [x] 6E.4. Read embedded criteria and discard hidden points.
+  - [x] 6E.5. Keep restricted scales qualitative.
 - [ ] **6F · Academic connection experience.** Verify independent setup without environment files, accurate source labels, CLI and JSON compatibility, inline and plain refresh, cancellation and stale response rejection. Keep demo offline.
 - [ ] **6G · Contextual review and privacy.** Test both academic scenarios with simulated Canvas and AI. Bind links and tools to the selected account and task. Start with coursework alone, require explicit folder access and check each external attempt under one revocable session grant.
 - [ ] **6H · Individual acceptance.** After offline acceptance, compare separately authorized personal reads with visible coursework, deadlines, submissions and rubrics. Check disconnection. Record discrepancies without retaining student content or transmitting it to AI.

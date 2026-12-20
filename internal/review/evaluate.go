@@ -30,7 +30,7 @@ Respond in Spanish with one JSON object and no surrounding prose:
 {"findings":[{"criterion":"published ID or unique label","source":"rubric","status":"...","explanation":"...","next_step":"...","evidence":[{"path":"draft.md","start_line":1,"end_line":2}]}]}
 Use exact paths and inclusive line numbers from tools. Cite the lines that establish each conclusion. Omit optional quotes from evidence. Before submitting, check that each range lies within the lines you read. Always supply an evidence array, empty only for unknown or general advice. Include key facts and quantities in the explanation and give a concrete next step.
 Cover all rubric criteria unless targeted. Use the exact criterion ID for rubric findings. Omit passage and description for them. For assignment, user or reference findings include passage copied exactly from that source. For reference also include reference with path, start_line, end_line and quote matching passage from a selected document. Avoid duplicates. Keep general advice separate with source general.
-Omit rating_id for advisory rubrics or if any criterion is unknown or unverified. For a complete graded review use only published rating IDs matching the status: maximum for satisfied, interior for partial, zero for missing. Omit unmatched levels. Never return numeric grades or absolute paths.
+Omit rating_id for targeted reviews, hidden points, ranges, free-form or incomplete scales, unknown grading, advisory rubrics or if any criterion is unknown or unverified. For a complete graded review use only published rating IDs matching the status: maximum for satisfied, interior for partial, zero for missing. Omit unmatched levels. Never return numeric grades or absolute paths.
 Input:
 `
 
@@ -190,7 +190,7 @@ func consolidate(r requirements, p proposal, c coverage) Report {
 		case "rubric":
 			if f.Rating != "" {
 				item, _ := r.criterion(f.Criterion)
-				if _, ok := points(item, f); !ok || !r.task.Rubric.Graded {
+				if _, ok := points(item, f); !ok || out.Targeted || !r.task.Rubric.CanEstimate() {
 					f.Rating = ""
 					out.Limitations = append(out.Limitations, "No pude validar un nivel de la rúbrica.")
 				}
@@ -212,6 +212,9 @@ func consolidate(r requirements, p proposal, c coverage) Report {
 				f = unresolved(item.ID)
 			}
 			f.Description = item.Description
+			if f.Description == "" {
+				f.Description = item.LongDescription
+			}
 			out.Findings = append(out.Findings, f)
 		}
 	}

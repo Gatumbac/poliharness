@@ -51,3 +51,24 @@ func TestScores(t *testing.T) {
 		invalid()
 	}
 }
+
+func TestQualitativeScales(t *testing.T) {
+	for _, change := range []func(*academic.Rubric){
+		func(r *academic.Rubric) { r.PointsHidden = true },
+		func(r *academic.Rubric) { r.FreeForm = true },
+		func(r *academic.Rubric) { r.GradingUnknown = true },
+		func(r *academic.Rubric) { r.Criteria[0].UseRange = true },
+		func(r *academic.Rubric) { r.Criteria[0].Ratings[1].Points = nil },
+	} {
+		r := &academic.Rubric{Graded: true, Criteria: []academic.Criterion{{ID: "a", Points: new(2.5), Ratings: []academic.Rating{{ID: "full", Points: new(2.5)}, {ID: "zero", Points: new(0.0)}}}}}
+		d := academic.Detail{Rubric: r, RubricStatus: "available"}
+		report := Report{Findings: []Finding{{Source: "rubric", Criterion: "a", Rating: "full", Status: Satisfied}}}
+		if estimate(d, report) == nil {
+			t.Fatal("baseline")
+		}
+		change(r)
+		if estimate(d, report) != nil {
+			t.Fatal("invalid numeric estimate")
+		}
+	}
+}

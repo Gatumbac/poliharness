@@ -2,6 +2,7 @@ package interaction
 
 import (
 	"fmt"
+	"github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/review"
 	"github.com/Gatumbac/poliharness/internal/workspace"
 	"io"
@@ -36,7 +37,7 @@ func WriteReport(w io.Writer, r review.Report, assignment string, detailed bool)
 	if detailed && r.Targeted {
 		fmt.Fprintln(w, "Revisión específica de tu pregunta.")
 	}
-	if v := map[string]string{"absent": "La actividad no tiene rúbrica.", "forbidden": "No hay permiso para consultar la rúbrica.", "unsupported": "La plataforma no ofrece rúbricas.", "unavailable": "No se pudo consultar la rúbrica."}[r.RubricStatus]; v != "" {
+	if v := map[string]string{"absent": "El detalle de la actividad no incluye una rúbrica.", "forbidden": "No hay permiso para consultar la rúbrica.", "unsupported": "La plataforma no ofrece rúbricas.", "unavailable": "No se pudo consultar la rúbrica."}[r.RubricStatus]; v != "" {
 		fmt.Fprintln(w, v)
 	}
 	if len(r.Findings) > 0 && !(detailed && r.Targeted) {
@@ -88,4 +89,18 @@ func WriteFinding(w io.Writer, f review.Finding, detailed bool) {
 		cite(c)
 	}
 	fmt.Fprintln(w, safeText(f.Next))
+}
+
+func RubricNotice(r *academic.Rubric) string {
+	switch {
+	case r.PointsHidden:
+		return "Las puntuaciones están ocultas. Puedes revisar los criterios sin calcular una nota."
+	case r.GradingUnknown:
+		return "No se ha confirmado si esta rúbrica se usa para calificar."
+	case !r.Graded:
+		return ""
+	case !r.CanEstimate():
+		return "Puedes revisar los criterios, pero esta escala no permite estimar una nota."
+	}
+	return ""
 }

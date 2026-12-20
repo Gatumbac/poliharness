@@ -20,7 +20,7 @@ func points(c academic.Criterion, f Finding) (float64, bool) {
 			return 0, false
 		}
 		seen[level.ID] = true
-		if level.Points == nil || level.ID == f.Rating {
+		if level.ID == f.Rating {
 			result = *level.Points
 		}
 	}
@@ -28,8 +28,13 @@ func points(c academic.Criterion, f Finding) (float64, bool) {
 }
 func estimate(task academic.Detail, out Report) *Estimate {
 	r := task.Rubric
-	if out.Targeted || task.RubricStatus != "available" || r == nil || !r.Graded || len(r.Criteria) == 0 || len(out.Findings) < len(r.Criteria) {
+	if out.Targeted || task.RubricStatus != "available" || !r.CanEstimate() || len(out.Findings) < len(r.Criteria) {
 		return nil
+	}
+	for _, f := range out.Findings {
+		if f.Status == Unknown || f.Status == Unverified {
+			return nil
+		}
 	}
 	var sum Estimate
 	seen := map[string]bool{}

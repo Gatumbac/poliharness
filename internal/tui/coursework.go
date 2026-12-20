@@ -212,20 +212,29 @@ func (m model) panelPage() page {
 		if d.Rubric != nil {
 			add(fmt.Sprintf("Consultar rúbrica (%d criterios)", len(d.Rubric.Criteria)), rubricView)
 		} else {
-			p.body += "\n" + map[string]string{"absent": "Sin rúbrica publicada.", "unsupported": "Esta fuente no permite consultar rúbricas.", "forbidden": "No tienes acceso a la rúbrica.", "unavailable": "No pudimos consultar la rúbrica."}[d.RubricStatus]
+			p.body += "\n" + map[string]string{"absent": "El detalle de la actividad no incluye una rúbrica.", "unsupported": "Esta fuente no permite consultar rúbricas.", "forbidden": "No tienes acceso a la rúbrica.", "unavailable": "No pudimos consultar la rúbrica."}[d.RubricStatus]
 			if d.RubricStatus == "unavailable" {
 				add("Volver a intentar", retryDetail)
 			}
 		}
 	case rubricView:
 		p.body = "Rúbrica de la actividad\n" + safeLabel(m.detail.Title)
+		if note := interaction.RubricNotice(m.detail.Rubric); note != "" {
+			p.body += "\n" + note
+		}
 		for i, c := range m.detail.Rubric.Criteria {
 			p.body += fmt.Sprintf("\n\n%d. %s", i+1, safeLabel(c.Description))
+			if c.LongDescription != "" {
+				p.body += "\n" + safeLabel(c.LongDescription)
+			}
 			for _, r := range c.Ratings {
 				if r.Points == nil {
 					p.body += "\n  " + safeLabel(r.Description)
 				} else {
 					p.body += fmt.Sprintf("\n  %s    %g puntos", safeLabel(r.Description), *r.Points)
+				}
+				if r.LongDescription != "" {
+					p.body += "\n    " + safeLabel(r.LongDescription)
 				}
 			}
 		}
