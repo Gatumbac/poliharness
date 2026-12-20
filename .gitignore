@@ -9,6 +9,11 @@
 go.work
 go.work.sum
 
+# Website
+/site/node_modules/
+/site/dist/
+/site/.astro/
+
 # Private configuration and runtime data
 .env
 .env.*
