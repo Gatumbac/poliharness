@@ -205,7 +205,7 @@ Prefer standard Go packages for HTTP, JSON and testing. Phase 5C.1 added Bubble 
 
 The installation and presentation site is a static Astro project in `site/`. It is outside the Go module, adds no Go code and produces no second executable, so the module and the `poli` binary are unaffected. Its Node toolchain and lockfile are independent. See the [website plan](site-plan.md) for the design and [site/README.md](../site/README.md) for commands and dependencies.
 
-The site holds no product logic. It reads three data files that mark each unfinished part as planned or available, and a build gate rejects an available entry that lacks its command, checksum or release link.
+The site holds no product logic. It reads three data files that mark each unfinished part as planned or available, and a build gate rejects an available entry that lacks its command, checksum or release link. The pages work without JavaScript and ship about 750 bytes of their own inline script for the mobile menu and the language links.
 
 Some page text mirrors the product. The site tests read `internal/interaction/report.go` for the review state labels, `internal/demo/demo.go` for the example output, `README.md` for commands and `go.mod` for the Go version. A refactor of those files can fail a site test. That is intended, because the page would otherwise drift from the product.
 

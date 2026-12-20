@@ -12,6 +12,8 @@ Use the Spanish localization of the same headline below the Poli wordmark in the
 
 Follow the [terminal design guidance](product.md#first-session). Review this page when changing the README, repository description, website or welcome screen.
 
+The website keeps the blue and cyan palette and the plain tone. Unlike the terminal, its hero uses two soft tints and its panels use a light shadow. It avoids emoji, rows of symbols and gradient text. A test checks the contrast of every text color, including text over the tints.
+
 ## Interactive identity
 
 Phase 5C.3 implements the wordmark and header. Phase 5F shows the home summary and a keyboard menu. Phase 5G focuses the conversation editor when a model and credential are present. Tab returns to the menu. Compact views prioritize the consent scope over artwork.

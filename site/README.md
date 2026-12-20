@@ -4,6 +4,8 @@ Installation and presentation site for PoliHarness. It is a static Astro project
 
 Status: the page is complete in Spanish and English. Hosting is not decided, and the installer and signed binaries are placeholders until the distribution work lands.
 
+The page works without JavaScript. It ships about 750 bytes of its own inline script for three small enhancements: a class that lets the mobile menu collapse, the language links that keep the section you are reading, and the menu button itself. No package code reaches the browser.
+
 ## Keeping the page true to the product
 
 Some text mirrors product behavior, so tests tie it to the repository. When one fails, the site needs the same change as the product.
@@ -29,19 +31,22 @@ The product speaks Spanish only. English copy must not suggest English support i
 
 ## Design tokens
 
-Colors, type and spacing are custom properties in `src/styles/tokens.css`. The palette comes from the terminal interface: `#101820` as the dark ground, with blue and cyan accents and a darker pair on light backgrounds. The page follows the operating system theme and has no manual switch, so it works without JavaScript. `npm test` computes the WCAG contrast of every text and accent pair in both themes from the real file, so a color change that lowers contrast fails.
+Colors, type and spacing are custom properties in `src/styles/tokens.css`. The palette comes from the terminal interface: `#101820` as the dark ground, with blue and cyan accents and a darker pair on light backgrounds. The page follows the operating system theme and has no manual switch, so it works without JavaScript. `npm test` computes the WCAG contrast of every text and accent pair in both themes from the real file, on the page, the bands, the panels and the code surface. It also blends the two hero tints under the headline and the lead, including where they overlap, so strengthening a tint beyond what keeps the text readable fails. Buttons carry their own opaque fill for the same reason.
 
 Text uses the system font stack, so the site makes no request to a font host.
 
 ## Changing the design
 
-The current look is deliberately plain. It follows [the brand guide](../docs/brand.md), which asks for no decorative elements, and it was written by hand without a theme or template. The design is meant to be improved later, and the structure keeps that cheap:
+The look was written by hand, without a theme or template, and stays restrained in the spirit of [the brand guide](../docs/brand.md). It is built on one central axis: a header with the brand on the left, the page links centered and the language switch on the right, a centered hero with the real terminal output, and sections that alternate between the page color and a tinted band. Equivalent items sit in equal columns, and related rows share one panel. The design is meant to keep improving, and the structure keeps that cheap:
 
 | To change | Edit |
 | --- | --- |
-| Colors, type scale, spacing, radius | `src/styles/tokens.css` only. Components read these custom properties |
-| Page-wide rules such as links, buttons, focus | `src/styles/global.css` |
+| Colors, type scale, spacing, radius, shadow, hero tints | `src/styles/tokens.css` only. Components read these custom properties |
+| Shared pieces: sections, bands, panels, rows, buttons, focus | `src/styles/global.css` (`.section`, `.band`, `.panel`, `.rows`, `.button`) |
 | The look of one section | The `<style>` block of its component in `src/components/` |
+| Section headings | `src/components/SectionHeading.astro`, used by every section |
+| The header and the mobile menu | `src/components/Header.astro` for markup and style, `src/lib/menu.ts` for behavior |
+| The terminal window | `src/components/TerminalWindow.astro` |
 | The order of sections | `src/components/Home.astro` |
 | Texts | `src/i18n/` and the data files, in both languages |
 
@@ -51,12 +56,13 @@ Keep these rules while redesigning:
 - Do not touch the placeholder logic in `InstallSection.astro` and `TodaySection.astro` for a visual change. Style the markup instead.
 - Give a row or wrapper a class. A bare `div` selector in a scoped stylesheet also matches the page container.
 - Keep every state readable as words, not only as color or a symbol.
+- The mobile menu is a disclosure button that appears only when JavaScript is available. Without it the links and the language switch stay visible, so keep every page link reachable in that case. The menu closes with Escape, with a click on a link and when the screen grows wide, and `tests/menu.test.ts` covers that behavior.
 - Check the result in light and dark at 1280, 390 and 320 px, and with the keyboard.
 
 Known candidates for improvement:
 
-- **First viewport.** The hero is text only. Showing the example terminal output beside the headline would present the product at first sight.
-- **Hierarchy of the install call to action** and of the installer state.
+- **Hierarchy of the install call to action** and of the installer state once the installer exists.
+- **Bands in the dark theme.** The tint of a band is subtle against the page color there. The panels carry the separation.
 - **Manual checks still pending:** keyboard focus, the skip link and a screen reader in a real browser.
 - **`DESIGN.md`.** Impeccable can record the visual system once the look is settled. It does not exist yet.
 
@@ -90,7 +96,7 @@ npm run check
 npm test
 ```
 
-`npm run dev` serves the site locally. `npm run build` writes `dist/`. `npm run check` runs Astro's type and content checks. `npm test` runs the schema tests with Node's built-in runner and needs no extra package.
+`npm run dev` serves the site locally. `npm run build` writes `dist/`. `npm run check` runs Astro's type and content checks. `npm test` runs the whole suite with Node's built-in runner and needs no extra package: data schemas, languages, color contrast, display order, ties to the product and the mobile menu.
 
 ## Data files and placeholders
 

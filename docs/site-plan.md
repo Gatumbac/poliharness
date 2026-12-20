@@ -47,9 +47,9 @@ Sources:
 - Deploy to GitHub Pages: https://github.com/withastro/docs/blob/main/src/content/docs/en/guides/deploy/github.mdx
 - Eleventy path prefix and deployment: https://github.com/11ty/docs/blob/main/src/docs/deployment.md
 
-Costs to accept: a Node toolchain enters a Go repository, and the site adds a lockfile and its transitive dependencies. [AGENTS.md](../AGENTS.md) requires justifying dependencies, so the implementation must record each package's license, maintenance state and `npm audit` result. Those facts were not verified here.
+Costs to accept: a Node toolchain enters a Go repository, and the site adds a lockfile and its transitive dependencies. [AGENTS.md](../AGENTS.md) requires justifying dependencies, so the implementation must record each package's license, maintenance state and `npm audit` result. Those facts were not verified when this was written. The [site README](../site/README.md) records them now.
 
-Toolchain observed on the development machine on 2026-12-20: Go 1.27.5, Node 26.15.0 and npm 12.2.3. Check that the chosen Astro version supports this Node version before scaffolding. That was not verified.
+Toolchain observed on the development machine on 2026-12-20: Go 1.27.5, Node 26.15.0 and npm 12.2.3. That check is done: Astro 7.5.2 declares `node >=22.23.4`.
 
 ## Repository layout
 
@@ -65,17 +65,21 @@ site/
       availability.json   One entry per capability, with its state
       releases.json       One entry per platform binary
       installer.json      The one-command installer
-    components/           Hero, Status, Install, Example, Privacy, Footer
+    schemas.ts            Zod rules for the data files and their build gates
+    components/           Header, Hero, TerminalWindow, SectionHeading, one component per section, Footer
     i18n/
       es.ts               Interface strings in Spanish
       en.ts               Same keys in English, checked by the type system
     layouts/Base.astro
+    lib/                  Small modules: menu behavior, display order, constants tied to the product
     pages/
       index.astro         Sends the visitor to the default language
       es/index.astro      Spanish page
       en/index.astro      English page
-    styles/tokens.css     Colors, spacing and type, light and dark
-  public/                 Favicon and static assets
+    styles/
+      tokens.css          Colors, spacing, type and shadow, light and dark
+      global.css          Sections, bands, panels, rows and buttons
+  tests/                  Schemas, languages, contrast, order, product sync and menu
 ```
 
 Add `site/node_modules/`, `site/dist/` and `site/.astro/` to `.gitignore`. The existing `/dist/` entry is anchored to the repository root and does not cover them. The directory contains no Go files, so `go build ./...` and `go vet ./...` ignore it.
@@ -147,7 +151,7 @@ Source: https://github.com/withastro/docs/blob/main/src/content/docs/en/guides/i
 - Check how the root `/` behaves with these settings at implementation time. The plan needs it to lead to `/es/` without a script.
 - Both pages share the same components. Each receives its language and reads its strings from `src/i18n/`. The English file must have exactly the keys of the Spanish file, which TypeScript enforces.
 - A visible language switcher is a plain link to the same section in the other language. Add `hreflang` alternates and set `lang` on each page.
-- Each page uses its own official headline. The English page uses "Bring your coursework, files, and AI together in one terminal." The Spanish page uses "Tus materias, tus archivos y tu IA en una sola terminal." Both come from [brand.md](brand.md). Update that page when the site exists, because it currently names only the English headline for the website.
+- Each page uses its own official headline. The English page uses "Bring your coursework, files, and AI together in one terminal." The Spanish page uses "Tus materias, tus archivos y tu IA en una sola terminal." Both come from [brand.md](brand.md), which now names both headlines.
 - The product itself speaks Spanish only, as [AGENTS.md](../AGENTS.md) requires. The English page must not imply English support in Poli. Its terminal sample keeps the real Spanish output and adds an English caption that explains it.
 - Write the English copy from the same documented facts as the Spanish copy. Do not add claims in either language.
 
@@ -157,12 +161,12 @@ One page per language with anchored sections and a simple top navigation. The in
 
 | # | Section | Content | Depends on data |
 | --- | --- | --- | --- |
-| 1 | Hero | Official headline of the active language, one supporting sentence, install button | installer |
+| 1 | Hero | Official headline of the active language, one supporting sentence, install buttons and the real `poli demo` output in a terminal window | none |
 | 2 | What Poli does | Three ideas: coursework, files, AI. One terminal. | none |
-| 3 | Example | The research proposal review with the five statuses and cited lines, using the synthetic scenario from [product.md](product.md) | none |
+| 3 | How to read a review | The five review states with their labels and meaning. The example output they refer to is in the hero | none |
 | 4 | What works today | Table of capabilities with a text state label | availability |
 | 5 | Install | Command, platform list, checksum and signature verification, manual install, recovery and removal | installer, releases |
-| 6 | First steps | `poli demo`, `poli`, `poli courses`, `poli tasks` | none |
+| 6 | First steps | `poli demo`, `poli`, `poli tasks`, `poli week` | none |
 | 7 | Privacy and security | Read-only sessions, consent before sharing, where keys are stored, what is never sent | none |
 | 8 | Footer | MIT license, repository link, docs links, non-affiliation notice | none |
 
@@ -173,9 +177,9 @@ Use these facts and no others on the page. Each one is already documented:
 - Saved keys are unencrypted unless the student keeps them session-only, and the CLI says so.
 - Poli is independent and not affiliated with or endorsed by ESPOL or Instructure.
 
-The five review statuses in section 3 must be shown with words, not only symbols: `satisfied`, `partial`, `missing`, `unverified`, `unknown`. Keep ✓, ◐ and ✗ only as an addition to the words, as [brand.md](brand.md) requires.
+The five review statuses in section 3 are shown with words, not only symbols: `satisfied`, `partial`, `missing`, `unverified`, `unknown`. Keep ✓, ◐ and ✗ only as an addition to the words, as [brand.md](brand.md) requires.
 
-The terminal sample in section 3 should be regenerated from the real offline demo output at implementation time, not typed by hand, so it does not drift from the product. The output below was captured on 2026-12-20 with `poli demo`. It uses synthetic data and no AI provider.
+The terminal sample in the hero should be regenerated from the real offline demo output at implementation time, not typed by hand, so it does not drift from the product. The output below was captured on 2026-12-20 with `poli demo`. It uses synthetic data and no AI provider.
 
 ```text
 Demostración de PoliHarness
@@ -193,7 +197,7 @@ Propuesta de investigación
 Empieza por explicar cómo contactarás a los participantes. Después, añade las fechas de recolección y análisis de datos.
 ```
 
-This sample shows three statuses. The full five-status report comes from `poli review` and the fixtures in [product.md](product.md). Decide at implementation time which one the page shows. Do not label the demo output as a five-status report.
+This sample shows three statuses. The full five-status report comes from `poli review` and the fixtures in [product.md](product.md). The page shows the demo output, with a legend of the five states, and does not label that output as a full report.
 
 ## Visual design
 
@@ -203,11 +207,13 @@ This sample shows three statuses. The full five-status report comes from `poli r
 - State is always a text label. Color is never the only signal.
 - Visible focus rings, a skip link, semantic landmarks, and the correct `lang` on every page. Mark passages in the other language, such as the Spanish terminal sample on the English page, with their own `lang`.
 - Respect `prefers-reduced-motion`. No animation is required.
-- Layout works from 320 px wide. Command blocks scroll horizontally instead of wrapping.
+- Layout works from 320 px wide. Commands scroll horizontally and the demo output wraps.
+- One central axis. A header with the brand on the left, the page links centered and the language switch on the right. A centered hero with two soft blue and cyan tints behind it. Sections that alternate between the page color and a tinted band, equivalent items in equal columns, and related rows inside one panel.
+- On a narrow screen the header becomes a menu button. The links and the language switch open below it.
 
 ## Interactivity
 
-The page works with JavaScript disabled. The only optional script is a copy button on the install command, as progressive enhancement. When a command is unavailable the button does not exist.
+The page works with JavaScript disabled. Two small scripts enhance it: the language links keep the section you are reading, and the mobile menu becomes a button. Without JavaScript the links and the language switch simply stay visible. There is no copy button.
 
 ## Privacy and security of the site
 
