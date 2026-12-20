@@ -1,10 +1,10 @@
 # Translating Canvas coursework into PoliHarness
 
-Use this design with the [ESPOL read reference](canvas-api.md) and [field inventory](canvas-fields.json). The mapping is a proposal for synthetic tests. Field names come from documentation examples, not captured traffic. See the [limited student read check](canvas-api.md) for observed shapes. Permissions and effective dates still require broader confirmation.
+Use this design with the [ESPOL read reference](canvas-api.md) and [field inventory](canvas-fields.json). Course and assignment readers are tested offline. Submission and rubric mappings remain proposals. Field names come from documentation examples, not captured traffic. See the [limited student read check](canvas-api.md) for observed shapes. Permissions and effective dates still require broader confirmation.
 
 ## Boundaries
 
-Keep wire representations in the future Canvas adapter. The simulated source and any future LMS should satisfy the same academic reader contracts. A CLI command and a native tool should see the same academic result. Use opaque IDs scoped to the connection, account and course. Never match records by title alone.
+Keep wire representations in the Canvas adapter. The simulated source and any future LMS should satisfy the same academic reader contracts. A CLI command and a native tool should see the same academic result. Use opaque IDs scoped to the connection, account and course. Never match records by title alone.
 
 | Academic concept | Canvas evidence | Normalization rule |
 | --- | --- | --- |

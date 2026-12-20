@@ -145,3 +145,7 @@ The temporary Python extraction used public HTML only. Index SHA-256: `883caed4e
 ### Offline pagination contract
 
 Follow validated next links on the same collection path. Reject incomplete results, cycles and collections exceeding 50 pages, 5,000 items or 32 MiB. These are local limits, not observed server limits.
+
+### Offline coursework acceptance
+
+The local TLS reader implements CourseReader and AssignmentReader. Consumer tests inject it into the CLI and academic snapshot loader. The executable still selects demo coursework. Canvas delivery status remains unknown and rubric access unsupported until Phase 6E. Recheck effective dates and access in separately authorized individual acceptance.

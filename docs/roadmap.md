@@ -106,7 +106,7 @@ Requires Phase 4. Follow the [interactive terminal design](interactive-terminal.
 
 ### Phase 6 · P1 · Independent integrations
 
-Both tracks depend on Phase 4 and can proceed independently. 6A through 6C are complete offline. Next is planning for 6D, Canvas coursework. Later increments describe proposed work requiring separate approval. Keep live checks out of CI and obtain independent authorization for each run.
+Both tracks depend on Phase 4 and can proceed independently. 6A through 6D are complete offline. Next is planning for 6E, submissions and rubrics. Later increments describe proposed work requiring separate approval. Keep live checks out of CI and obtain independent authorization for each run.
 
 #### 6A · Provider compatibility
 
@@ -133,11 +133,12 @@ Aula Virtual Espol (Canvas) is the only planned campus integration for the first
   - [x] 6C.3. Bound pagination to the original collection.
   - [x] 6C.4. Limit transient retries across pages.
   - [x] 6C.5. Verify isolation and offline transport acceptance.
-- [ ] **6D · Canvas coursework.** Run the same reader contracts against `internal/lms/canvas`. Verify courses, activities, safe HTML, effective deadlines, nested TODO `assignment.due_at` and deterministic week boundaries across time zones.
+- [x] **6D · Canvas coursework.** Run the same reader contracts against `internal/lms/canvas`. Verify courses, activities, safe HTML, effective deadlines, nested TODO `assignment.due_at` and deterministic week boundaries across time zones.
   - [x] 6D.1. Read active courses with exact identifiers.
   - [x] 6D.2. Read assignments and validate detail identity.
   - [x] 6D.3. Normalize untrusted HTML descriptions.
   - [x] 6D.4. Resolve effective dates and bounded TODO fallback.
+  - [x] 6D.5. Verify reader contracts and offline consumer compatibility.
 - [ ] **6E · Submissions and rubrics.** Distinguish unknown, late and resubmitted work. Preserve fractional ratings, advisory rubrics and restricted or missing requirements.
 - [ ] **6F · Academic connection experience.** Verify independent setup without environment files, accurate source labels, CLI and JSON compatibility, inline and plain refresh, cancellation and stale response rejection. Keep demo offline.
 - [ ] **6G · Contextual review and privacy.** Test both academic scenarios with simulated Canvas and AI. Bind links and tools to the selected account and task. Start with coursework alone, require explicit folder access and check each external attempt under one revocable session grant.
