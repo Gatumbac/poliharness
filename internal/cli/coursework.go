@@ -239,9 +239,17 @@ func render(result any, zone string, names map[string]string, id a.Identity, par
 				print("\nRúbrica orientativa")
 			}
 			for _, c := range v.Rubric.Criteria {
-				print("  %s  %s (%g puntos)", clean(c.ID), clean(c.Description), c.Points)
+				if c.Points == nil {
+					print("  %s  %s", clean(c.ID), clean(c.Description))
+				} else {
+					print("  %s  %s (%g puntos)", clean(c.ID), clean(c.Description), *c.Points)
+				}
 				for _, r := range c.Ratings {
-					print("    %g  %s", r.Points, clean(r.Description))
+					if r.Points == nil {
+						print("    %s", clean(r.Description))
+					} else {
+						print("    %g  %s", *r.Points, clean(r.Description))
+					}
 				}
 			}
 		}

@@ -11,7 +11,7 @@ func TestScores(t *testing.T) {
 	d := academic.Detail{Rubric: r, RubricStatus: "available"}
 	var out Report
 	for _, id := range []string{"a", "b", "c", "d"} {
-		r.Criteria = append(r.Criteria, academic.Criterion{ID: id, Points: 2.5, Ratings: []academic.Rating{{ID: "full", Points: 2.5}, {ID: "mid", Points: 1.25}, {ID: "none"}}})
+		r.Criteria = append(r.Criteria, academic.Criterion{ID: id, Points: new(2.5), Ratings: []academic.Rating{{ID: "full", Points: new(2.5)}, {ID: "mid", Points: new(1.25)}, {ID: "none", Points: new(0.0)}}})
 		out.Findings = append(out.Findings, Finding{Source: "rubric", Criterion: id, Rating: "full", Status: Satisfied})
 	}
 	f := &out.Findings[0]
@@ -47,7 +47,7 @@ func TestScores(t *testing.T) {
 	invalid()
 	f.Status = Missing
 	for _, v := range []float64{-1, 3, math.NaN(), math.Inf(1)} {
-		r.Criteria[0].Ratings[2].Points = v
+		r.Criteria[0].Ratings[2].Points = new(v)
 		invalid()
 	}
 }

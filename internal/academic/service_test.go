@@ -47,7 +47,7 @@ func TestContracts(t *testing.T) {
 			if e != nil || d.Instructions == nil || d.RubricStatus != status || (d.Rubric != nil) != (status == "available") {
 				t.Fatal(d, e)
 			}
-			if d.Rubric != nil && (len(d.Rubric.Criteria) != 5 || d.Rubric.Criteria[0].Points != 2.5 || len(d.Rubric.Criteria[0].Ratings) == len(d.Rubric.Criteria[1].Ratings)) {
+			if d.Rubric != nil && (len(d.Rubric.Criteria) != 5 || d.Rubric.Criteria[0].Points == nil || *d.Rubric.Criteria[0].Points != 2.5 || len(d.Rubric.Criteria[0].Ratings) == len(d.Rubric.Criteria[1].Ratings)) {
 				t.Fatal(d)
 			}
 			w, e := s.Week(ctx)

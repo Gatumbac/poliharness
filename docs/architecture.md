@@ -220,3 +220,5 @@ The internal Canvas client accepts a connection lifetime and a temporary token. 
 Canvas course reads request active student enrollments and string IDs. Decimal JSON integers are also accepted without floating-point conversion. Identical normalized course rows collapse in server order. Conflicting identities invalidate the inventory.
 
 Canvas reads request embedded submission metadata. NewStudentClient accepts a previously verified ESPOL identity. A mismatched assignment or user invalidates the read, including a user ID on an unbound client. The adapter does not retain submission bodies, comments or official grades.
+
+An optional DetailReader supplies assignment and rubric together. Service.Task validates the selected identity and converts dates on both paths. Null criterion and rating points denote unavailable values. A published zero remains numeric.

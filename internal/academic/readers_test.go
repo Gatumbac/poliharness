@@ -150,3 +150,20 @@ func TestRejectForeignData(t *testing.T) {
 		}
 	}
 }
+
+type combined struct {
+	a.Source
+	d a.Detail
+}
+
+func (c combined) GetDetail(context.Context, string, string) (a.Detail, error) { return c.d, nil }
+func TestCombinedDetail(t *testing.T) {
+	c := combined{d: a.Detail{Assignment: a.Assignment{ID: "1", CourseID: "2"}, RubricStatus: "available"}}
+	d, e := a.New(c, time.Unix(0, 0)).Task(t.Context(), "2", "1")
+	if e != nil || d.RubricStatus != "unavailable" || d.ID != "1" {
+		t.Fatal("invalid fallback")
+	}
+	if _, e = a.New(c, time.Unix(0, 0)).Task(t.Context(), "2", "3"); e != a.ErrUnavailable {
+		t.Fatal("foreign detail")
+	}
+}

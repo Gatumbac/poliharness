@@ -30,19 +30,25 @@ type Assignment struct {
 	Submission   Submission `json:"submission"`
 }
 type Rating struct {
-	ID          string  `json:"id"`
-	Description string  `json:"description"`
-	Points      float64 `json:"points"`
+	LongDescription string   `json:"long_description,omitempty"`
+	ID              string   `json:"id"`
+	Description     string   `json:"description"`
+	Points          *float64 `json:"points"`
 }
 type Criterion struct {
-	ID          string   `json:"id"`
-	Description string   `json:"description"`
-	Points      float64  `json:"points"`
-	Ratings     []Rating `json:"ratings"`
+	LongDescription string   `json:"long_description,omitempty"`
+	UseRange        bool     `json:"use_range,omitempty"`
+	ID              string   `json:"id"`
+	Description     string   `json:"description"`
+	Points          *float64 `json:"points"`
+	Ratings         []Rating `json:"ratings"`
 }
 type Rubric struct {
-	Graded   bool        `json:"graded"`
-	Criteria []Criterion `json:"criteria"`
+	PointsHidden   bool        `json:"points_hidden,omitempty"`
+	FreeForm       bool        `json:"free_form,omitempty"`
+	GradingUnknown bool        `json:"grading_unknown,omitempty"`
+	Graded         bool        `json:"graded"`
+	Criteria       []Criterion `json:"criteria"`
 }
 type Detail struct {
 	Assignment
@@ -68,6 +74,9 @@ type CourseReader interface {
 type AssignmentReader interface {
 	ListAssignments(context.Context, string) ([]Assignment, error)
 	GetAssignment(context.Context, string, string) (Assignment, error)
+}
+type DetailReader interface {
+	GetDetail(context.Context, string, string) (Detail, error)
 }
 type RubricReader interface {
 	GetRubric(context.Context, string, string) (Rubric, error)
@@ -176,6 +185,32 @@ func (s *Service) local(a Assignment) Assignment {
 func (s *Service) Task(ctx context.Context, course, id string) (Detail, error) {
 	if err := ctx.Err(); err != nil {
 		return Detail{}, err
+	}
+	if reader, ok := s.source.(DetailReader); ok {
+		d, e := reader.GetDetail(ctx, course, id)
+		if ctx.Err() != nil {
+			return Detail{}, ctx.Err()
+		}
+		if e != nil {
+			return Detail{}, e
+		}
+		if d.ID != id || d.CourseID != course {
+			return Detail{}, ErrUnavailable
+		}
+		d.Assignment = s.local(d.Assignment)
+		switch d.RubricStatus {
+		case "available":
+			if d.Rubric == nil || len(d.Rubric.Criteria) == 0 {
+				d.Rubric = nil
+				d.RubricStatus = "unavailable"
+			}
+		case "unsupported", "absent", "forbidden", "unavailable":
+			d.Rubric = nil
+		default:
+			d.Rubric = nil
+			d.RubricStatus = "unavailable"
+		}
+		return d, nil
 	}
 	a, err := s.source.GetAssignment(ctx, course, id)
 	if ctx.Err() != nil {

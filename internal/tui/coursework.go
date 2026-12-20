@@ -222,7 +222,11 @@ func (m model) panelPage() page {
 		for i, c := range m.detail.Rubric.Criteria {
 			p.body += fmt.Sprintf("\n\n%d. %s", i+1, safeLabel(c.Description))
 			for _, r := range c.Ratings {
-				p.body += fmt.Sprintf("\n  %s    %g puntos", safeLabel(r.Description), r.Points)
+				if r.Points == nil {
+					p.body += "\n  " + safeLabel(r.Description)
+				} else {
+					p.body += fmt.Sprintf("\n  %s    %g puntos", safeLabel(r.Description), *r.Points)
+				}
 			}
 		}
 	}

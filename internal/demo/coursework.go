@@ -73,12 +73,12 @@ func (c Coursework) GetRubric(ctx context.Context, course, id string) (a.Rubric,
 	}
 	r := a.Rubric{Graded: course != "research"}
 	for i, label := range labels {
-		levels := []a.Rating{{ID: "full", Description: "Completo", Points: 2.5}}
+		levels := []a.Rating{{ID: "full", Description: "Completo", Points: new(2.5)}}
 		if i%2 == 0 {
-			levels = append(levels, a.Rating{ID: "partial", Description: "Parcial", Points: 1.25})
+			levels = append(levels, a.Rating{ID: "partial", Description: "Parcial", Points: new(1.25)})
 		}
-		levels = append(levels, a.Rating{ID: "none", Description: "Sin evidencia"})
-		r.Criteria = append(r.Criteria, a.Criterion{ID: "R" + strconv.Itoa(i+1), Description: label, Points: 2.5, Ratings: levels})
+		levels = append(levels, a.Rating{ID: "none", Points: new(0.0), Description: "Sin evidencia"})
+		r.Criteria = append(r.Criteria, a.Criterion{ID: "R" + strconv.Itoa(i+1), Description: label, Points: new(2.5), Ratings: levels})
 	}
 	return r, nil
 }
