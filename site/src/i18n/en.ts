@@ -13,6 +13,7 @@ export const en: Dictionary = {
   skip: 'Skip to content',
   nav: {
     label: 'Main',
+    menu: 'Menu',
     example: 'Review',
     today: 'What works today',
     install: 'Install',

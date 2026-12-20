@@ -40,22 +40,32 @@ const dict = getDictionary(locale);
 </script>
 
 <style>
+  /* A segmented control. The current language is filled, the other one is quiet. */
   ul {
-    display: flex;
-    gap: var(--space-4);
+    display: inline-flex;
+    padding: 2px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--panel);
   }
 
   a {
+    display: block;
+    padding: var(--space-1) var(--space-3);
+    border-radius: 999px;
     color: var(--text-muted);
+    font-size: var(--text-small);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 150ms ease-out, color 150ms ease-out;
   }
 
   a[aria-current='true'] {
-    color: var(--text);
-    font-weight: 650;
-    text-decoration: none;
+    background: var(--accent);
+    color: var(--on-accent);
   }
 
   a:not([aria-current]):hover {
-    color: var(--accent);
+    color: var(--text);
   }
 </style>

@@ -12,6 +12,7 @@ export const es = {
   skip: 'Saltar al contenido',
   nav: {
     label: 'Principal',
+    menu: 'Menú',
     example: 'Revisión',
     today: 'Qué funciona hoy',
     install: 'Instalación',

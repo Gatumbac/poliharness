@@ -26,6 +26,9 @@ const alternates = Astro.site
     <title>{dict.meta.title}</title>
     <meta name="description" content={dict.meta.description} />
     {alternates.map((alt) => <link rel="alternate" hreflang={alt.code} href={alt.href} />)}
+    <!-- Runs before first paint so the mobile menu never flashes open. Without
+         JavaScript the class is absent and the menu stays visible. -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
     <a class="skip" href="#main">{dict.skip}</a>
