@@ -12,6 +12,7 @@ require (
 	github.com/charmbracelet/x/ansi v0.12.0
 	github.com/muesli/cancelreader v0.2.2
 	github.com/rivo/uniseg v0.4.8-0.20261110175422-3a370411ca06
+	golang.org/x/net v0.65.0
 	golang.org/x/term v0.49.0
 )
 

@@ -26,6 +26,13 @@ func decode(raw json.RawMessage, course, id string) (a.Assignment, bool, error) 
 		return a.Assignment{}, false, a.ErrUnavailable
 	}
 	row := a.Assignment{ID: string(v.ID), CourseID: course, Title: label(v.Name), Unlock: v.Unlock, Lock: v.Lock, Submission: a.Submission{Status: "unknown"}}
+	if v.Description != nil {
+		text, e := description(*v.Description)
+		if e != nil {
+			return a.Assignment{}, false, e
+		}
+		row.Instructions = &text
+	}
 	if v.Due != nil && json.Unmarshal(v.Due, &row.Due) != nil {
 		return a.Assignment{}, false, a.ErrUnavailable
 	}
