@@ -33,6 +33,46 @@ Colors, type and spacing are custom properties in `src/styles/tokens.css`. The p
 
 Text uses the system font stack, so the site makes no request to a font host.
 
+## Changing the design
+
+The current look is deliberately plain. It follows [the brand guide](../docs/brand.md), which asks for no decorative elements, and it was written by hand without a theme or template. The design is meant to be improved later, and the structure keeps that cheap:
+
+| To change | Edit |
+| --- | --- |
+| Colors, type scale, spacing, radius | `src/styles/tokens.css` only. Components read these custom properties |
+| Page-wide rules such as links, buttons, focus | `src/styles/global.css` |
+| The look of one section | The `<style>` block of its component in `src/components/` |
+| The order of sections | `src/components/Home.astro` |
+| Texts | `src/i18n/` and the data files, in both languages |
+
+Keep these rules while redesigning:
+
+- Run `npm test` after any color change. The contrast test fails if a text or accent pair drops below WCAG AA.
+- Do not touch the placeholder logic in `InstallSection.astro` and `TodaySection.astro` for a visual change. Style the markup instead.
+- Give a row or wrapper a class. A bare `div` selector in a scoped stylesheet also matches the page container.
+- Keep every state readable as words, not only as color or a symbol.
+- Check the result in light and dark at 1280, 390 and 320 px, and with the keyboard.
+
+Known candidates for improvement:
+
+- **First viewport.** The hero is text only. Showing the example terminal output beside the headline would present the product at first sight.
+- **Hierarchy of the install call to action** and of the installer state.
+- **Manual checks still pending:** keyboard focus, the skip link and a screen reader in a real browser.
+- **`DESIGN.md`.** Impeccable can record the visual system once the look is settled. It does not exist yet.
+
+## Checks before a pull request
+
+From this directory:
+
+```sh
+npm ci
+npm test
+npm run check
+npm run build
+```
+
+A change that touches page text about the product also needs the matching product change, as described above.
+
 ## Requirements
 
 Node 22.23.4 or newer and npm. The pinned versions are in `package-lock.json`.

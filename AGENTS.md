@@ -54,6 +54,17 @@ go vet ./...
 go test -race ./...
 ```
 
+## Website
+
+The static site lives in `site/` and adds no Go code or executable. Follow its [README](site/README.md) and the [website plan](docs/site-plan.md). Write Spanish and English copy from documented product facts, keep unfinished product parts as validated placeholders and run its validation from `site/`:
+
+```sh
+npm ci
+npm test
+npm run check
+npm run build
+```
+
 ## Documentation
 
 Update affected guides and milestone checks alongside changes. Keep examples synthetic and label future behavior.

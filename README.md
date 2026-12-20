@@ -170,8 +170,13 @@ The goal is a single-command installation of a prebuilt binary and a guided firs
 
 The project grew out of an AI club at ESPOL. Building a small agent engine lets students study tool calls, context and permissions through a familiar academic problem. PoliHarness is independent and is not affiliated with or endorsed by ESPOL or Instructure.
 
+## Website
+
+The installation and presentation site lives in [`site/`](site/README.md) in Spanish and English. It is not published yet. To preview it, install Node 22.23.4 or newer, then run `npm ci` and `npm run dev` from `site/`. The one-command installer and the signed binaries appear there as placeholders until they exist. See the [website plan](docs/site-plan.md).
+
 ## Explore the project
 
+- [Website plan](docs/site-plan.md) and [site README](site/README.md)
 - [Brand and messaging](docs/brand.md)
 - [Product and example review](docs/product.md)
 - [Architecture and diagrams](docs/architecture.md)

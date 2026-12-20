@@ -1,6 +1,6 @@
 # Website plan
 
-Status: proposal updated on 2026-12-20 with the user's answers. Nothing is built. This plan covers the installation and presentation page that [the roadmap](roadmap.md) lists in Phase 7 and [the brand guide](brand.md) mentions. It does not change product behavior.
+Status: implemented in `site/` on 2026-12-20, except deployment, which waits for a hosting decision. This document keeps the design and the reasons for it, and parts of its wording still describe the original proposal. The [site README](../site/README.md) is the reference for what exists. This plan covers the installation and presentation page that [the roadmap](roadmap.md) lists in Phase 7 and [the brand guide](brand.md) mentions. It does not change product behavior.
 
 ## Goal
 
@@ -264,7 +264,13 @@ Each unit is a focused Conventional Commit with its checks and docs, about 400 c
 | 5 | Deploy job and Pages permissions. Deferred until hosting is decided | `ci(site): deploy to GitHub Pages` |
 | 6 | `site/README.md`, README link, architecture and roadmap notes | `docs(site): document the website and placeholder workflow` |
 
+## Status of the work units
+
+Units 1 to 4 and 6 are done. Unit 5, the deploy workflow, waits for a hosting decision. The first viewport and the other design improvements are left open on purpose, and the [site README](../site/README.md#changing-the-design) lists them.
+
 ## Documentation to update when built
+
+This list was carried out in unit 6, except the roadmap checkbox, which stays unchecked until the page is published.
 
 - `README.md`: link to the site and a short "Website" note.
 - `docs/architecture.md`: state that `site/` is outside the Go module and adds no executable.
@@ -283,5 +289,5 @@ Resolved on 2026-12-20:
 Still open:
 
 1. **Installer shape.** The page needs the final command, the platform list and where checksums and signatures live. Those come from the Phase 7 work. The provisional schema and the `planned` state cover the gap.
-2. **Node support.** Confirm that the chosen Astro version supports Node 26.15.0, or pin a supported Node version with an `engines` field and a `.nvmrc`.
+2. ~~Node support.~~ Resolved: Astro 7.5.2 declares `node >=22.23.4`, `site/package.json` repeats it in `engines`, and the site builds and tests on Node 26.15.0.
 3. ~~Which review sample to show.~~ Resolved on 2026-12-20: the real output of `poli demo`, with a legend of the five states taken from [review.md](review.md). The page does not present the three-state output as a full report.

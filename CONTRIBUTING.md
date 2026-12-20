@@ -7,7 +7,7 @@ Start with the [product scenario](docs/product.md), then read the [roadmap](docs
 1. Use Git and a Markdown editor for documentation. Use Go 1.26 for development. Follow the [local build instructions](README.md). Race tests require a supported platform and a C compiler on Linux.
 2. Branch from `main` with a short name such as `docs/review-example` or `feat/task-list`.
 3. Keep changes focused. Write Markdown, code, comments, tests, issues, commits and pull requests in English. User-facing application messages are in Spanish.
-4. Add deterministic tests for behavior changes. Use synthetic data and the [validation instructions](AGENTS.md). Check links and examples for documentation changes.
+4. Add deterministic tests for behavior changes. Use synthetic data and the [validation instructions](AGENTS.md). Check links and examples for documentation changes. For website changes, run the checks in the [site README](site/README.md) as well.
 5. Review the staged diff for credentials and private coursework. Use Conventional Commits such as `docs: clarify review criteria`.
 6. In the pull request, summarize the student impact, tests run, remaining limitations and related roadmap item. Update affected documents.
 

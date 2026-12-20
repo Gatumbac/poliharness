@@ -201,6 +201,14 @@ Support multiple tool calls per turn, explicit registration, cancellation, bound
 
 Prefer standard Go packages for HTTP, JSON and testing. Phase 5C.1 added Bubble Tea, Lip Gloss and Bubbles v2 to the module. Phase 5C.2 links Bubble Tea in production. Phase 5C.3 adds Lip Gloss and Bubbles key bindings to production. The entry point supplies one version to both presentations. The entry point owns signals and selects a single input owner. Explicit CLI prompts retain their stdin and stderr checks. Interactive startup requires terminal stdin and stdout and constructs no application services. Keep terminal dependencies out of services and the engine. See the [dependency review](interactive-terminal.md#phase-5c1-dependency-review). Defer Cobra and Glamour. Evaluate GoReleaser separately for releases.
 
+## Website
+
+The installation and presentation site is a static Astro project in `site/`. It is outside the Go module, adds no Go code and produces no second executable, so the module and the `poli` binary are unaffected. Its Node toolchain and lockfile are independent. See the [website plan](site-plan.md) for the design and [site/README.md](../site/README.md) for commands and dependencies.
+
+The site holds no product logic. It reads three data files that mark each unfinished part as planned or available, and a build gate rejects an available entry that lacks its command, checksum or release link.
+
+Some page text mirrors the product. The site tests read `internal/interaction/report.go` for the review state labels, `internal/demo/demo.go` for the example output, `README.md` for commands and `go.mod` for the Go version. A refactor of those files can fail a site test. That is intended, because the page would otherwise drift from the product.
+
 ## Development observations (2026-12-17)
 
 An initial manual check listed both Gemini 4 Hydrogen and Gemini 3.5 Flash Lite. Hydrogen timed out before headers at 60 seconds. A separate reported HTTP 503 indicated high demand. Neither observation establishes billing eligibility or permanent availability.

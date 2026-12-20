@@ -151,7 +151,7 @@ Before the first public binary release, complete the [manual terminal checks](te
 - [ ] Verify keyboard navigation, resizing and terminal restoration in Terminal.app.
 - [ ] Verify plain mode with VoiceOver on macOS.
 - [ ] Verify plain mode with a Linux screen reader.
-- [ ] Use the [website headline](brand.md) on the installation page.
+- [ ] Use the [website headline](brand.md) on the installation page. A local build exists in [`site/`](../site/README.md). Publishing waits for a hosting decision and for the installer.
 - [ ] Produce signed Linux and macOS binaries, a one-command installer and manual recovery instructions.
 
 Verify installation without Go or elevated privileges, tamper rejection, atomic update, rollback and removal on clean machines. Ship demo-only builds if integrations remain unavailable.
