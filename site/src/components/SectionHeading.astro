@@ -1,0 +1,31 @@
+---
+// A centered section heading with an optional introduction. Every section uses
+// it so the page keeps one axis and one rhythm.
+interface Props {
+  id: string;
+  title: string;
+  intro?: string;
+}
+
+const { id, title, intro } = Astro.props;
+---
+
+<header>
+  <h2 id={id}>{title}</h2>
+  {intro && <p>{intro}</p>}
+</header>
+
+<style>
+  header {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-12);
+    text-align: center;
+  }
+
+  p {
+    max-width: 40rem;
+    color: var(--text-muted);
+  }
+</style>

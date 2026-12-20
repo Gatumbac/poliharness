@@ -1,0 +1,53 @@
+---
+// The product shown as it is: the command in a strip, then its real output.
+// The output is not edited here. It comes from `poli demo`.
+interface Props {
+  command: string;
+  label: string;
+  text: string;
+  /** Language of the output when it differs from the page. */
+  lang?: string;
+}
+
+const { command, label, text, lang } = Astro.props;
+---
+
+<div class="window">
+  <div class="strip" translate="no"><span aria-hidden="true">$</span> {command}</div>
+  <pre tabindex="0" role="region" aria-label={label} lang={lang} translate="no"><code>{text}</code></pre>
+</div>
+
+<style>
+  .window {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--code-bg);
+    box-shadow: var(--shadow);
+    text-align: left;
+  }
+
+  .strip {
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text-muted);
+    font-family: var(--font-code);
+    font-size: var(--text-small);
+  }
+
+  .strip span {
+    color: var(--accent-2);
+    font-weight: 700;
+  }
+
+  pre {
+    margin: 0;
+    padding: var(--space-6);
+    overflow-x: auto;
+    color: var(--text);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+</style>
