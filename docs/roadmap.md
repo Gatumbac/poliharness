@@ -134,6 +134,7 @@ Aula Virtual Espol (Canvas) is the only planned campus integration for the first
   - [x] 6C.4. Limit transient retries across pages.
   - [x] 6C.5. Verify isolation and offline transport acceptance.
 - [ ] **6D · Canvas coursework.** Run the same reader contracts against `internal/lms/canvas`. Verify courses, activities, safe HTML, effective deadlines, nested TODO `assignment.due_at` and deterministic week boundaries across time zones.
+  - [x] 6D.1. Read active courses with exact identifiers.
 - [ ] **6E · Submissions and rubrics.** Distinguish unknown, late and resubmitted work. Preserve fractional ratings, advisory rubrics and restricted or missing requirements.
 - [ ] **6F · Academic connection experience.** Verify independent setup without environment files, accurate source labels, CLI and JSON compatibility, inline and plain refresh, cancellation and stale response rejection. Keep demo offline.
 - [ ] **6G · Contextual review and privacy.** Test both academic scenarios with simulated Canvas and AI. Bind links and tools to the selected account and task. Start with coursework alone, require explicit folder access and check each external attempt under one revocable session grant.

@@ -28,7 +28,7 @@ func TestBoundary(t *testing.T) {
 	var calls atomic.Int32
 	c := fixture(t, func(w http.ResponseWriter, r *http.Request) {
 		calls.Add(1)
-		if r.Method != "GET" || r.Header.Get("Authorization") != "Bearer synthetic" || r.Header.Get("Accept") != "application/json" {
+		if r.Method != "GET" || r.Header.Get("Authorization") != "Bearer synthetic" || r.Header.Get("Accept") != "application/json+canvas-string-ids" {
 			t.Error("invalid headers")
 		}
 		w.Header().Set("Content-Type", "application/json")

@@ -88,7 +88,7 @@ func (c *Client) attempt(ctx context.Context, u *url.URL) (json.RawMessage, http
 	}
 	req.Header.Set("Authorization", "Bearer "+c.token)
 	c.mu.Unlock()
-	req.Header.Set("Accept", "application/json")
+	req.Header.Set("Accept", "application/json+canvas-string-ids")
 	res, e := c.http.Do(req)
 	if e != nil {
 		return nil, nil, a.ErrUnavailable
@@ -113,7 +113,7 @@ func (c *Client) attempt(ctx context.Context, u *url.URL) (json.RawMessage, http
 		return nil, nil, a.ErrUnavailable
 	}
 	typ, _, e := mime.ParseMediaType(res.Header.Get("Content-Type"))
-	if e != nil || typ != "application/json" && !(strings.HasPrefix(typ, "application/") && strings.HasSuffix(typ, "+json")) {
+	if e != nil || typ != "application/json" && typ != "application/json+canvas-string-ids" && !(strings.HasPrefix(typ, "application/") && strings.HasSuffix(typ, "+json")) {
 		return nil, nil, a.ErrUnavailable
 	}
 	data, e := io.ReadAll(io.LimitReader(res.Body, c.limit+1))
