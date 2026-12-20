@@ -218,3 +218,5 @@ CLI, inline and plain coursework use the same identity, source factory and works
 The internal Canvas client accepts a connection lifetime and a temporary token. Canvas readers use get for raw JSON and list for complete arrays of raw JSON elements. Validate and map those elements inside the adapter before returning academic types. Each operation accepts its own cancellation context. Local TLS fixtures exercise the transport without wiring it into the executable.
 
 Canvas course reads request active student enrollments and string IDs. Decimal JSON integers are also accepted without floating-point conversion. Identical normalized course rows collapse in server order. Conflicting identities invalidate the inventory.
+
+Canvas reads request embedded submission metadata. NewStudentClient accepts a previously verified ESPOL identity. A mismatched assignment or user invalidates the read, including a user ID on an unbound client. The adapter does not retain submission bodies, comments or official grades.

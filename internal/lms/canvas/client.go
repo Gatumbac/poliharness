@@ -17,6 +17,7 @@ import (
 )
 
 type Client struct {
+	account         string
 	retries         int
 	now             func() time.Time
 	wait            func(context.Context, time.Duration) error

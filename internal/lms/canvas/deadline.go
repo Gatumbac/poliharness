@@ -43,7 +43,7 @@ func (c *Client) inventory(ctx context.Context, course, id string) ([]a.Assignme
 			if ctx.Err() != nil {
 				return nil, ctx.Err()
 			}
-			row, known, e := decode(raw, course, "")
+			row, known, e := c.decode(raw, course, "")
 			if e != nil {
 				return nil, e
 			}
@@ -82,7 +82,7 @@ func (c *Client) inventory(ctx context.Context, course, id string) ([]a.Assignme
 		if e != nil {
 			return nil, e
 		}
-		row, known, e := decode(raw, course, v.ID)
+		row, known, e := c.decode(raw, course, v.ID)
 		if e != nil {
 			return nil, e
 		}

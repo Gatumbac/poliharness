@@ -24,7 +24,7 @@ func TestDescription(t *testing.T) {
 		}
 	}
 	for _, v := range []string{"null", `""`, `"<b>Test</b>"`} {
-		row, _, e := decode([]byte(`{"id":1,"course_id":2,"name":"x","description":`+v+"}"), "2", "1")
+		row, _, e := new(Client).decode([]byte(`{"id":1,"course_id":2,"name":"x","description":`+v+"}"), "2", "1")
 		if e != nil || (row.Instructions == nil) != (v == "null") {
 			t.Fatal("missing description")
 		}
