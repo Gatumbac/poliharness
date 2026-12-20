@@ -1,0 +1,35 @@
+# Website
+
+Objective: installation and presentation page in `site/`, Spanish and English, with placeholders for unfinished product parts. Detailed design: [docs/site-plan.md](../../docs/site-plan.md).
+Branch: `feat/website`. Delivery strategy: `ask-on-risk`, no push or pull request until the user asks. Test runner: `npm run build` and `npx astro check` in `site/`, plus `go build ./...`, `go vet ./...` for regressions.
+
+## Specs
+
+- S1. "La página debe ser de instalación y presentación."
+- S2. "hagamos que viva en una carpeta site/ dentro de este repositorio."
+- S3. "Para aquello que aún no está disponible, dejaremos una especie de placeholder para que en el momento en que esté disponible, cualquiera pueda escalar la web modificando solo esas partes."
+- S4. "usemos español e inglés en toda la página."
+- S5. "comencemos levantando todo localmente. No nos preocupemos de eso aún." Hosting and domain are out of scope for now.
+- S6. "Para el gestor usemos npm."
+- S7. "Sobre la forma final del instalador, aún no tengo idea." The installer stays a placeholder with a provisional schema.
+- S8. Assumption from the repository rules: one Go module and one executable, so the site adds no Go code (AGENTS.md).
+
+## Tasks
+
+- [ ] T1. Scaffold `site/`, Astro config, lockfile, `.gitignore` entries. S2, S5, S6. Route: inline. Commit: pending
+- [ ] T2. Zod schemas, three data files, build gates. S3, S4, S7. Route: inline. Commit: pending
+- [ ] T3. i18n routing, layout, tokens, themes, switcher. S4. Route: inline. Commit: pending
+- [ ] T4. Spanish and English copy and all sections. S1, S4. Route: inline. Commit: pending
+- [ ] T5. Deploy workflow. Deferred until hosting is decided. S5. Commit: pending
+- [ ] T6. `site/README.md`, README and docs updates. S3. Route: inline. Commit: pending
+
+Route declaration: every task is inline. No Writer trigger holds because the units depend on each other and each is about 400 changed lines or fewer.
+
+## Log
+
+- L1 (2026-12-20). User request, verbatim: "La página debe ser de instalación y presentación. Sé que aún faltan ciertas cosas dentro del proyecto, pero estarán listas dentro de pocas horas. Primero debemos planificar detalladamente cómo construir la página. Para aquello que aún no está disponible, dejaremos una especie de placeholder para que en el momento en que esté disponible, cualquiera pueda escalar la web modificando solo esas partes."
+- L2 (2026-12-20). "Por ahora, hagamos que viva en una carpeta site/ dentro de este repositorio. Luego, si es necesario cambiarlo, lo haremos."
+- L3 (2026-12-20). "Go ya está instalado en esta máquina. Con respecto al idioma, usemos español e inglés en toda la página. Sobre hosting o dominio, comencemos levantando todo localmente. No nos preocupemos de eso aún. El repositorio es público. Para el gestor usemos npm. Si algo cambia, luego lo modificamos. Sobre la forma final del instalador, aún no tengo idea."
+- L4 (2026-12-20). "Sí, empieza con la unidad 1."
+- Note: Astro 7.5.2 (MIT) declares `node >=22.23.4`. Development machine has Node 26.15.0 and npm 12.2.3. Build-only workflow was left out of T1 because the user's approval named structure, Astro project, lockfile and `.gitignore` only.
+- Mirror: Engram copy under `odd/website/tasks` is pending. Auto mode blocked `mem_save` earlier because a hook rewrites its input.
