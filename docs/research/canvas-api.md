@@ -149,3 +149,7 @@ Follow validated next links on the same collection path. Reject incomplete resul
 ### Offline coursework acceptance
 
 The local TLS reader implements CourseReader and AssignmentReader. Consumer tests inject it into the CLI and academic snapshot loader. The executable still selects demo coursework. Embedded submissions now distinguish pending work, resubmission requests, excused activities and submitted attempts. Missing evidence stays unknown. Recheck effective dates and access in separately authorized individual acceptance.
+
+### Embedded rubric reads
+
+Canvas detail and rubric share one assignment response. No independent rubric lookup follows an omitted rubric. Missing criteria with a positive grading flag or settings are unavailable. An assignment-level 403 remains an assignment error. No separate rubric restriction marker has been confirmed. Hidden numeric fields are discarded during normalization.

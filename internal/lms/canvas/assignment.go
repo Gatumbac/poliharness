@@ -54,7 +54,7 @@ func (c *Client) GetAssignment(ctx context.Context, course, id string) (a.Assign
 	if !validID(course) || !validID(id) {
 		return a.Assignment{}, a.ErrNotFound
 	}
-	rows, e := c.resolve(ctx, course, id)
+	rows, e := c.resolve(ctx, course, id, nil)
 	if e != nil {
 		return a.Assignment{}, e
 	}
@@ -64,5 +64,5 @@ func (c *Client) ListAssignments(ctx context.Context, course string) ([]a.Assign
 	if !validID(course) {
 		return nil, a.ErrNotFound
 	}
-	return c.resolve(ctx, course, "")
+	return c.resolve(ctx, course, "", nil)
 }

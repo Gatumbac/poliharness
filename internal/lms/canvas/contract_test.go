@@ -43,7 +43,7 @@ func reader(t *testing.T) a.Source {
 }
 func TestContracts(t *testing.T) {
 	at.RunReaderContract(t, reader, at.Inventory{"1": {"2"}, "3": {"2"}, "4": {}})
-	at.RunRubricContract(t, reader, time.Unix(0, 0), "1", "2", "unsupported")
+	at.RunRubricContract(t, reader, time.Unix(0, 0), "1", "2", "absent")
 	d, e := reader(t).GetAssignment(t.Context(), "3", "2")
 	if e != nil || d.Due != nil || d.Lock == nil || d.Submission.Status != "unknown" {
 		t.Fatal("unknown submission")

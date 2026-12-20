@@ -11,10 +11,10 @@ import (
 
 func sameTime(x, y *time.Time) bool { return x == y || x != nil && y != nil && x.Equal(*y) }
 
-func (c *Client) resolve(parent context.Context, course, id string) ([]a.Assignment, error) {
+func (c *Client) resolve(parent context.Context, course, id string, detail *json.RawMessage) ([]a.Assignment, error) {
 	ctx, cancel := context.WithTimeout(parent, time.Minute)
 	defer cancel()
-	rows, e := c.inventory(ctx, course, id)
+	rows, e := c.inventory(ctx, course, id, detail)
 	if parent.Err() != nil {
 		return nil, parent.Err()
 	}
@@ -27,7 +27,7 @@ func (c *Client) resolve(parent context.Context, course, id string) ([]a.Assignm
 	return rows, e
 }
 
-func (c *Client) inventory(ctx context.Context, course, id string) ([]a.Assignment, error) {
+func (c *Client) inventory(ctx context.Context, course, id string, detail *json.RawMessage) ([]a.Assignment, error) {
 	out := []a.Assignment{}
 	pending := map[string]bool{}
 	seen := map[string]int{}
@@ -81,6 +81,9 @@ func (c *Client) inventory(ctx context.Context, course, id string) ([]a.Assignme
 		raw, e := c.get(ctx, assignments(course)+"/"+v.ID, dates())
 		if e != nil {
 			return nil, e
+		}
+		if detail != nil {
+			*detail = raw
 		}
 		row, known, e := c.decode(raw, course, v.ID)
 		if e != nil {

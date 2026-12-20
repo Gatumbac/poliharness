@@ -1,0 +1,6 @@
+{"id":2,"course_id":1,"name":"Ensayo","description":"Escribe.","due_at":null,
+"use_rubric_for_grading":true,"points_possible":100,
+"rubric_settings":{"hide_points":false},
+"rubric":[{"id":"c1","description":"Fuentes","long_description":"<b>Cita</b> fuentes.","points":2.5,
+"ratings":[{"id":"r1","description":"Completo","points":2.5},{"id":2,"description":"Parcial","points":1.25},{"id":3,"description":"Sin evidencia","points":0}]},
+{"id":"c2","description":"Forma","criterion_use_range":true,"points":2.5,"ratings":[]}]}
