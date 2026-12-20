@@ -11,11 +11,15 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "test": "node --test tests/"
   },
   "dependencies": {
     "@astrojs/check": "0.9.12",
     "astro": "7.5.2",
     "typescript": "6.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8"
   }
 }

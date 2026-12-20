@@ -17,7 +17,7 @@ Branch: `feat/website`. Delivery strategy: `ask-on-risk`, no push or pull reques
 ## Tasks
 
 - [x] T1. Scaffold `site/`, Astro config, lockfile, `.gitignore` entries. S2, S5, S6. Route: inline. Commit: `feat(site): scaffold static site and build check` on `feat/website`. Evidence: `npm run build` and `npm run check` pass (0 errors), preview served `/` with 200, `go build ./...` and `go vet ./...` pass. Risk: item 5 (dependencies added; audit findings recorded in `site/README.md`)
-- [ ] T2. Zod schemas, three data files, build gates. S3, S4, S7. Route: inline. Commit: pending
+- [x] T2. Zod schemas, three data files, build gates. S3, S4, S7. Route: inline. Commit: `feat(site): add availability data with validated placeholders` on `feat/website`. Evidence: `npm test` 25 of 25 pass, `npm run check` 0 errors, build fails on an installer without steps and on a release with a foreign host, then passes again with the data restored. Risk: item 5 (adds `@types/node`) and item 2 (link and command gates are the security control for the installer)
 - [ ] T3. i18n routing, layout, tokens, themes, switcher. S4. Route: inline. Commit: pending
 - [ ] T4. Spanish and English copy and all sections. S1, S4. Route: inline. Commit: pending
 - [ ] T5. Deploy workflow. Deferred until hosting is decided. S5. Commit: pending
@@ -34,4 +34,6 @@ Route declaration: every task is inline. No Writer trigger holds because the uni
 - Note: Astro 7.5.2 (MIT) declares `node >=22.23.4`. Development machine has Node 26.15.0 and npm 12.2.3. Build-only workflow was left out of T1 because the user's approval named structure, Astro project, lockfile and `.gitignore` only.
 - T1 (2026-12-20). Installed astro 7.5.2, @astrojs/check 0.9.12 and typescript 7.1.2, pinned exactly. `npm audit` reports four moderate findings through astro > svgo > css-select > css-what. The only offered fix downgrades to astro 5.15.9, so it was not applied. Recorded in `site/README.md`.
 - T1 (2026-12-20). The first docs commit failed with "Author identity unknown". Earlier commits are by another author, so no identity was assumed. `docs/site-plan.md` and this file were staged. The user then supplied the GitHub login and ESPOL email, and the identity was set in the repository-local git config only. The global config was not changed.
+- T2 (2026-12-20). A test caught that Zod's `trim()` ran before the command regex, so `"ls\r"` was accepted after being cleaned silently. The gate now rejects instead of trimming. Renamed the planned `since` field to `confirmedOn` in the plan. Added `@types/node@22.20.8` (MIT, types only) so `astro check` can type-check the tests. `npm audit` is unchanged at four moderate findings.
+- T2 (2026-12-20). Judgment call to confirm: `confirmedOn` is `2026-12-20` for all five available entries. The user ran the offline checks that day, but live AI generation did not work with Gemini. The `evidence-review` and `ai-providers` summaries say that model availability and live quality are not guaranteed.
 - Mirror: Engram copy under `odd/website/tasks` is pending. Auto mode blocked `mem_save` earlier because a hook rewrites its input.

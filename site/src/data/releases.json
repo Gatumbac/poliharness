@@ -1,0 +1,6 @@
+[
+  { "id": "linux-amd64", "state": "planned", "platform": "linux", "arch": "amd64" },
+  { "id": "linux-arm64", "state": "planned", "platform": "linux", "arch": "arm64" },
+  { "id": "macos-amd64", "state": "planned", "platform": "macos", "arch": "amd64" },
+  { "id": "macos-arm64", "state": "planned", "platform": "macos", "arch": "arm64" }
+]

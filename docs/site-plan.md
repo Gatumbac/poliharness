@@ -97,7 +97,7 @@ A planned item never renders a copyable command. A placeholder command that look
 - Every download and installer URL must start with `https://github.com/Gatumbac/poliharness/releases/`. A typo or a swapped host fails the build.
 - A checksum must match `^[a-f0-9]{64}$`.
 - A signature or verification URL is required for every available binary, because [the security model](security.md) asks to verify signed artifacts and the installer is part of the trust boundary.
-- A capability marked `available` needs a `since` date, so the page can say when it was last confirmed.
+- A capability marked `available` needs a `confirmedOn` date, so the page can say when it was last confirmed.
 - Every visible string in a data file is an object with both `es` and `en`, and neither may be empty. A missing translation fails the build.
 - The installer schema is provisional. It allows a list of steps, each with a label in both languages, a command and an optional note, plus an optional verification block. The final shape comes from the Phase 7 work. Until then the entry stays `planned`, and the same URL, checksum and signature gates apply to whatever fields it gains.
 

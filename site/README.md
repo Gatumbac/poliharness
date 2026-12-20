@@ -2,7 +2,7 @@
 
 Installation and presentation site for PoliHarness. It is a static Astro project that lives outside the Go module and adds no executable. See the [website plan](../docs/site-plan.md) for the design, placeholders and work units.
 
-Status: scaffold only. The page is a temporary stub until the bilingual layout lands.
+Status: data model and build gates are in place. The page is a temporary stub until the bilingual layout lands.
 
 ## Requirements
 
@@ -18,9 +18,41 @@ npm run dev
 npm run build
 npm run preview
 npm run check
+npm test
 ```
 
-`npm run dev` serves the site locally. `npm run build` writes `dist/`. `npm run check` runs Astro's type and content checks.
+`npm run dev` serves the site locally. `npm run build` writes `dist/`. `npm run check` runs Astro's type and content checks. `npm test` runs the schema tests with Node's built-in runner and needs no extra package.
+
+## Data files and placeholders
+
+Everything that depends on unfinished product work lives in `src/data/`. Each entry has a `state`.
+
+| File | Holds | Initial state |
+| --- | --- | --- |
+| `availability.json` | What works today and what is planned | Five available, Canvas planned |
+| `releases.json` | One signed binary per platform | All four planned |
+| `installer.json` | The one-command installer. Its shape is provisional | Planned |
+
+A `planned` entry carries no command, link or checksum, and the schema rejects one that does. An `available` entry must carry everything the page needs. The rules live in `src/schemas.ts` and run on every build.
+
+| Rule | Effect |
+| --- | --- |
+| Every visible string has `es` and `en`, both non-empty | A missing translation fails the build |
+| Download, signature and checksum links must be `https://github.com/Gatumbac/poliharness/releases/...` | Other hosts, `http`, path traversal, user info and ports fail |
+| A checksum is 64 lowercase hexadecimal characters | Anything else fails |
+| An available capability needs `confirmedOn` as a real `YYYY-MM-DD` date | Missing or invalid dates fail |
+| An installer command is one line of printable ASCII, and every URL in it follows the link rule | Multi-line, non-ASCII or foreign-host commands fail |
+| An available installer needs at least one step and a checksums or signature link | Missing pieces fail |
+
+### Turn a placeholder into the real thing
+
+1. Open its data file in `src/data/`.
+2. Change `state` to `available`.
+3. Fill in the fields the schema asks for. Run `npm run build` and read the error to see what is missing.
+4. Run `npm run preview` and read the section in both languages.
+5. Open a pull request.
+
+No component, style or page file changes. A release entry needs `url`, `sha256` and `signatureUrl`. A capability needs `confirmedOn`, the date you checked the entry against the product.
 
 ## Deployment values
 
@@ -37,13 +69,14 @@ Astro can collect anonymous usage data. Turn it off for your machine with `npx a
 
 ## Dependencies
 
-All three are direct, pinned and used only at build time.
+All four are direct, pinned and used only at build time. None ships code to the browser.
 
 | Package | License | Why |
 | --- | --- | --- |
-| `astro` | MIT | Static site generator with content collections and i18n routing |
+| `astro` | MIT | Static site generator with content collections and i18n routing. It bundles Zod 4 and exposes it as `astro/zod` |
 | `@astrojs/check` | MIT | Type and content checks for `.astro` files |
 | `typescript` | Apache-2.0 | Required by the checker and by typed i18n strings |
+| `@types/node` | MIT | Types only, so the tests are type-checked. Pinned to the Node 22 line, the minimum this project supports |
 
 ### Known audit findings
 

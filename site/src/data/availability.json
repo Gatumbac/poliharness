@@ -1,0 +1,79 @@
+[
+  {
+    "id": "demo-coursework",
+    "state": "available",
+    "confirmedOn": "2026-12-20",
+    "title": {
+      "es": "Cursos y tareas de demostración",
+      "en": "Demo coursework"
+    },
+    "summary": {
+      "es": "Consulta cursos, tareas, rúbricas y la semana con datos sintéticos. No necesita cuenta ni IA.",
+      "en": "Browse courses, tasks, rubrics and the current week with synthetic data. No account or AI needed."
+    }
+  },
+  {
+    "id": "interactive-terminal",
+    "state": "available",
+    "confirmedOn": "2026-12-20",
+    "title": {
+      "es": "Terminal interactiva",
+      "en": "Interactive terminal"
+    },
+    "summary": {
+      "es": "Menú de bienvenida, inicio con las próximas entregas y un modo de salida lineal con poli --plain.",
+      "en": "Welcome menu, a home with upcoming deadlines and a linear output mode with poli --plain."
+    }
+  },
+  {
+    "id": "evidence-review",
+    "state": "available",
+    "confirmedOn": "2026-12-20",
+    "title": {
+      "es": "Revisión con evidencia",
+      "en": "Evidence-based review"
+    },
+    "summary": {
+      "es": "Compara tu trabajo con la rúbrica y cita las líneas que respaldan cada conclusión. Es de solo lectura y pide tu permiso antes de compartir material con un proveedor de IA. La calidad con modelos reales todavía se está verificando.",
+      "en": "Compares your work with the rubric and cites the lines behind each conclusion. It is read-only and asks for your permission before sharing material with an AI provider. Quality with live models is still being verified."
+    }
+  },
+  {
+    "id": "ai-providers",
+    "state": "available",
+    "confirmedOn": "2026-12-20",
+    "title": {
+      "es": "Tu propia clave de IA",
+      "en": "Bring your own AI key"
+    },
+    "summary": {
+      "es": "Conecta Gemini, OpenRouter o DeepSeek con una clave personal. Que un modelo aparezca en la lista no garantiza cuota ni disponibilidad.",
+      "en": "Connect Gemini, OpenRouter or DeepSeek with a personal key. A model appearing in the list does not guarantee quota or availability."
+    }
+  },
+  {
+    "id": "build-from-source",
+    "state": "available",
+    "confirmedOn": "2026-12-20",
+    "title": {
+      "es": "Compilar desde el código",
+      "en": "Build from source"
+    },
+    "summary": {
+      "es": "Compila Poli con Go 1.26 o superior.",
+      "en": "Build Poli with Go 1.26 or newer."
+    }
+  },
+  {
+    "id": "canvas",
+    "state": "planned",
+    "title": {
+      "es": "Aula Virtual Espol (Canvas)",
+      "en": "Aula Virtual Espol (Canvas)"
+    },
+    "summary": {
+      "es": "Planeado. Todavía no hay inicio de sesión ni lectura de cursos reales.",
+      "en": "Planned. There is no login and no reading of real courses yet."
+    }
+  }
+]
