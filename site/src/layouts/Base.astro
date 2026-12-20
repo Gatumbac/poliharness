@@ -1,0 +1,56 @@
+---
+import { getAbsoluteLocaleUrl } from 'astro:i18n';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { getDictionary, locales, type Locale } from '../i18n/index.ts';
+import '../styles/global.css';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+// Search engines need absolute alternate URLs, so they exist only when SITE_URL is set.
+const alternates = Astro.site
+  ? locales.map((code) => ({ code, href: getAbsoluteLocaleUrl(code) }))
+  : [];
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{dict.meta.title}</title>
+    <meta name="description" content={dict.meta.description} />
+    {alternates.map((alt) => <link rel="alternate" hreflang={alt.code} href={alt.href} />)}
+  </head>
+  <body>
+    <a class="skip" href="#main">{dict.skip}</a>
+    <Header locale={locale} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: var(--space-4);
+    top: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    background: var(--accent);
+    color: var(--on-accent);
+    border-radius: var(--radius);
+    transform: translateY(-300%);
+  }
+
+  .skip:focus {
+    transform: none;
+    z-index: 10;
+  }
+</style>

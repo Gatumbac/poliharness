@@ -1,17 +1,8 @@
 ---
-// Temporary scaffold page. Unit 3 replaces it with the bilingual layout.
----
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { defaultLocale } from '../i18n/index.ts';
 
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>PoliHarness</title>
-  </head>
-  <body>
-    <main>
-      <h1>PoliHarness</h1>
-    </main>
-  </body>
-</html>
+// Static hosting cannot read the visitor's language. Astro writes a redirect
+// page to the default language, which works without JavaScript.
+return Astro.redirect(getRelativeLocaleUrl(defaultLocale));
+---

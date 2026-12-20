@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import { getDictionary, type Locale } from '../i18n/index.ts';
+import InstallSection from './InstallSection.astro';
+import TodaySection from './TodaySection.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+---
+
+<Base locale={locale}>
+  <section class="hero">
+    <div class="container">
+      <h1 lang={locale}>{dict.hero.headline}</h1>
+      <p class="lead">{dict.hero.lead}</p>
+      <p class="actions">
+        <a class="button" href="#install">{dict.hero.install}</a>
+        <a class="button secondary" href="#today">{dict.hero.today}</a>
+      </p>
+    </div>
+  </section>
+  <TodaySection locale={locale} />
+  <InstallSection locale={locale} />
+</Base>
+
+<style>
+  .hero {
+    padding-top: var(--space-16);
+  }
+
+  h1 {
+    max-width: 22ch;
+  }
+
+  .lead {
+    margin-top: var(--space-6);
+    font-size: 1.25rem;
+    color: var(--text-muted);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-4);
+    margin-top: var(--space-8);
+  }
+</style>

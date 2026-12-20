@@ -1,0 +1,61 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { getDictionary, locales, type Locale } from '../i18n/index.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+---
+
+<nav aria-label={dict.lang.label}>
+  <ul>
+    {
+      locales.map((code) => (
+        <li>
+          <a
+            href={getRelativeLocaleUrl(code)}
+            lang={code}
+            hreflang={code}
+            aria-current={code === locale ? 'true' : undefined}
+            data-lang-link
+          >
+            {dict.lang[code]}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<script>
+  // Progressive enhancement. The links work without JavaScript. With it, they
+  // also keep the section the visitor is reading when the language changes.
+  const links = document.querySelectorAll<HTMLAnchorElement>('[data-lang-link]');
+  const sync = () => links.forEach((link) => (link.hash = location.hash));
+  sync();
+  addEventListener('hashchange', sync);
+</script>
+
+<style>
+  ul {
+    display: flex;
+    gap: var(--space-4);
+  }
+
+  a {
+    color: var(--text-muted);
+  }
+
+  a[aria-current='true'] {
+    color: var(--text);
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  a:not([aria-current]):hover {
+    color: var(--accent);
+  }
+</style>

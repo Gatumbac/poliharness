@@ -1,0 +1,38 @@
+---
+import { getDictionary, type Locale } from '../i18n/index.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+const repo = 'https://github.com/Gatumbac/poliharness';
+---
+
+<footer>
+  <div class="container">
+    <ul>
+      <li><a href={repo}>{dict.footer.repo}</a></li>
+      <li><a href={`${repo}/blob/main/LICENSE`}>{dict.footer.license}</a></li>
+    </ul>
+    <p>{dict.footer.notice}</p>
+  </div>
+</footer>
+
+<style>
+  footer {
+    margin-top: var(--space-16);
+    padding-block: var(--space-8);
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: var(--text-small);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin-bottom: var(--space-3);
+  }
+</style>

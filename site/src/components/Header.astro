@@ -1,0 +1,82 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { getDictionary, type Locale } from '../i18n/index.ts';
+import LangSwitcher from './LangSwitcher.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+---
+
+<header>
+  <div class="container bar">
+    <a class="brand" href={getRelativeLocaleUrl(locale)} translate="no">PoliHarness</a>
+    <nav class="pages" aria-label={dict.nav.label}>
+      <ul>
+        <li><a href="#today">{dict.nav.today}</a></li>
+        <li><a href="#install">{dict.nav.install}</a></li>
+      </ul>
+    </nav>
+    <div class="lang"><LangSwitcher locale={locale} /></div>
+  </div>
+</header>
+
+<style>
+  header {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-8);
+    padding-block: var(--space-4);
+  }
+
+  .brand {
+    color: var(--text);
+    font-weight: 750;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  /* On a narrow screen the brand and the language switcher share the first
+     row and the page links get a full row of their own. */
+  .lang {
+    margin-left: auto;
+  }
+
+  .pages {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .pages ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+  }
+
+  .pages a {
+    color: var(--text-muted);
+  }
+
+  .pages a:hover {
+    color: var(--accent);
+  }
+
+  @media (min-width: 40rem) {
+    .pages {
+      order: 0;
+      flex: 1;
+    }
+
+    .lang {
+      margin-left: 0;
+    }
+  }
+</style>

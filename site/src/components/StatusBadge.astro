@@ -1,0 +1,33 @@
+---
+// State is always a text label. Color and border style only reinforce it.
+interface Props {
+  state: 'available' | 'planned';
+  label: string;
+}
+
+const { state, label } = Astro.props;
+---
+
+<span class:list={['badge', state]}>{label}</span>
+
+<style>
+  .badge {
+    display: inline-block;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius);
+    font-size: var(--text-small);
+    font-weight: 650;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .available {
+    border: 1px solid var(--accent-2);
+    color: var(--accent-2);
+  }
+
+  .planned {
+    border: 1px dashed var(--text-muted);
+    color: var(--text-muted);
+  }
+</style>

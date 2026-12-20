@@ -1,0 +1,150 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import releasesFile from '../data/releases.json';
+import { getDictionary, type Locale } from '../i18n/index.ts';
+import { sortByIds } from '../lib/order.ts';
+import StatusBadge from './StatusBadge.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+const installer = await getEntry('installer', 'installer');
+const releases = sortByIds(
+  await getCollection('releases'),
+  releasesFile.map((item) => item.id),
+);
+const platformName = { linux: 'Linux', macos: 'macOS' } as const;
+---
+
+<section id="install" aria-labelledby="install-title">
+  <div class="container">
+    <h2 id="install-title">{dict.install.title}</h2>
+
+    {
+      installer?.data.state === 'available' ? (
+        <>
+          <ol class="steps">
+            {installer.data.steps.map((step) => (
+              <li>
+                <p>{step.label[locale]}</p>
+                <pre translate="no"><code>{step.command}</code></pre>
+                {step.note && <p class="note">{step.note[locale]}</p>}
+              </li>
+            ))}
+          </ol>
+          <h3>{dict.install.verifyTitle}</h3>
+          <p>{installer.data.verification.instructions[locale]}</p>
+          <ul class="links">
+            {installer.data.verification.checksumsUrl && (
+              <li><a href={installer.data.verification.checksumsUrl}>{dict.install.checksum}</a></li>
+            )}
+            {installer.data.verification.signatureUrl && (
+              <li><a href={installer.data.verification.signatureUrl}>{dict.install.signature}</a></li>
+            )}
+          </ul>
+        </>
+      ) : (
+        // A planned installer shows no command and no link to a download.
+        <div class="placeholder">
+          <h3>{dict.install.plannedTitle}</h3>
+          <p>{dict.install.plannedBody}</p>
+          <p>
+            {dict.install.sourceNote}{' '}
+            <a href="https://github.com/Gatumbac/poliharness#readme">{dict.install.sourceLink}</a>.
+          </p>
+        </div>
+      )
+    }
+
+    <h3 class="platforms-title">{dict.install.platformsTitle}</h3>
+    <ul class="platforms">
+      {
+        releases.map(({ data }) => (
+          <li>
+            <span translate="no">{platformName[data.platform]} {data.arch}</span>
+            <StatusBadge state={data.state} label={dict.state[data.state]} />
+            {data.state === 'available' && (
+              <span class="links">
+                <a href={data.url}>{dict.install.download}</a>
+                <a href={data.signatureUrl}>{dict.install.signature}</a>
+                <code title={dict.install.checksum}>{data.sha256}</code>
+              </span>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  section {
+    padding-top: var(--space-16);
+  }
+
+  .placeholder {
+    margin-top: var(--space-6);
+    padding: var(--space-6);
+    border: 1px dashed var(--text-muted);
+    border-radius: var(--radius);
+    background: var(--panel);
+  }
+
+  .placeholder p {
+    margin-top: var(--space-3);
+  }
+
+  .steps {
+    margin-top: var(--space-6);
+    padding-left: var(--space-6);
+  }
+
+  .steps li {
+    margin-bottom: var(--space-6);
+  }
+
+  pre {
+    margin: var(--space-2) 0 0;
+    padding: var(--space-4);
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--code-bg);
+  }
+
+  .note {
+    margin-top: var(--space-2);
+    color: var(--text-muted);
+  }
+
+  .platforms-title {
+    margin-top: var(--space-12);
+  }
+
+  .platforms {
+    margin-top: var(--space-4);
+    border-top: 1px solid var(--border);
+  }
+
+  .platforms li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  code {
+    overflow-wrap: anywhere;
+  }
+</style>

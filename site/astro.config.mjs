@@ -9,4 +9,10 @@ export default defineConfig({
   site,
   base,
   output: 'static',
+  // Keep this list equal to src/i18n/index.ts. A test enforces it.
+  i18n: {
+    locales: ['es', 'en'],
+    defaultLocale: 'es',
+    routing: { prefixDefaultLocale: true },
+  },
 });

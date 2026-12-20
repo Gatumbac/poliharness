@@ -2,7 +2,21 @@
 
 Installation and presentation site for PoliHarness. It is a static Astro project that lives outside the Go module and adds no executable. See the [website plan](../docs/site-plan.md) for the design, placeholders and work units.
 
-Status: data model and build gates are in place. The page is a temporary stub until the bilingual layout lands.
+Status: bilingual routing, layout, design tokens and the data-driven sections for availability and installation are in place. The remaining sections and the final copy arrive in the next unit.
+
+## Languages
+
+The site exists in Spanish at `/es/` and English at `/en/`. The root `/` sends visitors to Spanish through a redirect page that works without JavaScript.
+
+Interface strings live in `src/i18n/es.ts` and `src/i18n/en.ts`. The English file is typed against the Spanish one, so a missing or extra key fails `npm run check`, and `npm test` fails on an empty string. Data files hold both languages in every visible field, as described below. To add a language, extend `locales` in both `astro.config.mjs` and `src/i18n/index.ts`, then add its dictionary and its page under `src/pages/`. A test keeps the two lists equal.
+
+The product speaks Spanish only. English copy must not suggest English support in Poli.
+
+## Design tokens
+
+Colors, type and spacing are custom properties in `src/styles/tokens.css`. The palette comes from the terminal interface: `#101820` as the dark ground, with blue and cyan accents and a darker pair on light backgrounds. The page follows the operating system theme and has no manual switch, so it works without JavaScript. `npm test` computes the WCAG contrast of every text and accent pair in both themes from the real file, so a color change that lowers contrast fails.
+
+Text uses the system font stack, so the site makes no request to a font host.
 
 ## Requirements
 
