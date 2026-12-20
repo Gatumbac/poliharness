@@ -3,6 +3,8 @@ import { getCollection, getEntry } from 'astro:content';
 import releasesFile from '../data/releases.json';
 import { getDictionary, type Locale } from '../i18n/index.ts';
 import { sortByIds } from '../lib/order.ts';
+import { REPOSITORY, sourceBuildCommands } from '../lib/source-build.ts';
+import CodeBlock from './CodeBlock.astro';
 import StatusBadge from './StatusBadge.astro';
 
 interface Props {
@@ -12,6 +14,7 @@ interface Props {
 const { locale } = Astro.props;
 const dict = getDictionary(locale);
 const installer = await getEntry('installer', 'installer');
+const sourceBuild = await getEntry('availability', 'build-from-source');
 const releases = sortByIds(
   await getCollection('releases'),
   releasesFile.map((item) => item.id),
@@ -30,7 +33,7 @@ const platformName = { linux: 'Linux', macos: 'macOS' } as const;
             {installer.data.steps.map((step) => (
               <li>
                 <p>{step.label[locale]}</p>
-                <pre translate="no"><code>{step.command}</code></pre>
+                <CodeBlock text={step.command} label={step.label[locale]} />
                 {step.note && <p class="note">{step.note[locale]}</p>}
               </li>
             ))}
@@ -51,10 +54,19 @@ const platformName = { linux: 'Linux', macos: 'macOS' } as const;
         <div class="placeholder">
           <h3>{dict.install.plannedTitle}</h3>
           <p>{dict.install.plannedBody}</p>
+        </div>
+      )
+    }
+
+    {
+      sourceBuild?.data.state === 'available' && (
+        <div class="source">
+          <h3>{dict.install.sourceTitle}</h3>
           <p>
-            {dict.install.sourceNote}{' '}
-            <a href="https://github.com/Gatumbac/poliharness#readme">{dict.install.sourceLink}</a>.
+            {dict.install.sourceBody}{' '}
+            <a href={`${REPOSITORY}#readme`}>{dict.install.sourceReadme}</a>.
           </p>
+          <CodeBlock text={sourceBuildCommands.join('\n')} label={dict.install.sourceTitle} />
         </div>
       )
     }
@@ -97,6 +109,15 @@ const platformName = { linux: 'Linux', macos: 'macOS' } as const;
     margin-top: var(--space-3);
   }
 
+  .source {
+    margin-top: var(--space-12);
+    max-width: 48rem;
+  }
+
+  .source p {
+    margin-block: var(--space-3) var(--space-4);
+  }
+
   .steps {
     margin-top: var(--space-6);
     padding-left: var(--space-6);
@@ -104,15 +125,6 @@ const platformName = { linux: 'Linux', macos: 'macOS' } as const;
 
   .steps li {
     margin-bottom: var(--space-6);
-  }
-
-  pre {
-    margin: var(--space-2) 0 0;
-    padding: var(--space-4);
-    overflow-x: auto;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--code-bg);
   }
 
   .note {

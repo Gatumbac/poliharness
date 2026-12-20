@@ -1,0 +1,71 @@
+---
+import { getDictionary, type Locale } from '../i18n/index.ts';
+import { firstStepCommands } from '../lib/first-steps.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+const texts = [dict.firstSteps.demo, dict.firstSteps.menu, dict.firstSteps.tasks, dict.firstSteps.week];
+const steps = firstStepCommands.map((command, index) => ({ command, text: texts[index] }));
+---
+
+<section id="first-steps" aria-labelledby="first-steps-title">
+  <div class="container">
+    <h2 id="first-steps-title">{dict.firstSteps.title}</h2>
+    <p class="intro">{dict.firstSteps.intro}</p>
+    <dl>
+      {
+        steps.map((step) => (
+          <div class="row">
+            <dt><code translate="no">{step.command}</code></dt>
+            <dd>{step.text}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="note">{dict.firstSteps.note}</p>
+  </div>
+</section>
+
+<style>
+  section {
+    padding-top: var(--space-16);
+  }
+
+  .intro {
+    margin-top: var(--space-3);
+    color: var(--text-muted);
+  }
+
+  dl {
+    margin: var(--space-6) 0 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .row {
+    display: grid;
+    gap: var(--space-1) var(--space-8);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--border);
+  }
+
+  dd {
+    margin: 0;
+    max-width: var(--measure);
+  }
+
+  .note {
+    margin-top: var(--space-4);
+    color: var(--text-muted);
+    font-size: var(--text-small);
+  }
+
+  @media (min-width: 48rem) {
+    .row {
+      grid-template-columns: 12rem 1fr;
+    }
+  }
+</style>

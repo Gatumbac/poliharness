@@ -1,0 +1,61 @@
+---
+import { getDictionary, type Locale } from '../i18n/index.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+const items = [dict.what.coursework, dict.what.files, dict.what.ai];
+---
+
+<section id="what" aria-labelledby="what-title">
+  <div class="container">
+    <h2 id="what-title">{dict.what.title}</h2>
+    <dl>
+      {
+        items.map((item) => (
+          <div class="row">
+            <dt>{item.title}</dt>
+            <dd>{item.body}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  section {
+    padding-top: var(--space-16);
+  }
+
+  dl {
+    margin: var(--space-8) 0 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .row {
+    display: grid;
+    gap: var(--space-2) var(--space-8);
+    padding-block: var(--space-6);
+    border-bottom: 1px solid var(--border);
+  }
+
+  dt {
+    font-size: var(--text-h3);
+    font-weight: 650;
+  }
+
+  dd {
+    margin: 0;
+    max-width: var(--measure);
+  }
+
+  @media (min-width: 48rem) {
+    .row {
+      grid-template-columns: 12rem 1fr;
+    }
+  }
+</style>

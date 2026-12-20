@@ -284,4 +284,4 @@ Still open:
 
 1. **Installer shape.** The page needs the final command, the platform list and where checksums and signatures live. Those come from the Phase 7 work. The provisional schema and the `planned` state cover the gap.
 2. **Node support.** Confirm that the chosen Astro version supports Node 26.15.0, or pin a supported Node version with an `engines` field and a `.nvmrc`.
-3. **Which review sample to show.** The three-status demo output or the five-status report.
+3. ~~Which review sample to show.~~ Resolved on 2026-12-20: the real output of `poli demo`, with a legend of the five states taken from [review.md](review.md). The page does not present the three-state output as a full report.

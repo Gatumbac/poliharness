@@ -1,0 +1,13 @@
+Demostración de PoliHarness
+Usamos datos simulados y no nos conectamos a una IA externa.
+
+Metodología de la Investigación
+Propuesta de investigación
+
+¿Qué me falta para completar esta actividad?
+✓ Ya definiste la pregunta de investigación.
+◐ Describiste la muestra, pero falta explicar cómo reclutarás a los participantes.
+✗ Falta incluir el cronograma.
+
+¿Por dónde empiezo?
+Empieza por explicar cómo contactarás a los participantes. Después, añade las fechas de recolección y análisis de datos.

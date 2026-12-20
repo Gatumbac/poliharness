@@ -1,0 +1,43 @@
+---
+import { getDictionary, type Locale } from '../i18n/index.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = getDictionary(locale);
+const items = [
+  dict.privacy.readOnly,
+  dict.privacy.consent,
+  dict.privacy.offline,
+  dict.privacy.keys,
+  dict.privacy.charges,
+];
+---
+
+<section id="privacy" aria-labelledby="privacy-title">
+  <div class="container">
+    <h2 id="privacy-title">{dict.privacy.title}</h2>
+    <ul>
+      {items.map((item) => <li>{item}</li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  section {
+    padding-top: var(--space-16);
+  }
+
+  ul {
+    margin-top: var(--space-6);
+    border-top: 1px solid var(--border);
+  }
+
+  li {
+    max-width: var(--measure);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--border);
+  }
+</style>

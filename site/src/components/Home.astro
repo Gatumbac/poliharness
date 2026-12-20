@@ -1,8 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import { getDictionary, type Locale } from '../i18n/index.ts';
+import ExampleSection from './ExampleSection.astro';
+import FirstStepsSection from './FirstStepsSection.astro';
 import InstallSection from './InstallSection.astro';
+import PrivacySection from './PrivacySection.astro';
 import TodaySection from './TodaySection.astro';
+import WhatSection from './WhatSection.astro';
 
 interface Props {
   locale: Locale;
@@ -23,8 +27,12 @@ const dict = getDictionary(locale);
       </p>
     </div>
   </section>
+  <WhatSection locale={locale} />
+  <ExampleSection locale={locale} />
   <TodaySection locale={locale} />
   <InstallSection locale={locale} />
+  <FirstStepsSection locale={locale} />
+  <PrivacySection locale={locale} />
 </Base>
 
 <style>

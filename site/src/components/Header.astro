@@ -16,8 +16,10 @@ const dict = getDictionary(locale);
     <a class="brand" href={getRelativeLocaleUrl(locale)} translate="no">PoliHarness</a>
     <nav class="pages" aria-label={dict.nav.label}>
       <ul>
+        <li><a href="#example">{dict.nav.example}</a></li>
         <li><a href="#today">{dict.nav.today}</a></li>
         <li><a href="#install">{dict.nav.install}</a></li>
+        <li><a href="#privacy">{dict.nav.privacy}</a></li>
       </ul>
     </nav>
     <div class="lang"><LangSwitcher locale={locale} /></div>

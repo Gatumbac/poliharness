@@ -2,7 +2,22 @@
 
 Installation and presentation site for PoliHarness. It is a static Astro project that lives outside the Go module and adds no executable. See the [website plan](../docs/site-plan.md) for the design, placeholders and work units.
 
-Status: bilingual routing, layout, design tokens and the data-driven sections for availability and installation are in place. The remaining sections and the final copy arrive in the next unit.
+Status: the page is complete in Spanish and English. Hosting is not decided, and the installer and signed binaries are placeholders until the distribution work lands.
+
+## Keeping the page true to the product
+
+Some text mirrors product behavior, so tests tie it to the repository. When one fails, the site needs the same change as the product.
+
+| Text on the page | Checked against |
+| --- | --- |
+| Review state labels (Cumplido, Parcial, Pendiente, Sin verificar, Sin determinar) | `internal/interaction/report.go` |
+| The example output | `internal/demo/demo.go` for its three review lines |
+| First-step and build commands | `README.md` |
+| Required Go version | `go.mod` |
+
+The example output is real, not typed by hand. To refresh it after the demo changes, build the binary and run `poli demo > site/src/data/demo-output.txt`. The file must be plain text with no terminal escape codes.
+
+Poli prints `✓`, `◐` and `✗` in its review lines. How `◐` looks depends on the fonts of the reader's system, which is why every state also carries its name in words.
 
 ## Languages
 
