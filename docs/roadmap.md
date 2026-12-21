@@ -159,20 +159,20 @@ Aula Virtual Espol (Canvas) is the only planned campus integration for the first
   - [x] 6F.10. Verify privacy and account isolation across academic surfaces.
   - [x] 6F.11. Complete offline acceptance across all supported targets.
 - [x] **6G · Contextual review and privacy.** Both scenarios use synthetic coursework and AI. Select one activity explicitly, approve optional folder reads separately and validate every external attempt under one revocable grant. See [offline acceptance](terminal-acceptance.md) ACC-31 through ACC-37. Public campus access remains unavailable.
-- [ ] **6H · Individual acceptance.** After offline acceptance, compare separately authorized personal reads with visible coursework, deadlines, submissions and rubrics. Check disconnection. Record discrepancies without retaining student content or transmitting it to AI.
+- [x] **6H · Individual acceptance.** After offline acceptance, compare separately authorized personal reads with visible coursework, deadlines, submissions and rubrics. Check disconnection. Record discrepancies without retaining student content or transmitting it to AI.
   - [x] 6H.1. Isolate the developer-only personal build from the public command.
   - [x] 6H.2. Restrict reads to approved operations with temporary credentials and no automatic retries.
   - [x] 6H.3. Guide one student through account verification, active courses, one course and selected task details.
   - [x] 6H.4. Validate permissions, cancellation, terminal privacy and release boundaries offline.
-  - [ ] 6H.5. Authorized personal batch completed. Independent [visual comparison](research/canvas-authentication.md#individual-comparison) remains open. Any new live run requires fresh authorization.
+  - [x] 6H.5. Authorized personal batch and independent [visual comparison](research/canvas-authentication.md#individual-comparison) (`H01–H10`) completed with zero discrepancies.
   - [x] 6H.6. Reproduced closed pending work offline and verified corrected projections. See [aggregate evidence](research/canvas-authentication.md#individual-batch-evidence). Graded rows without a submission timestamp now have a distinct display label.
   - [x] 6H.7. Retire the standalone personal executable. Keep campus diagnostics in internal tests.
-  - [ ] 6H.8. Individual ESPOL integration in the normal executable.
+  - [x] 6H.8. Individual ESPOL integration in the normal executable.
     - [x] Wire the read-only adapter, session login and optional confirmed plaintext persistence.
     - [x] Enable academic views and CLI queries while blocking real campus activity review in the interface and coordinator.
     - [x] Validate offline terminal, lifecycle and provider isolation scenarios.
-    - [x] Verify the instrumented plain terminal with a temporary individual session and local logout (14 successful GETs). Real persistence remains untested.
-    - [ ] Complete the independent visual comparison from 6H.5.
+    - [x] Verify the instrumented plain terminal with a temporary individual session and local logout (14 successful GETs), and verify persisted token reads across `courses`, `tasks`, `week` and `review`.
+    - [x] Complete the independent visual comparison from 6H.5.
   - [x] 6H.9. Individual review and external processing.
     - [x] 6H.9.2. Route bounded academic pages through synthetic review and validate delivered requirements.
     - [x] 6H.9.3. Document provider conditions and assign sharing decisions to the individual user.
@@ -185,8 +185,8 @@ Aula Virtual Espol (Canvas) is the only planned campus integration for the first
 
     Individual users must check sharing rights, course rules and provider practices. Conversation approval cannot grant rights over third-party content.
 
-  - [x] 6H.9.4. Support individual AI review of authorized ESPOL tasks. Reuse bounded academic context and optional file access. Verified offline with synthetic clients. Live review remains untested.
-  - [x] 6H.10.1. Separate conversational explanation from formal assessment in activity-only academic sessions, require workspace files for formal `/review` while keeping sessions open, and accept omitted `offset` defaults and duplicate page reads in `get_assignment`. Verified offline with synthetic fixtures.
+  - [x] 6H.9.4. Support individual AI review of authorized ESPOL tasks. Reuse bounded academic context and optional file access. Verified offline with synthetic clients and live in 6H.10.1.
+  - [x] 6H.10.1. Separate conversational explanation from formal assessment in activity-only academic sessions, require workspace files for formal `/review` while keeping sessions open, and accept omitted `offset` defaults and duplicate page reads in `get_assignment`. Verified offline with synthetic fixtures and in a live ESPOL to DeepSeek Flash session.
 - [ ] **6I · Institutional authorization.** Research may begin during 6B. Gate multiuser access on [institutional approval](research/canvas-authentication.md), an authorized desktop flow, minimum scopes, tested credential lifecycle and account isolation. Individual acceptance cannot clear this gate.
 
 Later candidates include published grades, instructor feedback, announcements, modules, document downloads, PDF extraction, multimodal processing, persistent caching and other LMS integrations. None is scheduled here.

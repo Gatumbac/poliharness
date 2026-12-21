@@ -46,7 +46,7 @@ A Canvas client belongs to one connection lifetime. Closing it cancels reads and
 
 ## Individual comparison
 
-Phase 6H.7 retired the separate executable. The internal campus-check journey uses synthetic authentication, loopback TLS and PTY fixtures. The application uses its regular connections interface for individual login. Independent visual comparison remains pending for the next integration phase.
+Phase 6H.7 retired the separate executable. The internal campus-check journey uses synthetic authentication, loopback TLS and PTY fixtures. The application uses its regular connections interface for individual login. Independent visual comparison against Aula Virtual Espol passed on 2026-12-21 using Playwright against a live personal session and the persisted `poli` token (`H01–H04`: pass, 10/10 active student courses with zero name or ID mismatches; `H05–H07`: pass, 27/27 assignments in the sampled course with zero ID or due-date presence mismatches; `H08`: pass, 4/4 visible rubric criteria matched; `H09`: pass, absent rubric confirmed with zero visible criteria; `H10`: previously verified local disconnect and logout). A live individual conversational review (`6H.10.1`, ESPOL to DeepSeek Flash, activity-only) also passed with exit 0, one approval, zero lookup errors, zero discarded conclusions and clean `/review` folder guidance.
 
 Run offline checks with `go test -race -tags acceptance ./cmd/poli ./internal/lms/canvas`. Automated live checks require separate authorization. Enter a token only in its private Zenity dialog. Never put it in chat, arguments, environment variables, files or screenshots.
 
