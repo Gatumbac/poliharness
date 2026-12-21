@@ -1,6 +1,6 @@
 # Canvas authentication research
 
-**Status — design and observations only.** The MVP uses synthetic coursework. There is currently no institutional OAuth registration available to the club.
+**Individual testing only.** Normal builds support temporary sessions and optional plaintext storage after confirmation. There is currently no institutional OAuth registration available to the club.
 
 ## Observations
 
@@ -16,9 +16,9 @@ An automatic renewal proposal at 45 minutes remains experimental. Do not assume 
 2. Generate a personal token for the developer's own test account.
 3. Enter it through a hidden prompt. Never request an institutional password.
 4. Validate the account against the configured HTTPS origin.
-5. Store the token in the system keychain or offer a temporary session.
+5. Offer a temporary session or explicitly confirmed private plaintext storage.
 
-Keep credential retrieval separate from academic operations. Planned `poli auth status` reports connection state without the token. On logout, clear local credentials and distinguish local removal from server-side revocation. Keep local work available after disconnection.
+Keep credential retrieval separate from academic operations. `poli auth status` reports connection state without the token. On logout, clear local credentials and distinguish local removal from server-side revocation. Keep local work available after disconnection.
 
 ## Multiuser access
 
@@ -46,9 +46,9 @@ A Canvas client belongs to one connection lifetime. Closing it cancels reads and
 
 ## Individual comparison
 
-Phase 6H.7 retired the separate executable. The internal campus-check journey uses synthetic authentication, loopback TLS and PTY fixtures. The ordinary application has no live campus connection. Independent visual comparison remains pending for the next integration phase.
+Phase 6H.7 retired the separate executable. The internal campus-check journey uses synthetic authentication, loopback TLS and PTY fixtures. The application uses its regular connections interface for individual login. Independent visual comparison remains pending for the next integration phase.
 
-Run offline checks with `go test -race -tags acceptance ./cmd/poli ./internal/lms/canvas`. Only the separately authorized batch can read live data. Enter a token only in its private Zenity dialog. Never put it in chat, arguments, environment variables, files or screenshots.
+Run offline checks with `go test -race -tags acceptance ./cmd/poli ./internal/lms/canvas`. Automated live checks require separate authorization. Enter a token only in its private Zenity dialog. Never put it in chat, arguments, environment variables, files or screenshots.
 
 | Check | Compare locally with Aula Virtual Espol |
 | --- | --- |

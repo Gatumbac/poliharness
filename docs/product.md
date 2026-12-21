@@ -6,7 +6,7 @@ The first audience is students in computing and other technology programs. Every
 
 ## Platform choice
 
-Students choose an academic connection independently of their AI provider. Gemini, OpenRouter and DeepSeek are [registered AI providers](research/ai-providers.md). The first release targets one student connection to **Aula Virtual Espol** (Canvas at ESPOL). There is no institution picker or custom server setting. Only offline demonstration coursework is currently available.
+Students choose an academic connection independently of their AI provider. Gemini, OpenRouter and DeepSeek are [registered AI providers](research/ai-providers.md). The first release targets one student connection to **Aula Virtual Espol** (Canvas at ESPOL). There is no institution picker or custom server setting. Individual builds support ESPOL and synthetic coursework. AI processing of real campus tasks is disabled.
 
 Show only available integrations during onboarding. Explain missing capabilities and let students skip either connection. Follow the [brand guide](brand.md) for the welcome screen.
 
@@ -100,6 +100,6 @@ Measure time to first useful review, unsupported conclusions, valid citations, d
 
 ### Academic CLI availability
 
-Standard builds support local availability reporting through `poli auth`. Only offline tests inject an academic authenticator. In that composition, `poli auth login` checks one account, offers a one-command check or consent to plaintext storage, and selects Aula Virtual Espol after saving. `poli auth logout` confirms local deletion. Interactive onboarding and the connected home are exercised offline only.
+Standard builds support local availability reporting through `poli auth`. For individual use, `poli auth login` checks one account, offers a one-command check or consent to plaintext storage, and selects Aula Virtual Espol after saving. `poli auth logout` confirms local deletion. Integrated acceptance with real credentials is pending.
 
-In the offline academic onboarding fixture, successful login returns to connections. Students decide when to leave setup. Launch verifies a stored token only when Aula Virtual Espol is selected. Verification can be canceled. Demo previews preserve an existing campus preference. Entering home with verified access loads coursework once. Students can browse without AI, explicitly refresh or cancel. A recoverable outage retains the last usable snapshot in memory with a warning and its original timestamp.
+During onboarding, successful login returns to connections. Students decide when to leave setup. Launch verifies a stored token only when Aula Virtual Espol is selected. Verification can be canceled. Demo previews preserve an existing campus preference. Entering home with verified access loads coursework once. Students can browse without AI, explicitly refresh or cancel. A recoverable outage retains the last usable snapshot in memory with a warning and its original timestamp.

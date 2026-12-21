@@ -6,7 +6,7 @@ CI targets Linux and macOS on amd64 and arm64. See [terminal acceptance](docs/te
 
 Bring your coursework, files, and AI together in one terminal.
 
-**Status — offline coursework and interactive multi-provider review.** Build with Go 1.26 from the repository root. The demo needs no credentials. Aula Virtual Espol (Canvas) is planned. Academic identity and session isolation are tested offline. Public builds have no campus login or network reader. The [internal acceptance suite](docs/research/canvas-authentication.md#individual-comparison) is for separately authorized developer research only. Building downloads the Go terminal dependencies.
+**Status — individual ESPOL access, demo coursework and multi-provider review.** Build with Go 1.26 from the repository root. The demo needs no credentials. Normal source builds include read-only Aula Virtual Espol access for individual testing. Do not distribute this build. The [internal acceptance suite](docs/research/canvas-authentication.md#individual-comparison) is for separately authorized developer research only. Building downloads the Go terminal dependencies.
 
 ```sh
 go build -o bin/poli ./cmd/poli
@@ -45,11 +45,17 @@ Ask follow-up questions directly. Use `/report` to browse the latest validated r
 
 In `poli --plain`, use `/back` for the menu. Start a block with `/multiline` and finish with `/send` or discard with `/cancel`. For disclosure approval type the full Spanish option text shown, including accents. A number alone cancels. Ctrl+C interrupts the plain process.
 
-## Offline coursework
+## Individual ESPOL access
+
+Open `/connections` in `poli` or `poli --plain`. Use your own personal Canvas token in the hidden prompt, never an institutional password. A temporary login lasts for the interactive session. For separate commands, `poli auth login` can verify once or save after explicit confirmation. The private file is unencrypted and other processes running as you can read it. Saving selects ESPOL for subsequent coursework commands. Use `poli auth logout` to remove the local credential. This does not revoke the token remotely.
+
+The connected home loads coursework on entry. Refresh explicitly and open a task for details and rubrics. AI review of ESPOL tasks is disabled. General chat and local files remain separate. Do not paste private coursework into a chat.
+
+## Coursework
 
 Use `--source demo` on courses, tasks or week to explicitly select offline examples. An explicit or preferred `canvas-espol` source fails when unavailable and never substitutes examples.
 
-These commands read synthetic data in memory without starting the agent. No account or model is required.
+These commands use the selected source. Without a preference they use synthetic data. No model is required.
 
 ```sh
 poli courses
@@ -91,9 +97,9 @@ poli ai logout
 
 See [provider compatibility and live evidence](docs/research/ai-providers.md) for tested scenarios and billing limits.
 
-Provider commands moved from `poli auth` to `poli ai`. Existing settings and keys still work. `poli models` remains an alias. Run `poli auth --help` or `poli auth status --json` to check academic availability. Standard builds report `unavailable` and never request a personal token.
+Provider commands moved from `poli auth` to `poli ai`. Existing settings and keys still work. `poli models` remains an alias. Run `poli auth --help` or `poli auth status --json` to check academic availability. Status is local and reports `disconnected` or `unverified`.
 
-Both `poli` and `poli --plain` let you configure AI independently, skip setup or explore the offline demo. Only isolated test binaries exercise the Aula Virtual Espol connection screens and connected academic home with synthetic accounts. These fixtures check local account changes on interaction and discard invalid coursework without polling in the background.
+Both `poli` and `poli --plain` let you configure AI independently, skip setup or explore the offline demo. Both interfaces check local account changes on interaction and discard invalid coursework without polling in the background.
 
 Login lets you choose between Gemini, OpenRouter and DeepSeek, hides key input, validates access against the provider catalog and lets you pick a model by number or exact model ID. New installations have no default provider or model. Run `poli ai login` before using models or review. OpenRouter lists models advertising `tools` support. A listing does not guarantee tool compatibility, availability or quota. Login and both model commands contact the provider for key verification and catalog requests only. They never generate content or send coursework.
 
@@ -171,7 +177,7 @@ Imagine revising a research proposal. You ask what still needs work. Poli should
 | --- | --- |
 | `poli` | Open an interactive session with optional connections |
 
-Canvas LMS is the first planned integration. The demo uses synthetic coursework.
+Multiuser access is pending institutional approval. The demo uses synthetic coursework.
 
 The goal is a single-command installation of a prebuilt binary and a guided first run. Students should be able to explore a synthetic course without Go, credentials or a paid model.
 

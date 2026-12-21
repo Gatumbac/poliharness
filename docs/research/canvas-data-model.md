@@ -60,7 +60,7 @@ The offline reader suite in internal/academictest checks normalized inventories,
 
 ### Offline deadline resolution
 
-Request effective student dates. Explicit null means undated. Missing or conflicting due dates trigger at most ten detail reads per course. Only when detail still omits the field, consult one TODO collection for matching nested assignment dates. Unresolved dates invalidate that course. The entire lookup has a one-minute deadline. These rules are tested with synthetic fixtures only.
+Request effective student dates. Explicit null means undated. Missing or conflicting due dates trigger at most ten detail reads per course. Individual access never consults the global TODO collection. Unresolved dates invalidate that course. The entire lookup has a one-minute deadline. These rules are tested with synthetic fixtures only.
 
 ### Submission and rubric acceptance
 

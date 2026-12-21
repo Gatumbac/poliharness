@@ -1,6 +1,6 @@
 # Architecture
 
-The sole entry point dispatches the full application without a campus authenticator. The acceptance tag enables test helpers only and never selects a different application.
+The sole entry point dispatches the full application with the individual Canvas authenticator. The acceptance tag enables test helpers only and never selects a different application.
 
 Use one module, `github.com/Gatumbac/poliharness`, and one executable, `poli`. Go 1.26 supports [os.Root](https://go.dev/blog/osroot) for workspace operations. Follow the [Go module layout guide](https://go.dev/doc/modules/layout). Internal packages allow changes without a public library compatibility commitment.
 
@@ -225,13 +225,13 @@ Canvas reads request embedded submission metadata. NewStudentClient accepts a pr
 
 An optional DetailReader supplies assignment and rubric together. Service.Task validates the selected identity and converts dates on both paths. Null criterion and rating points denote unavailable values. A published zero remains numeric.
 
-The internal Authenticate constructor verifies the current user before exposing a reader. Only the exact account ID is retained. Public builds still use demo coursework.
+The internal Authenticate constructor verifies the current user before exposing a reader. Only the exact account ID is retained. AuthenticatePersonal disables retries and global TODO lookups.
 
 AcademicMemoryStore and AcademicFileStore in internal/credentials share Load, Save and Delete semantics. Only offer saving after identity verification. Use an empty revision to create and the last observed revision to replace or delete. Each successful save returns a new revision. The file store checks the existing account and revision under the same exclusive directory lock as the mutation. On ErrConflict discard the stale operation and reload before making another decision. Never retry deletion against a newly loaded revision automatically. Network operations stay outside the lock.
 
 AcademicSession owns AcademicConnection and serializes transitions. Inject the academic store and authenticator. Call Close on process exit. Status reads local state only. Restore verifies the saved identity before publishing AcademicAccess. For manual login, pass a mutable token buffer to BeginLogin and use its attempt ID with CancelLogin or CommitLogin. Select persistence only with explicit consent. Cancel an in-flight authentication through its operation context. Bind grants to the returned lifetime and use only its guarded source. Persistent reads check the file revision before and after each reader operation. Authentication and coursework network calls run outside local locks.
 
-The CLI resolves coursework after argument validation. An explicit source overrides the onboarding preference, with demo as the unconfigured default. A saved campus preference survives expiry. Login and logout update only the source and preserve onboarding progress. A preference write failure is reported separately from the credential change. Public composition injects no academic authenticator. The isolated command test binary supplies a synthetic one.
+The CLI resolves coursework after argument validation. An explicit source overrides the onboarding preference, with demo as the unconfigured default. A saved campus preference survives expiry. Login and logout update only the source and preserve onboarding progress. A preference write failure is reported separately from the credential change. Only synthetic sessions can use connected academic review. The coordinator rejects individual campus review before initializing a provider. The isolated command test binary supplies a synthetic one.
 
 The interactive composition injects an optional AcademicSession alongside provider management. Both terminal loops close it after canceling work and joining workers. Views retain an observed status and attempt ID. Only AcademicSession owns AcademicConnection. Panel fixtures borrow the guarded source and lifetime from Access. Entering home after verification binds the guarded source to the workspace for that identity. Temporary access takes precedence without rewriting the saved preference.
 

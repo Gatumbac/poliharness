@@ -19,13 +19,22 @@ import (
 	"github.com/Gatumbac/poliharness/internal/config"
 	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/Gatumbac/poliharness/internal/interaction"
+	"github.com/Gatumbac/poliharness/internal/lms/canvas"
 	"github.com/Gatumbac/poliharness/internal/workspace"
 )
 
 var version = cli.DefaultVersion
 
 func main() {
-	os.Exit(dispatch(os.Args[1:], nil))
+	os.Exit(dispatch(os.Args[1:], authenticateCampus))
+}
+
+func authenticateCampus(ctx context.Context, token string) (interaction.AcademicClient, academic.Identity, error) {
+	client, id, err := canvas.AuthenticatePersonal(ctx, token)
+	if err != nil {
+		return nil, academic.Identity{}, err
+	}
+	return client, id, nil
 }
 
 func campusFactory(auth interaction.AcademicAuthenticator) func() (*interaction.AcademicSession, error) {

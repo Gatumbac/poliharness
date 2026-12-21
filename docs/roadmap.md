@@ -153,7 +153,7 @@ Aula Virtual Espol (Canvas) is the only planned campus integration for the first
   - [x] 6F.4. Add internal memory and private file storage for one academic credential with revision checks. Public login and restoration remain pending.
   - [x] 6F.5. Restore verified academic sessions, guard reads by generation and revision, and distinguish local logout from process exit. Tested offline only.
   - [x] 6F.6. Simulate credential age, interrupted replacement, concurrent sessions and ambiguous revocation outcomes offline. No production renewal or remote mutations.
-  - [x] 6F.7. Integrate academic CLI authentication and source selection with synthetic PTY acceptance. Public builds report unavailable and support demo only.
+  - [x] 6F.7. Integrate academic CLI authentication and source selection with synthetic PTY acceptance. The original demo-only boundary was superseded by 6H.8.
   - [x] 6F.8. Manage synthetic academic sessions in inline and plain onboarding. Preserve the public availability boundary.
   - [x] 6F.9. Connect home, browsing, manual refresh and freshness indicators in offline fixtures.
   - [x] 6F.10. Verify privacy and account isolation across academic surfaces.
@@ -167,7 +167,12 @@ Aula Virtual Espol (Canvas) is the only planned campus integration for the first
   - [ ] 6H.5. Authorized personal batch completed. Independent [visual comparison](research/canvas-authentication.md#individual-comparison) remains open. Any new live run requires fresh authorization.
   - [x] 6H.6. Reproduced closed pending work offline and verified corrected projections. See [aggregate evidence](research/canvas-authentication.md#individual-batch-evidence). Graded rows without a submission timestamp now have a distinct display label.
   - [x] 6H.7. Retire the standalone personal executable. Keep campus diagnostics in internal tests.
-  - [ ] 6H.8. Connect Aula Virtual Espol through the existing poli interface for individual use.
+  - [ ] 6H.8. Individual ESPOL integration in the normal executable.
+    - [x] Wire the read-only adapter, session login and optional confirmed plaintext persistence.
+    - [x] Enable academic views and CLI queries while blocking real campus activity review in the interface and coordinator.
+    - [x] Validate offline terminal, lifecycle and provider isolation scenarios.
+    - [ ] Verify the integrated terminal with separately authorized live access and complete the outstanding visual comparison.
+  - [ ] 6H.9. Evaluate external processing permissions and consent before enabling AI for real coursework.
 - [ ] **6I · Institutional authorization.** Research may begin during 6B. Gate multiuser access on [institutional approval](research/canvas-authentication.md), an authorized desktop flow, minimum scopes, tested credential lifecycle and account isolation. Individual acceptance cannot clear this gate.
 
 Later candidates include published grades, instructor feedback, announcements, modules, document downloads, PDF extraction, multimodal processing, persistent caching and other LMS integrations. None is scheduled here.

@@ -15,13 +15,13 @@ with private_home() as home:
                                 input=b"", capture_output=True, timeout=6)
         assert result.returncode == code, (args, result.returncode)
         if code:
-            assert not result.stdout and b"no est" in result.stderr
+            assert not result.stdout and result.stderr and "aún no está disponible en esta versión".encode() not in result.stderr
         else:
             assert not result.stderr
             return json.loads(result.stdout)
 
     assert run("auth", "status", "--json") == dict(
-        source="canvas-espol", status="unavailable", authenticated=None, credential="none")
+        source="canvas-espol", status="disconnected", authenticated=False, credential="none")
     run("auth", "login", code=1)
     for command in ("courses", "tasks", "week"):
         run(command, "--source", "canvas-espol", "--json", code=1)

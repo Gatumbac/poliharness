@@ -78,7 +78,7 @@ Per-file SHA-256 fingerprints stay local. Before accepting citations, the valida
 
 Use synthetic fixtures by default. Review authentication, scopes, revocation and institutional authorization separately for each LMS. Isolate credentials and folder links by platform, trusted instance and account. Test that switching platforms never forwards tokens or reuses another account’s assignment. Authorizing an LMS never grants permission to send its data to an AI provider.
 
-See [Canvas authentication](research/canvas-authentication.md) for the first planned adapter.
+See [Canvas authentication](research/canvas-authentication.md) for the individual adapter.
 
 ## Session lifetime and optional keyrings
 
@@ -96,17 +96,17 @@ The academic service rejects an entire course listing containing a foreign assig
 
 ### Canvas transport
 
-The offline-tested client restricts GET requests to the fixed ESPOL HTTPS API, refuses redirects and limits decoded JSON bodies to 4 MiB. Only tests substitute a local TLS transport. The executable still uses demo coursework.
+The offline-tested client restricts GET requests to the fixed ESPOL HTTPS API, refuses redirects and limits decoded JSON bodies to 4 MiB. Only tests substitute a local TLS transport. The executable uses the individual client without automatic retries.
 
-Canvas reads are serialized. Allow 15 seconds per attempt and one minute per operation, including up to two retries per page and four across pages. Retry only 429, 503 or a 403 with zero remaining quota or the synthetic structured rate_limit_exceeded code. Honor Retry-After up to ten seconds and stop on longer delays. Live research must disable automatic retries.
+Canvas reads are serialized. Allow 15 seconds per attempt and one minute per operation. Only the generic test configuration permits up to two retries per page and four across pages. Retry only 429, 503 or a 403 with zero remaining quota or the synthetic structured rate_limit_exceeded code. Honor Retry-After up to ten seconds and stop on longer delays. Live research must disable automatic retries.
 
 Canvas descriptions use golang.org/x/net/html v0.65.0 for malformed HTML and entity handling. The Go Authors maintain this BSD-3-Clause module. Include its license in binary distribution notices before shipping the adapter. Only html and html/atom enter the adapter graph. Limit input to 1 MiB, output to 256 KiB and parsed tree traversal depth to 128. Discard link destinations and active content. Treat all resulting text as untrusted, including visible URLs. No browser or stylesheet evaluation occurs.
 
 ## Academic credential storage
 
-The internal academic store defaults to session memory in the planned flow. Before selecting file storage, obtain explicit consent to save a plaintext token. Other applications running as the same user and backups may expose it. The optional academic-credentials.json uses the private configuration directory (0700) and file permissions (0600). It holds one verified account, source, token, schema version and random local revision. No coursework or provider keys belong in this file.
+The internal academic store defaults to session memory in the interactive flow. Before selecting file storage, obtain explicit consent to save a plaintext token. Other applications running as the same user and backups may expose it. The optional academic-credentials.json uses the private configuration directory (0700) and file permissions (0600). It holds one verified account, source, token, schema version and random local revision. No coursework or provider keys belong in this file.
 
-Never send the credential record to a renderer or provider. Deletion is local only. Storage does not verify remote validity, renew credentials or revoke them on the server. Public academic login is still unavailable.
+Never send the credential record to a renderer or provider. Deletion is local only. Storage does not verify remote validity, renew credentials or revoke them on the server. Individual login is available from Connections and the CLI.
 
 Academic session restoration is internal and tested with synthetic identities. Temporary replacement leaves any previously saved credential on disk. Inform users before choosing this option. Close releases clients without deleting stored credentials. Logout removes the observed local revision, including a previous saved credential for the same account. Expiry of a temporary client leaves the file alone. Failed cleanup must be reported separately from local disconnection. An obsolete response cannot delete a newer revision. No remote revocation or automatic renewal is performed.
 
@@ -126,4 +126,4 @@ The CLI checks access before publishing buffered results. Access loss aborts agg
 
 ## Personal acceptance boundary
 
-The synthetic acceptance terminal helper accepts only `campus-check` on a terminal with all three streams attached. It uses an empty memory store with an injected reader. The separate live batch uses the fixed ESPOL HTTPS origin. In the synthetic journey, authorization covers the selected operation including bounded pagination and up to ten same-course detail reads for ambiguous dates. Unresolved dates fail closed before the global TODO fallback. The client disables transport reuse and application retries. Closing the process discards local session state. The public build has no personal entry point.
+The synthetic acceptance terminal helper accepts only `campus-check` on a terminal with all three streams attached. It uses an empty memory store with an injected reader. The separate live batch uses the fixed ESPOL HTTPS origin. In the synthetic journey, authorization covers the selected operation including bounded pagination and up to ten same-course detail reads for ambiguous dates. Unresolved dates fail closed before the global TODO fallback. The client disables transport reuse and application retries. Closing the process discards local session state. The application has no diagnostic command.
