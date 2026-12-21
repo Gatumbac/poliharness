@@ -11,6 +11,7 @@ import (
 	"github.com/Gatumbac/poliharness/internal/academictest"
 	"github.com/Gatumbac/poliharness/internal/credentials"
 	"github.com/Gatumbac/poliharness/internal/private"
+	"github.com/Gatumbac/poliharness/internal/review"
 )
 
 type syntheticClient struct {
@@ -292,5 +293,21 @@ func TestUnreadableAcademicRevision(t *testing.T) {
 	}
 	if data, err := os.ReadFile(path); err != nil || string(data) != "invalid" {
 		t.Fatal("invalid file modified")
+	}
+}
+
+func TestCampusReviewBlocked(t *testing.T) {
+	s := NewAcademicSession(new(credentials.AcademicMemoryStore), simulated)
+	defer s.Close()
+	access := connectFixture(t, s, false)
+	co := New(Dependencies{Access: &access})
+	for _, mode := range []string{"", "academic"} {
+		var q Request
+		if mode != "" {
+			q.Review.Mode = review.Academic
+		}
+		if _, err := co.Open(t.Context(), q, nil, Hooks{}); err != ErrCampusReview {
+			t.Fatal(err)
+		}
 	}
 }

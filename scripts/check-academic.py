@@ -36,6 +36,8 @@ def interact(args, steps, code):
                 while select.select([master], [], [], .02)[0]:
                     transcript += os.read(master, 4096)
                 assert marker not in transcript and b"synthetic-other" not in transcript
+                if args and args[0] == "review":
+                    assert b"de actividades de Aula Virtual Espol" in transcript
                 assert original == terminal_state(slave)
             finally:
                 if proc.poll() is None:
@@ -68,6 +70,7 @@ with private_home() as home:
                                 input=b"", capture_output=True, check=True, timeout=6)
         assert json.loads(result.stdout)["source"] == "canvas-espol"
         assert not result.stderr and marker not in result.stdout
+    interact(["review", "--source", "canvas-espol", "--course", "1", "--id", "2"], [], 1)
     other = b"synthetic-other"
     interact(login, [(b"Token:", other + b"\r")], 1)
     interact(login, [(b"Token:", marker + b"\r"), (b"Elige", b"3\r")], 130)

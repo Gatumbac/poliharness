@@ -103,6 +103,9 @@ func (co *Coordinator) Open(parent context.Context, q Request, ui Prompter, h Ho
 			cancel()
 		}
 	}()
+	if co.d.Access != nil && !co.d.Access.AllowsReview() && q.Review.Mode != review.General && q.Review.Mode != review.Local {
+		return nil, ErrCampusReview
+	}
 	if ui == nil {
 		return nil, consent.ErrRequired
 	}

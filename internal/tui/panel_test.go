@@ -247,8 +247,8 @@ func TestPartialPanelRecovery(t *testing.T) {
 	}
 	m.screen = local
 	m.contextMenu()
-	if !strings.Contains(m.chat.ask.text, "2 de 3") || len(m.chat.ask.options) != 3+len(m.snap.Tasks) {
-		t.Fatal("missing explicit campus choices")
+	if !strings.Contains(m.chat.ask.text, "2 de 3") || len(m.chat.ask.options) != 3 {
+		t.Fatal("campus tasks exposed in AI context menu")
 	}
 	m.endChat()
 	src.restricted = false

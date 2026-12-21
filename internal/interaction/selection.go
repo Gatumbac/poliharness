@@ -7,6 +7,8 @@ import (
 	"github.com/Gatumbac/poliharness/internal/review"
 )
 
+var ErrCampusReview = errors.New("campus review unavailable")
+
 var ErrDismissed = errors.New("review dismissed")
 
 type SelectionKind int

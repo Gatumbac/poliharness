@@ -87,7 +87,7 @@ func (m model) campusPage() page {
 		if m.connected() || m.campusStatus.Stored {
 			title = "Actualizar token de Aula Virtual Espol\nUsa un token de la misma cuenta. Tu conexión se conservará hasta confirmar el cambio."
 		}
-		return page{body: title + "\n\nPara esta prueba individual, busca el token personal en la configuración de tu cuenta en https://aulavirtual.espol.edu.ec. Poli lo comprobará en ese sitio. Nunca introduzcas tu contraseña institucional.\n\nToken (oculto) " + m.secret.mask()}
+		return page{body: title + "\n\nPara uso individual, busca el token personal en la configuración de tu cuenta en https://aulavirtual.espol.edu.ec. Poli lo comprobará en ese sitio. Nunca introduzcas tu contraseña institucional.\n\nToken (oculto) " + m.secret.mask()}
 	case tokenStorage:
 		body := "Cuenta verificada. ¿Cómo quieres conservar la conexión?"
 		if m.campusStatus.Stored {
@@ -299,8 +299,8 @@ func (m *model) applyCampus(r campusResult) {
 			m.message = "Desconectaste Aula Virtual Espol de este equipo."
 		}
 		if m.connected() {
+			m.endChat()
 			m.dashboard = dashboard{data: m.base}
-			m.chat.menu = false
 		}
 	}
 	if r.read != nil {

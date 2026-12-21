@@ -201,7 +201,7 @@ func (m model) panelPage() page {
 			add("Filtrar actividades", filtersView)
 		}
 	case detailView:
-		if m.canChat() {
+		if m.canChat() && m.canReviewTasks() {
 			add("Preguntar sobre esta actividad", askActivity)
 			add("Revisar mi trabajo", reviewActivity)
 		}

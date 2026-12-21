@@ -46,10 +46,14 @@ func (c conversation) request() interaction.Request {
 func activityRequest(t a.Assignment, files bool) interaction.Request {
 	return interaction.Request{Files: files, Review: review.Request{Mode: review.Academic, Course: t.CourseID, Assignment: t.ID}}
 }
+func (m model) canReviewTasks() bool { return !m.campusPanel() || m.access.AllowsReview() }
+
 func (m *model) contextMenu() {
 	opts := []string{"Cancelar", "Consulta general", "Trabajar con esta carpeta"}
-	for _, t := range m.snap.Tasks {
-		opts = append(opts, safeLabel(t.Title)+"    "+m.courseName(t.CourseID))
+	if m.canReviewTasks() {
+		for _, t := range m.snap.Tasks {
+			opts = append(opts, safeLabel(t.Title)+"    "+m.courseName(t.CourseID))
+		}
 	}
 	m.chat.ask = &decision{text: "Contexto de la conversación\nCambiar de contexto cerrará la sesión actual.", options: opts}
 	if m.snap.Coverage.Partial() {
@@ -102,6 +106,9 @@ func (m *model) decide(i int) tea.Cmd {
 	return nil
 }
 func (m *model) pickActivity(t a.Assignment) tea.Cmd {
+	if !m.canReviewTasks() {
+		return nil
+	}
 	m.candidate = &t
 	m.chat.index = 1
 	m.chat.scroll = 0
