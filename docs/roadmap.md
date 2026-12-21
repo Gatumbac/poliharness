@@ -149,6 +149,7 @@ Aula Virtual Espol (Canvas) is the only planned campus integration for the first
 - [ ] **6F · Academic connection experience.** Verify independent setup without environment files, accurate source labels, CLI and JSON compatibility, inline and plain refresh, cancellation and stale response rejection. Keep demo offline.
   - [x] 6F.1. Move provider commands to `poli ai` and reserve `poli auth` for academic access.
   - [x] 6F.2. Preserve active academic sessions until a same-account replacement succeeds.
+  - [x] 6F.3. Bind the current user ID to an unpublished Canvas client using offline TLS fixtures.
 - [ ] **6G · Contextual review and privacy.** Test both academic scenarios with simulated Canvas and AI. Bind links and tools to the selected account and task. Start with coursework alone, require explicit folder access and check each external attempt under one revocable session grant.
 - [ ] **6H · Individual acceptance.** After offline acceptance, compare separately authorized personal reads with visible coursework, deadlines, submissions and rubrics. Check disconnection. Record discrepancies without retaining student content or transmitting it to AI.
 - [ ] **6I · Institutional authorization.** Research may begin during 6B. Gate multiuser access on [institutional approval](research/canvas-authentication.md), an authorized desktop flow, minimum scopes, tested credential lifecycle and account isolation. Individual acceptance cannot clear this gate.

@@ -222,3 +222,5 @@ Canvas course reads request active student enrollments and string IDs. Decimal J
 Canvas reads request embedded submission metadata. NewStudentClient accepts a previously verified ESPOL identity. A mismatched assignment or user invalidates the read, including a user ID on an unbound client. The adapter does not retain submission bodies, comments or official grades.
 
 An optional DetailReader supplies assignment and rubric together. Service.Task validates the selected identity and converts dates on both paths. Null criterion and rating points denote unavailable values. A published zero remains numeric.
+
+The internal Authenticate constructor verifies the current user before exposing a reader. Only the exact account ID is retained. Public builds still use demo coursework.
