@@ -132,3 +132,35 @@ func TestCoverage(t *testing.T) {
 		t.Fatal(o, e)
 	}
 }
+
+func TestClosureProjection(t *testing.T) {
+	zone, err := time.LoadLocation(a.DefaultZone)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lock := time.Date(2026, 12, 22, 0, 0, 0, 0, zone)
+	before := lock.Add(-time.Second)
+	due := before.Add(-time.Hour)
+	for _, status := range []string{"pending", "resubmit", "submitted", "excused", "unknown"} {
+		task := a.Assignment{Due: &due, Lock: &lock, Submission: a.Submission{Status: status, Missing: true}}
+		open := status == "pending" || status == "resubmit"
+		o := a.Overview{Tasks: []a.Assignment{task}}
+		o.Recalculate(before)
+		if (o.Pending == 1) != open || (o.Today == 1) != open || (len(o.Week.Overdue) == 1) != open {
+			t.Fatal(status)
+		}
+		o.Recalculate(lock)
+		if o.Pending != 0 || o.Today != 0 || o.Next != nil || len(o.Week.Overdue) != 0 || len(o.Week.ThisWeek) != 1 || o.Tasks[0] != task {
+			t.Fatal(status)
+		}
+		task.Due = nil
+		if a.Pending.Matches(task, lock) {
+			t.Fatal("closed undated")
+		}
+		task.Lock = nil
+		task.Unlock = &lock
+		if !task.Upcoming(before) || task.Upcoming(lock) || a.Pending.Matches(task, before) != open {
+			t.Fatal("opening")
+		}
+	}
+}

@@ -16,8 +16,14 @@ const (
 	Undated
 )
 
+func (a Assignment) Closed(now time.Time) bool { return a.Lock != nil && !now.Before(*a.Lock) }
+
+func (a Assignment) Upcoming(now time.Time) bool {
+	return !a.Closed(now) && a.Unlock != nil && now.Before(*a.Unlock)
+}
+
 func (f Filter) Matches(a Assignment, now time.Time) bool {
-	pending := a.Submission.Status == "pending" || a.Submission.Status == "resubmit"
+	pending := !a.Closed(now) && (a.Submission.Status == "pending" || a.Submission.Status == "resubmit")
 	switch f {
 	case All:
 		return true
