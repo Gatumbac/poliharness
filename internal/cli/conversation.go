@@ -71,6 +71,8 @@ func reviewError(e error) string {
 	switch e {
 	case interaction.ErrCampusReview:
 		return "Vuelve a conectar Aula Virtual Espol para revisar la actividad con IA."
+	case interaction.ErrFilesRequired:
+		return "Para una evaluación formal, inicia poli review --files y autoriza la carpeta."
 	case interaction.ErrChoice:
 		return "Esa opción no está disponible."
 	case agent.AccessRejected, provider.CatalogStatus(400), provider.CatalogStatus(401), provider.CatalogStatus(403):
@@ -187,6 +189,10 @@ func (u *reviewUI) start(ctx context.Context) error {
 		}
 		if repeat && u.info.Mode == review.General {
 			fmt.Fprintln(u.diag, "Para revisar archivos, inicia poli review --local.")
+			continue
+		}
+		if repeat && u.info.Mode == review.Academic && !u.info.Files {
+			fmt.Fprintln(u.diag, "Para una evaluación formal, inicia poli review --files y autoriza la carpeta.")
 			continue
 		}
 		if e = u.turn(ctx, s, turn); e != nil {

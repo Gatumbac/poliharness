@@ -2,10 +2,17 @@ package cli
 
 import (
 	"context"
+	"encoding/json"
+	"github.com/Gatumbac/poliharness/internal/academic"
+	"github.com/Gatumbac/poliharness/internal/agent"
+	"github.com/Gatumbac/poliharness/internal/consent"
+	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/Gatumbac/poliharness/internal/interaction"
+	"github.com/Gatumbac/poliharness/internal/workspace"
 	"io"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/Gatumbac/poliharness/internal/tools"
 )
@@ -79,5 +86,80 @@ func TestReviewExitContract(t *testing.T) {
 		if code := Run(t.Context(), tc.args, &out, &diag, Dependencies{}); code != tc.code || out.Len() != 0 || diag.String() != tc.message {
 			t.Errorf("unexpected exit or output for %v", tc.args)
 		}
+	}
+}
+
+type scriptedReviewProvider func(context.Context, agent.CompletionRequest) (agent.CompletionResponse, error)
+
+func (f scriptedReviewProvider) Complete(ctx context.Context, r agent.CompletionRequest) (agent.CompletionResponse, error) {
+	return f(ctx, r)
+}
+func (scriptedReviewProvider) Target() consent.Target {
+	return consent.Target{Provider: "test", Model: "script", Endpoint: "https://example.invalid"}
+}
+
+type emptyLinkStore struct{ workspace.LinkStore }
+
+func (emptyLinkStore) Load(context.Context) ([]workspace.Link, error) { return nil, nil }
+
+func TestReviewActivityOnlyConversationalCLI(t *testing.T) {
+	inputs := []string{"s", "/review", "¿Y la rúbrica?", "/exit"}
+	idx := 0
+	calls := 0
+	prov := scriptedReviewProvider(func(_ context.Context, r agent.CompletionRequest) (agent.CompletionResponse, error) {
+		calls++
+		if calls == 1 {
+			return agent.CompletionResponse{Message: agent.Message{
+				Role: agent.Assistant,
+				Calls: []agent.ToolCall{{
+					ID:        "c1",
+					Name:      "get_assignment",
+					Arguments: json.RawMessage(`{}`),
+				}},
+			}}, nil
+		}
+		if calls == 2 {
+			return agent.CompletionResponse{Message: agent.Message{
+				Role:    agent.Assistant,
+				Content: "La actividad pide redactar una propuesta de investigación.",
+			}}, nil
+		}
+		return agent.CompletionResponse{Message: agent.Message{
+			Role:    agent.Assistant,
+			Content: "La rúbrica evalúa cinco criterios.",
+		}}, nil
+	})
+	now := time.Unix(0, 0)
+	var out, diag strings.Builder
+	d := Dependencies{
+		Now:         func() time.Time { return now },
+		Source:      func(t time.Time) academic.Source { return demo.NewCoursework(t) },
+		Identity:    academic.DemoIdentity(),
+		Interactive: func() bool { return true },
+		Read: func(bool) (string, error) {
+			if idx >= len(inputs) {
+				return "", io.EOF
+			}
+			v := inputs[idx]
+			idx++
+			return v, nil
+		},
+		Workspace: func() (*workspace.Service, error) {
+			return workspace.New(emptyLinkStore{}, t.TempDir(), "demo", "demo")
+		},
+		ReviewClient: func(context.Context, string) (agent.Provider, error) { return prov, nil },
+	}
+	code := Run(t.Context(), []string{"review", "--source", "demo", "--course", "research", "--id", "proposal-01", "¿Qué pide esta tarea?"}, &out, &diag, d)
+	if code != 0 {
+		t.Fatalf("expected exit 0, got %d; diag=%s", code, diag.String())
+	}
+	if !strings.Contains(out.String(), "propuesta de investigación") || !strings.Contains(out.String(), "cinco criterios") {
+		t.Fatalf("expected conversational replies, got out=%q", out.String())
+	}
+	if !strings.Contains(diag.String(), "poli review --files") {
+		t.Fatalf("expected guidance on /review without files, got diag=%q", diag.String())
+	}
+	if calls != 3 {
+		t.Fatalf("expected 3 provider calls (tool + initial reply + follow-up), got %d", calls)
 	}
 }

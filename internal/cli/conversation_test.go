@@ -135,7 +135,7 @@ func TestInteractiveReview(t *testing.T) {
 	for _, item := range [][3]string{{"research", "proposal-01", "Pregunta de investigación"}, {"programming", "inventory-01", "Rechazo de cantidades negativas"}} {
 		out.Reset()
 		diag.Reset()
-		inputs := []string{"s", "/exit"}
+		inputs := []string{"2", "/exit"}
 		d.Read = func(bool) (string, error) {
 			if len(inputs) == 0 {
 				t.Fatal("extra approval")
@@ -144,9 +144,9 @@ func TestInteractiveReview(t *testing.T) {
 			inputs = inputs[1:]
 			return v, nil
 		}
-		code := Run(t.Context(), []string{"review", "--course", item[0], "--id", item[1], "--model", "flash"}, &out, &diag, d)
+		code := Run(t.Context(), []string{"review", "--files", "--course", item[0], "--id", item[1], "--model", "flash"}, &out, &diag, d)
 		if code != 0 || !strings.Contains(out.String(), item[2]) || strings.Count(diag.String(), "¿Autorizar") != 1 {
-			t.Fatal("academic review", code)
+			t.Fatal("academic review", code, diag.String())
 		}
 	}
 }
@@ -157,6 +157,7 @@ func TestReviewDevelopmentDiagnostics(t *testing.T) {
 	}))
 	defer srv.Close()
 	var stage, reason string
+	inputs := []string{"intro", "s"}
 	d := Dependencies{
 		Interactive: func() bool { return true },
 		Now:         time.Now,
@@ -173,12 +174,19 @@ func TestReviewDevelopmentDiagnostics(t *testing.T) {
 			return cc.New(cc.Config{BaseURL: srv.URL, APIKey: "synthetic-key", Model: "flash", DisableRetries: true})
 		},
 		ReviewFailure: func(s, r string) { stage, reason = s, r },
-		Read:          func(bool) (string, error) { return "s", nil },
+		Read: func(bool) (string, error) {
+			if len(inputs) == 0 {
+				return "", io.EOF
+			}
+			v := inputs[0]
+			inputs = inputs[1:]
+			return v, nil
+		},
 	}
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	var output bytes.Buffer
-	code := Run(t.Context(), []string{"review", "--course", "research", "--id", "proposal-01"}, &output, &output, d)
+	code := Run(t.Context(), []string{"review", "--local"}, &output, &output, d)
 	if code != 1 || stage != "assessment" || reason != "envelope_unknown_field" {
 		t.Fatal("missing development diagnostic")
 	}

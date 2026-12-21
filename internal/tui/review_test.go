@@ -244,24 +244,32 @@ func TestReviewRestrictedScopes(t *testing.T) {
 			}
 			if localOnly {
 				send("Autorizar esta sesión")
-			} else {
-				send("Solo actividad")
-			}
-			r := m.chat.report
-			if r == nil || len(r.Findings) == 0 || r.Findings[0].Status != review.Unknown || r.Estimate != nil || len(r.Rejections) > 0 {
-				t.Fatal("invalid limited report", m.chat.notice)
-			}
-			if localOnly {
+				r := m.chat.report
+				if r == nil || len(r.Findings) == 0 || r.Findings[0].Status != review.Unknown || r.Estimate != nil || len(r.Rejections) > 0 {
+					t.Fatal("invalid limited report", m.chat.notice)
+				}
 				if p.tools != 3 || r.Findings[0].Source != "user" {
 					t.Fatal("local source")
 				}
-			} else if p.tools != 1 || m.chat.info.Files {
-				t.Fatal("file access")
+				p.answer = "invalid-marker"
+				send("Revisa los cambios")
+				if m.chat.report != nil || !strings.Contains(m.chat.notice, "validar") || strings.Contains(m.chatText(), p.answer) {
+					t.Fatal("invalid reassessment retained")
+				}
+				return
 			}
-			p.answer = "invalid-marker"
-			send("Revisa los cambios")
-			if m.chat.report != nil || !strings.Contains(m.chat.notice, "validar") || strings.Contains(m.chatText(), p.answer) {
-				t.Fatal("invalid reassessment retained")
+			send("Solo actividad")
+			if m.chat.report != nil || p.calls != 0 || !strings.Contains(m.chat.notice, "carpeta") || m.chat.live == nil {
+				t.Fatalf("expected files-required notice with live session, report=%v calls=%d notice=%q live=%v", m.chat.report, p.calls, m.chat.notice, m.chat.live != nil)
+			}
+			p.answer = "Explicación de la actividad."
+			send("¿Qué pide esta tarea?")
+			if p.calls != 1 || p.tools != 1 || m.chat.info.Files || !strings.Contains(m.chatText(), p.answer) {
+				t.Fatalf("expected conversational follow-up on same session, calls=%d tools=%d text=%q", p.calls, p.tools, m.chatText())
+			}
+			send("/review")
+			if p.calls != 1 || !strings.Contains(m.chat.notice, "carpeta") || !strings.Contains(m.chatText(), p.answer) {
+				t.Fatalf("expected /review notice without clearing history, calls=%d notice=%q", p.calls, m.chat.notice)
 			}
 		})
 	}

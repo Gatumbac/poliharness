@@ -186,6 +186,7 @@ Aula Virtual Espol (Canvas) is the only planned campus integration for the first
     Individual users must check sharing rights, course rules and provider practices. Conversation approval cannot grant rights over third-party content.
 
   - [x] 6H.9.4. Support individual AI review of authorized ESPOL tasks. Reuse bounded academic context and optional file access. Verified offline with synthetic clients. Live review remains untested.
+  - [x] 6H.10.1. Separate conversational explanation from formal assessment in activity-only academic sessions, require workspace files for formal `/review` while keeping sessions open, and accept omitted `offset` defaults and duplicate page reads in `get_assignment`. Verified offline with synthetic fixtures.
 - [ ] **6I · Institutional authorization.** Research may begin during 6B. Gate multiuser access on [institutional approval](research/canvas-authentication.md), an authorized desktop flow, minimum scopes, tested credential lifecycle and account isolation. Individual acceptance cannot clear this gate.
 
 Later candidates include published grades, instructor feedback, announcements, modules, document downloads, PDF extraction, multimodal processing, persistent caching and other LMS integrations. None is scheduled here.

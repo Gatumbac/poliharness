@@ -53,6 +53,57 @@ func TestAssignmentPages(t *testing.T) {
 	}
 }
 
+func TestAssignmentPageDefaultsAndCoverage(t *testing.T) {
+	text := strings.Repeat("abc ", 5000)
+	c := academic.Criterion{ID: "C1", Description: "Rubric item"}
+	d := academic.Detail{
+		Assignment: academic.Assignment{Instructions: &text},
+		Rubric:     &academic.Rubric{Criteria: []academic.Criterion{c}},
+	}
+	// Omitting offset defaults to 0 for both instructions and rubric.
+	out := assignmentPage(pageMap{"instructions": text}, d, map[string]json.RawMessage{
+		"section": []byte(`"instructions"`),
+	}, outputLimit)
+	if strings.Contains(out, `"error"`) || !strings.Contains(out, `"offset":0`) {
+		t.Fatalf("expected default offset 0 for instructions, got %s", out)
+	}
+	rubricOut := assignmentPage(pageMap{"instructions": text}, d, map[string]json.RawMessage{
+		"section": []byte(`"rubric"`),
+	}, outputLimit)
+	if strings.Contains(rubricOut, `"error"`) || !strings.Contains(rubricOut, `"C1"`) {
+		t.Fatalf("expected default offset 0 for rubric, got %s", rubricOut)
+	}
+	// Invalid arguments must still be rejected.
+	for _, bad := range []map[string]json.RawMessage{
+		{"section": []byte(`"instructions"`), "offset": []byte(`-1`)},
+		{"section": []byte(`"instructions"`), "offset": []byte(`0`), "fragment": []byte(`0`)},
+		{"section": []byte(`"unknown"`)},
+	} {
+		if got := assignmentPage(pageMap{"instructions": text}, d, bad, outputLimit); got != invalid {
+			t.Fatalf("expected invalid for %v, got %s", bad, got)
+		}
+	}
+	// Re-reading an earlier page must not lose contiguous instruction coverage.
+	var cov AssignmentCoverage
+	var p1 struct {
+		Instructions string
+		Next         int `json:"next_offset"`
+	}
+	if err := json.Unmarshal([]byte(out), &p1); err != nil || p1.Next == 0 {
+		t.Fatalf("unexpected first page: %v %+v", err, p1)
+	}
+	cov.record(out, &d)
+	cov.record(out, &d) // duplicate read of offset 0
+	page2 := assignmentPage(pageMap{"instructions": text}, d, map[string]json.RawMessage{
+		"section": []byte(`"instructions"`),
+		"offset":  []byte(encodePage(p1.Next)),
+	}, outputLimit)
+	cov.record(page2, &d)
+	if cov.Instructions != len([]rune(text)) {
+		t.Fatalf("expected full instruction coverage %d, got %d", len([]rune(text)), cov.Instructions)
+	}
+}
+
 type changingTask int
 
 func (c *changingTask) Task(ctx context.Context, course, id string) (academic.Detail, error) {

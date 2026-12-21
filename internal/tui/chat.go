@@ -212,6 +212,11 @@ func (m *model) chatLine(line string) tea.Cmd {
 				c.ask.text = "¿Qué quieres evaluar? Cambiar de contexto cerrará la sesión actual."
 				c.ask.options = append(c.ask.options[:1], c.ask.options[2:]...)
 				return nil
+			case review.Academic:
+				if c.live != nil && !c.info.Files {
+					c.notice = "Para una evaluación formal, inicia una nueva conversación (/new) y autoriza la carpeta."
+					return nil
+				}
 			case review.Local:
 				if c.instructions == "" {
 					if c.live != nil {

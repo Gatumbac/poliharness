@@ -37,11 +37,7 @@ func TestReviewWithoutTerminal(t *testing.T) {
 	calls, approvals := 0, 0
 	co := fixture(t, func(_ context.Context, r agent.CompletionRequest) (agent.CompletionResponse, error) {
 		calls++
-		content := "ok"
-		if calls != 2 {
-			content = `{"findings":[{"criterion":"R1","source":"rubric","status":"unknown","explanation":"Falta evidencia.","next_step":"Comparte el documento.","evidence":[]}]}`
-		}
-		return agent.CompletionResponse{Message: agent.Message{Role: agent.Assistant, Content: content}}, nil
+		return agent.CompletionResponse{Message: agent.Message{Role: agent.Assistant, Content: "ok"}}, nil
 	})
 	ui := prompts{approve: func(_ context.Context, a Approval) (bool, error) {
 		approvals++
@@ -50,22 +46,39 @@ func TestReviewWithoutTerminal(t *testing.T) {
 		}
 		return !a.Files, nil
 	}}
-	s, e := co.Open(t.Context(), Request{Review: review.Request{Course: "research", Assignment: "proposal-01"}}, ui, Hooks{})
+	// Without files and without an initial question, Initial() yields no turn.
+	sEmpty, e := co.Open(t.Context(), Request{Review: review.Request{Course: "research", Assignment: "proposal-01"}}, ui, Hooks{})
+	if e != nil {
+		t.Fatal(e)
+	}
+	if _, ok := sEmpty.Initial(); ok {
+		t.Fatal("expected no initial turn for activity-only session without question")
+	}
+	sEmpty.Close()
+
+	// Without files and with a question, Initial() runs as conversational FollowUp.
+	s, e := co.Open(t.Context(), Request{Review: review.Request{Course: "research", Assignment: "proposal-01"}, Question: "¿Qué pide esta tarea?"}, ui, Hooks{})
 	if e != nil {
 		t.Fatal(e)
 	}
 	defer s.Close()
 	first, ok := s.Initial()
-	if !ok || s.Info().Files || approvals != 1 {
-		t.Fatal("expected fresh academic-only approval")
+	if !ok || first.Kind != FollowUp || s.Info().Files || approvals != 2 {
+		t.Fatal("expected conversational initial turn for activity-only session")
 	}
-	for _, turn := range []Turn{first, ParseTurn("why?"), ParseTurn("/review")} {
-		r, e := s.Run(t.Context(), turn)
-		if e != nil || (turn.Kind == Assessment) != (r.Report != nil) || turn.Kind == FollowUp && r.Reply != "ok" {
-			t.Fatal("unexpected result", e)
-		}
+	r, e := s.Run(t.Context(), first)
+	if e != nil || r.Report != nil || r.Reply != "ok" {
+		t.Fatal("unexpected initial reply", e)
 	}
-	if calls != 3 || approvals != 1 {
+	// Formal assessment without files is rejected without closing the session.
+	if _, e := s.Run(t.Context(), ParseTurn("/review")); e != ErrFilesRequired {
+		t.Fatalf("expected ErrFilesRequired, got %v", e)
+	}
+	r, e = s.Run(t.Context(), ParseTurn("why?"))
+	if e != nil || r.Report != nil || r.Reply != "ok" {
+		t.Fatal("session should remain open after ErrFilesRequired", e)
+	}
+	if calls != 2 || approvals != 2 {
 		t.Fatal("session was not reused")
 	}
 }

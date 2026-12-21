@@ -174,7 +174,7 @@ func (d *dialog) run(co *interaction.Coordinator, q interaction.Request) {
 		case turn := <-d.questions:
 			r, err := session.Run(d.ctx, turn)
 			d.emit(chatEvent{done: true, result: r, err: err, info: session.Info()})
-			if err != nil {
+			if err != nil && !errors.Is(err, interaction.ErrFilesRequired) {
 				return
 			}
 		}
@@ -256,6 +256,11 @@ func (m *model) chatResult(e chatEvent) tea.Cmd {
 				e.err = context.Canceled
 			}
 			msg := chatError(e.err)
+			if errors.Is(e.err, interaction.ErrFilesRequired) {
+				c.info = e.info
+				c.notice = msg
+				return nil
+			}
 			m.endChat()
 			m.chat.notice = msg
 			return nil
@@ -287,6 +292,8 @@ func chatError(err error) string {
 		return "No tienes acceso a esta actividad."
 	case errors.Is(err, review.ErrAssessment):
 		return "No pude validar el informe. Vuelve a intentarlo con /review."
+	case errors.Is(err, interaction.ErrFilesRequired):
+		return "Para una evaluación formal, inicia una nueva conversación (/new) y autoriza la carpeta."
 	case errors.Is(err, interaction.ErrDismissed), errors.Is(err, context.Canceled):
 		return "Consulta cancelada. Los datos ya enviados no se pueden retirar."
 	case errors.Is(err, agent.AccessRejected), errors.Is(err, review.ErrModel):

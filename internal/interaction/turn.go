@@ -50,6 +50,7 @@ type Result struct {
 }
 
 var ErrBusy = errors.New("review already running")
+var ErrFilesRequired = errors.New("workspace files required for assessment")
 
 func ParseTurn(line string) Turn {
 	q, repeat := reviewRequest(line)
@@ -59,7 +60,7 @@ func ParseTurn(line string) Turn {
 	return Turn{FollowUp, q}
 }
 func (s *Session) Initial() (Turn, bool) {
-	if s.info.Mode == review.General {
+	if s.info.Mode == review.General || (s.info.Mode == review.Academic && !s.info.Files) {
 		return Turn{FollowUp, s.question}, s.question != ""
 	}
 	return Turn{Assessment, s.question}, true
@@ -81,6 +82,9 @@ func (s *Session) Run(ctx context.Context, t Turn) (out Result, err error) {
 	}
 	if t.Kind != FollowUp && (t.Kind != Assessment || s.info.Mode == review.General) {
 		return out, review.ErrSelection
+	}
+	if t.Kind == Assessment && s.info.Mode == review.Academic && !s.info.Files {
+		return out, ErrFilesRequired
 	}
 	stage := "follow_up"
 	if t.Kind == Assessment {

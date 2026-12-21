@@ -43,12 +43,17 @@ func assignmentPage(fields pageMap, d academic.Detail, args map[string]json.RawM
 		return tooLarge
 	}
 	var offset, fragment int
-	if json.Unmarshal(args["offset"], &offset) != nil || offset < 0 {
-		return invalid
+	if raw, ok := args["offset"]; ok {
+		if json.Unmarshal(raw, &offset) != nil || offset < 0 {
+			return invalid
+		}
 	}
 	section := value(args["section"])
 	p := pageMap{"section": section, "offset": offset}
-	if section == "instructions" && d.Instructions != nil && len(args) == 2 {
+	if section == "instructions" {
+		if _, hasFragment := args["fragment"]; hasFragment || d.Instructions == nil {
+			return invalid
+		}
 		return textPage(p, *d.Instructions, offset, limit, false, false)
 	}
 	if section != "rubric" || d.Rubric == nil || offset >= len(d.Rubric.Criteria) {
@@ -153,8 +158,10 @@ func (c *AssignmentCoverage) record(raw string, d *academic.Detail) {
 		c.Summary = true
 		c.Full = !p.Partial
 	case "instructions":
-		if p.Offset == c.Instructions {
-			c.Instructions += len([]rune(p.Instructions))
+		if p.Offset <= c.Instructions {
+			if end := p.Offset + len([]rune(p.Instructions)); end > c.Instructions {
+				c.Instructions = end
+			}
 		}
 	case "rubric":
 		if c.Criteria == nil {
@@ -164,9 +171,11 @@ func (c *AssignmentCoverage) record(raw string, d *academic.Detail) {
 		for _, v := range p.Criteria {
 			c.Criteria[v.ID] = true
 		}
-		if len(p.Criteria) == 0 && c.fragments[p.Offset] == p.Fragment {
+		if len(p.Criteria) == 0 && p.Fragment <= c.fragments[p.Offset] {
 			if p.Next > 0 {
-				c.fragments[p.Offset] = p.Next
+				if p.Next > c.fragments[p.Offset] {
+					c.fragments[p.Offset] = p.Next
+				}
 			} else {
 				c.Criteria[d.Rubric.Criteria[p.Offset].ID] = true
 			}
