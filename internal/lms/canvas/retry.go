@@ -52,14 +52,14 @@ func delay(raw string, now time.Time, fallback time.Duration) time.Duration {
 	return fallback
 }
 
-// The operation gate owns the shared retry budget across all pages.
-func (c *Client) request(ctx context.Context, u *url.URL) (json.RawMessage, http.Header, error) {
+// Each operation owns a local retry budget shared across all its pages.
+func (c *Client) request(ctx context.Context, u *url.URL, retries *int) (json.RawMessage, http.Header, error) {
 	for i := 0; i <= 2; i++ {
 		data, h, e := c.attempt(ctx, u)
 		if e != transient {
 			return data, h, e
 		}
-		if i == 2 || c.retries == 0 {
+		if i == 2 || *retries == 0 {
 			break
 		}
 		d := delay(h.Get("Retry-After"), c.now(), time.Second<<i)
@@ -67,7 +67,7 @@ func (c *Client) request(ctx context.Context, u *url.URL) (json.RawMessage, http
 		if d > 10*time.Second || d >= time.Until(deadline) || ctx.Err() != nil {
 			break
 		}
-		c.retries--
+		*retries--
 		if c.wait(ctx, d) != nil {
 			break
 		}

@@ -11,7 +11,7 @@ func TestPages(t *testing.T) {
 	c := fixture(t, func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.RawQuery {
-		case "per_page=50":
+		case "per_page=100":
 			w.Header().Add("Link", `<?first>; rel="first", <?cursor=a%2Bb,c>; title="x,y"; rel="next last"`)
 			fmt.Fprint(w, "[1]")
 		case "cursor=a%2Bb,c":
@@ -29,7 +29,7 @@ func TestPages(t *testing.T) {
 	}
 }
 func TestInvalidNext(t *testing.T) {
-	for _, link := range []string{"</api/v1/other>;rel=next", "<https://example.invalid/>;rel=next", "<?per_page=50>;rel=next", "<?x>;rel=next,<?y>;rel=next", "<bad"} {
+	for _, link := range []string{"</api/v1/other>;rel=next", "<https://example.invalid/>;rel=next", "<?per_page=100>;rel=next", "<?x>;rel=next,<?y>;rel=next", "<bad"} {
 		c := fixture(t, func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			w.Header().Set("Link", link)

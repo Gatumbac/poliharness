@@ -82,7 +82,7 @@ func (c *Client) next(base *url.URL, headers []string) (*url.URL, error) {
 
 func (c *Client) list(parent context.Context, route string, q url.Values) ([]json.RawMessage, error) {
 	rows := []json.RawMessage{}
-	_, err := c.operation(parent, func(ctx context.Context) (json.RawMessage, error) {
+	_, err := c.operation(parent, func(ctx context.Context, retries *int) (json.RawMessage, error) {
 		if !strings.HasPrefix(route, "/api/v1/") || strings.ContainsAny(route, "?#") {
 			return nil, a.ErrUnavailable
 		}
@@ -91,7 +91,7 @@ func (c *Client) list(parent context.Context, route string, q url.Values) ([]jso
 			return nil, a.ErrUnavailable
 		}
 		params := q.Encode()
-		u.RawQuery = "per_page=50"
+		u.RawQuery = "per_page=100"
 		if params != "" {
 			u.RawQuery += "&" + params
 		}
@@ -102,7 +102,7 @@ func (c *Client) list(parent context.Context, route string, q url.Values) ([]jso
 				return nil, a.ErrUnavailable
 			}
 			seen[u.String()] = true
-			data, h, e := c.request(ctx, u)
+			data, h, e := c.request(ctx, u, retries)
 			if e != nil {
 				return nil, e
 			}

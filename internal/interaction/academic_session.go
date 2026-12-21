@@ -379,3 +379,15 @@ func (r sessionReader) GetDetail(ctx context.Context, course, id string) (a.Deta
 func (r sessionReader) GetRubric(ctx context.Context, course, id string) (a.Rubric, error) {
 	return readAcademic(ctx, r, func(c AcademicClient) (a.Rubric, error) { return c.GetRubric(ctx, course, id) })
 }
+func (r sessionReader) Concurrency() int {
+	s := r.session
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.connection.generation != r.generation || s.client == nil {
+		return 1
+	}
+	if cr, ok := s.client.(a.ConcurrentReader); ok && cr.Concurrency() > 1 {
+		return cr.Concurrency()
+	}
+	return 1
+}

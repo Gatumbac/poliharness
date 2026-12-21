@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"sync"
 	"time"
 )
 
@@ -87,6 +88,12 @@ type DetailReader interface {
 type RubricReader interface {
 	GetRubric(context.Context, string, string) (Rubric, error)
 }
+
+// ConcurrentReader is an optional Source capability for bounded parallel course reads.
+type ConcurrentReader interface {
+	Concurrency() int
+}
+
 type Source interface {
 	CourseReader
 	AssignmentReader
@@ -128,6 +135,17 @@ func (s *Service) Tasks(ctx context.Context, course string) (TaskResult, error) 
 	return s.tasks(ctx, courses)
 }
 func (s *Service) tasks(ctx context.Context, courses []Course) (TaskResult, error) {
+	workers := 1
+	if cr, ok := s.source.(ConcurrentReader); ok && cr.Concurrency() > 1 {
+		workers = min(cr.Concurrency(), len(courses))
+	}
+	if workers <= 1 || len(courses) <= 1 {
+		return s.tasksSequential(ctx, courses)
+	}
+	return s.tasksConcurrent(ctx, courses, workers)
+}
+
+func (s *Service) tasksSequential(ctx context.Context, courses []Course) (TaskResult, error) {
 	coverage := Coverage{Total: len(courses)}
 	tasks := []Assignment{}
 	allForbidden := true
@@ -159,6 +177,84 @@ func (s *Service) tasks(ctx context.Context, courses []Course) (TaskResult, erro
 			tasks = append(tasks, s.local(a))
 		}
 	}
+	return finishTasks(tasks, coverage, allForbidden)
+}
+
+func (s *Service) tasksConcurrent(ctx context.Context, courses []Course, workers int) (TaskResult, error) {
+	type courseResult struct {
+		list []Assignment
+		err  error
+	}
+	runCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	results := make([]courseResult, len(courses))
+	jobs := make(chan int, len(courses))
+	for i := range courses {
+		jobs <- i
+	}
+	close(jobs)
+	var wg sync.WaitGroup
+	for range workers {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := range jobs {
+				if runCtx.Err() != nil {
+					results[i].err = runCtx.Err()
+					continue
+				}
+				c := courses[i]
+				list, err := s.source.ListAssignments(runCtx, c.ID)
+				if err == nil && slices.ContainsFunc(list, func(v Assignment) bool { return v.CourseID != c.ID }) {
+					err = ErrUnavailable
+				}
+				if err != nil && (errors.Is(err, ErrAccessInvalid) || errors.Is(err, ErrExpired) || errors.Is(err, context.Canceled)) {
+					cancel()
+				}
+				results[i] = courseResult{list: list, err: err}
+			}
+		}()
+	}
+	wg.Wait()
+	if ctx.Err() != nil {
+		return TaskResult{}, ctx.Err()
+	}
+	// Prioritize terminal auth errors over sibling cancellations caused by cancel().
+	var canceledErr error
+	for _, r := range results {
+		if r.err == nil {
+			continue
+		}
+		if errors.Is(r.err, ErrAccessInvalid) || errors.Is(r.err, ErrExpired) {
+			return TaskResult{}, r.err
+		}
+		if errors.Is(r.err, context.Canceled) && canceledErr == nil {
+			canceledErr = r.err
+		}
+	}
+	if canceledErr != nil {
+		return TaskResult{}, canceledErr
+	}
+	coverage := Coverage{Total: len(courses)}
+	tasks := []Assignment{}
+	allForbidden := true
+	for i, c := range courses {
+		r := results[i]
+		if r.err != nil {
+			reason := issueReason(r.err)
+			coverage.Issues = append(coverage.Issues, CourseIssue{c.ID, reason})
+			allForbidden = allForbidden && reason == "forbidden"
+			continue
+		}
+		coverage.Loaded++
+		for _, a := range r.list {
+			tasks = append(tasks, s.local(a))
+		}
+	}
+	return finishTasks(tasks, coverage, allForbidden)
+}
+
+func finishTasks(tasks []Assignment, coverage Coverage, allForbidden bool) (TaskResult, error) {
 	slices.SortFunc(tasks, func(a, b Assignment) int {
 		if a.Due == nil && b.Due != nil {
 			return 1

@@ -30,7 +30,7 @@ func main() {
 }
 
 func authenticateCampus(ctx context.Context, token string) (interaction.AcademicClient, academic.Identity, error) {
-	client, id, err := canvas.AuthenticatePersonal(ctx, token)
+	client, id, err := canvas.Authenticate(ctx, token)
 	if err != nil {
 		return nil, academic.Identity{}, err
 	}

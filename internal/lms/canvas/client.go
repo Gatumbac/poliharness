@@ -18,7 +18,6 @@ import (
 
 type Client struct {
 	account         string
-	retries         int
 	now             func() time.Time
 	wait            func(context.Context, time.Duration) error
 	mu              sync.Mutex
@@ -45,16 +44,24 @@ func newClient(parent context.Context, token string, personal bool) (*Client, er
 		return nil, a.ErrUnavailable
 	}
 	life, stop := context.WithCancelCause(parent)
-	budget := 4
+	budget, slots := 4, 4
 	if personal {
-		budget = 0
+		budget, slots = 0, 1
 	}
-	// Disable reuse to prevent transparent GET retries on stale connections.
-	transport := &http.Transport{DisableKeepAlives: personal}
-	c := &Client{personal: personal, collectionLimit: 32 << 20, retryBudget: budget, now: time.Now, wait: sleep, stop: stop, gate: make(chan struct{}, 1), origin: a.ESPOLOrigin, token: token, parent: life, limit: 4 << 20, http: &http.Client{Transport: transport, Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+	// Personal acceptance disables reuse to prevent transparent GET retries on stale connections.
+	transport := &http.Transport{
+		DisableKeepAlives:   personal,
+		MaxIdleConnsPerHost: slots,
+		IdleConnTimeout:     90 * time.Second,
+		TLSHandshakeTimeout: 10 * time.Second,
+	}
+	c := &Client{personal: personal, collectionLimit: 32 << 20, retryBudget: budget, now: time.Now, wait: sleep, stop: stop, gate: make(chan struct{}, slots), origin: a.ESPOLOrigin, token: token, parent: life, limit: 4 << 20, http: &http.Client{Transport: transport, Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 	context.AfterFunc(life, c.Close)
 	return c, nil
 }
+
+// Concurrency reports the maximum number of parallel requests supported by this client.
+func (c *Client) Concurrency() int { return cap(c.gate) }
 
 func (c *Client) valid(u *url.URL) bool {
 	if u == nil || u.Scheme != "https" || "https://"+u.Host != c.origin || u.User != nil || u.Fragment != "" || u.Opaque != "" || !strings.HasPrefix(u.Path, "/api/v1/") || path.Clean(u.Path) != u.Path || u.EscapedPath() != u.Path {
@@ -79,8 +86,8 @@ func (c *Client) get(ctx context.Context, route string, q url.Values) (json.RawM
 		return nil, a.ErrUnavailable
 	}
 	u.RawQuery = q.Encode()
-	return c.operation(ctx, func(ctx context.Context) (json.RawMessage, error) {
-		data, _, err := c.request(ctx, u)
+	return c.operation(ctx, func(ctx context.Context, retries *int) (json.RawMessage, error) {
+		data, _, err := c.request(ctx, u, retries)
 		return data, err
 	})
 }
@@ -143,8 +150,8 @@ func (c *Client) Close() {
 	c.http.CloseIdleConnections()
 }
 
-// Serialize complete operations so pagination and retries share one deadline.
-func (c *Client) operation(parent context.Context, run func(context.Context) (json.RawMessage, error)) (json.RawMessage, error) {
+// Bound concurrent operations while giving each operation its own deadline and retry budget.
+func (c *Client) operation(parent context.Context, run func(context.Context, *int) (json.RawMessage, error)) (json.RawMessage, error) {
 	ctx, cancel := context.WithTimeout(parent, time.Minute)
 	defer cancel()
 	detach := context.AfterFunc(c.parent, cancel)
@@ -155,8 +162,8 @@ func (c *Client) operation(parent context.Context, run func(context.Context) (js
 	case c.gate <- struct{}{}:
 		defer func() { <-c.gate }()
 		if ctx.Err() == nil && c.parent.Err() == nil {
-			c.retries = c.retryBudget
-			data, err = run(ctx)
+			retries := c.retryBudget
+			data, err = run(ctx, &retries)
 		}
 	case <-ctx.Done():
 	}

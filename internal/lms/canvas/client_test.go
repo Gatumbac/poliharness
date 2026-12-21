@@ -7,8 +7,10 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 )
 
 const route = "/api/v1/courses"
@@ -79,5 +81,78 @@ func TestLifetime(t *testing.T) {
 	}
 	if _, e := c.get(t.Context(), route, nil); e != context.Canceled {
 		t.Fatal("reuse")
+	}
+}
+
+func TestConcurrentOperations(t *testing.T) {
+	var inFlight, peak atomic.Int32
+	allReady := make(chan struct{})
+	var readyCount atomic.Int32
+	c := fixture(t, func(w http.ResponseWriter, r *http.Request) {
+		cur := inFlight.Add(1)
+		for {
+			prev := peak.Load()
+			if cur <= prev || peak.CompareAndSwap(prev, cur) {
+				break
+			}
+		}
+		if readyCount.Add(1) == 4 {
+			close(allReady)
+		}
+		select {
+		case <-allReady:
+		case <-time.After(2 * time.Second):
+		}
+		inFlight.Add(-1)
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, "[]")
+	})
+	if c.Concurrency() != 4 {
+		t.Fatalf("Concurrency() = %d, want 4", c.Concurrency())
+	}
+	var wg sync.WaitGroup
+	errs := make([]error, 6)
+	for i := range errs {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			_, errs[i] = c.get(t.Context(), route, nil)
+		}(i)
+	}
+	wg.Wait()
+	for i, err := range errs {
+		if err != nil {
+			t.Fatalf("call %d failed: %v", i, err)
+		}
+	}
+	if p := peak.Load(); p < 2 || p > 4 {
+		t.Fatalf("peak concurrency = %d, want in [2,4]", p)
+	}
+
+	// Verify 401 on one concurrent request expires the client and cancels siblings.
+	started := make(chan struct{})
+	c2 := fixture(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("role") == "slow" {
+			close(started)
+			<-r.Context().Done()
+			return
+		}
+		<-started
+		w.WriteHeader(http.StatusUnauthorized)
+	})
+	var wg2 sync.WaitGroup
+	var slowErr, expiredErr error
+	wg2.Add(2)
+	go func() {
+		defer wg2.Done()
+		_, slowErr = c2.get(t.Context(), route, url.Values{"role": {"slow"}})
+	}()
+	go func() {
+		defer wg2.Done()
+		_, expiredErr = c2.get(t.Context(), route, url.Values{"role": {"expire"}})
+	}()
+	wg2.Wait()
+	if expiredErr != a.ErrExpired || slowErr != a.ErrExpired {
+		t.Fatalf("want ErrExpired for both, got expired=%v slow=%v", expiredErr, slowErr)
 	}
 }
