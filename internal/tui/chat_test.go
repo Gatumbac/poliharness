@@ -34,6 +34,7 @@ type fakeLinks struct{ workspace.LinkStore }
 func (fakeLinks) Load(context.Context) ([]workspace.Link, error) { return nil, nil }
 
 type chatProvider struct {
+	leaked       bool
 	answer       string
 	retry        func()
 	useTool      bool
@@ -47,6 +48,7 @@ func (p *chatProvider) Target() consent.Target {
 }
 func (p *chatProvider) Complete(ctx context.Context, r agent.CompletionRequest) (agent.CompletionResponse, error) {
 	p.calls++
+	p.leaked = strings.Contains(fmt.Sprint(r), "campus-canary")
 	if p.useTool && p.calls == 1 {
 		p.retry()
 		return agent.CompletionResponse{Message: agent.Message{Role: agent.Assistant, Calls: []agent.ToolCall{{ID: "call", Name: "get_assignment", Arguments: []byte("{}")}}}}, nil
@@ -361,5 +363,29 @@ func BenchmarkSessionReset(b *testing.B) {
 		if m.chat.live != nil || len(m.chat.history) != 0 || m.chat.report != nil {
 			b.Fatal("private state retained")
 		}
+	}
+}
+
+func TestConnectedGeneralChat(t *testing.T) {
+	p := new(chatProvider)
+	m := chatModel(t, p)
+	defer m.endChat()
+	d := panelData()
+	d.Identity = a.Identity{Source: a.ESPOL, Account: "42"}
+	d.Origin = a.ESPOLOrigin
+	attachCampus(t, m, d)
+	m.syncAction(refresh)
+	if !m.writing() || p.calls != 0 || len(m.snap.Tasks) == 0 {
+		t.Fatal("connected home")
+	}
+	m.linked = &m.snap.Tasks[0]
+	m.linked.Title = "campus-canary"
+	for _, line := range []string{"Pregunta", "Autorizar esta sesión"} {
+		if err := m.plainTurn(line, io.Discard); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if p.calls != 1 || p.tools != 0 || p.leaked || m.chat.info.Mode != review.General {
+		t.Fatal("unexpected academic disclosure")
 	}
 }

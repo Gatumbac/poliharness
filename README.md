@@ -93,7 +93,7 @@ See [provider compatibility and live evidence](docs/research/ai-providers.md) fo
 
 Provider commands moved from `poli auth` to `poli ai`. Existing settings and keys still work. `poli models` remains an alias. Run `poli auth --help` or `poli auth status --json` to check academic availability. Standard builds report `unavailable` and never request a personal token.
 
-Both `poli` and `poli --plain` let you configure AI independently, skip setup or explore the offline demo. Only isolated test binaries exercise the Aula Virtual Espol connection screens with synthetic accounts.
+Both `poli` and `poli --plain` let you configure AI independently, skip setup or explore the offline demo. Only isolated test binaries exercise the Aula Virtual Espol connection screens and connected academic home with synthetic accounts.
 
 Login lets you choose between Gemini, OpenRouter and DeepSeek, hides key input, validates access against the provider catalog and lets you pick a model by number or exact model ID. New installations have no default provider or model. Run `poli ai login` before using models or review. OpenRouter lists models advertising `tools` support. A listing does not guarantee tool compatibility, availability or quota. Login and both model commands contact the provider for key verification and catalog requests only. They never generate content or send coursework.
 

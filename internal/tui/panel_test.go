@@ -246,8 +246,8 @@ func TestPartialPanelRecovery(t *testing.T) {
 	}
 	m.screen = local
 	m.contextMenu()
-	if !strings.Contains(m.chat.ask.text, "2 de 3") {
-		t.Fatal("missing coverage")
+	if strings.Contains(m.chat.ask.text, "2 de 3") || len(m.chat.ask.options) != 3 {
+		t.Fatal("campus data in chat context")
 	}
 	m.endChat()
 	src.restricted = false
@@ -294,11 +294,15 @@ func TestIndependentPanel(t *testing.T) {
 
 type panelClient struct {
 	a.Source
-	expired bool
+	expired, blocked bool
 }
 
 func (c *panelClient) Close() {}
 func (c *panelClient) ListCourses(ctx context.Context) ([]a.Course, error) {
+	if c.blocked {
+		<-ctx.Done()
+		return nil, ctx.Err()
+	}
 	if c.expired {
 		return nil, a.ErrExpired
 	}
@@ -326,4 +330,79 @@ func attachCampus(t *testing.T, m *model, d interaction.Coursework) *panelClient
 	}
 	m.useCoursework(d)
 	return c
+}
+
+type countedCampus struct {
+	a.Source
+	calls   int
+	failure error
+}
+
+func (s *countedCampus) ListCourses(ctx context.Context) ([]a.Course, error) {
+	s.calls++
+	if s.failure != nil {
+		return nil, s.failure
+	}
+	return s.Source.ListCourses(ctx)
+}
+
+func TestCampusFreshness(t *testing.T) {
+	m := model{ctx: t.Context(), workers: new(sync.WaitGroup)}
+	m.screen = local
+	m.useCoursework(panelData())
+	d := panelData()
+	now := d.Now()
+	src := &countedCampus{Source: d.Source(now)}
+	d.Now = func() time.Time { return now }
+	d.Source = func(time.Time) a.Source { return src }
+	d.Identity = a.Identity{Source: a.ESPOL, Account: "42"}
+	d.Origin = a.ESPOLOrigin
+	attachCampus(t, &m, d)
+	m.acceptPanel(m.ensurePanel()().(panelResult))
+	at := m.snap.FetchedAt
+	if at.IsZero() || m.snap.Next == nil || m.ensurePanel() != nil {
+		t.Fatal("initial load")
+	}
+	next := m.snap.Next
+	now = next.Due.Add(time.Minute)
+	m.rollover(false)
+	if m.snap.Next == next || m.snap.FetchedAt != at || src.calls != 1 {
+		t.Fatal("deadline projection")
+	}
+	now = now.Add(24 * time.Hour)
+	m.rollover(false)
+	if !m.snap.Now.Equal(now) || src.calls != 1 {
+		t.Fatal("local rollover")
+	}
+	m.linked = next
+	if m.chatLink() != nil {
+		t.Fatal("implicit academic context")
+	}
+	m.syncAction(preview)
+	m.syncAction(leavePreview)
+	if m.snap.FetchedAt != at || !m.active() || src.calls != 1 {
+		t.Fatal("preview")
+	}
+	src.failure = a.ErrUnavailable
+	m.syncAction(refresh)
+	if m.snap.FetchedAt != at || m.stale == "" || m.snap.Tasks == nil {
+		t.Fatal("lost last good snapshot")
+	}
+	src.failure = nil
+	m.syncAction(refresh)
+	if m.stale != "" || !m.snap.FetchedAt.Equal(now) || src.calls != 3 {
+		t.Fatal("retry")
+	}
+	old := m.snap.Service
+	late := m.fetch(nil)()
+	m.cancelPanel()
+	m.acceptPanel(late.(panelResult))
+	if m.snap.Service != old || m.stale == "" {
+		t.Fatal("late refresh")
+	}
+	src.failure = a.ErrForbidden
+	m.syncAction(refresh)
+	if m.snap.Tasks != nil || m.linked != nil || m.stale != "" {
+		t.Fatal("restricted snapshot retained")
+	}
 }

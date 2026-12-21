@@ -172,7 +172,10 @@ func (m *model) submitChat(line string, turn interaction.Turn) tea.Cmd {
 		return nil
 	}
 	if c.live == nil {
-		q := c.request(m.linked)
+		q := c.request(m.chatLink())
+		if m.campusPanel() && q.Review.Mode == review.Academic {
+			return nil
+		}
 		parent := m.ctx
 		if q.Review.Mode == review.Academic {
 			parent = m.academicContext()
@@ -184,7 +187,10 @@ func (m *model) submitChat(line string, turn interaction.Turn) tea.Cmd {
 		if co == nil {
 			service := m.snap.Service
 			ws := m.data.Workspace
-			if m.saved == "" && m.data.LocalWorkspace != nil {
+			if m.campusPanel() {
+				service = nil
+				ws = m.data.LocalWorkspace
+			} else if m.saved == "" && m.data.LocalWorkspace != nil {
 				ws = m.data.LocalWorkspace
 			}
 			co = interaction.New(interaction.Dependencies{Workspace: ws, Academic: func() *a.Service { return service }, Provider: m.service.ConversationProvider})

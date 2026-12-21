@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	a "github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/Gatumbac/poliharness/internal/private"
@@ -11,6 +12,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 )
 
 type mode int
@@ -76,6 +78,9 @@ func dispatch(args []string, auth interaction.AcademicAuthenticator) int {
 	data := demoCoursework()
 	var err error
 	if factory := campusFactory(auth); factory != nil {
+		c.CampusPanel = func(access interaction.AcademicAccess) interaction.Coursework {
+			return coursework(access.Identity, a.ESPOLOrigin, func(time.Time) a.Source { return access.Source })
+		}
 		c.Campus, err = factory()
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "No se pudo abrir la configuración académica.")

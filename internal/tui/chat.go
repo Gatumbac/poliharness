@@ -50,11 +50,13 @@ func activityRequest(t a.Assignment, files bool) interaction.Request {
 }
 func (m *model) contextMenu() {
 	opts := []string{"Cancelar", "Consulta general", "Trabajar con esta carpeta"}
-	for _, t := range m.snap.Tasks {
-		opts = append(opts, safeLabel(t.Title)+"    "+m.courseName(t.CourseID))
+	if !m.campusPanel() {
+		for _, t := range m.snap.Tasks {
+			opts = append(opts, safeLabel(t.Title)+"    "+m.courseName(t.CourseID))
+		}
 	}
 	m.chat.ask = &decision{text: "Contexto de la conversación\nCambiar de contexto cerrará la sesión actual.", options: opts}
-	if m.snap.Coverage.Partial() {
+	if !m.campusPanel() && m.snap.Coverage.Partial() {
 		m.chat.ask.text += "\n" + m.coverageMessage()
 	}
 	m.chat.index = 0
@@ -104,6 +106,9 @@ func (m *model) decide(i int) tea.Cmd {
 	return nil
 }
 func (m *model) pickActivity(t a.Assignment) tea.Cmd {
+	if m.campusPanel() {
+		return nil
+	}
 	m.candidate = &t
 	m.chat.index = 1
 	m.chat.scroll = 0
@@ -126,6 +131,9 @@ func (c *conversation) insert(s string) {
 	c.cursor += len(s)
 }
 func (m *model) chatLine(line string) tea.Cmd {
+	if m.campusPanel() {
+		m.rollover(false)
+	}
 	c := &m.chat
 	line = strings.TrimSpace(line)
 	c.notice = ""
@@ -167,7 +175,7 @@ func (m *model) chatLine(line string) tea.Cmd {
 		m.endChat()
 		m.chat.notice = "Nueva conversación."
 	case "/help":
-		c.notice = "/review [pregunta]  Evaluar    /report [n]  Ver informe\n/context  /status  /new  /home  /courses  /tasks  /week\n/connections  /models  /demo  /back  /exit  /quit\nUsa // para enviar un mensaje que empiece con /."
+		c.notice = "/review [pregunta]  Evaluar    /report [n]  Ver informe\n/context  /status  /new  /home  /courses  /tasks  /week  /refresh\n/connections  /models  /demo  /back  /exit  /quit\nUsa // para enviar un mensaje que empiece con /."
 	case "/status":
 		if c.live == nil {
 			c.notice = "Sin autorización vigente."
@@ -185,6 +193,12 @@ func (m *model) chatLine(line string) tea.Cmd {
 		return m.accountAction(changeModel)
 	case "/demo":
 		return m.route(example)
+	case "/refresh":
+		if m.active() {
+			return m.route(refresh)
+		}
+		c.notice = "Selecciona una fuente académica en /connections."
+		return nil
 	case "/courses", "/tasks", "/week":
 		if m.snap.Tasks == nil && !(line == "/courses" && m.snap.Courses != nil) {
 			if m.snap.Error != nil {
@@ -201,7 +215,7 @@ func (m *model) chatLine(line string) tea.Cmd {
 		}
 		turn := interaction.ParseTurn(line)
 		if turn.Kind == interaction.Assessment {
-			switch c.request(m.linked).Review.Mode {
+			switch c.request(m.chatLink()).Review.Mode {
 			case review.General:
 				c.intent = line
 				m.contextMenu()
@@ -345,7 +359,7 @@ func (m *model) chatKey(k tea.KeyPressMsg) tea.Cmd {
 	return nil
 }
 func (m model) suggestion() string {
-	switch m.chat.request(m.linked).Review.Mode {
+	switch m.chat.request(m.chatLink()).Review.Mode {
 	case review.Academic:
 		return "¿Qué me pide esta actividad?"
 	case review.Local:
@@ -367,11 +381,11 @@ func (m model) chatText() string {
 	title := c.title
 	if title == "" {
 		title = "Consulta general"
-		if m.linked != nil {
+		if m.chatLink() != nil {
 			title = safeLabel(m.linked.Title)
 		}
 	}
-	q := c.request(m.linked)
+	q := c.request(m.chatLink())
 	if q.Review.Mode == review.Academic {
 		if m.data.Identity.Source == a.Demo {
 			title += " (demostración)"
@@ -507,4 +521,12 @@ func (m model) chatView() tea.View {
 		}
 	}
 	return tea.NewView(strings.Join(lines, "\n"))
+}
+
+// Connected coursework is browse-only until academic disclosure is supported.
+func (m model) chatLink() *a.Assignment {
+	if m.campusPanel() {
+		return nil
+	}
+	return m.linked
 }

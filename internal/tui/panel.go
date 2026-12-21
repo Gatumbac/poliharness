@@ -36,6 +36,7 @@ const (
 )
 
 type dashboard struct {
+	stale                                  string
 	data                                   interaction.Coursework
 	snap                                   interaction.Snapshot
 	temporary, loading, panelError, loaded bool
@@ -52,7 +53,13 @@ type panelResult struct {
 }
 
 func (m model) active() bool {
-	return m.data.Identity.Valid(m.data.Origin) && (m.saved == m.data.Identity.Source && (!m.connected() || m.data.Identity.Source == a.ESPOL) || m.temporary && m.data.Identity.Source == a.Demo)
+	if !m.data.Identity.Valid(m.data.Origin) {
+		return false
+	}
+	if m.data.Identity.Source == a.ESPOL {
+		return m.lifetime != nil && m.lifetime.Err() == nil
+	}
+	return m.temporary || m.saved == a.Demo && !m.connected()
 }
 func (m model) onPanel() bool {
 	switch m.screen {
@@ -62,6 +69,13 @@ func (m model) onPanel() bool {
 	return false
 }
 func (m *model) ensurePanel() tea.Cmd {
+	if m.screen == local && !m.temporary && m.connected() && m.lifetime == nil && m.service != nil && m.service.CampusPanel != nil {
+		access, err := m.session.Access()
+		if err == nil {
+			m.dashboard = dashboard{data: m.service.CampusPanel(access)}
+			m.lifetime = access.Lifetime
+		}
+	}
 	if m.onPanel() && m.active() && !m.loaded && !m.loading {
 		return m.fetch(nil)
 	}
@@ -70,6 +84,9 @@ func (m *model) ensurePanel() tea.Cmd {
 func (m *model) fetch(task *a.Assignment) tea.Cmd {
 	m.discard()
 	m.loading = true
+	if m.campusPanel() {
+		m.notice = ""
+	}
 	m.panelError = false
 	m.detailForbidden = false
 	ctx, cancel := context.WithCancel(m.academicContext())
@@ -91,7 +108,7 @@ func (m *model) acceptPanel(r panelResult) {
 	if !m.loading || r.id != m.id {
 		return
 	}
-	if m.lifetime != nil && m.lifetime.Err() != nil {
+	if !m.temporary && m.lifetime != nil && m.lifetime.Err() != nil {
 		m.disconnectCampus(true)
 		return
 	}
@@ -122,7 +139,20 @@ func (m *model) acceptPanel(r panelResult) {
 		m.scroll = 0
 		return
 	}
+	if m.campusPanel() && m.snap.Tasks != nil && recoverable(r.snapshot) {
+		m.snap.Recalculate(m.data.Now().In(m.snap.Now.Location()))
+		m.stale = "No pudimos actualizar tus datos."
+		return
+	}
+	m.stale = ""
+	m.detail = a.Detail{}
 	first := !m.loaded
+	if m.campusPanel() {
+		m.notice = ""
+		if !first && r.snapshot.Error == nil && !r.snapshot.Coverage.Partial() {
+			m.notice = "Datos actualizados."
+		}
+	}
 	m.loaded = true
 
 	old := m.linked
@@ -155,14 +185,14 @@ func (m model) rows() []a.Assignment {
 func (m *model) panelAction(target screen) (tea.Cmd, bool) {
 	if target == home || target == leavePreview || target == previous && m.temporary && m.screen == local {
 		if m.temporary {
-			m.dashboard = dashboard{data: m.data}
+			m.leaveDemo()
 			m.navigation = navigation{position: position{screen: local}}
 			return nil, true
 		}
 		return nil, false
 	}
 	if target == setup && m.temporary {
-		m.dashboard = dashboard{data: m.data}
+		m.leaveDemo()
 		m.navigation = navigation{position: position{screen: local}}
 	}
 	if !m.onPanel() {
@@ -175,8 +205,10 @@ func (m *model) panelAction(target screen) (tea.Cmd, bool) {
 	}
 	switch target {
 	case preview:
-		if m.lifetime != nil {
-			return nil, true
+		if m.campusPanel() {
+			previous := m.dashboard
+			m.suspended = &previous
+			m.dashboard = dashboard{data: m.base}
 		}
 		if m.data.Source == nil {
 			m.data.Identity = a.DemoIdentity()
@@ -335,6 +367,15 @@ func (m *model) rollover(force bool) tea.Cmd {
 	if !force && old.Year() == now.Year() && old.YearDay() == now.YearDay() && (due == nil || !due.Due.Before(now)) {
 		return nil
 	}
+	if m.campusPanel() {
+		if force {
+			return m.route(refresh)
+		}
+		m.snap.Recalculate(now)
+		m.notice = ""
+		m.navigation = navigation{position: position{screen: local}}
+		return func() tea.Msg { return panelResult{} }
+	}
 	clock := m.data.Now
 	m.data.Now = func() time.Time { return now }
 	cmd := m.route(refresh)
@@ -343,13 +384,16 @@ func (m *model) rollover(force bool) tea.Cmd {
 }
 
 func (m model) academicContext() context.Context {
-	if m.lifetime != nil {
+	if !m.temporary && m.lifetime != nil {
 		return m.lifetime
 	}
 	return m.ctx
 }
 
 func (m *model) useCoursework(data interaction.Coursework) {
+	if data.Identity.Source == a.Demo {
+		m.base = data
+	}
 	if m.lifetime != nil {
 		m.disconnectCampus(false)
 	}
@@ -363,7 +407,7 @@ func (m *model) useCoursework(data interaction.Coursework) {
 		}
 		m.lifetime = access.Lifetime
 		data.Source = func(time.Time) a.Source { return access.Source }
-		m.saved = data.Identity.Source
+		m.campusStatus, _ = m.session.Status(m.ctx)
 	}
 	m.data = data
 }
@@ -376,10 +420,64 @@ func (m *model) disconnectCampus(expired bool) {
 	m.endChat()
 	m.lifetime = nil
 
-	if expired {
+	if expired && m.campusStatus.State != interaction.Expired {
+		m.notice = "La conexión cambió. Comprueba tu cuenta en Conexiones."
+	} else if expired {
 		m.notice = "La sesión de Aula Virtual Espol expiró. Vuelve a conectarte."
 	}
-	m.dashboard = dashboard{data: interaction.Coursework{Now: m.data.Now, LocalWorkspace: m.data.LocalWorkspace}}
+	m.suspended = nil
+	m.dashboard = dashboard{data: m.base}
+	if m.data.Now == nil {
+		m.data.Now = time.Now
+	}
 	m.navigation = navigation{}
 	m.screen = local
+}
+
+func (m model) campusPanel() bool { return m.data.Identity.Source == a.ESPOL }
+func (m *model) leaveDemo() {
+	if m.suspended != nil {
+		m.dashboard = *m.suspended
+		m.suspended = nil
+		if m.lifetime.Err() != nil {
+			m.disconnectCampus(true)
+		}
+	} else {
+		m.dashboard = dashboard{data: m.data}
+	}
+}
+func (m *model) cancelPanel() {
+	m.discard()
+	m.loading = false
+	if m.campusPanel() && m.screen == local {
+		if m.lifetime != nil && m.lifetime.Err() != nil {
+			m.disconnectCampus(true)
+			return
+		}
+		m.loaded = true
+		m.stale = "Consulta cancelada."
+	} else {
+		m.panelError = true
+	}
+}
+func recoverable(s interaction.Snapshot) bool {
+	if !errors.Is(s.Error, a.ErrUnavailable) && !errors.Is(s.Error, context.DeadlineExceeded) {
+		return false
+	}
+	for _, issue := range s.Coverage.Issues {
+		if issue.Reason != "unavailable" {
+			return false
+		}
+	}
+	return true
+}
+func (m model) freshness() string {
+	if m.snap.FetchedAt.IsZero() {
+		return m.stale
+	}
+	label := "Última consulta: " + m.snap.FetchedAt.Format("02/01/2006 15:04")
+	if m.stale != "" {
+		return m.stale + " " + label
+	}
+	return label
 }

@@ -64,9 +64,12 @@ if __name__ == "__main__":
             setup = [("Bienvenido", enter), ("Ambas", enter), ("Conectar Aula", enter)]
             walk(home, mode, setup + [("oculto", b"wait\r"), ("Comprobando", b"\x1b"),
                                       ("cancelada", quit_keys)], "1")
+            refresh = [("Última consulta", b"/refresh\n" if plain else b"r"),
+                       ("Datos actualizados.", quit_keys)]
             walk(home, mode, setup + [("oculto", marker + b"\r"), ("verificada", second),
-                                      ("sin cifrar", second), ("Conectada", third),
-                                      ("consulta de materias", quit_keys)], "1")
-            walk(home, mode, [("consulta de materias", quit_keys)], "1")
+                                      ("sin cifrar", second), ("Conectada", third)] + refresh, "1")
+            walk(home, mode, refresh, "1")
+            walk(home, mode, [("Consultando Aula", b"\x1b"),
+                              ("Consulta cancelada", quit_keys)], "blocked")
             files = [p for p in pathlib.Path(home).rglob("*") if p.is_file()]
             assert [p.name for p in files if marker in p.read_bytes()] == ["academic-credentials.json"]

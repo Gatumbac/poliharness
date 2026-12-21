@@ -7,12 +7,16 @@ import (
 	a "github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/Gatumbac/poliharness/internal/interaction"
+	"os"
 	"sync"
 )
 
 type model struct {
 	campusUI
-	lifetime context.Context
+	terminal  *os.File
+	base      interaction.Coursework
+	suspended *dashboard
+	lifetime  context.Context
 
 	chat            conversation
 	candidate       *a.Assignment
@@ -50,7 +54,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.acceptPanel(v)
 	case campusResult:
 		m.applyCampus(v)
-		return m, nil
+		cmd := m.ensurePanel()
+		return m, cmd
 	case accountResult:
 		m.applyAccount(v)
 		cmd := m.ensurePanel()
@@ -75,9 +80,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		if m.loading {
 			if v.String() == "esc" || v.String() == "ctrl+c" {
-				m.discard()
-				m.loading = false
-				m.panelError = true
+				m.cancelPanel()
 				return m, nil
 			}
 			if v.String() != "ctrl+d" {

@@ -184,7 +184,7 @@ func (m *model) accountAction(action screen) tea.Cmd {
 			m.source = m.saved
 			m.notice = ""
 			m.visit(previous)
-			return nil
+			return m.ensurePanel()
 		case warning:
 			action = storage
 		case disconnect:
@@ -340,7 +340,7 @@ func (m *model) applyAccount(r accountResult) {
 		m.notice = "El modelo anterior ya no está disponible. Elige otro."
 	}
 	if r.target == local {
-		if m.saved != m.source {
+		if m.saved != m.source && !m.connected() {
 			m.dashboard = dashboard{data: m.data}
 		}
 		m.completed = true
@@ -425,7 +425,7 @@ func (m *model) route(target screen) tea.Cmd {
 			}
 		}
 		if target == home {
-			return nil
+			return m.ensurePanel()
 		}
 	}
 	if m.screen == welcome && target == local {

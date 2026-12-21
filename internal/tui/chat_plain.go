@@ -86,6 +86,9 @@ func (m *model) plainTurn(line string, out io.Writer) error {
 		cmd = m.chatLine(line)
 	}
 	for cmd != nil && !m.exiting {
+		if m.loading && m.campusPanel() {
+			return m.waitCampus(m.terminal, out, cmd)
+		}
 		next := cmd()
 		cmd = nil
 		switch v := next.(type) {

@@ -50,7 +50,7 @@ func (s singleByte) Read(p []byte) (int, error) { return s.Reader.Read(p[:min(le
 func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Factory, file *os.File, c *interaction.Connections, data interaction.Coursework) error {
 	const limit = 4096
 	r := bufio.NewReaderSize(singleByte{in}, limit+2)
-	m := model{ctx: ctx, workers: new(sync.WaitGroup), factory: factory}
+	m := model{terminal: file, ctx: ctx, workers: new(sync.WaitGroup), factory: factory}
 	if c != nil {
 		m.startSettings(c)
 		defer c.Cancel()
@@ -67,6 +67,11 @@ func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Fa
 		m.acceptPanel(cmd().(panelResult))
 	}
 	if cmd := m.startCampus(); cmd != nil {
+		if err := m.waitCampus(file, out, cmd); err != nil {
+			return err
+		}
+	}
+	if cmd := m.ensurePanel(); cmd != nil {
 		if err := m.waitCampus(file, out, cmd); err != nil {
 			return err
 		}
@@ -148,10 +153,16 @@ func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Fa
 		case "/exit", "/quit":
 			return nil
 		case "/help":
-			msg = "Elige un número. /back Volver    /home Inicio    /demo Demostración    /courses Materias    /tasks Actividades    /week Semana    /connections Conexiones    /exit o /quit Salir\n" + m.linear()
+			msg = "Elige un número. /back Volver    /home Inicio    /demo Demostración    /courses Materias    /tasks Actividades    /week Semana    /refresh Actualizar    /connections Conexiones    /exit o /quit Salir\n" + m.linear()
 			continue
+		case "/refresh":
+			if !m.onPanel() || !m.active() {
+				msg = m.linear()
+				continue
+			}
+			target = refresh
 		case "/courses", "/week", "/tasks", "/connections":
-			if !m.onPanel() || (!m.active() && input != "/connections") || m.snap.Tasks == nil && input != "/connections" {
+			if !m.onPanel() || (!m.active() && input != "/connections") || m.snap.Tasks == nil && input != "/connections" && !(input == "/courses" && m.snap.Courses != nil) {
 				msg = "Vuelve al inicio y elige una fuente académica.\n" + m.linear()
 				continue
 			}
@@ -177,6 +188,13 @@ func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Fa
 			target = choices[n-1].target
 		}
 		if cmd := m.rollover(target == refresh); cmd != nil {
+			if m.loading && m.campusPanel() {
+				if err := m.waitCampus(file, out, cmd); err != nil {
+					return err
+				}
+				msg = m.linear()
+				continue
+			}
 			m.acceptPanel(cmd().(panelResult))
 			msg = m.linear()
 			continue
@@ -205,7 +223,7 @@ func (m *model) syncAction(target screen) {
 }
 func (m *model) plainAction(file *os.File, out io.Writer, target screen) error {
 	if cmd := m.route(target); cmd != nil {
-		if m.task != 0 {
+		if m.task != 0 || m.loading && m.campusPanel() {
 			return m.waitCampus(file, out, cmd)
 		}
 		switch v := cmd().(type) {
@@ -216,6 +234,9 @@ func (m *model) plainAction(file *os.File, out io.Writer, target screen) error {
 		case accountResult:
 			m.applyAccount(v)
 			if next := m.ensurePanel(); next != nil {
+				if m.campusPanel() {
+					return m.waitCampus(file, out, next)
+				}
 				m.acceptPanel(next().(panelResult))
 			}
 		}
@@ -274,7 +295,7 @@ func (m *model) hidden(file *os.File, in io.Reader, out io.Writer) (target scree
 // The line reader is idle until the operation and its interrupt reader finish.
 func (m *model) waitCampus(file *os.File, out io.Writer, cmd tea.Cmd) (err error) {
 	if file == nil {
-		m.applyCampus(cmd().(campusResult))
+		m.applyOperation(cmd())
 		return nil
 	}
 	defer m.cancel()
@@ -293,7 +314,7 @@ func (m *model) waitCampus(file *os.File, out io.Writer, cmd tea.Cmd) (err error
 		return e
 	}
 	defer input.Close()
-	if _, e = fmt.Fprint(out, m.campusPage().body, " Esc para cancelar\r\n"); e != nil {
+	if _, e = fmt.Fprint(out, m.page().body, " Esc para cancelar\r\n"); e != nil {
 		return e
 	}
 	stop := make(chan byte, 1)
@@ -310,17 +331,22 @@ func (m *model) waitCampus(file *os.File, out io.Writer, cmd tea.Cmd) (err error
 			}
 		}
 	}()
-	done := make(chan campusResult, 1)
-	go func() { done <- cmd().(campusResult) }()
+	done := make(chan tea.Msg, 1)
+	go func() { done <- cmd() }()
 	select {
 	case r := <-done:
 		input.Cancel()
 		<-stop
-		m.applyCampus(r)
+		m.applyOperation(r)
 	case b := <-stop:
-		m.aborted = true
-		m.cancel()
-		m.applyCampus(<-done)
+		if m.loading {
+			m.cancelPanel()
+			<-done
+		} else {
+			m.aborted = true
+			m.cancel()
+			m.applyOperation(<-done)
+		}
 		if b == 4 {
 			return io.EOF
 		}
@@ -332,4 +358,13 @@ func (m *model) waitCampus(file *os.File, out io.Writer, cmd tea.Cmd) (err error
 		return m.ctx.Err()
 	}
 	return nil
+}
+
+func (m *model) applyOperation(msg tea.Msg) {
+	switch v := msg.(type) {
+	case campusResult:
+		m.applyCampus(v)
+	case panelResult:
+		m.acceptPanel(v)
+	}
 }

@@ -37,10 +37,16 @@ func (m model) panelPage() page {
 				p.body = "No pudimos consultar las actividades de demostración."
 				if m.data.Identity.Source == a.ESPOL {
 					p.body = m.academicFailure()
+					if m.stale != "" {
+						p.body = m.stale
+					}
 				}
 				add("Volver a intentar", refresh)
 			} else {
 				p.body = m.summaryCard() + "\n" + m.data.Identity.Label() + ". Actualizados a las " + s.Now.Format("15:04") + "."
+				if m.campusPanel() {
+					p.body = m.summaryCard() + "\nAula Virtual Espol · Conectada\n" + m.freshness()
+				}
 				if s.LinkError {
 					p.body += "\nNo pudimos consultar los vínculos de esta carpeta."
 				} else if len(s.Links) > 0 {
@@ -179,6 +185,9 @@ func (m model) panelPage() page {
 			p.body += "\nActividades no disponibles."
 			if m.data.Identity.Source == a.ESPOL {
 				p.body = m.academicFailure()
+				if m.stale != "" {
+					p.body = m.stale
+				}
 			}
 			add("Volver a intentar", refresh)
 		} else if len(p.choices) == 0 {
@@ -192,7 +201,7 @@ func (m model) panelPage() page {
 			add("Filtrar actividades", filtersView)
 		}
 	case detailView:
-		if m.canChat() {
+		if m.canChat() && !m.campusPanel() {
 			add("Preguntar sobre esta actividad", askActivity)
 			add("Revisar mi trabajo", reviewActivity)
 		}
@@ -245,6 +254,9 @@ func (m model) panelPage() page {
 	if m.screen != local {
 		if s.Coverage.Partial() && m.screen != detailView && m.screen != rubricView {
 			p.body += "\n" + m.coverageMessage()
+		}
+		if m.campusPanel() {
+			p.body = m.freshness() + "\n" + p.body
 		}
 		p.body = m.data.Identity.Label() + "\n" + p.body
 		p.choices = append(p.choices, goBack)

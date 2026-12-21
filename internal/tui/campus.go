@@ -66,8 +66,11 @@ func (m model) campusHome() string {
 	if m.message != "" {
 		s += "\n" + m.message
 	}
-	if m.connected() {
-		s += "\nLa consulta de materias de Aula Virtual todavía no está disponible."
+	if m.campusPanel() {
+		if m.notice != "" {
+			s += "\n" + m.notice
+		}
+		s += "\n" + m.freshness()
 	}
 	return s + "\n"
 }
@@ -233,6 +236,16 @@ func (m *model) applyCampus(r campusResult) {
 	}
 	m.aborted = false
 	m.campusStatus = r.campusStatus
+	if m.lifetime != nil && m.lifetime.Err() != nil {
+		m.lifetime = nil
+		m.suspended = nil
+		m.dashboard = dashboard{data: m.base}
+		m.endChat()
+		m.history = []position{{screen: local}}
+		if !m.completed {
+			m.history[0].screen = welcome
+		}
+	}
 	m.attempt = 0
 	if !initial {
 		m.screen = academic
@@ -285,7 +298,7 @@ func (m *model) applyCampus(r campusResult) {
 			m.message = "Desconectaste Aula Virtual Espol de este equipo."
 		}
 		if m.connected() {
-			m.dashboard = dashboard{data: m.data}
+			m.dashboard = dashboard{data: m.base}
 			m.chat.menu = false
 		}
 	}

@@ -65,6 +65,14 @@ func (s *Service) Overview(ctx context.Context) (o Overview, err error) {
 	if err != nil {
 		return
 	}
+	o.Recalculate(o.Now)
+	return
+}
+
+// Recalculate updates time-dependent projections without consulting the source.
+func (o *Overview) Recalculate(now time.Time) {
+	o.Now = now
+	o.Today, o.Pending, o.Next = 0, 0, nil
 	o.Week = group(o.Tasks, o.Now)
 	o.Week.Coverage = o.Coverage
 	for i, a := range o.Tasks {

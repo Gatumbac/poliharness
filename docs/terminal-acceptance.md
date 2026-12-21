@@ -73,3 +73,5 @@ Run `go test -count=1 -v ./internal/tui -run 'TestSessionLifetime|TestHistoryExh
 The Darwin PTY comparison ignores only PENDIN, a transient request to reprocess input. It still verifies echo, canonical mode, signal processing, control bytes and speeds. The harness drains output while awaiting exit to avoid backpressure during colored redraws. Inline reassessment matches the changed suffix because incremental rendering can retain part of the prior line. Plain output still requires the full phrase.
 
 The academic suite checks CLI login followed by plain onboarding and separate CLI queries in the same isolated home. The onboarding suite exercises interrupted verification, explicit plaintext consent, restart and secret containment in both terminal modes. The synthetic authenticator exists only in test binaries.
+
+The onboarding PTY checks automatic connected home loading, manual refresh and interruption of a blocked course query in both modes. Deterministic panel tests count course reads across deadline and day changes, preview, outage, retry and permission loss. General chat tests use a synthetic linked title to detect unintended disclosure.

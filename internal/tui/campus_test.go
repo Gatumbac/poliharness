@@ -9,17 +9,25 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 func terminalConnections() *interaction.Connections {
 	c := fakeConnections()
-	if os.Getenv("POLI_FAKE_CAMPUS") == "1" {
+	if mode := os.Getenv("POLI_FAKE_CAMPUS"); mode == "1" || mode == "blocked" {
 		injectCampus(c)
 	}
 	return c
 }
 func injectCampus(c *interaction.Connections) {
 	d, _ := c.Directory()
+	c.CampusPanel = func(access interaction.AcademicAccess) interaction.Coursework {
+		d := panelData()
+		d.Identity = access.Identity
+		d.Origin = a.ESPOLOrigin
+		d.Source = func(time.Time) a.Source { return access.Source }
+		return d
+	}
 	c.Campus = interaction.NewAcademicSession(credentials.AcademicFileStore{Dir: d}, func(ctx context.Context, token string) (interaction.AcademicClient, a.Identity, error) {
 		id := a.Identity{Source: a.ESPOL, Account: "42"}
 		switch token {
@@ -34,7 +42,7 @@ func injectCampus(c *interaction.Connections) {
 		default:
 			return nil, id, a.ErrExpired
 		}
-		return &panelClient{}, id, nil
+		return &panelClient{Source: panelData().Source(panelData().Now()), blocked: os.Getenv("POLI_FAKE_CAMPUS") == "blocked"}, id, nil
 	})
 }
 func TestCampusOnboarding(t *testing.T) {
