@@ -17,6 +17,8 @@ go test ./internal/tui -run '^$' -bench . -benchmem -count=5
 out=$(mktemp -d)
 go build -o "$out/poli" ./cmd/poli
 go test -c -o "$out/tui.test" ./internal/tui
+go test -c -o "$out/cli.test" ./cmd/poli
+python3 -B scripts/check-academic.py "$out/cli.test"
 for suite in terminal coursework; do
     python3 -B "scripts/check-$suite.py" "$out/poli" || exit 1
 done

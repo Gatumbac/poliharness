@@ -111,6 +111,8 @@ with private_home() as home:
     check(b"/quit\n", ("--plain",), walk=True)
     assert not os.listdir(home)
     for args, expected in [((), 0), (("--plain",), 1), (("--plain", "tasks"), 2),
+                           (("auth", "status", "--json"), 0), (("auth", "login"), 1),
+                           (("courses", "--source", "canvas-espol"), 1),
                            (("courses", "--json"), 0), (("week", "--json"), 0),
                            (("--help",), 0), (("-h",), 0), (("demo",), 0),
                            (("tasks", "--json"), 0), (("version",), 0)]:

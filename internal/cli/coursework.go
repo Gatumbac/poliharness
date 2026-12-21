@@ -19,6 +19,9 @@ import (
 )
 
 type Dependencies struct {
+	Campus        func() (*interaction.AcademicSession, error)
+	Preferred     func(context.Context) (string, error)
+	SelectCampus  func(context.Context, bool) error
 	Identity      a.Identity
 	Origin        string
 	Version       string
@@ -38,6 +41,7 @@ func coursework(ctx context.Context, args []string, out, diag io.Writer, deps De
 	f := flag.NewFlagSet(cmd, flag.ContinueOnError)
 	f.SetOutput(io.Discard)
 	machine := f.Bool("json", false, "")
+	source := f.String("source", "", "")
 	var course, id string
 	zone := a.DefaultZone
 	if cmd != "courses" {
@@ -71,6 +75,36 @@ func coursework(ctx context.Context, args []string, out, diag io.Writer, deps De
 	if err != nil {
 		fmt.Fprintln(diag, "No se pudo cargar la zona horaria académica.")
 		return 1
+	}
+	if *source != "" && *source != a.Demo && *source != a.ESPOL {
+		return invalid()
+	}
+	if *source == "" && deps.Preferred != nil {
+		*source, err = deps.Preferred(ctx)
+		if err != nil {
+			return campusError(diag, err)
+		}
+	}
+	if *source == a.ESPOL {
+		if deps.Campus == nil {
+			return unavailable(diag)
+		}
+		session, e := deps.Campus()
+		if e != nil {
+			return campusError(diag, e)
+		}
+		defer session.Close()
+		if e = session.Restore(ctx); e != nil {
+			return campusError(diag, e)
+		}
+		access, e := session.Access()
+		if e != nil {
+			return campusError(diag, e)
+		}
+		deps.Identity, deps.Origin = access.Identity, a.ESPOLOrigin
+		deps.Source = func(time.Time) a.Source { return access.Source }
+	} else if *source != "" && deps.Identity.Source != *source {
+		return invalid()
 	}
 	if !deps.Identity.Valid(deps.Origin) {
 		fmt.Fprintln(diag, "Revisa la conexión académica.")
@@ -109,6 +143,9 @@ func coursework(ctx context.Context, args []string, out, diag io.Writer, deps De
 		return 130
 	}
 	if err != nil {
+		if deps.Identity.Source == a.ESPOL && !errors.Is(err, a.ErrNotFound) {
+			return campusError(diag, err)
+		}
 		if errors.Is(err, a.ErrExpired) {
 			fmt.Fprintln(diag, "La sesión de Aula Virtual Espol expiró. Vuelve a conectarte.")
 		} else if errors.Is(err, a.ErrForbidden) {

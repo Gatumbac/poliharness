@@ -18,8 +18,7 @@ func Run(ctx context.Context, args []string, out, diag io.Writer, deps Dependenc
 	case "review":
 		return runReview(ctx, args[1:], out, diag, deps)
 	case "auth":
-		fmt.Fprintln(diag, "Aula Virtual Espol aún no está disponible. Para administrar tu proveedor de IA, usa poli ai.")
-		return 2
+		return campusAuth(ctx, args, out, diag, deps)
 	case "ai":
 		if len(args) == 1 {
 			if deps.Interactive == nil || !deps.Interactive() {
@@ -59,8 +58,8 @@ func Run(ctx context.Context, args []string, out, diag io.Writer, deps Dependenc
 	if len(args) == 1 {
 		switch args[0] {
 		case "-h", "--help":
-			fmt.Fprintln(out, "Uso: poli [comando]\n  review    Revisar un trabajo o conversar con Poli [--help]\n  link      Vincular tarea --course ID --id ID [--scope RUTA] [--replace] [--json]\n  unlink    Desvincular tarea --course ID --id ID [--json]\n  status    Consultar vínculos [--json]\n  courses   Listar materias [--json]\n  tasks     Consultar tareas [--course ID [--id ID]] [--timezone ZONA] [--json]\n  week      Consultar la semana [--timezone ZONA] [--json]\n  version   Mostrar la versión\n  demo      Ver una revisión de ejemplo")
-			fmt.Fprintln(out, "  ai            Administrar inteligencia artificial\n  ai login    Conectar un proveedor de IA\n  ai status   Consultar la credencial [--json]\n  ai logout   Eliminar la clave local\n  ai models        Consultar modelos [--json]\n  ai models select Elegir modelo")
+			fmt.Fprintln(out, "Uso: poli [comando]\n  review    Revisar un trabajo o conversar con Poli [--help]\n  link      Vincular tarea --course ID --id ID [--scope RUTA] [--replace] [--json]\n  unlink    Desvincular tarea --course ID --id ID [--json]\n  status    Consultar vínculos [--json]\n  courses   Listar materias [--source FUENTE] [--json]\n  tasks     Consultar tareas [--course ID [--id ID]] [--source FUENTE] [--timezone ZONA] [--json]\n  week      Consultar la semana [--source FUENTE] [--timezone ZONA] [--json]\n  version   Mostrar la versión\n  demo      Ver una revisión de ejemplo")
+			fmt.Fprintln(out, "  auth --help   Consultar disponibilidad de Aula Virtual Espol\n  ai            Administrar inteligencia artificial\n  ai login    Conectar un proveedor de IA\n  ai status   Consultar la credencial [--json]\n  ai logout   Eliminar la clave local\n  ai models        Consultar modelos [--json]\n  ai models select Elegir modelo")
 			return 0
 		case "demo":
 			return runDemo(ctx, out, diag, deps)

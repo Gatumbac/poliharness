@@ -30,9 +30,38 @@ func main() {
 
 func runCLI(ctx context.Context, args []string) int {
 
+	return runWithCampus(ctx, args, nil)
+}
+
+func runWithCampus(ctx context.Context, args []string, auth interaction.AcademicAuthenticator) int {
 	data := demoCoursework()
+	var campus func() (*interaction.AcademicSession, error)
+	if auth != nil {
+		campus = func() (*interaction.AcademicSession, error) {
+			dir, err := private.New()
+			if err != nil {
+				return nil, err
+			}
+			return interaction.NewAcademicSession(credentials.AcademicFileStore{Dir: dir}, auth), nil
+		}
+	}
 	return cli.Run(ctx, args, os.Stdout, os.Stderr, cli.Dependencies{
-		Version:     version,
+		Version: version, Campus: campus,
+		Preferred: func(ctx context.Context) (string, error) {
+			dir, err := private.New()
+			if err != nil {
+				return "", err
+			}
+			p, err := config.LoadOnboarding(ctx, dir)
+			return p.AcademicSource, err
+		},
+		SelectCampus: func(ctx context.Context, connected bool) error {
+			dir, err := private.New()
+			if err != nil {
+				return err
+			}
+			return config.SelectAcademicSource(ctx, dir, connected)
+		},
 		NewDemo:     demo.New,
 		Interactive: func() bool { return term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stderr.Fd())) },
 		Read:        func(hidden bool) (string, error) { return readTerminal(ctx, hidden) },

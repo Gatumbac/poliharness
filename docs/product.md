@@ -97,3 +97,7 @@ A finding needs a criterion, status, explanation, available evidence and next st
 Start with synthetic coursework, read-only local inspection and a deterministic provider. Defer editing, shell execution, submissions, background sync, hosted sessions, plugins and additional learning platforms.
 
 Measure time to first useful review, unsupported conclusions, valid citations, deadline accuracy and installation success. Record cost only when pricing and usage are known. Collect feedback with consent and exclude private content.
+
+### Academic CLI availability
+
+Standard builds support local availability reporting through `poli auth`. Only offline tests inject an academic authenticator. In that composition, `poli auth login` checks one account, offers a one-command check or consent to plaintext storage, and selects Aula Virtual Espol after saving. `poli auth logout` confirms local deletion. Interactive onboarding and the connected home remain pending.

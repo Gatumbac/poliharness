@@ -14,7 +14,7 @@ type Onboarding struct {
 
 func readOnboarding(r *os.Root) (p Onboarding, e error) {
 	e = private.Read(r, "onboarding.json", &p)
-	if e == nil && (p.Version != 1 || p.AcademicSource != "" && p.AcademicSource != "demo") {
+	if e == nil && (p.Version != 1 || p.AcademicSource != "" && p.AcademicSource != "demo" && p.AcademicSource != "canvas-espol") {
 		e = private.ErrUnsafe
 	}
 	return
@@ -38,5 +38,24 @@ func SaveOnboarding(ctx context.Context, d private.Dir, source string) error {
 			return e
 		}
 		return private.Write(ctx, r, "onboarding.json", Onboarding{1, true, source})
+	})
+}
+
+// SelectAcademicSource changes only the CLI preference, preserving onboarding progress.
+func SelectAcademicSource(ctx context.Context, d private.Dir, connected bool) error {
+	return d.With(ctx, true, func(r *os.Root) error {
+		p, err := readOnboarding(r)
+		if err != nil && err != os.ErrNotExist {
+			return err
+		}
+		if connected {
+			p.Version = 1
+			p.AcademicSource = "canvas-espol"
+		} else if p.AcademicSource == "canvas-espol" {
+			p.AcademicSource = ""
+		} else {
+			return nil
+		}
+		return private.Write(ctx, r, "onboarding.json", p)
 	})
 }

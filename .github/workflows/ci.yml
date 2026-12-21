@@ -98,6 +98,8 @@ jobs:
         run: |
           go build -o "$TMPDIR/poli" ./cmd/poli
           go test -c -o "$TMPDIR/tui.test" ./internal/tui
+          go test -c -o "$TMPDIR/cli.test" ./cmd/poli
+          python3 -B scripts/check-academic.py "$TMPDIR/cli.test"
           for suite in terminal coursework onboarding conversation review; do
             echo "Testing $suite"
             case "$suite" in

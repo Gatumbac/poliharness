@@ -11,6 +11,8 @@ import (
 	"github.com/Gatumbac/poliharness/internal/credentials"
 )
 
+var ErrAcademicIdentity = errors.New("academic account mismatch")
+
 type AcademicClient interface {
 	a.Source
 	a.DetailReader
@@ -25,6 +27,7 @@ type academicStore interface {
 }
 
 type AcademicStatus struct {
+	revision          string
 	State             AcademicState
 	Stored, Temporary bool
 }
@@ -68,7 +71,7 @@ func (s *AcademicSession) Status(ctx context.Context) (AcademicStatus, error) {
 	if err == nil && s.client != nil && !s.temporary && c.Revision != s.revision {
 		s.release()
 	}
-	return AcademicStatus{s.connection.State(), c.Revision != "", s.temporary}, err
+	return AcademicStatus{c.Revision, s.connection.State(), c.Revision != "", s.temporary}, err
 }
 
 func (s *AcademicSession) cancel() {
@@ -150,6 +153,9 @@ func (s *AcademicSession) begin(ctx context.Context, token string, restore bool)
 		if client != nil {
 			client.Close()
 		}
+		if err == nil && client != nil && id.Source == a.ESPOL && id.Valid(a.ESPOLOrigin) {
+			return 0, ErrAcademicIdentity
+		}
 		if errors.Is(err, a.ErrExpired) && restore {
 			if s.client != nil && !s.temporary {
 				return 0, errors.Join(a.ErrExpired, s.expire(ctx, s.connection.generation))
@@ -223,7 +229,13 @@ func (s *AcademicSession) Close() {
 	s.release()
 }
 
-func (s *AcademicSession) Logout(ctx context.Context) error {
+func (s *AcademicSession) Logout(ctx context.Context) error { return s.logout(ctx, nil) }
+
+// LogoutObserved binds confirmation to the revision seen before prompting.
+func (s *AcademicSession) LogoutObserved(ctx context.Context, status AcademicStatus) error {
+	return s.logout(ctx, &status)
+}
+func (s *AcademicSession) logout(ctx context.Context, observed *AcademicStatus) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.closed {
@@ -237,6 +249,9 @@ func (s *AcademicSession) Logout(ctx context.Context) error {
 			return err
 		}
 		revision = c.Revision
+	}
+	if observed != nil && revision != observed.revision {
+		return credentials.ErrConflict
 	}
 	s.release()
 	if revision == "" {

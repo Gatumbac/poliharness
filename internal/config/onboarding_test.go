@@ -29,3 +29,22 @@ func TestOnboarding(t *testing.T) {
 		t.Fatal("overwrote invalid data")
 	}
 }
+
+func TestAcademicPreference(t *testing.T) {
+	ctx := t.Context()
+	d := private.Dir(t.TempDir() + "/private")
+	for _, completed := range []bool{false, true} {
+		if completed && SaveOnboarding(ctx, d, "demo") != nil {
+			t.Fatal("setup")
+		}
+		for _, connected := range []bool{true, false} {
+			if err := SelectAcademicSource(ctx, d, connected); err != nil {
+				t.Fatal(err)
+			}
+			p, err := LoadOnboarding(ctx, d)
+			if err != nil || p.Completed != completed || (p.AcademicSource == "canvas-espol") != connected {
+				t.Fatal("preference", p, err)
+			}
+		}
+	}
+}
