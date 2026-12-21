@@ -167,7 +167,11 @@ func NewSession(cfg agent.Config, tasks TaskReader, key workspace.Key, r *worksp
 		if d.ID != key.Assignment || d.CourseID != key.Course {
 			return "", errors.New("unexpected assignment")
 		}
-		data, e := json.Marshal(map[string]any{"title": d.Title, "instructions": d.Instructions, "due_at": d.Due, "unlock_at": d.Unlock, "lock_at": d.Lock, "rubric": d.Rubric, "rubric_status": d.RubricStatus})
+		fields := map[string]any{"title": d.Title, "instructions": d.Instructions, "due_at": d.Due, "unlock_at": d.Unlock, "lock_at": d.Lock, "rubric": d.Rubric, "rubric_status": d.RubricStatus}
+		if named, ok := tasks.(interface{ CourseName() string }); ok {
+			fields["course_name"] = named.CourseName()
+		}
+		data, e := json.Marshal(fields)
 		if len(data) > limit {
 			return tooLarge, nil
 		}

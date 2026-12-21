@@ -27,7 +27,12 @@ type Options struct {
 
 // assessmentTask keeps tool reads consistent with the evaluator for one turn.
 type assessmentTask struct{}
-type taskReader struct{ tools.TaskReader }
+type taskReader struct {
+	tools.TaskReader
+	name string
+}
+
+func (r taskReader) CourseName() string { return r.name }
 
 func (r taskReader) Task(ctx context.Context, course, id string) (academic.Detail, error) {
 	if d, ok := ctx.Value(assessmentTask{}).(academic.Detail); ok && d.CourseID == course && d.ID == id {
@@ -67,7 +72,7 @@ func (s *Service) Open(ctx context.Context, q Request, o Options) (*Session, err
 	key := c.key
 	switch c.Mode {
 	case Academic:
-		tasks = taskReader{s.source}
+		tasks = taskReader{s.source, c.Course.Name}
 		if o.Files {
 			if c.Link != nil {
 				reader, e = s.workspace.Open(ctx, key, o.Confirm)
