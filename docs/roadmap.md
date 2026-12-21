@@ -191,6 +191,15 @@ Aula Virtual Espol (Canvas) is the only planned campus integration for the first
 
 Later candidates include published grades, instructor feedback, announcements, modules, document downloads, PDF extraction, multimodal processing, persistent caching and other LMS integrations. None is scheduled here.
 
+### Pre-release polish backlog (post-6H review)
+
+Captured after completing 6H before the owner's hands-on session and Phase 7 distribution:
+
+- [ ] Canvas performance and resilience: replace `AuthenticatePersonal`'s `DisableKeepAlives: true` and `retryBudget = 0` in production with keep-alive, bounded transient retries (429/503), and bounded per-course concurrency to reduce ~15–26s full coursework loads to ~2–4s.
+- [ ] Conversation UX: evaluate streaming responses for `internal/provider/chatcompletions`, smoother folder inclusion from activity-only CLI review without restarting, and actionable token-renewal instructions (`aulavirtual.espol.edu.ec/profile/settings`) on 401 expiry.
+- [ ] Documentation sync: update stale pre-6H statements in `README.md` and `docs/product.md` (remove prototype/demo-only/planned-`poli` wording and reflect `6H.10.1` conversational activity-only behavior).
+- [ ] Release hygiene: wire version/commit metadata via `-ldflags` for `poli version`, keep an eye on large TUI files (`chat.go`, `panel.go`, `connections.go`), and review the public-repo-only guard in `.github/workflows/ci.yml`.
+
 ### Phase 7 · P1 · Distribution
 
 Requires Phase 5 and checks for each enabled integration. A compromised installer can bypass application safeguards.
