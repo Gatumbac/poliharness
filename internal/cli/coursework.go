@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -85,6 +86,7 @@ func coursework(ctx context.Context, args []string, out, diag io.Writer, deps De
 			return campusError(diag, err)
 		}
 	}
+	var validate func(context.Context) error
 	if *source == a.ESPOL {
 		if deps.Campus == nil {
 			return unavailable(diag)
@@ -101,6 +103,7 @@ func coursework(ctx context.Context, args []string, out, diag io.Writer, deps De
 		if e != nil {
 			return campusError(diag, e)
 		}
+		validate = access.Validate
 		deps.Identity, deps.Origin = access.Identity, a.ESPOLOrigin
 		deps.Source = func(time.Time) a.Source { return access.Source }
 	} else if *source != "" && deps.Identity.Source != *source {
@@ -157,6 +160,7 @@ func coursework(ctx context.Context, args []string, out, diag io.Writer, deps De
 		}
 		return 1
 	}
+	var payload bytes.Buffer
 	if *machine {
 		data := map[string]any{"source": deps.Identity.Source, key: result}
 		if o.Coverage.Partial() {
@@ -166,9 +170,17 @@ func coursework(ctx context.Context, args []string, out, diag io.Writer, deps De
 		if cmd != "courses" {
 			data["timezone"] = zone
 		}
-		err = json.NewEncoder(out).Encode(data)
+		err = json.NewEncoder(&payload).Encode(data)
 	} else {
-		_, err = io.WriteString(out, render(result, zone, names, deps.Identity, o.Coverage.Partial()))
+		_, err = io.WriteString(&payload, render(result, zone, names, deps.Identity, o.Coverage.Partial()))
+	}
+	if err == nil && validate != nil {
+		if e := validate(ctx); e != nil {
+			return campusError(diag, e)
+		}
+	}
+	if err == nil {
+		_, err = payload.WriteTo(out)
 	}
 	if err != nil {
 		fmt.Fprintln(diag, "No se pudo escribir el resultado.")

@@ -66,6 +66,7 @@ type Week struct {
 
 var ErrNotFound = errors.New("not found")
 var ErrForbidden = errors.New("forbidden")
+var ErrAccessInvalid = errors.New("academic access invalidated")
 var ErrExpired = errors.New("academic access expired")
 
 type CourseReader interface {
@@ -134,7 +135,7 @@ func (s *Service) tasks(ctx context.Context, courses []Course) (TaskResult, erro
 			return TaskResult{}, ctx.Err()
 		}
 		if err != nil {
-			if errors.Is(err, ErrExpired) || errors.Is(err, context.Canceled) {
+			if errors.Is(err, ErrAccessInvalid) || errors.Is(err, ErrExpired) || errors.Is(err, context.Canceled) {
 				return TaskResult{}, err
 			}
 			reason := issueReason(err)
@@ -239,7 +240,7 @@ func (s *Service) Task(ctx context.Context, course, id string) (Detail, error) {
 			d.RubricStatus = "absent"
 		case errors.Is(e, ErrForbidden):
 			d.RubricStatus = "forbidden"
-		case errors.Is(e, ErrExpired) || errors.Is(e, context.Canceled) || errors.Is(e, context.DeadlineExceeded):
+		case errors.Is(e, ErrAccessInvalid) || errors.Is(e, ErrExpired) || errors.Is(e, context.Canceled) || errors.Is(e, context.DeadlineExceeded):
 			return Detail{}, e
 		default:
 			d.RubricStatus = "unavailable"

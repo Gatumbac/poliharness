@@ -321,12 +321,13 @@ func (r sessionReader) check(ctx context.Context) error {
 	if err != nil {
 		if ctx.Err() == nil {
 			s.release()
+			return errors.Join(a.ErrAccessInvalid, err)
 		}
 		return err
 	}
 	if c.Revision != s.revision {
 		s.release()
-		return credentials.ErrConflict
+		return errors.Join(a.ErrAccessInvalid, credentials.ErrConflict)
 	}
 	return nil
 }

@@ -143,3 +143,41 @@ func TestCampusCommands(t *testing.T) {
 		t.Fatal("public status")
 	}
 }
+
+type changingCampus struct {
+	sessionFixture
+	change func()
+}
+
+func (c changingCampus) ListAssignments(ctx context.Context, id string) ([]a.Assignment, error) {
+	rows, err := c.Source.ListAssignments(ctx, id)
+	courses, _ := c.Source.ListCourses(ctx)
+	if id == courses[len(courses)-1].ID {
+		c.change()
+	}
+	return rows, err
+}
+func TestLastCourseConflict(t *testing.T) {
+	for _, command := range []string{"tasks", "week --json"} {
+		ctx := t.Context()
+		store := new(credentials.AcademicMemoryStore)
+		cred, err := store.Save(ctx, credentials.AcademicCredential{Source: a.ESPOL, AccountID: "41", Token: "fixture"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		now := time.Unix(0, 0)
+		d := Dependencies{Now: func() time.Time { return now }, Campus: func() (*interaction.AcademicSession, error) {
+			return interaction.NewAcademicSession(store, func(context.Context, string) (interaction.AcademicClient, a.Identity, error) {
+				return changingCampus{sessionFixture{academictest.New(now)}, func() {
+					if err := store.Delete(ctx, cred.Revision); err != nil {
+						t.Fatal(err)
+					}
+				}}, a.Identity{Source: a.ESPOL, Account: "41"}, nil
+			}), nil
+		}}
+		var out, diag bytes.Buffer
+		if code := Run(ctx, strings.Fields(command+" --source canvas-espol"), &out, &diag, d); code != 1 || out.Len() != 0 || !strings.Contains(diag.String(), "cambió") {
+			t.Fatal(command, code, out.Len())
+		}
+	}
+}

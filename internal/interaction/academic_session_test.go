@@ -122,7 +122,7 @@ func TestAcademicSessionRestore(t *testing.T) {
 	if err := other.Logout(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := active.Source.ListCourses(ctx); err != credentials.ErrConflict || active.Lifetime.Err() == nil {
+	if _, err := active.Source.ListCourses(ctx); !errors.Is(err, credentials.ErrConflict) || active.Lifetime.Err() == nil {
 		t.Fatal("remote logout")
 	}
 }
