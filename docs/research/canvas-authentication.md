@@ -69,3 +69,5 @@ One authorized session used 234 successful GETs including identity and paginatio
 Before the filter correction, 42 were pending including 20 past closure (13 flagged missing), 159 submitted and 20 uncertain. Eight deadlines were more than 365 days old. These aggregates cannot identify the causes of uncertain submissions.
 
 The developer test requires both personal and acceptance tags. Without the explicit campus-batch flag it stays offline. Each live run requires fresh authorization, a private Zenity prompt and a maximum of 300 GETs. Never enable live runs in CI.
+
+The third authorized batch verified the shared presentation function on 221 tasks across 10 courses. All 234 GETs succeeded. The 20 graded rows without timestamps received the dedicated label, leaving zero generic unconfirmed labels and 22 effective pending tasks. No closed row counted as pending. The JSON status remained unknown for those 20 rows. This checks presentation logic, not independent visual parity.

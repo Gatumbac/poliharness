@@ -53,6 +53,8 @@ func (s *submission) normalize(account, id string) (a.Submission, error) {
 		return v, nil
 	case s.State == "submitted" || s.State == "pending_review" || s.State == "graded" && at != nil:
 		v.Status = "submitted"
+	case s.State == "graded":
+		v.GradedWithoutSubmission = true
 	case s.State == "unsubmitted" && at == nil:
 		v.Status = "pending"
 	}

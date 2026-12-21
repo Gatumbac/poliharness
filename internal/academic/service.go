@@ -14,11 +14,16 @@ type Course struct {
 	Code string `json:"code,omitempty"`
 }
 type Submission struct {
-	Status  string `json:"status"`
-	Attempt int    `json:"attempt,omitempty"`
-	Late    bool   `json:"late"`
-	Missing bool   `json:"missing"`
+	// Grading alone does not establish submission. Keep the JSON status unchanged.
+	GradedWithoutSubmission bool   `json:"-"`
+	Status                  string `json:"status"`
+	Attempt                 int    `json:"attempt,omitempty"`
+	Late                    bool   `json:"late"`
+	Missing                 bool   `json:"missing"`
 }
+
+func (s Submission) Unconfirmed() bool { return s.Status == "unknown" && !s.GradedWithoutSubmission }
+
 type Assignment struct {
 	ID           string     `json:"id"`
 	CourseID     string     `json:"course_id"`

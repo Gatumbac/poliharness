@@ -9,6 +9,7 @@ import (
 	"flag"
 	"fmt"
 	a "github.com/Gatumbac/poliharness/internal/academic"
+	"github.com/Gatumbac/poliharness/internal/interaction"
 	"io"
 	"net/http"
 	"os/exec"
@@ -110,6 +111,9 @@ func auditBatch(ctx context.Context, c *Client, now time.Time) (m totals) {
 			tasks = append(tasks, x)
 			s := x.Submission
 			m["tasks"]++
+			m.count("effective_pending", a.Pending.Matches(x, now))
+			m.count("unconfirmed", s.Unconfirmed())
+			m.count("graded_label", interaction.AssignmentStatus(x, now) == "Calificada sin registro de entrega")
 			switch s.Status {
 			case "pending", "submitted", "excused", "resubmit":
 				m[s.Status]++
@@ -246,8 +250,23 @@ func TestUncertainEvidence(t *testing.T) {
 			t.Fatal(want)
 		}
 		v, e := s.normalize("1", "2")
-		if e != nil || v.Status != "unknown" || uncertainty(s) != want {
+		if e != nil || v.Status != "unknown" || uncertainty(s) != want || v.GradedWithoutSubmission != (want == "graded_without_time") {
 			t.Fatal(want)
+		}
+	}
+}
+
+func TestGradedPresentation(t *testing.T) {
+	now := time.Unix(42, 0)
+	for _, raw := range []string{`{"workflow_state":"graded"}`, `{"workflow_state":"graded","submitted_at":null,"attempt":1}`} {
+		var s submission
+		if json.Unmarshal([]byte(raw), &s) != nil {
+			t.Fatal("fixture")
+		}
+		v, e := s.normalize("1", "2")
+		task := a.Assignment{Submission: v, Lock: &now}
+		if e != nil || v.Status != "unknown" || v.Unconfirmed() || interaction.AssignmentStatus(task, now) != "Calificada sin registro de entrega" || a.Pending.Matches(task, now.Add(-time.Hour)) || a.Submitted.Matches(task, now) {
+			t.Fatal("unexpected projection")
 		}
 	}
 }

@@ -319,7 +319,7 @@ func (m model) summaryCard() string {
 	}
 	unknown := 0
 	for _, task := range s.Tasks {
-		if task.Submission.Status == "unknown" {
+		if task.Submission.Unconfirmed() {
 			unknown++
 		}
 	}

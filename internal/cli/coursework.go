@@ -236,7 +236,7 @@ func render(result any, zone string, names map[string]string, id a.Identity, par
 			print("    Materia: %s", course)
 			print("    ID: %s", clean(t.ID))
 			print("    Estado: %s", status)
-			if t.Submission.Late && t.Submission.Status != "submitted" {
+			if !t.Submission.GradedWithoutSubmission && t.Submission.Late && t.Submission.Status != "submitted" {
 				print("    Se entregó fuera de plazo.")
 			}
 			if t.Submission.Missing {

@@ -112,7 +112,7 @@ func (m model) panelPage() page {
 					if a.Pending.Matches(t, s.Now) {
 						pending++
 					}
-					if t.Submission.Status == "unknown" {
+					if t.Submission.Unconfirmed() {
 						unknown++
 					}
 				}

@@ -6,6 +6,9 @@ import (
 )
 
 func AssignmentStatus(t a.Assignment, now time.Time) string {
+	if t.Submission.GradedWithoutSubmission {
+		return "Calificada sin registro de entrega"
+	}
 	s := "Estado sin confirmar"
 	if t.Closed(now) {
 		switch t.Submission.Status {
