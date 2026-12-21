@@ -22,7 +22,17 @@ func TestAcademicGeneration(t *testing.T) {
 	defer grant.Revoke()
 	next, n := c.Begin(t.Context())
 	id.Account = "43"
-	if first.Err() == nil || c.Connect(g, id, academic.ESPOLOrigin) || !c.Connect(n, id, academic.ESPOLOrigin) || c.Expire(g) {
+	if c.Connect(n, id, academic.ESPOLOrigin) || next.Err() == nil || first.Err() != nil || c.State() != Connected {
+		t.Fatal("foreign replacement")
+	}
+	id.Account = "42"
+	abandoned, k := c.Begin(t.Context())
+	next, n = c.Begin(t.Context())
+	c.CancelAttempt(k)
+	if abandoned.Err() == nil || next.Err() != nil || first.Err() != nil || c.Connect(k, id, academic.ESPOLOrigin) {
+		t.Fatal("stale attempt")
+	}
+	if !c.Connect(n, id, academic.ESPOLOrigin) || first.Err() == nil || c.Expire(g) {
 		t.Fatal("stale generation")
 	}
 	if _, _, e := grant.Bind(next, scope); e == nil {

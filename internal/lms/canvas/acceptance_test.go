@@ -67,7 +67,7 @@ func TestGenerations(t *testing.T) {
 	defer server.Close()
 	start := func(token string) *Client {
 		ctx, g := connection.Begin(t.Context())
-		if !connection.Connect(g, a.Identity{Source: a.ESPOL, Account: token}, a.ESPOLOrigin) {
+		if !connection.Connect(g, a.Identity{Source: a.ESPOL, Account: "42"}, a.ESPOLOrigin) {
 			t.Fatal("connect")
 		}
 		c, e := NewClient(ctx, token)
