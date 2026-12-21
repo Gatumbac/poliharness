@@ -92,9 +92,9 @@ func runReview(ctx context.Context, t *testing.T, s scenario, p agent.Provider, 
 			t.Fatal("synthetic workspace")
 		}
 	}
-	answers := []string{"s", "s", "/exit"}
+	answers := []string{"2", "/exit"}
 	if s.id == proposalCase.id {
-		answers = []string{"s", "s", "¿Cuántos estudiantes incluye mi muestra y cómo puedo reclutarlos?", "/exit"}
+		answers = []string{"2", "¿Cuántos estudiantes incluye mi muestra y cómo puedo reclutarlos?", "/exit"}
 	}
 	var out, diag strings.Builder
 	var report string

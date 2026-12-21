@@ -103,11 +103,11 @@ Replace the large header with task context once work starts. Keep permissions di
     El proveedor puede cobrar por el uso.
 
     › Cancelar
-      Autorizar esta sesión
-      Revisar solo la actividad
+      Solo actividad
+      Actividad y carpeta
 ```
 
-Offer task-only review when supported and confirm the revised scope. General chat carries no task or folder. Local review carries no academic identity. Apply [workspace rules](workspace.md) before any read.
+Offer task-only review and optional folder access together. Default to cancellation. General chat carries no task or folder. Local review carries no academic identity. Apply [workspace rules](workspace.md) before any read.
 
 ```text
     Propuesta de investigación
@@ -268,7 +268,7 @@ The welcome resize benchmark grew from 29.29 to 44.40 µs and from 3,880 to 5,54
 
 ### Phase 5G conversation
 
-With local credentials and a selected model the editor takes focus. Tab switches to the home menu. The task detail action opens a scope selector with task-only access selected. Use `/context` to start a general, local or academic conversation. The first submitted question opens consent and subsequent questions reuse the session. The terminal displays completed tool activity, retry notifications and complete replies.
+With local credentials and a selected model the editor takes focus. Tab switches to the home menu. Task detail selects the activity. The conversation decision includes the optional folder scope. Use `/context` to start a general, local or academic conversation. The first submitted question opens consent and subsequent questions reuse the session. The terminal displays completed tool activity, retry notifications and complete replies.
 
 ### Phase 5H assessment
 
@@ -330,6 +330,6 @@ On launch, check a saved campus preference and credential once. Return to welcom
 
 Entering home after verified login or restoration loads courses and assignments. Open a task for instructions and available rubric details. Press R in panel navigation, choose the refresh action or enter `/refresh` in chat or plain mode. Escape cancels a pending read. Date changes and passing deadlines recalculate on interaction without background requests. The last query timestamp stays visible when refresh fails. A restricted or expired session cannot reuse the previous overview as an offline fallback.
 
-With a configured model the editor keeps focus. A linked assignment can appear on the dashboard while the conversation remains general. Phase 6G allows explicit selection from the detail or `/context` in synthetic campus sessions. Plain mode requires the displayed phrase for each permission.
+With a configured model the editor keeps focus. A linked assignment can appear on the dashboard while the conversation remains general. Phase 6G allows explicit selection from the detail or `/context` in synthetic campus sessions. Plain mode requires the displayed phrase for the single conversation decision.
 
 Inline and plain controllers check the observed credential revision at interaction boundaries and before restoring a suspended campus panel. Checks are local and do not refresh coursework. There is no idle polling. Existing output can remain visible until the next interaction and in terminal scrollback. If verification fails, reconnect from Connections. The AI configuration and workspace links survive disconnection.

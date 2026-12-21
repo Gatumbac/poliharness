@@ -123,7 +123,7 @@ func TestInteractiveReview(t *testing.T) {
 		}
 	}
 	run("--general", 1, "n")
-	run("--local", 0, "intro", "s", "s", "/status", "/help", "¿Por dónde empiezo?", "Revisa los cambios.", "/exit")
+	run("--local", 0, "intro", "s", "/status", "/help", "¿Por dónde empiezo?", "Revisa los cambios.", "/exit")
 	if count.Load() != 5 || strings.Count(diag.String(), "Archivo leído") != 2 || !strings.Contains(out.String(), "respuesta") {
 		t.Fatal("missing conversation")
 	}

@@ -230,6 +230,9 @@ func (m *model) syncAction(target screen) {
 }
 func (m *model) plainAction(file *os.File, out io.Writer, target screen) error {
 	if cmd := m.route(target); cmd != nil {
+		if target == reviewActivity {
+			return m.runPlainChat(cmd, out)
+		}
 		if m.task != 0 || m.loading && m.campusPanel() {
 			return m.waitCampus(file, out, cmd)
 		}

@@ -1,9 +1,19 @@
     PoliHarness
-    ¿Me permites leer esta carpeta?
+    Autorizar conversación
+
     Consulta local
     Carpeta: ensayo
-    Alcance solicitado:
+    Alcance de lectura:
       Toda la carpeta permitida (.)
+    Proveedor: fake4
+    Modelo: alpha
+    Destino: https://example.invalid/chat/completions
+
+    Poli enviará tus preguntas y la conversación al
+    proveedor. Poli podrá leer y enviar fragmentos de
+    archivos nuevos o modificados dentro del alcance
+    indicado. Pueden incluir datos personales. El proveedor
+    puede cobrar por el uso.
     › Cancelar
-      Permitir lectura
+      Autorizar esta sesión
     ↑ ↓  Elegir    Enter  Confirmar    Esc  Cancelar

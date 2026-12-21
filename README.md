@@ -41,7 +41,7 @@ An unset, empty or dumb TERM selects line input. Color terminals can report thei
 
 With a provider key and model selected, type a question at home. Press Tab for the academic menu and Tab again at home to resume typing. Use Up on an empty draft to copy a suggestion. Enter submits and Alt+Enter inserts a newline. Shift+Enter also works on terminals that distinguish it. Messages are limited to 4096 bytes.
 
-Use `/context` to choose general help, local files or a demo activity. A selected linked activity starts without files. Choose the activity with its folder to include files. Check the actual destination and scope before authorizing. **External conversations may incur provider charges**, even with synthetic coursework. The guided example and temporary preview stay offline.
+Use `/context` to choose general help, local files or a demo activity. At the first question or assessment, choose the activity alone, include the displayed folder scope or cancel. Only the folder option authorizes reading and sharing file excerpts. Check the actual destination and scope before authorizing. **External conversations may incur provider charges**, even with synthetic coursework. The guided example and temporary preview stay offline.
 
 Use `/status` to inspect permission, `/new` to end the session and `/connections` or `/models` to manage the account. Esc cancels an active inline request. Already transmitted data cannot be recalled. Use `//` to send a literal leading slash. Use `/review` for a full assessment or `/review <question>` for a targeted check. You can also start a review from the activity detail. In general chat, choose a task or a local folder and supply local requirements when prompted. Task access alone cannot establish omissions in your files.
 
@@ -163,7 +163,7 @@ poli review --source demo --course research --id proposal-01 --files
 poli review --model gemini-3.5-flash-lite
 ```
 
-Choose an activity explicitly, even with a single link. The initial scope covers only that activity. Add `--files` to request the current folder. The folder requires a separate local decision before disclosure. Declining either prompt ends the session. Academic tasks are examples. Without links, choose a standalone folder, an example task or general chat. Local mode accepts optional student instructions. General chat never opens a workspace. Use a saved key or enter one for this command. Temporary keys and model overrides require a catalog lookup before generation consent. They do not change saved preferences.
+Choose an activity explicitly, even with a single link. The initial scope covers only that activity. Add `--files` to request the current folder. One prompt covers the activity and optional folder. With an eligible folder, enter 1 to authorize the activity alone or 2 to include the folder. Empty input cancels. Academic tasks are examples. Without links, choose a standalone folder, an example task or general chat. Local mode accepts optional student instructions. General chat never opens a workspace. Use a saved key or enter one for this command. Temporary keys and model overrides require a catalog lookup before generation consent. They do not change saved preferences.
 
 After the initial report, ask follow-up questions. Use `/review` for fresh evidence, `/review <question>` for a targeted check, `/status` for session details and `/help` for commands. Leave with `/exit`, `/quit` or Ctrl+D. Ctrl+C cancels the session. Prompts and activity go to stderr. Responses and reports go to stdout. Input is limited to 4096 bytes per line.
 

@@ -347,3 +347,58 @@ func (s *Service) OpenForTask(ctx context.Context, k Key, confirm Confirm) (*Rea
 	r.key = k
 	return r, nil
 }
+
+// Preview resolves directory metadata without creating a content reader.
+// A nil selection denotes an unlinked folder or the sole local link.
+func (s *Service) Preview(ctx context.Context, selected *Key, local bool) (Link, error) {
+	lookup := *s
+	if !local && selected == nil {
+		lookup.source, lookup.account = "", ""
+	}
+	links, _, err := lookup.nearest(ctx)
+	if err != nil {
+		return Link{}, err
+	}
+	var l Link
+	switch {
+	case len(links) == 0 && selected == nil:
+		l.Workspace = s.root
+	case local && selected == nil && len(links) == 1:
+		l = links[0]
+	case selected != nil:
+		for i, v := range links {
+			k := v.Key
+			if local && s.source == "" {
+				k = scopeChoice(i, v)
+			}
+			if k == *selected {
+				l = v
+				break
+			}
+		}
+	default:
+		return Link{}, ErrConflict
+	}
+	if l.Workspace == "" {
+		return Link{}, ErrConflict
+	}
+	root, e := os.OpenRoot(l.Workspace)
+	if e != nil {
+		return Link{}, ErrDenied
+	}
+	defer root.Close()
+	id := identity(root)
+	if id == "" || len(links) > 0 && l.DirectoryID != id {
+		return Link{}, ErrConflict
+	}
+	l.DirectoryID = id
+	if len(l.Scopes) == 0 {
+		l.Scopes = []string{"."}
+	}
+	l.Scopes = slices.Clone(l.Scopes)
+	return l, nil
+}
+
+func (r *Reader) Matches(l Link) bool {
+	return r != nil && identity(r.root) == l.DirectoryID && r.key.Workspace == l.Workspace && slices.Equal(r.scopes, l.Scopes)
+}

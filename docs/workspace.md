@@ -52,7 +52,7 @@ An unlinked folder requires explicit local approval even for a single command. O
 
 The internal API lists paths, reads text and inclusive one-based line ranges, and searches literal text by sorted relative path and line number. Evidence retains workspace identity internally. Search caps each file at 256 KiB and each search at 2 MiB, with up to 100 files, 5,000 directory entries, 12 levels below selected scopes and 50 matches. A partial result cannot establish absence. Individual reads fail closed on unsupported input.
 
-Interactive review can share authorized excerpts. Direct workspace commands remain offline. The transfer guard passes an immutable destination and payload to a cancellable sender. Session approval covers fresh reads and new files within the same effective scopes. Local read permission remains independent. Additional repositories require a fresh session. The session binds one authorized reader for its lifetime.
+Interactive review can share authorized excerpts. Direct workspace commands remain offline. The transfer guard passes an immutable destination and payload to a cancellable sender. Session approval covers fresh reads and new files within the same effective scopes. One explicit decision can authorize both local reads and external disclosure. Check each capability independently. A directory metadata preview grants neither capability. Additional repositories require a fresh session. The session binds one authorized reader for its lifetime.
 
 ## Acceptance checks
 

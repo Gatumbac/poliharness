@@ -52,12 +52,12 @@ with private_home() as root:
     config.mkdir(mode=0o700, parents=True)
     record = config / "acceptance.json"
     walk(True, [("Antes de empezar", b"1\n"), ("Borrador 0.2", b"1\n"),
-                ("Antes de empezar", b"2\n"), ("Borrador 0.2", b"/back\n"),
+                ("Antes de empezar", b"2\n"), ("Borrador 0.3", b"/back\n"),
                 ("Antes de empezar", b"4\n")])
     assert not record.exists()
     walk(False, [("Antes de empezar", b"\r"), ("Borrador 0.2", b"\r"),
                  ("Antes de empezar", b"\x1b[B\x1b[B\r"), ("Bienvenido", b"\x03")])
-    assert json.loads(record.read_text()) == dict(version=1, termsVersion="0.2", privacyVersion="0.2")
+    assert json.loads(record.read_text()) == dict(version=1, termsVersion="0.2", privacyVersion="0.3")
     walk(True, [("Bienvenido", b"4\n"), ("Ver política", b"2\n"), ("Borrador", b"/quit\n")])
     record.write_text(record.read_text().replace("0.2", "0.1", 1))
     walk(True, [("Antes de empezar", b"3\n"), ("Bienvenido", b"/quit\n")])

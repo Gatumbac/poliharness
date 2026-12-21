@@ -162,16 +162,14 @@ func TestReviewScenarios(t *testing.T) {
 				return chatcompletions.New(chatcompletions.Config{Provider: "fake4", BaseURL: "https://example.invalid", HTTPClient: &http.Client{Transport: fakeTransport{}}, APIKey: "sample-token", Model: "alpha"})
 			}})
 			m.detail.Assignment = a.Assignment{ID: tc.id, CourseID: tc.course}
-			m.route(reviewActivity)
+			m.syncAction(reviewActivity)
 			send := func(line string) {
 				t.Helper()
 				if err := m.plainTurn(line, io.Discard); err != nil {
 					t.Fatal(err)
 				}
 			}
-			send("3")
-			send("Permitir lectura")
-			send("Autorizar esta sesión")
+			send("Actividad y carpeta")
 			r := m.chat.report
 			if r == nil || len(r.Findings) != 5 || r.Estimate != nil || len(r.Rejections) != 0 {
 				t.Fatal("invalid assessment", m.chat.notice)
@@ -245,9 +243,10 @@ func TestReviewRestrictedScopes(t *testing.T) {
 				t.Fatal("approval")
 			}
 			if localOnly {
-				send("Permitir lectura")
+				send("Autorizar esta sesión")
+			} else {
+				send("Solo actividad")
 			}
-			send("Autorizar esta sesión")
 			r := m.chat.report
 			if r == nil || len(r.Findings) == 0 || r.Findings[0].Status != review.Unknown || r.Estimate != nil || len(r.Rejections) > 0 {
 				t.Fatal("invalid limited report", m.chat.notice)

@@ -78,23 +78,13 @@ func (m *model) decide(i int) tea.Cmd {
 	intent := c.intent
 	if i == 0 {
 		c.intent = ""
-		m.candidate = nil
 		return nil
 	}
-	if intent != "" && m.candidate == nil {
+	if intent != "" {
 		i++
 	}
 	if i >= 3 {
 		return m.pickActivity(m.snap.Tasks[i-3])
-	}
-	if m.candidate != nil {
-		t := *m.candidate
-		m.candidate = nil
-		m.setScope(activityRequest(t, i == 2), safeLabel(t.Title))
-		if intent != "" {
-			return m.chatLine(intent)
-		}
-		return nil
 	}
 	if i == 1 {
 		m.setScope(interaction.Request{Review: review.Request{Mode: review.General}}, "Consulta general")
@@ -109,10 +99,11 @@ func (m *model) pickActivity(t a.Assignment) tea.Cmd {
 	if !m.canReviewTasks() {
 		return nil
 	}
-	m.candidate = &t
-	m.chat.index = 1
-	m.chat.scroll = 0
-	m.chat.ask = &decision{text: m.data.Identity.Label() + "\n" + safeLabel(t.Title) + "\n¿Qué quieres consultar?", options: []string{"Cancelar", "Solo la actividad", "La actividad y mi carpeta"}}
+	intent := m.chat.intent
+	m.setScope(activityRequest(t, true), safeLabel(t.Title))
+	if intent != "" {
+		return m.chatLine(intent)
+	}
 	return nil
 }
 func (m *model) setScope(q interaction.Request, title string) {
@@ -169,7 +160,6 @@ func (m *model) chatLine(line string) tea.Cmd {
 		m.chat.notice = "Consulta cancelada."
 	case "/context":
 		c.manual = false
-		m.candidate = nil
 		m.contextMenu()
 	case "/new":
 		m.endChat()
@@ -390,7 +380,7 @@ func (m model) chatText() string {
 		} else {
 			title += " (" + m.data.Identity.Label() + ")"
 		}
-		if !q.Files || c.info.Mode != "" && !c.info.Files {
+		if !q.Files || !c.info.Files {
 			title += "\nArchivos: Sin acceso"
 		} else {
 			title += "\nCon carpeta"

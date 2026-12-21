@@ -15,6 +15,7 @@ var ErrModel = errors.New("model required")
 var ErrClosed = errors.New("review session closed")
 
 type Options struct {
+	Prepare   func(Context) (*workspace.Link, error)
 	Validate  consent.Check
 	Activity  func(tools.Activity)
 	Agent     agent.Config
@@ -67,6 +68,14 @@ func (s *Service) Open(ctx context.Context, q Request, o Options) (*Session, err
 	if c.Mode == "" || c.Mode == General && o.Files || c.Mode != Local && o.LocalLink != nil {
 		return nil, ErrSelection
 	}
+	var preview *workspace.Link
+	if o.Prepare != nil {
+		preview, e = o.Prepare(c)
+		if e != nil {
+			return nil, e
+		}
+		o.Files = preview != nil
+	}
 	var tasks tools.TaskReader
 	var reader *workspace.Reader
 	key := c.key
@@ -93,6 +102,12 @@ func (s *Service) Open(ctx context.Context, q Request, o Options) (*Session, err
 	}
 	if e != nil {
 		return nil, e
+	}
+	if preview != nil && !reader.Matches(*preview) {
+		if reader != nil {
+			reader.Close()
+		}
+		return nil, workspace.ErrConflict
 	}
 	if reader != nil && c.Mode == Academic && c.Link != nil && !c.Inherited && len(c.Link.Scopes) > 0 {
 		if o.Confirm == nil || !o.Confirm(key.Workspace, reader.Scopes()) {

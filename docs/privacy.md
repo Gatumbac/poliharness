@@ -1,8 +1,8 @@
 # PoliHarness privacy policy
 
-Draft 0.2 · Reviewed 2026-12-21 · Pending legal review before public distribution
+Draft 0.3 · Reviewed 2026-12-21 · Pending legal review before public distribution
 
-This policy covers the individual development build described in the [terms of use](terms-of-use.md). You can use the scripted demo offline. Connecting Aula Virtual Espol, allowing local file access and approving an AI conversation are separate decisions.
+This policy covers the individual development build described in the [terms of use](terms-of-use.md). You can use the scripted demo offline. Connecting Aula Virtual Espol is independent of AI use. One conversation decision covers processing and any selected local files.
 
 ## What leaves your computer
 
@@ -18,7 +18,7 @@ This policy covers the individual development build described in the [terms of u
 
 ## Your choices
 
-Check the provider, model, destination and scope before approving. A folder link alone does not authorize external sharing. You can decline local access or external processing. Approval covers the conversation, including follow-ups and retries. Changing scope or destination requires fresh approval. End the conversation with `/new` or exit Poli to stop future transfers. This cannot recall data already sent.
+Check the provider, model, destination and scope before approving. A folder link alone does not authorize external sharing. Choose the activity alone to exclude files, include the displayed folder to allow both reading and sharing excerpts, or cancel to prevent processing. Local review requires the folder. Approval covers the conversation, including follow-ups and retries. Changing scope or destination requires fresh approval. End the conversation with `/new` or exit Poli to stop future transfers. This cannot recall data already sent.
 
 Poli restricts file access and checks outgoing content for recognizable secrets. Detection can miss secrets. Keep keys and confidential material outside approved folders. Authentication credentials belong in dedicated prompts, never in chat.
 

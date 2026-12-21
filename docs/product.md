@@ -12,7 +12,7 @@ Show only available integrations during onboarding. Explain missing capabilities
 
 ## Academic assistance
 
-Poli is a flexible tutor. Prioritize understanding, explain choices and provide complete worked solutions when requested. Support course tasks, independent projects with optional student instructions and general study questions. Sessions are read-only. The internal foundation is available in Phase 4D.1. Students can review coursework inside the terminal, in `poli --plain` or through `poli review`. They can inspect individual criteria locally and reassess changes within the approved scope. Phase 6G exercises connected reviews with a simulated campus and provider. Students select one task explicitly. Adding files requires permission to read them and separate permission to share excerpts. Only demo coursework is publicly available.
+Poli is a flexible tutor. Prioritize understanding, explain choices and provide complete worked solutions when requested. Support course tasks, independent projects with optional student instructions and general study questions. Sessions are read-only. The internal foundation is available in Phase 4D.1. Students can review coursework inside the terminal, in `poli --plain` or through `poli review`. They can inspect individual criteria locally and reassess changes within the approved scope. Phase 6G exercises connected reviews with a simulated campus and provider. Students select one task explicitly. One conversation decision covers external processing and, only when selected, local reads and disclosure of file excerpts. Only demo coursework is publicly available.
 
 ## Academic home
 

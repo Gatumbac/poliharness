@@ -4,7 +4,6 @@ import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"context"
-	a "github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/Gatumbac/poliharness/internal/interaction"
 	"os"
@@ -20,8 +19,8 @@ type model struct {
 	lifetime  context.Context
 	access    interaction.AcademicAccess
 
-	chat            conversation
-	candidate       *a.Assignment
+	chat conversation
+
 	chatCoordinator *interaction.Coordinator
 	dashboard
 	initial tea.Cmd

@@ -75,6 +75,7 @@ func (u *opening) resolve(ctx context.Context) error {
 		}
 		u.summary.Source = u.identity.Label()
 	}
+	u.workspace = w
 	u.service = review.New(w, a)
 	c, e := u.service.Resolve(ctx, u.req)
 	if e != nil {
@@ -93,6 +94,7 @@ func (u *opening) resolve(ctx context.Context) error {
 				if err != nil {
 					return err
 				}
+				u.workspace = local
 				u.service = review.New(local, nil)
 			}
 		case 1:
@@ -150,8 +152,6 @@ func (u *opening) resolve(ctx context.Context) error {
 	}
 	u.req.Mode = c.Mode
 	if c.Task != nil {
-		u.summary.Course = c.Course.Name
-		u.summary.Assignment = c.Task.Title
 		u.req.Course = c.Task.CourseID
 		u.req.Assignment = c.Task.ID
 	}

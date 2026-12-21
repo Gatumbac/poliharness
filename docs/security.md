@@ -34,7 +34,7 @@ The terminal keeps one structured presentation copy per conversation in memory. 
 
 ## Conversation consent
 
-A conversation opens on the first submitted question. General mode grants no tools. Academic mode starts with the selected task alone unless the student includes files. Local mode uses the permitted reader without academic identifiers. File access requires local approval before external authorization. Declining either ends the session. Select a new context to try again. Dismissing the dialog denies the request. Inline approval defaults to cancellation and requires scrolling through the disclosure. Plain approval requires the displayed phrase.
+A conversation opens on the first submitted question. General mode grants no tools. Academic mode starts with the selected task alone unless the student includes files. Local mode uses the permitted reader without academic identifiers. One choice authorizes processing with or without the displayed folder. Check the directory identity and effective paths against the preview before activating a reader. Independently validate the external grant against the selected scope and destination. Cancellation ends the attempt. Select a new context to try again. Dismissing the dialog denies the request. Inline approval defaults to cancellation and requires scrolling through the disclosure. Plain approval requires the displayed phrase.
 
 Scope changes and account management discard session state. Each transfer and retry remains subject to the same grant. Revocation prevents further authorized transfers and cannot recall previously sent data. Terminal scrollback may retain messages. Enter credentials only in the dedicated connection prompt.
 

@@ -24,7 +24,7 @@ type Prompter interface {
 	Choose(context.Context, Selection) (int, error)
 	Instructions(context.Context) (string, error)
 	TemporaryKey(context.Context, provider.Info) (string, error)
-	Authorize(context.Context, Approval) (bool, error)
+	Authorize(context.Context, Approval) (Decision, error)
 }
 type Hooks struct {
 	Activity func(tools.Activity)
@@ -42,14 +42,15 @@ type Request struct {
 	Files           bool
 }
 type opening struct {
-	identity academic.Identity
-	d        Dependencies
-	ui       Prompter
-	req      review.Request
-	model    string
-	summary  Approval
-	service  *review.Service
-	link     *workspace.Key
+	identity  academic.Identity
+	d         Dependencies
+	ui        Prompter
+	req       review.Request
+	model     string
+	summary   Approval
+	service   *review.Service
+	link      *workspace.Key
+	workspace *workspace.Service
 }
 
 func (u *opening) resolveClient(ctx context.Context) (agent.Provider, error) {
@@ -124,8 +125,8 @@ func (co *Coordinator) Open(parent context.Context, q Request, ui Prompter, h Ho
 	if c, ok := client.(interface{ OnRetry(func()) }); ok && h.Retry != nil {
 		c.OnRetry(h.Retry)
 	}
-	p := permission{opening: u, ctx: ctx, target: t.Target()}
-	o := review.Options{Activity: h.Activity, Agent: agent.Config{Provider: client, HistoryBytes: 512 << 10}, Files: u.req.Mode == review.Local || q.Files && u.req.Mode == review.Academic, LocalLink: u.link, Confirm: p.confirm, Approve: p.approve}
+	p := permission{opening: u, ctx: ctx, target: t.Target(), offer: q.Files}
+	o := review.Options{Activity: h.Activity, Agent: agent.Config{Provider: client, HistoryBytes: 512 << 10}, Prepare: p.prepare, LocalLink: u.link, Confirm: p.confirm, Approve: p.approve}
 	if u.req.Mode == review.Academic && u.d.Access != nil {
 		access := *u.d.Access
 		stop := context.AfterFunc(access.Lifetime, cancel)
@@ -138,9 +139,6 @@ func (co *Coordinator) Open(parent context.Context, q Request, ui Prompter, h Ho
 	s, e := u.service.Open(ctx, u.req, o)
 	if ctx.Err() != nil && e != nil {
 		return nil, ctx.Err()
-	}
-	if p.err != nil {
-		return nil, p.err
 	}
 	if e != nil {
 		return nil, e

@@ -1,4 +1,4 @@
-Esta política cubre las pruebas individuales de PoliHarness y está pendiente de revisión legal. La demostración funciona sin conexión. Conectar Aula Virtual Espol, leer archivos y autorizar una conversación con IA son decisiones independientes.
+Esta política cubre las pruebas individuales de PoliHarness y está pendiente de revisión legal. La demostración funciona sin conexión. Conectar Aula Virtual Espol es una decisión independiente. Al revisar una actividad, eliges en una sola pantalla qué compartir con la IA. Si eliges solo la actividad, Poli no leerá la carpeta.
 
 Qué sale de tu equipo
 

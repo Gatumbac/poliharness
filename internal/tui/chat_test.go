@@ -96,7 +96,7 @@ func TestConversationModes(t *testing.T) {
 			defer m.endChat()
 			m.chat.scope.Review.Mode = tc.mode
 			if tc.mode == review.Academic {
-				m.chat.scope = activityRequest(a.Assignment{CourseID: "research", ID: "proposal-01"}, tc.files)
+				m.chat.scope = activityRequest(a.Assignment{CourseID: "research", ID: "proposal-01"}, true)
 			}
 			send := func(s string) {
 				t.Helper()
@@ -108,10 +108,15 @@ func TestConversationModes(t *testing.T) {
 			if p.calls != 0 || m.chat.ask == nil || !m.chat.ask.approval {
 				t.Fatal("approval missing")
 			}
-			if tc.files {
-				send("Permitir lectura")
+			if tc.mode == review.Academic {
+				if tc.files {
+					send("Actividad y carpeta")
+				} else {
+					send("Solo actividad")
+				}
+			} else {
+				send("Autorizar esta sesión")
 			}
-			send("Autorizar esta sesión")
 			send("Otra pregunta")
 			if p.calls != 2 || p.tools != tc.tools || m.chat.info.Files != tc.files {
 				t.Fatal(p, m.chat.notice)
@@ -173,7 +178,7 @@ func TestChatScreens(t *testing.T) {
 	}
 	m.width = 80
 	m.height = 30
-	m.plainTurn("Autorizar esta sesión", io.Discard)
+	m.plainTurn("Solo actividad", io.Discard)
 	chatGolden(t, m, "reply")
 	m.chatLine("/status")
 	chatGolden(t, m, "status")
@@ -209,7 +214,7 @@ func TestChatRetryAndScopeReduction(t *testing.T) {
 	if m.chat.ask == nil || !strings.Contains(m.chat.ask.text, "Sin acceso") || p.calls != 0 {
 		t.Fatal("missing revised scope")
 	}
-	if e := m.plainTurn("Autorizar esta sesión", io.Discard); e != nil {
+	if e := m.plainTurn("Solo actividad", io.Discard); e != nil {
 		t.Fatal(e)
 	}
 	if p.tools != 1 || !strings.Contains(m.chatText(), "Actividad consultada") || !strings.Contains(m.chatText(), "Reintentando") {
@@ -415,7 +420,7 @@ func TestConnectedLocalIsolation(t *testing.T) {
 		m.linked.Title = "campus-canary-" + id
 		m.chat.scope.Review.Mode = review.Local
 		before := p.calls
-		for _, line := range []string{"Pregunta", "Permitir lectura", "Autorizar esta sesión", "Otra pregunta"} {
+		for _, line := range []string{"Pregunta", "Autorizar esta sesión", "Otra pregunta"} {
 			if err := m.plainTurn(line, io.Discard); err != nil {
 				t.Fatal(err)
 			}

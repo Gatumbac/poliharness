@@ -103,7 +103,7 @@ func scopeText(s interaction.Approval) string {
 		text = "Cuenta: " + safeLabel(s.Source) + "\nMateria: " + safeLabel(s.Course) + "\nActividad: " + safeLabel(s.Assignment)
 	}
 	if s.Files {
-		text += "\nCarpeta: " + safeLabel(s.Project) + "\nLectura permitida:"
+		text += "\nCarpeta: " + safeLabel(s.Project) + "\nAlcance de lectura:"
 		for _, p := range s.Paths {
 			if p == "." {
 				p = "Toda la carpeta permitida (.)"
@@ -113,16 +113,9 @@ func scopeText(s interaction.Approval) string {
 	} else {
 		text += "\nArchivos: Sin acceso"
 	}
-	if s.ReadOnly {
-		return strings.Replace(text, "Lectura permitida:", "Alcance solicitado:", 1)
-	}
 	return text + "\nProveedor: " + safeLabel(t.Provider) + "\nModelo: " + safeLabel(t.Model) + "\nDestino: " + safeLabel(t.Endpoint)
 }
-func (d *dialog) Authorize(ctx context.Context, s interaction.Approval) (bool, error) {
-	if s.ReadOnly {
-		i, e := d.ask(ctx, "¿Me permites leer esta carpeta?\n"+scopeText(s), []string{"Cancelar", "Permitir lectura"}, true)
-		return i == 1, e
-	}
+func (d *dialog) Authorize(ctx context.Context, s interaction.Approval) (interaction.Decision, error) {
 	title := "Autorizar conversación"
 	if d.assessment {
 		title = "Autorizar evaluación"
@@ -132,12 +125,29 @@ func (d *dialog) Authorize(ctx context.Context, s interaction.Approval) (bool, e
 		text += " Podrá incluir la actividad, sus fechas, instrucciones y la rúbrica."
 	}
 	if s.Files {
-		text += " Podrá leer los archivos indicados y enviar fragmentos, instrucciones y cambios durante esta sesión."
+		if s.Mode == review.Academic {
+			text += " Si eliges incluir la carpeta, Poli podrá leer y enviar fragmentos de archivos nuevos o modificados dentro del alcance indicado."
+		} else {
+			text += " Poli podrá leer y enviar fragmentos de archivos nuevos o modificados dentro del alcance indicado."
+		}
 	}
 	text += " Pueden incluir datos personales. El proveedor puede cobrar por el uso."
 	opts := []string{"Cancelar", "Autorizar esta sesión"}
+	if s.Mode == review.Academic {
+		opts = []string{"Cancelar", "Solo actividad"}
+		if s.Files {
+			opts = append(opts, "Actividad y carpeta")
+		}
+		text += " Comparte solo contenido que tengas permiso de enviar."
+	}
 	i, e := d.ask(ctx, text, opts, true)
-	return i == 1, e
+	if i == 1 && s.Mode == review.Local || i == 2 && s.Mode == review.Academic && s.Files {
+		return interaction.WithFiles, e
+	}
+	if i == 1 {
+		return interaction.WithoutFiles, e
+	}
+	return interaction.Cancel, e
 }
 func (d *dialog) run(co *interaction.Coordinator, q interaction.Request) {
 	defer close(d.closed)
@@ -299,7 +309,7 @@ func (m *model) endChat() {
 		d.cancel()
 		<-d.closed
 	}
-	m.candidate = nil
+
 	m.chat = conversation{}
 }
 func (c *conversation) record(s string) {

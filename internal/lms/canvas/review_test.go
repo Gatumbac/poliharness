@@ -104,7 +104,7 @@ func TestCampusReviewCLI(t *testing.T) {
 			if _, err := store.Save(t.Context(), credentials.AcademicCredential{Source: a.ESPOL, AccountID: "987654", Token: "campus-secret"}); err != nil {
 				t.Fatal(err)
 			}
-			answers := []string{"s", "s", "Explain", "/exit"}
+			answers := []string{"2", "Explain", "/exit"}
 			deps := cli.Dependencies{Now: time.Now, Interactive: func() bool { return true },
 				Read: func(bool) (string, error) {
 					if len(answers) == 0 {
@@ -134,7 +134,7 @@ func TestCampusReviewCLI(t *testing.T) {
 					t.Fatal(cmd, diag.String())
 				}
 			}
-			if len(answers) != 0 || !strings.Contains(out.String(), "Follow-up") || strings.Count(out.String(), "Evidence R") != 5 || strings.Count(diag.String(), "¿Autorizar") != 1 || strings.Count(diag.String(), "¿Permitir") != 1 {
+			if len(answers) != 0 || !strings.Contains(out.String(), "Follow-up") || strings.Count(out.String(), "Evidence R") != 5 || strings.Count(diag.String(), "¿Autorizar") != 1 || strings.Count(diag.String(), "¿Permitir") != 0 {
 				t.Fatal("incomplete campus assessment")
 			}
 		})

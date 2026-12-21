@@ -14,7 +14,6 @@ for mode, proposal, campus in itertools.product(("plain", "inline"), (True, Fals
         second = b"2\n" if plain else b"\x1b[B\r"
         third = b"3\n" if plain else b"\x1b[B\x1b[B\r"
         send = b"\n" if plain else b"\r"
-        approval = "Autorizar esta sesión\n".encode() if plain else second
         work = pathlib.Path(home, "work")
         work.mkdir()
         fixture = pathlib.Path(__file__).resolve().parents[1] / "internal/provider/chatcompletions/testdata/review"
@@ -38,9 +37,7 @@ for mode, proposal, campus in itertools.product(("plain", "inline"), (True, Fals
             ("actualizada", enter), ("Ambas", third),
             ("Consulta general", b"/review" + send),
             ("evaluar", choose),
-            ("Solo la actividad", second if not plain else third),
-            ("Permitir lectura", b"Permitir lectura\n" if plain else second),
-            ("Autorizar esta", approval),
+            ("Actividad y carpeta", b"Actividad y carpeta\n" if plain else third),
             ("Sin determinar: " + ("Plantilla" if proposal else "Cumplimiento"), b"/report 2" + send),
             ("Criterio 2", b"Explica" + send if plain else b"\x1b"),
         ] + ([] if plain else [("Criterio 2", b"\x1b"), ("Pregúntale", b"Explica" + send)]) + [
