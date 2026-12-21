@@ -154,7 +154,7 @@ func NewSession(cfg agent.Config, tasks TaskReader, key workspace.Key, r *worksp
 	}
 	cfg.OutputBytes = limit
 	b := binding{s, r, limit}
-	assignment := tool{"get_assignment", "Read the selected assignment, instructions and optional rubric.", emptySchema, func(ctx context.Context, _ map[string]json.RawMessage) (string, error) {
+	assignment := tool{"get_assignment", "Read selected task with {}. For partial results request listed sections from offset 0 and follow next_offset or next_fragment. Join criterion_json pieces in order.", assignmentSchema, func(ctx context.Context, args map[string]json.RawMessage) (string, error) {
 		d, e := tasks.Task(ctx, key.Course, key.Assignment)
 		if errors.Is(e, academic.ErrExpired) || errors.Is(e, academic.ErrForbidden) || errors.Is(e, academic.ErrAccessInvalid) || errors.Is(e, academic.ErrNotFound) {
 			if stop, ok := ctx.Value(stopTurn{}).(context.CancelCauseFunc); ok {
@@ -171,11 +171,7 @@ func NewSession(cfg agent.Config, tasks TaskReader, key workspace.Key, r *worksp
 		if named, ok := tasks.(interface{ CourseName() string }); ok {
 			fields["course_name"] = named.CourseName()
 		}
-		data, e := json.Marshal(fields)
-		if len(data) > limit {
-			return tooLarge, nil
-		}
-		return string(data), e
+		return assignmentPage(fields, d, args, limit), nil
 	}}
 	var ts []agent.Tool
 	if tasks != nil {

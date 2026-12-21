@@ -1,0 +1,129 @@
+package tools
+
+import (
+	"encoding/json"
+	"github.com/Gatumbac/poliharness/internal/academic"
+	"github.com/Gatumbac/poliharness/internal/workspace"
+	"sort"
+	"strings"
+)
+
+const assignmentSchema = `{"type":"object","properties":{"section":{"type":"string","enum":["instructions","rubric"]},"offset":{"type":"integer","minimum":0},"fragment":{"type":"integer","minimum":0}},"additionalProperties":false}`
+
+type pageMap = map[string]any
+
+func encodePage(v any) string { b, _ := json.Marshal(v); return string(b) }
+
+func assignmentPage(fields pageMap, d academic.Detail, args map[string]json.RawMessage, limit int) string {
+	full := encodePage(fields)
+	if workspace.Sensitive(full) || d.Instructions != nil && workspace.Sensitive(*d.Instructions) {
+		return `{"error":"restricted"}`
+	}
+	if len(args) == 0 {
+		if len(full) <= limit {
+			return full
+		}
+		delete(fields, "instructions")
+		delete(fields, "rubric")
+		sections := []string{}
+		if d.Instructions != nil && *d.Instructions != "" {
+			sections = append(sections, "instructions")
+		}
+		if d.Rubric != nil {
+			sections = append(sections, "rubric")
+			r := *d.Rubric
+			r.Criteria = nil
+			fields["rubric"] = r
+		}
+		fields["sections"] = sections
+		fields["partial"] = true
+		if out := encodePage(fields); len(out) <= limit {
+			return out
+		}
+		return tooLarge
+	}
+	var offset, fragment int
+	if json.Unmarshal(args["offset"], &offset) != nil || offset < 0 {
+		return invalid
+	}
+	section := value(args["section"])
+	p := pageMap{"section": section, "offset": offset}
+	if section == "instructions" && d.Instructions != nil && len(args) == 2 {
+		return textPage(p, *d.Instructions, offset, limit, false, false)
+	}
+	if section != "rubric" || d.Rubric == nil || offset >= len(d.Rubric.Criteria) {
+		return invalid
+	}
+	if raw, ok := args["fragment"]; ok && (json.Unmarshal(raw, &fragment) != nil || fragment < 0) {
+		return invalid
+	}
+	criteria := d.Rubric.Criteria
+	if fragment == 0 {
+		var best string
+		for i := offset + 1; i <= len(criteria); i++ {
+			p["criteria"] = criteria[offset:i]
+			p["partial"] = i < len(criteria)
+			if i < len(criteria) {
+				p["next_offset"] = i
+			} else {
+				delete(p, "next_offset")
+			}
+			out := encodePage(p)
+			if len(out) > limit {
+				break
+			}
+			best = out
+		}
+		if best != "" {
+			return best
+		}
+		delete(p, "criteria")
+		delete(p, "next_offset")
+	}
+	return textPage(p, encodePage(criteria[offset]), fragment, limit, true, offset+1 < len(criteria))
+}
+
+// Offsets count Unicode code points, including in serialized criterion fragments.
+func textPage(p pageMap, text string, start, limit int, criterion, more bool) string {
+	r := []rune(text)
+	if start >= len(r) {
+		return invalid
+	}
+	r = r[start:]
+	render := func(n int) string {
+		delete(p, "next_offset")
+		delete(p, "next_fragment")
+		p["partial"] = n < len(r) || more
+		if criterion {
+			p["fragment"] = start
+			p["criterion_json"] = string(r[:n])
+			if n < len(r) {
+				p["next_fragment"] = start + n
+			} else if more {
+				p["next_offset"] = p["offset"].(int) + 1
+			}
+		} else {
+			p["instructions"] = string(r[:n])
+			if n < len(r) {
+				p["next_offset"] = start + n
+			}
+		}
+		return encodePage(p)
+	}
+	if len(r) <= limit {
+		if out := render(len(r)); len(out) <= limit {
+			return out
+		}
+	}
+	n := sort.Search(min(limit, len(r)-1), func(i int) bool { return len(render(i+1)) > limit })
+	if n == 0 {
+		return tooLarge
+	}
+	if !criterion {
+		if i := strings.LastIndexAny(string(r[n/2:n]), " \n\t"); i >= 0 {
+			tail := string(r[n/2 : n])
+			n = n/2 + len([]rune(tail[:i])) + 1
+		}
+	}
+	return render(n)
+}
