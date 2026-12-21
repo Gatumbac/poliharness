@@ -2,12 +2,12 @@
 
     Configura tus conexiones
 
-    Plataforma académica · Sin configurar
+    Aula Virtual Espol · Sin conectar
     Proveedor de IA · Sin conectar
 
     Ambas conexiones son opcionales.
 
-    › Plataforma académica
+    › Aula Virtual Espol
       Proveedor de IA
       Continuar
 

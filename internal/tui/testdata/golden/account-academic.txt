@@ -1,10 +1,11 @@
     PoliHarness                                          dev
 
-    Plataforma académica
-
+    La conexión con Aula Virtual Espol todavía no está
+    disponible en esta versión.
     La demostración usa materias y actividades simuladas.
 
     › Usar datos de demostración
-      Continuar sin plataforma académica
+      Continuar sin conexión académica
+      Volver
 
     ↑ ↓  Navegar    Enter  Continuar    Esc  Volver

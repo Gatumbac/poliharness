@@ -15,7 +15,7 @@ const (
 	Expired
 )
 
-// AcademicConnection belongs to the event loop. Workers receive only the
+// AcademicConnection belongs to the academic session. Workers receive only the
 // generation's context, never the mutable controller.
 type AcademicConnection struct {
 	pending    context.Context

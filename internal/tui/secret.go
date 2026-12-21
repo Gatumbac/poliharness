@@ -38,11 +38,11 @@ func (s *secretInput) erase() {
 func (s *secretInput) take() []byte { b := append([]byte(nil), s.buf[:s.n]...); s.clear(); return b }
 
 func (m *model) edit(k tea.KeyPressMsg) (bool, tea.Cmd) {
-	if m.screen == keyEntry {
+	if m.secretScreen() {
 		switch k.Code {
 		case tea.KeyEnter:
 			if m.secret.n > 0 && !m.secret.invalid {
-				return true, m.accountAction(catalog)
+				return true, m.route(m.secretTarget())
 			}
 		case tea.KeyBackspace:
 			m.secret.erase()

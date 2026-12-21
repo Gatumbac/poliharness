@@ -57,6 +57,7 @@ func (m *model) startSettings(c *interaction.Connections) {
 		return
 	}
 	m.service = c
+	m.session = c.Campus
 	m.secret = new(secretInput)
 	p, e := c.Onboarding(m.ctx)
 	if e != nil {
@@ -102,6 +103,9 @@ func (s settings) matches() []string {
 }
 func (m model) accountPage() page {
 	s := m.settings
+	if m.task != 0 || m.screen >= tokenEntry || m.screen == academic && !m.busy {
+		return m.campusPage()
+	}
 	if s.busy {
 		if m.screen == keyEntry || m.screen == manage {
 			return page{body: "Consultando el proveedor…"}
@@ -110,13 +114,11 @@ func (m model) accountPage() page {
 	}
 	switch m.screen {
 	case setup:
-		src := "Sin configurar"
-		if s.source == "demo" {
+		src := m.campusLabel()
+		if s.source == "demo" && !m.connected() {
 			src = "Demostración"
 		}
-		return page{"Configura tus conexiones\n\nPlataforma académica · " + src + "\nProveedor de IA · " + s.summary() + "\n\nAmbas conexiones son opcionales.", []choice{{"Plataforma académica", academic}, {"Proveedor de IA", manage}, {"Continuar", finish}}}
-	case academic:
-		return page{"Plataforma académica\n\nLa demostración usa materias y actividades simuladas.", []choice{{"Usar datos de demostración", useDemo}, {"Continuar sin plataforma académica", omit}}}
+		return page{"Configura tus conexiones\n\nAula Virtual Espol · " + src + "\nProveedor de IA · " + s.summary() + "\n" + s.notice + "\nAmbas conexiones son opcionales." + m.messageLine(), []choice{{"Aula Virtual Espol", academic}, {"Proveedor de IA", manage}, {"Continuar", finish}}}
 	case manage:
 		return page{s.summary(), []choice{{"Cambiar modelo", changeModel}, {"Cambiar proveedor", providers}, {"Actualizar clave API", updateKey}, {"Desconectar", disconnect}, goBack}}
 	case providers:
@@ -262,7 +264,7 @@ func (m *model) accountAction(action screen) tea.Cmd {
 		defer func() { done <- r }()
 		switch action {
 		case finish:
-			r.err = s.service.Complete(ctx, s.source)
+			r.err = s.service.Complete(ctx, s.source, s.saved)
 			r.target = local
 		case catalog, changeModel:
 			r.changing = action == changeModel
@@ -285,6 +287,10 @@ func (m *model) accountAction(action screen) tea.Cmd {
 		}
 		if r.err == nil && action != finish {
 			r.account, r.err = s.service.Status(ctx)
+			if action == setup && r.err != nil && ctx.Err() == nil {
+				r.notice = "No se pudo leer la configuración de IA."
+				r.err = nil
+			}
 		}
 	})
 	return func() tea.Msg { return <-done }
@@ -369,6 +375,20 @@ func (m *model) releaseAttempt() {
 	m.service.Cancel()
 }
 func (m *model) route(target screen) tea.Cmd {
+	if m.screen >= tokenEntry && target == previous {
+		target = academic
+		if m.screen == tokenConsent {
+			target = tokenStorage
+		}
+	}
+	if target == home || target == example {
+		if m.session != nil {
+			m.abandonToken()
+		}
+	}
+	if target >= tokenEntry || target == academic {
+		return m.campusAction(target)
+	}
 	if target == openChat {
 		m.chat.menu = false
 		return nil
@@ -409,7 +429,7 @@ func (m *model) route(target screen) tea.Cmd {
 		}
 	}
 	if m.screen == welcome && target == local {
-		m.source = ""
+		m.source = m.saved
 		target = finish
 	}
 	if target == setup && m.screen == example {

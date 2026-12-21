@@ -27,7 +27,7 @@ func (m model) panelPage() page {
 			if m.account.Active.ID != "" {
 				p.body = "Tu espacio de estudio"
 			}
-			p.body += "\nConsulta materias simuladas o prueba una revisión de ejemplo."
+			p.body = m.campusHome() + p.body + "\nConsulta materias simuladas o prueba una revisión de ejemplo."
 			add("Explorar el panel de demostración", preview)
 			add("Probar una revisión de ejemplo", example)
 			add("Configurar conexiones", setup)

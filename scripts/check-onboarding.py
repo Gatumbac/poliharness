@@ -12,12 +12,12 @@ import time
 marker = b"sample-token"
 
 
-def walk(home, mode, steps):
+def walk(home, mode, steps, campus="0"):
     master, slave = pty.openpty()
     termios.tcsetwinsize(slave, (30, 100))
     original = terminal_state(slave)
     env = dict(HOME=home, XDG_CONFIG_HOME=home, TERM="xterm-256color",
-               NO_COLOR="1", POLI_FAKE_TERMINAL=mode)
+               NO_COLOR="1", POLI_FAKE_CAMPUS=campus, POLI_FAKE_TERMINAL=mode)
     try:
         with subprocess.Popen([sys.argv[1], "-test.run=^TestFakeTerminal$"],
                               stdin=slave, stdout=slave, stderr=slave, env=env) as proc:
@@ -60,3 +60,13 @@ if __name__ == "__main__":
             walk(home, mode, [("beta", quit_keys)])
             files = [p for p in pathlib.Path(home).rglob("*") if p.is_file()]
             assert [p.name for p in files if marker in p.read_bytes()] == ["credentials.json"]
+        with private_home() as home:
+            setup = [("Bienvenido", enter), ("Ambas", enter), ("Conectar Aula", enter)]
+            walk(home, mode, setup + [("oculto", b"wait\r"), ("Comprobando", b"\x1b"),
+                                      ("cancelada", quit_keys)], "1")
+            walk(home, mode, setup + [("oculto", marker + b"\r"), ("verificada", second),
+                                      ("sin cifrar", second), ("Conectada", third),
+                                      ("consulta de materias", quit_keys)], "1")
+            walk(home, mode, [("consulta de materias", quit_keys)], "1")
+            files = [p for p in pathlib.Path(home).rglob("*") if p.is_file()]
+            assert [p.name for p in files if marker in p.read_bytes()] == ["academic-credentials.json"]

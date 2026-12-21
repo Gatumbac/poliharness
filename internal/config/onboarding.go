@@ -29,19 +29,23 @@ func LoadOnboarding(ctx context.Context, d private.Dir) (p Onboarding, e error) 
 	}
 	return
 }
-func SaveOnboarding(ctx context.Context, d private.Dir, source string) error {
-	if source != "" && source != "demo" {
+func SaveOnboarding(ctx context.Context, d private.Dir, source string, observed ...string) error {
+	if source != "" && source != "demo" && source != "canvas-espol" {
 		return private.ErrUnsafe
 	}
 	return d.With(ctx, true, func(r *os.Root) error {
-		if _, e := readOnboarding(r); e != nil && e != os.ErrNotExist {
+		p, e := readOnboarding(r)
+		if e != nil && e != os.ErrNotExist {
 			return e
+		}
+		if len(observed) > 0 && observed[0] != p.AcademicSource {
+			return private.ErrUnsafe
 		}
 		return private.Write(ctx, r, "onboarding.json", Onboarding{1, true, source})
 	})
 }
 
-// SelectAcademicSource changes only the CLI preference, preserving onboarding progress.
+// SelectAcademicSource changes only the academic preference, preserving onboarding progress.
 func SelectAcademicSource(ctx context.Context, d private.Dir, connected bool) error {
 	return d.With(ctx, true, func(r *os.Root) error {
 		p, err := readOnboarding(r)

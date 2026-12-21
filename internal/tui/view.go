@@ -58,7 +58,7 @@ func (m model) View() tea.View {
 	if m.cancel != nil {
 		hint = "Esc  Cancelar"
 	}
-	if m.screen == keyEntry && !m.busy {
+	if m.secretScreen() && !m.busy {
 		hint = "Enter  Comprobar    Esc  Cancelar"
 	}
 	if len(body) > m.pageSize() {

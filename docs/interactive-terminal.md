@@ -319,3 +319,9 @@ See [terminal acceptance](terminal-acceptance.md) for reproducible checks and pl
 Both terminal modes use the same coverage snapshot. Counts, filters and the next known deadline describe loaded courses only. A failed course keeps its name and a reason instead of zero counts. Refresh replaces the snapshot. A missing linked assignment stays associated and cannot silently select another task. Academic expiration clears the session. A restricted task stops its review without disconnecting other courses.
 
 Offline panel tests exercise both renderers with independent synthetic data. Detail navigation reuses the current academic service. Explicit refresh constructs a new service and clock snapshot.
+
+### Synthetic academic onboarding
+
+Standard builds explain campus unavailability and offer demo or skip. The isolated fixture adds hidden entry, cancelable verification, same-account replacement and confirmed local logout. Inline and plain modes share actions and results. Plain suspends line input during verification and restores terminal settings before resuming the menu.
+
+On launch, check a saved campus preference and credential once. Return to welcome if setup is incomplete. Otherwise show home with the observed status and keep a configured conversation editor focused. An unreachable service leaves the credential unverified. Expiration requires manual reconnection. Neither condition switches to demo.

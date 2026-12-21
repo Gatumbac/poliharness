@@ -29,5 +29,5 @@ func TestAcademicPTY(t *testing.T) {
 		}
 		return fixtureCampus{demo.NewCoursework(time.Now())}, a.Identity{Source: a.ESPOL, Account: "42"}, nil
 	}
-	os.Exit(runWithCampus(context.Background(), os.Args[3:], auth))
+	os.Exit(dispatch(os.Args[3:], auth))
 }

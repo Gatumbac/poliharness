@@ -101,3 +101,5 @@ Measure time to first useful review, unsupported conclusions, valid citations, d
 ### Academic CLI availability
 
 Standard builds support local availability reporting through `poli auth`. Only offline tests inject an academic authenticator. In that composition, `poli auth login` checks one account, offers a one-command check or consent to plaintext storage, and selects Aula Virtual Espol after saving. `poli auth logout` confirms local deletion. Interactive onboarding and the connected home remain pending.
+
+In the offline academic onboarding fixture, successful login returns to connections. Students decide when to leave setup. Launch verifies a stored token only when Aula Virtual Espol is selected. Verification can be canceled. Demo previews preserve an existing campus preference. Connected coursework browsing remains pending.

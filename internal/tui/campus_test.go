@@ -1,0 +1,156 @@
+package tui
+
+import (
+	"context"
+	a "github.com/Gatumbac/poliharness/internal/academic"
+	"github.com/Gatumbac/poliharness/internal/credentials"
+	"github.com/Gatumbac/poliharness/internal/interaction"
+	"os"
+	"strings"
+	"sync"
+	"testing"
+)
+
+func terminalConnections() *interaction.Connections {
+	c := fakeConnections()
+	if os.Getenv("POLI_FAKE_CAMPUS") == "1" {
+		injectCampus(c)
+	}
+	return c
+}
+func injectCampus(c *interaction.Connections) {
+	d, _ := c.Directory()
+	c.Campus = interaction.NewAcademicSession(credentials.AcademicFileStore{Dir: d}, func(ctx context.Context, token string) (interaction.AcademicClient, a.Identity, error) {
+		id := a.Identity{Source: a.ESPOL, Account: "42"}
+		switch token {
+		case "foreign":
+			id.Account = "43"
+		case "offline":
+			return nil, id, a.ErrUnavailable
+		case "wait":
+			<-ctx.Done()
+			return nil, id, ctx.Err()
+		case "sample-token":
+		default:
+			return nil, id, a.ErrExpired
+		}
+		return &panelClient{}, id, nil
+	})
+}
+func TestCampusOnboarding(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	launch := func() *model {
+		c := fakeConnections()
+		injectCampus(c)
+		t.Cleanup(c.Campus.Close)
+		m := &model{ctx: t.Context(), workers: new(sync.WaitGroup)}
+		m.startSettings(c)
+		if cmd := m.startCampus(); cmd != nil {
+			m.applyCampus(cmd().(campusResult))
+		}
+		return m
+	}
+	m := launch()
+	login := func(token string) {
+		m.syncAction(academic)
+		m.syncAction(tokenEntry)
+		m.secret.add(token)
+		m.syncAction(verifyToken)
+		if m.secret.n != 0 || strings.Contains(m.page().body, token) {
+			t.Fatal("secret retained")
+		}
+	}
+	login("sample-token")
+	m.syncAction(tokenConsent)
+	m.syncAction(previous)
+	m.syncAction(previous)
+	if m.attempt != 0 || m.connected() {
+		t.Fatal("abandoned candidate")
+	}
+	login("sample-token")
+	m.syncAction(keepToken)
+	if !m.connected() || m.campusStatus.Stored || m.screen != setup {
+		t.Fatal("temporary")
+	}
+	for _, token := range []string{"foreign", "invalid", "offline"} {
+		login(token)
+		if !m.connected() || !strings.Contains(m.message, "conserva") {
+			t.Fatal("replacement", m.message)
+		}
+	}
+	login("sample-token")
+	m.syncAction(tokenConsent)
+	m.syncAction(saveToken)
+	if !m.campusStatus.Stored || m.saved != a.ESPOL || m.completed {
+		t.Fatal("persistent")
+	}
+	m.session.Close()
+	m = launch()
+	if !m.connected() || m.completed {
+		t.Fatal("startup")
+	}
+	m.syncAction(local)
+	if !m.completed || m.saved != a.ESPOL {
+		t.Fatal("skip")
+	}
+	m.syncAction(academic)
+	m.syncAction(campusLogout)
+	m.syncAction(previous)
+	if !m.connected() {
+		t.Fatal("canceled logout")
+	}
+	m.syncAction(campusLogout)
+	m.syncAction(forgetToken)
+	if m.connected() || m.campusStatus.Stored || m.saved != "" {
+		t.Fatal("logout")
+	}
+	m = launch()
+	if !m.completed || m.saved != "" {
+		t.Fatal("progress")
+	}
+}
+
+func TestCampusRecovery(t *testing.T) {
+	for _, token := range []string{"offline", "invalid", "wait", "sample-token"} {
+		t.Run(token, func(t *testing.T) {
+			t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+			c := fakeConnections()
+			injectCampus(c)
+			defer c.Campus.Close()
+			d, _ := c.Directory()
+			store := credentials.AcademicFileStore{Dir: d}
+			if _, e := store.Save(t.Context(), credentials.AcademicCredential{AccountID: "42", Source: a.ESPOL, Token: token}); e != nil {
+				t.Fatal(e)
+			}
+			if e := c.Complete(t.Context(), a.ESPOL, ""); e != nil {
+				t.Fatal(e)
+			}
+			m := model{ctx: t.Context(), workers: new(sync.WaitGroup)}
+			m.startSettings(c)
+			m.useCoursework(panelData())
+			cmd := m.startCampus()
+			if cmd == nil {
+				t.Fatal("missing restoration")
+			}
+			if token == "wait" {
+				m.cancel()
+			}
+			m.applyCampus(cmd().(campusResult))
+			if m.saved != a.ESPOL || m.active() || m.loaded || m.connected() != (token == "sample-token") || m.campusStatus.Stored != (token != "invalid") {
+				t.Fatal("restoration")
+			}
+			if token == "invalid" && m.campusStatus.State != interaction.Expired {
+				t.Fatal("expiry")
+			}
+			m.syncAction(academic)
+			m.syncAction(campusDemo)
+			if !m.temporary || !m.active() || !m.loaded {
+				t.Fatal("preview")
+			}
+			m.syncAction(leavePreview)
+			if m.active() || m.saved != a.ESPOL || m.connected() != (token == "sample-token") {
+				t.Fatal("preview changed session")
+			}
+		})
+	}
+}

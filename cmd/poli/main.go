@@ -28,25 +28,23 @@ func main() {
 	os.Exit(run(os.Args[1:]))
 }
 
-func runCLI(ctx context.Context, args []string) int {
-
-	return runWithCampus(ctx, args, nil)
+func campusFactory(auth interaction.AcademicAuthenticator) func() (*interaction.AcademicSession, error) {
+	if auth == nil {
+		return nil
+	}
+	return func() (*interaction.AcademicSession, error) {
+		dir, err := private.New()
+		if err != nil {
+			return nil, err
+		}
+		return interaction.NewAcademicSession(credentials.AcademicFileStore{Dir: dir}, auth), nil
+	}
 }
 
 func runWithCampus(ctx context.Context, args []string, auth interaction.AcademicAuthenticator) int {
 	data := demoCoursework()
-	var campus func() (*interaction.AcademicSession, error)
-	if auth != nil {
-		campus = func() (*interaction.AcademicSession, error) {
-			dir, err := private.New()
-			if err != nil {
-				return nil, err
-			}
-			return interaction.NewAcademicSession(credentials.AcademicFileStore{Dir: dir}, auth), nil
-		}
-	}
 	return cli.Run(ctx, args, os.Stdout, os.Stderr, cli.Dependencies{
-		Version: version, Campus: campus,
+		Version: version, Campus: campusFactory(auth),
 		Preferred: func(ctx context.Context) (string, error) {
 			dir, err := private.New()
 			if err != nil {

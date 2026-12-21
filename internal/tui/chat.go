@@ -384,12 +384,12 @@ func (m model) chatText() string {
 			title += "\nCon carpeta"
 		}
 	}
-	s := "Contexto: " + title
+	s := m.campusHome() + "Contexto: " + title
 	if len(c.history) == 0 {
 		if m.active() && m.snap.Error != nil {
 			s = m.academicFailure() + "\n" + s
 		}
-		if m.campus.State() == interaction.Expired {
+		if m.campusStatus.State == interaction.Expired {
 			s = "La sesión de Aula Virtual Espol expiró. Vuelve a conectarte.\n" + s
 		}
 		if m.active() && m.snap.Tasks != nil {

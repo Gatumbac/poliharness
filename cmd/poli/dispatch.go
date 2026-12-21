@@ -34,7 +34,8 @@ func selectMode(args []string, input, output bool, term string) mode {
 	return modeTUI
 }
 
-func run(args []string) int {
+func run(args []string) int { return dispatch(args, nil) }
+func dispatch(args []string, auth interaction.AcademicAuthenticator) int {
 	in, out := term.IsTerminal(int(os.Stdin.Fd())), term.IsTerminal(int(os.Stdout.Fd()))
 	selected := selectMode(args, in, out, os.Getenv("TERM"))
 	if selected != modeCLI && (!in || !out) {
@@ -64,7 +65,7 @@ func run(args []string) int {
 		}
 	}()
 	if selected == modeCLI {
-		result := runCLI(ctx, args)
+		result := runWithCampus(ctx, args, auth)
 		cancel()
 		if code := <-done; code != 0 {
 			return code
@@ -74,6 +75,13 @@ func run(args []string) int {
 	c := &interaction.Connections{Directory: private.New, New: newProvider}
 	data := demoCoursework()
 	var err error
+	if factory := campusFactory(auth); factory != nil {
+		c.Campus, err = factory()
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "No se pudo abrir la configuración académica.")
+			return 1
+		}
+	}
 	if selected == modePlain {
 		err = tui.RunPlainPanel(ctx, os.Stdin, os.Stdout, demo.New, c, data)
 	} else {

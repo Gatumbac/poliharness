@@ -40,6 +40,12 @@ func Run(ctx context.Context, in, out *os.File, noColor bool, version string, fa
 		root.useCoursework(data[0])
 		root.initial = root.ensurePanel()
 	}
+	if root.session != nil {
+		defer root.session.Close()
+		if cmd := root.startCampus(); cmd != nil {
+			root.initial = cmd
+		}
+	}
 	defer c.Cancel()
 	defer root.secret.clear()
 	defer workers.Wait()

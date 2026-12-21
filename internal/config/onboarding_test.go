@@ -48,3 +48,18 @@ func TestAcademicPreference(t *testing.T) {
 		}
 	}
 }
+
+func TestConcurrentOnboarding(t *testing.T) {
+	d := private.Dir(t.TempDir() + "/config")
+	ctx := t.Context()
+	if err := SelectAcademicSource(ctx, d, true); err != nil {
+		t.Fatal(err)
+	}
+	if SaveOnboarding(ctx, d, "demo", "") == nil {
+		t.Fatal("overwrote another process")
+	}
+	p, e := LoadOnboarding(ctx, d)
+	if e != nil || p.Completed || p.AcademicSource != "canvas-espol" {
+		t.Fatal(p, e)
+	}
+}

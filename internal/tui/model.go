@@ -11,9 +11,9 @@ import (
 )
 
 type model struct {
-	campus          interaction.AcademicConnection
-	lifetime        context.Context
-	generation      uint64
+	campusUI
+	lifetime context.Context
+
 	chat            conversation
 	candidate       *a.Assignment
 	chatCoordinator *interaction.Coordinator
@@ -48,6 +48,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 	case panelResult:
 		m.acceptPanel(v)
+	case campusResult:
+		m.applyCampus(v)
+		return m, nil
 	case accountResult:
 		m.applyAccount(v)
 		cmd := m.ensurePanel()
@@ -57,7 +60,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.chat.insert(v.Content)
 			return m, nil
 		}
-		if m.screen == keyEntry && !m.busy {
+		if m.secretScreen() && !m.busy {
 			m.secret.add(v.Content)
 		}
 	case outcome:
@@ -119,7 +122,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.screen >= academic && (m.width < 12 || m.height < 4+len(m.page().choices)) {
 			return m, nil
 		}
-		if (m.screen == warning || m.screen == disconnect || m.screen == keyEntry) && key.Matches(v, confirm) && m.scroll < m.maxScroll() {
+		if (m.screen == tokenConsent || m.screen == tokenStorage || m.screen == campusLogout || m.screen == warning || m.screen == disconnect || m.secretScreen()) && key.Matches(v, confirm) && m.scroll < m.maxScroll() {
 			m.scroll = min(m.scroll+m.pageSize(), m.maxScroll())
 			return m, nil
 		}

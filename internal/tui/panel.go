@@ -52,7 +52,7 @@ type panelResult struct {
 }
 
 func (m model) active() bool {
-	return m.data.Identity.Valid(m.data.Origin) && (m.saved == m.data.Identity.Source || m.temporary && m.data.Identity.Source == a.Demo)
+	return m.data.Identity.Valid(m.data.Origin) && (m.saved == m.data.Identity.Source && (!m.connected() || m.data.Identity.Source == a.ESPOL) || m.temporary && m.data.Identity.Source == a.Demo)
 }
 func (m model) onPanel() bool {
 	switch m.screen {
@@ -89,6 +89,10 @@ func (m *model) fetch(task *a.Assignment) tea.Cmd {
 }
 func (m *model) acceptPanel(r panelResult) {
 	if !m.loading || r.id != m.id {
+		return
+	}
+	if m.lifetime != nil && m.lifetime.Err() != nil {
+		m.disconnectCampus(true)
 		return
 	}
 	if errors.Is(r.err, context.Canceled) || errors.Is(r.snapshot.Error, context.Canceled) {
@@ -350,28 +354,28 @@ func (m *model) useCoursework(data interaction.Coursework) {
 		m.disconnectCampus(false)
 	}
 	if data.Identity.Source == a.ESPOL {
-		life, g := m.campus.Begin(m.ctx)
-		if !m.campus.Connect(g, data.Identity, data.Origin) {
+		if m.session == nil {
 			return
 		}
-		m.lifetime, m.generation = life, g
+		access, err := m.session.Access()
+		if err != nil || access.Identity != data.Identity {
+			return
+		}
+		m.lifetime = access.Lifetime
+		data.Source = func(time.Time) a.Source { return access.Source }
 		m.saved = data.Identity.Source
 	}
 	m.data = data
 }
 
 func (m *model) disconnectCampus(expired bool) {
-	if expired {
-		if !m.campus.Expire(m.generation) {
-			return
-		}
-	} else {
-		m.campus.Disconnect()
+	if m.session != nil {
+		m.campusStatus, _ = m.session.Status(m.ctx)
 	}
 	m.discard()
 	m.endChat()
 	m.lifetime = nil
-	m.saved = ""
+
 	if expired {
 		m.notice = "La sesión de Aula Virtual Espol expiró. Vuelve a conectarte."
 	}

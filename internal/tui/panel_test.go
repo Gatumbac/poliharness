@@ -5,6 +5,7 @@ import (
 	a "github.com/Gatumbac/poliharness/internal/academic"
 	at "github.com/Gatumbac/poliharness/internal/academictest"
 	"github.com/Gatumbac/poliharness/internal/agent"
+	"github.com/Gatumbac/poliharness/internal/credentials"
 	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/Gatumbac/poliharness/internal/workspace"
@@ -168,11 +169,11 @@ func TestCampusLatePanel(t *testing.T) {
 	d := panelData()
 	d.Identity = a.Identity{Source: a.ESPOL, Account: "41"}
 	d.Origin = a.ESPOLOrigin
-	m.useCoursework(d)
+	attachCampus(t, &m, d)
 	late := m.ensurePanel()().(panelResult)
 	old := m.lifetime
 	d.Identity.Account = "42"
-	m.useCoursework(d)
+	client := attachCampus(t, &m, d)
 	fresh := m.ensurePanel()().(panelResult)
 	m.acceptPanel(late)
 	if m.loaded || old.Err() == nil {
@@ -182,10 +183,10 @@ func TestCampusLatePanel(t *testing.T) {
 	if !m.loaded || !strings.Contains(m.panelPage().body, "Aula Virtual Espol") {
 		t.Fatal("missing panel")
 	}
+	client.expired = true
 	r := m.fetch(nil)().(panelResult)
-	r.snapshot.Error = a.ErrExpired
 	m.acceptPanel(r)
-	if m.snap.Service != nil || m.data.Source != nil || m.active() || m.campus.State() != interaction.Expired {
+	if m.snap.Service != nil || m.data.Source != nil || m.active() || m.campusStatus.State != interaction.Expired {
 		t.Fatal("expired data retained")
 	}
 }
@@ -221,7 +222,7 @@ func TestPartialPanelRecovery(t *testing.T) {
 	d.Source = func(time.Time) a.Source { return src }
 	root := t.TempDir()
 	d.Workspace = func() (*workspace.Service, error) { return workspace.New(campusLinks{root: root}, root, a.ESPOL, "42") }
-	m.useCoursework(d)
+	attachCampus(t, &m, d)
 	defer m.disconnectCampus(false)
 	refreshPanel := func() { m.acceptPanel(m.fetch(nil)().(panelResult)) }
 	refreshPanel()
@@ -268,7 +269,7 @@ func TestIndependentPanel(t *testing.T) {
 	clock := d.Now
 	d.Now = func() time.Time { clocks++; return clock() }
 	d.Source = func(now time.Time) a.Source { sources++; return at.New(now) }
-	m.useCoursework(d)
+	attachCampus(t, &m, d)
 	defer m.disconnectCampus(false)
 	m.acceptPanel(m.fetch(nil)().(panelResult))
 	if len(m.snap.Tasks) != 6 {
@@ -286,7 +287,43 @@ func TestIndependentPanel(t *testing.T) {
 		t.Fatal("detail did not reuse snapshot")
 	}
 	m.acceptPanel(m.fetch(nil)().(panelResult))
-	if clocks != 2 || sources != 2 || m.snap.Service == service {
+	if clocks != 2 || sources != 1 || m.snap.Service == service {
 		t.Fatal("refresh did not replace snapshot")
 	}
+}
+
+type panelClient struct {
+	a.Source
+	expired bool
+}
+
+func (c *panelClient) Close() {}
+func (c *panelClient) ListCourses(ctx context.Context) ([]a.Course, error) {
+	if c.expired {
+		return nil, a.ErrExpired
+	}
+	return c.Source.ListCourses(ctx)
+}
+func (c *panelClient) GetDetail(ctx context.Context, x, y string) (a.Detail, error) {
+	task, e := c.GetAssignment(ctx, x, y)
+	return a.Detail{Assignment: task}, e
+}
+func (c *panelClient) GetRubric(context.Context, string, string) (a.Rubric, error) {
+	return a.Rubric{}, a.ErrUnavailable
+}
+func attachCampus(t *testing.T, m *model, d interaction.Coursework) *panelClient {
+	if m.session != nil {
+		m.session.Close()
+	}
+	c := &panelClient{Source: d.Source(time.Time{})}
+	m.session = interaction.NewAcademicSession(new(credentials.AcademicMemoryStore), func(context.Context, string) (interaction.AcademicClient, a.Identity, error) {
+		return c, d.Identity, nil
+	})
+	t.Cleanup(m.session.Close)
+	g, e := m.session.BeginLogin(m.ctx, []byte("test"))
+	if e != nil || m.session.CommitLogin(m.ctx, g, false) != nil {
+		t.Fatal("login", e)
+	}
+	m.useCoursework(d)
+	return c
 }

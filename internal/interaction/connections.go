@@ -13,6 +13,7 @@ import (
 
 // Connections is owned by one interactive loop. Operations are serialized.
 type Connections struct {
+	Campus    *AcademicSession
 	Directory func() (private.Dir, error)
 	New       func() (*provider.Service, error)
 	service   *provider.Service
@@ -107,12 +108,12 @@ func (c *Connections) Onboarding(ctx context.Context) (config.Onboarding, error)
 	}
 	return config.LoadOnboarding(ctx, d)
 }
-func (c *Connections) Complete(ctx context.Context, source string) error {
+func (c *Connections) Complete(ctx context.Context, source, observed string) error {
 	d, e := c.Directory()
 	if e != nil {
 		return e
 	}
-	return config.SaveOnboarding(ctx, d, source)
+	return config.SaveOnboarding(ctx, d, source, observed)
 }
 
 // ConversationProvider borrows the terminal's account, including temporary keys.

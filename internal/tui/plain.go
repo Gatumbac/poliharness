@@ -3,6 +3,7 @@ package tui
 import (
 	"bufio"
 	"bytes"
+	tea "charm.land/bubbletea/v2"
 	"context"
 	"fmt"
 	"github.com/Gatumbac/poliharness/internal/demo"
@@ -55,6 +56,9 @@ func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Fa
 		defer c.Cancel()
 		defer m.secret.clear()
 	}
+	if m.session != nil {
+		defer m.session.Close()
+	}
 	defer m.workers.Wait()
 	defer m.discard()
 	defer m.endChat()
@@ -62,9 +66,14 @@ func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Fa
 	if cmd := m.ensurePanel(); cmd != nil {
 		m.acceptPanel(cmd().(panelResult))
 	}
+	if cmd := m.startCampus(); cmd != nil {
+		if err := m.waitCampus(file, out, cmd); err != nil {
+			return err
+		}
+	}
 	msg := "PoliHarness\n\n" + m.linear()
 	for ctx.Err() == nil {
-		if m.screen == keyEntry {
+		if m.secretScreen() {
 			target, e := m.hidden(file, in, out)
 			if e == io.EOF {
 				return nil
@@ -72,7 +81,9 @@ func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Fa
 			if e != nil {
 				return e
 			}
-			m.syncAction(target)
+			if err := m.plainAction(file, out, target); err != nil {
+				return err
+			}
 			msg = m.linear()
 			continue
 		}
@@ -170,7 +181,9 @@ func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Fa
 			msg = m.linear()
 			continue
 		}
-		m.syncAction(target)
+		if err := m.plainAction(file, out, target); err != nil {
+			return err
+		}
 		msg = m.linear()
 	}
 	return ctx.Err()
@@ -188,7 +201,13 @@ func (m model) linear() string {
 }
 
 func (m *model) syncAction(target screen) {
+	_ = m.plainAction(nil, io.Discard, target)
+}
+func (m *model) plainAction(file *os.File, out io.Writer, target screen) error {
 	if cmd := m.route(target); cmd != nil {
+		if m.task != 0 {
+			return m.waitCampus(file, out, cmd)
+		}
 		switch v := cmd().(type) {
 		case outcome:
 			m.receive(v)
@@ -201,6 +220,7 @@ func (m *model) syncAction(target screen) {
 			}
 		}
 	}
+	return nil
 }
 
 // Switch modes before displaying the prompt. The line reader never reads ahead.
@@ -211,7 +231,7 @@ func (m *model) hidden(file *os.File, in io.Reader, out io.Writer) (target scree
 		return previous, e
 	}
 	defer func() {
-		if target != catalog || err != nil {
+		if target != m.secretTarget() || err != nil {
 			m.secret.clear()
 		}
 		if e := term.Restore(fd, state); e != nil {
@@ -239,7 +259,7 @@ func (m *model) hidden(file *os.File, in io.Reader, out io.Writer) (target scree
 			if m.secret.n == 0 || m.secret.invalid || !safeInput(string(m.secret.buf[:m.secret.n])) {
 				return previous, nil
 			}
-			return catalog, nil
+			return m.secretTarget(), nil
 		default:
 			if m.secret.n == 4096 || b[0] < 32 {
 				m.secret.invalid = true
@@ -249,4 +269,67 @@ func (m *model) hidden(file *os.File, in io.Reader, out io.Writer) (target scree
 			m.secret.n++
 		}
 	}
+}
+
+// The line reader is idle until the operation and its interrupt reader finish.
+func (m *model) waitCampus(file *os.File, out io.Writer, cmd tea.Cmd) (err error) {
+	if file == nil {
+		m.applyCampus(cmd().(campusResult))
+		return nil
+	}
+	defer m.cancel()
+	fd := int(file.Fd())
+	state, e := term.MakeRaw(fd)
+	if e != nil {
+		return e
+	}
+	defer func() {
+		if e := term.Restore(fd, state); e != nil {
+			err = e
+		}
+	}()
+	input, e := cancelreader.NewReader(file)
+	if e != nil {
+		return e
+	}
+	defer input.Close()
+	if _, e = fmt.Fprint(out, m.campusPage().body, " Esc para cancelar\r\n"); e != nil {
+		return e
+	}
+	stop := make(chan byte, 1)
+	go func() {
+		var b [1]byte
+		for {
+			if _, e := io.ReadFull(input, b[:]); e != nil {
+				stop <- 4
+				return
+			}
+			if b[0] == 3 || b[0] == 4 || b[0] == 27 {
+				stop <- b[0]
+				return
+			}
+		}
+	}()
+	done := make(chan campusResult, 1)
+	go func() { done <- cmd().(campusResult) }()
+	select {
+	case r := <-done:
+		input.Cancel()
+		<-stop
+		m.applyCampus(r)
+	case b := <-stop:
+		m.aborted = true
+		m.cancel()
+		m.applyCampus(<-done)
+		if b == 4 {
+			return io.EOF
+		}
+	case <-m.ctx.Done():
+		input.Cancel()
+		<-stop
+		m.cancel()
+		<-done
+		return m.ctx.Err()
+	}
+	return nil
 }
