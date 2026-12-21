@@ -78,6 +78,9 @@ func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Fa
 	}
 	msg := "PoliHarness\n\n" + m.linear()
 	for ctx.Err() == nil {
+		if !m.checkCampus() {
+			msg = m.linear()
+		}
 		if m.secretScreen() {
 			target, e := m.hidden(file, in, out)
 			if e == io.EOF {
@@ -125,6 +128,10 @@ func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Fa
 				m.chat.cursor = 0
 			}
 			msg = "La línea supera el límite de 4096 bytes.\n"
+			continue
+		}
+		if !m.checkCampus() {
+			msg = m.linear()
 			continue
 		}
 		input := string(bytes.TrimSpace(line))

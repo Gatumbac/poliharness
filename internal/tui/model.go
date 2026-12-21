@@ -17,6 +17,7 @@ type model struct {
 	base      interaction.Coursework
 	suspended *dashboard
 	lifetime  context.Context
+	access    interaction.AcademicAccess
 
 	chat            conversation
 	candidate       *a.Assignment
@@ -40,6 +41,9 @@ type model struct {
 
 func (m model) Init() tea.Cmd { return m.initial }
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if !m.busy && !m.checkCampus() {
+		return m, nil
+	}
 	switch v := msg.(type) {
 	case tea.ColorProfileMsg, tea.BackgroundColorMsg:
 		cmd := m.theme.update(v)

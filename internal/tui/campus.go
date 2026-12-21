@@ -237,6 +237,7 @@ func (m *model) applyCampus(r campusResult) {
 	m.aborted = false
 	m.campusStatus = r.campusStatus
 	if m.lifetime != nil && m.lifetime.Err() != nil {
+		m.access = interaction.AcademicAccess{}
 		m.lifetime = nil
 		m.suspended = nil
 		m.dashboard = dashboard{data: m.base}

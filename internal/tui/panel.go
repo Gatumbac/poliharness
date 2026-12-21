@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	a "github.com/Gatumbac/poliharness/internal/academic"
+	"github.com/Gatumbac/poliharness/internal/credentials"
 	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/charmbracelet/x/ansi"
@@ -73,6 +74,7 @@ func (m *model) ensurePanel() tea.Cmd {
 		access, err := m.session.Access()
 		if err == nil {
 			m.dashboard = dashboard{data: m.service.CampusPanel(access)}
+			m.access = access
 			m.lifetime = access.Lifetime
 		}
 	}
@@ -108,8 +110,7 @@ func (m *model) acceptPanel(r panelResult) {
 	if !m.loading || r.id != m.id {
 		return
 	}
-	if !m.temporary && m.lifetime != nil && m.lifetime.Err() != nil {
-		m.disconnectCampus(true)
+	if !m.checkCampus() {
 		return
 	}
 	if errors.Is(r.err, context.Canceled) || errors.Is(r.snapshot.Error, context.Canceled) {
@@ -405,6 +406,7 @@ func (m *model) useCoursework(data interaction.Coursework) {
 		if err != nil || access.Identity != data.Identity {
 			return
 		}
+		m.access = access
 		m.lifetime = access.Lifetime
 		data.Source = func(time.Time) a.Source { return access.Source }
 		m.campusStatus, _ = m.session.Status(m.ctx)
@@ -418,10 +420,11 @@ func (m *model) disconnectCampus(expired bool) {
 	}
 	m.discard()
 	m.endChat()
+	m.access = interaction.AcademicAccess{}
 	m.lifetime = nil
 
 	if expired && m.campusStatus.State != interaction.Expired {
-		m.notice = "La conexión cambió. Comprueba tu cuenta en Conexiones."
+		m.notice = "La conexión cambió en otra terminal. Revisa tu cuenta en Conexiones."
 	} else if expired {
 		m.notice = "La sesión de Aula Virtual Espol expiró. Vuelve a conectarte."
 	}
@@ -439,9 +442,7 @@ func (m *model) leaveDemo() {
 	if m.suspended != nil {
 		m.dashboard = *m.suspended
 		m.suspended = nil
-		if m.lifetime.Err() != nil {
-			m.disconnectCampus(true)
-		}
+		m.checkCampus()
 	} else {
 		m.dashboard = dashboard{data: m.data}
 	}
@@ -480,4 +481,23 @@ func (m model) freshness() string {
 		return m.stale + " " + label
 	}
 	return label
+}
+
+// checkCampus runs at interaction boundaries, never during rendering.
+func (m *model) checkCampus() bool {
+	if m.lifetime == nil {
+		return true
+	}
+	err := m.access.Validate(m.ctx)
+	if err == nil {
+		return true
+	}
+	if m.secret != nil {
+		m.abandonToken()
+	}
+	m.disconnectCampus(true)
+	if !errors.Is(err, context.Canceled) && !errors.Is(err, credentials.ErrConflict) {
+		m.notice = "No pudimos comprobar la credencial guardada. Vuelve a conectarte desde Conexiones."
+	}
+	return false
 }

@@ -1,6 +1,7 @@
 package tui
 
 import (
+	tea "charm.land/bubbletea/v2"
 	"context"
 	a "github.com/Gatumbac/poliharness/internal/academic"
 	at "github.com/Gatumbac/poliharness/internal/academictest"
@@ -404,5 +405,47 @@ func TestCampusFreshness(t *testing.T) {
 	m.syncAction(refresh)
 	if m.snap.Tasks != nil || m.linked != nil || m.stale != "" {
 		t.Fatal("restricted snapshot retained")
+	}
+}
+
+func TestCampusCachedRevision(t *testing.T) {
+	for _, previewing := range []bool{false, true} {
+		m := model{ctx: t.Context(), workers: new(sync.WaitGroup)}
+		m.screen = local
+		d := panelData()
+		m.useCoursework(d)
+		d.Identity = a.Identity{Source: a.ESPOL, Account: "41"}
+		d.Origin = a.ESPOLOrigin
+		store := new(credentials.AcademicMemoryStore)
+		m.session = interaction.NewAcademicSession(store, func(context.Context, string) (interaction.AcademicClient, a.Identity, error) {
+			return &panelClient{Source: d.Source(d.Now())}, d.Identity, nil
+		})
+		t.Cleanup(m.session.Close)
+		g, err := m.session.BeginLogin(m.ctx, []byte("fixture"))
+		if err != nil || m.session.CommitLogin(m.ctx, g, true) != nil {
+			t.Fatal("login")
+		}
+		m.useCoursework(d)
+		m.acceptPanel(m.ensurePanel()().(panelResult))
+		if m.snap.Next == nil {
+			t.Fatal("empty fixture")
+		}
+		if previewing {
+			m.syncAction(preview)
+		}
+		m.chat.draft = "private"
+		old, _ := store.Load(m.ctx)
+		if err := store.Delete(m.ctx, old.Revision); err != nil {
+			t.Fatal(err)
+		}
+		if previewing {
+			m.leaveDemo()
+		} else {
+			updated, _ := m.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
+			m = updated.(model)
+		}
+		if m.snap.Service != nil || m.suspended != nil || m.lifetime != nil || m.chat.draft != "" {
+			t.Fatal("stale academic state")
+		}
 	}
 }
