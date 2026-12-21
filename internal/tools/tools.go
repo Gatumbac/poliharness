@@ -27,6 +27,7 @@ type TaskReader interface {
 	Task(context.Context, string, string) (academic.Detail, error)
 }
 type Session struct {
+	snapshot   *academic.Detail
 	Activity   func(Activity)
 	supplement string
 	engine     *agent.Agent
@@ -155,7 +156,13 @@ func NewSession(cfg agent.Config, tasks TaskReader, key workspace.Key, r *worksp
 	cfg.OutputBytes = limit
 	b := binding{s, r, limit}
 	assignment := tool{"get_assignment", "Read selected task with {}. For partial results request listed sections from offset 0 and follow next_offset or next_fragment. Join criterion_json pieces in order.", assignmentSchema, func(ctx context.Context, args map[string]json.RawMessage) (string, error) {
-		d, e := tasks.Task(ctx, key.Course, key.Assignment)
+		var d academic.Detail
+		var e error
+		if s.snapshot != nil {
+			d = *s.snapshot
+		} else {
+			d, e = tasks.Task(ctx, key.Course, key.Assignment)
+		}
 		if errors.Is(e, academic.ErrExpired) || errors.Is(e, academic.ErrForbidden) || errors.Is(e, academic.ErrAccessInvalid) || errors.Is(e, academic.ErrNotFound) {
 			if stop, ok := ctx.Value(stopTurn{}).(context.CancelCauseFunc); ok {
 				stop(e)
@@ -167,6 +174,7 @@ func NewSession(cfg agent.Config, tasks TaskReader, key workspace.Key, r *worksp
 		if d.ID != key.Assignment || d.CourseID != key.Course {
 			return "", errors.New("unexpected assignment")
 		}
+		s.snapshot = &d
 		fields := map[string]any{"title": d.Title, "instructions": d.Instructions, "due_at": d.Due, "unlock_at": d.Unlock, "lock_at": d.Lock, "rubric": d.Rubric, "rubric_status": d.RubricStatus}
 		if named, ok := tasks.(interface{ CourseName() string }); ok {
 			fields["course_name"] = named.CourseName()
@@ -225,6 +233,7 @@ func (s *Session) FollowUp(ctx context.Context, prompt, report string) (agent.Re
 type stopTurn struct{}
 
 func (s *Session) runTurn(ctx context.Context, prompt string, run func(context.Context, string) (agent.Result, error)) (agent.Result, error) {
+	defer func() { s.snapshot = nil }()
 	child, cancel := context.WithCancelCause(ctx)
 	defer cancel(nil)
 	r, err := run(context.WithValue(child, stopTurn{}, cancel), prompt)
