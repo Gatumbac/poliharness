@@ -253,3 +253,26 @@ func TestAcademicSessionStorageFailure(t *testing.T) {
 		t.Fatal("remaining credential")
 	}
 }
+
+func TestTemporaryRevisionChange(t *testing.T) {
+	for _, saved := range []bool{true, false} {
+		ctx := t.Context()
+		store := &credentials.AcademicMemoryStore{}
+		s := NewAcademicSession(store, simulated)
+		defer s.Close()
+		if saved {
+			connectFixture(t, s, true)
+		}
+		access := connectFixture(t, s, false)
+		other := NewAcademicSession(store, simulated)
+		defer other.Close()
+		connectFixture(t, other, true)
+		current, _ := store.Load(ctx)
+		if _, err := access.Source.ListCourses(ctx); !errors.Is(err, credentials.ErrConflict) || access.Lifetime.Err() == nil {
+			t.Fatal("temporary access survived revision change")
+		}
+		if got, err := store.Load(ctx); err != nil || got != current {
+			t.Fatal("new credential changed")
+		}
+	}
+}

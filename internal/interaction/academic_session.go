@@ -68,7 +68,7 @@ func (s *AcademicSession) Status(ctx context.Context) (AcademicStatus, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	c, err := s.stored(ctx)
-	if err == nil && s.client != nil && !s.temporary && c.Revision != s.revision {
+	if s.client != nil && ctx.Err() == nil && (err != nil || c.Revision != s.revision) {
 		s.release()
 	}
 	return AcademicStatus{c.Revision, s.connection.State(), c.Revision != "", s.temporary}, err
@@ -113,12 +113,13 @@ func (s *AcademicSession) begin(ctx context.Context, token string, restore bool)
 	}
 	c, err := s.stored(ctx)
 	if err != nil {
+		if ctx.Err() == nil {
+			s.release()
+		}
 		return 0, err
 	}
 	if s.client != nil && s.revision != c.Revision {
-		if !s.temporary {
-			s.release()
-		}
+		s.release()
 		return 0, credentials.ErrConflict
 	}
 	if restore && c.Revision == "" {
@@ -199,6 +200,9 @@ func (s *AcademicSession) CommitLogin(ctx context.Context, g uint64, persist boo
 	}
 	if err != nil {
 		s.cancel()
+		if errors.Is(err, credentials.ErrConflict) || (!persist && ctx.Err() == nil) {
+			s.release()
+		}
 		return err
 	}
 	if !s.connection.Connect(g, a.Identity{Source: c.Source, Account: c.AccountID}, a.ESPOLOrigin) {
@@ -280,6 +284,17 @@ type AcademicAccess struct {
 	Source   a.Source
 }
 
+// Validate verifies the captured generation before reusing academic data.
+func (access AcademicAccess) Validate(ctx context.Context) error {
+	r, ok := access.Source.(sessionReader)
+	if !ok {
+		return a.ErrUnavailable
+	}
+	r.session.mu.Lock()
+	defer r.session.mu.Unlock()
+	return r.check(ctx)
+}
+
 func (s *AcademicSession) Access() (AcademicAccess, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -299,11 +314,14 @@ func (r sessionReader) check(ctx context.Context) error {
 	if s.client == nil || s.connection.generation != r.generation {
 		return context.Canceled
 	}
-	if s.temporary {
-		return ctx.Err()
+	if err := ctx.Err(); err != nil {
+		return err
 	}
 	c, err := s.stored(ctx)
 	if err != nil {
+		if ctx.Err() == nil {
+			s.release()
+		}
 		return err
 	}
 	if c.Revision != s.revision {
