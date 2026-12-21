@@ -6,6 +6,8 @@ CI targets Linux and macOS on amd64 and arm64. See [terminal acceptance](docs/te
 
 Bring your coursework, files, and AI together in one terminal.
 
+[Terms of use](docs/terms-of-use.md) · [Privacy policy](docs/privacy.md) (drafts for individual testing)
+
 **Status — individual ESPOL access, demo coursework and multi-provider review.** Build with Go 1.26 from the repository root. The demo needs no credentials. Normal source builds include read-only Aula Virtual Espol access for individual testing. Do not distribute this build. The [internal acceptance suite](docs/research/canvas-authentication.md#individual-comparison) is for separately authorized developer research only. Building downloads the Go terminal dependencies.
 
 ```sh

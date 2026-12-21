@@ -176,6 +176,7 @@ Aula Virtual Espol (Canvas) is the only planned campus integration for the first
   - [ ] 6H.9. Evaluate external processing permissions and consent before enabling AI for real coursework.
     - [x] 6H.9.2. Route bounded academic pages through synthetic review and validate delivered requirements.
     - [ ] 6H.9.3. Resolve provider and external processing conditions before enabling real coursework.
+      - [x] 6H.9.3.1. Document draft [terms of use](terms-of-use.md) and [privacy policy](privacy.md) for individual testing. Legal review remains pending before public distribution.
 - [ ] **6I · Institutional authorization.** Research may begin during 6B. Gate multiuser access on [institutional approval](research/canvas-authentication.md), an authorized desktop flow, minimum scopes, tested credential lifecycle and account isolation. Individual acceptance cannot clear this gate.
 
 Later candidates include published grades, instructor feedback, announcements, modules, document downloads, PDF extraction, multimodal processing, persistent caching and other LMS integrations. None is scheduled here.
