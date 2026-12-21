@@ -47,7 +47,7 @@ def interact(args, steps, code):
 
 with private_home() as home:
     env = dict(HOME=home, XDG_CONFIG_HOME=home, TERM="xterm-256color", NO_COLOR="1")
-    if len(sys.argv) == 3 and sys.argv[2] == "personal":
+    if len(sys.argv) == 3 and sys.argv[2] == "campus-check":
         command[1] = "-test.run=^TestPersonalPTY$"
         args = ["campus-check"]
         token = (b"(oculto):", marker + b"\r")

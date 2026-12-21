@@ -46,11 +46,9 @@ A Canvas client belongs to one connection lifetime. Closing it cancels reads and
 
 ## Individual comparison
 
-Phase 6H.1–6H.4 provides a developer-only entry point for one personal account. Offline tests use a loopback TLS server and an injected PTY fixture. Individual acceptance has partial evidence. Visual parity remains unverified. Never distribute this build or ask other students to supply personal tokens.
+Phase 6H.7 retired the separate executable. The internal campus-check journey uses synthetic authentication, loopback TLS and PTY fixtures. The ordinary application has no live campus connection. Independent visual comparison remains pending for the next integration phase.
 
-Build locally with `go build -tags personal -o bin/poli-personal ./cmd/poli`. Keep the ordinary binary separate. Only after explicit authorization for this run, start `./bin/poli-personal campus-check` in a private, unrecorded terminal. Enter the token only at the hidden prompt. Never put it in chat, command arguments, shell variables, files or screenshots. Screen history can retain coursework.
-
-Confirm each operation separately. Declining identity verification closes the process. Later refusals return to the menu. Each new execution or retry needs fresh approval. No automatic refresh, retries, credential restoration, remote revocation, file access tools or AI calls are available. A failed read ends the run.
+Run offline checks with `go test -race -tags acceptance ./cmd/poli ./internal/lms/canvas`. Only the separately authorized batch can read live data. Enter a token only in its private Zenity dialog. Never put it in chat, arguments, environment variables, files or screenshots.
 
 | Check | Compare locally with Aula Virtual Espol |
 | --- | --- |
@@ -68,6 +66,6 @@ One authorized session used 234 successful GETs including identity and paginatio
 
 Before the filter correction, 42 were pending including 20 past closure (13 flagged missing), 159 submitted and 20 uncertain. Eight deadlines were more than 365 days old. These aggregates cannot identify the causes of uncertain submissions.
 
-The developer test requires both personal and acceptance tags. Without the explicit campus-batch flag it stays offline. Each live run requires fresh authorization, a private Zenity prompt and a maximum of 300 GETs. Never enable live runs in CI.
+The developer test requires the acceptance tag. Without the explicit campus-batch flag it stays offline. Each live run requires fresh authorization, a private Zenity prompt and a maximum of 300 GETs. Never enable live runs in CI.
 
 The third authorized batch verified the shared presentation function on 221 tasks across 10 courses. All 234 GETs succeeded. The 20 graded rows without timestamps received the dedicated label, leaving zero generic unconfirmed labels and 22 effective pending tasks. No closed row counted as pending. The JSON status remained unknown for those 20 rows. This checks presentation logic, not independent visual parity.

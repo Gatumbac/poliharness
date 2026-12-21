@@ -1,4 +1,4 @@
-//go:build personal
+//go:build acceptance
 
 package main
 

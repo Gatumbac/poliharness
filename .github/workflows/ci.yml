@@ -102,9 +102,9 @@ jobs:
           go test -c -o "$TMPDIR/cli.test" ./cmd/poli
           python3 -B scripts/check-public-campus.py "$TMPDIR/poli"
           python3 -B scripts/check-academic.py "$TMPDIR/cli.test"
-          go test -race -tags personal -run '^TestPersonal' ./cmd/poli ./internal/lms/canvas
-          go test -tags personal -c -o "$TMPDIR/personal.test" ./cmd/poli
-          python3 -B scripts/check-academic.py "$TMPDIR/personal.test" personal
+          go test -race -tags acceptance -run '^Test(Personal|BatchOffline|UncertainEvidence|GradedPresentation)' ./cmd/poli ./internal/lms/canvas
+          go test -tags acceptance -c -o "$TMPDIR/acceptance.test" ./cmd/poli
+          python3 -B scripts/check-academic.py "$TMPDIR/acceptance.test" campus-check
           for suite in terminal coursework onboarding conversation review; do
             echo "Testing $suite"
             case "$suite" in

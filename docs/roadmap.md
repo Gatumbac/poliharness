@@ -166,6 +166,8 @@ Aula Virtual Espol (Canvas) is the only planned campus integration for the first
   - [x] 6H.4. Validate permissions, cancellation, terminal privacy and release boundaries offline.
   - [ ] 6H.5. Authorized personal batch completed. Independent [visual comparison](research/canvas-authentication.md#individual-comparison) remains open. Any new live run requires fresh authorization.
   - [x] 6H.6. Reproduced closed pending work offline and verified corrected projections. See [aggregate evidence](research/canvas-authentication.md#individual-batch-evidence). Graded rows without a submission timestamp now have a distinct display label.
+  - [x] 6H.7. Retire the standalone personal executable. Keep campus diagnostics in internal tests.
+  - [ ] 6H.8. Connect Aula Virtual Espol through the existing poli interface for individual use.
 - [ ] **6I · Institutional authorization.** Research may begin during 6B. Gate multiuser access on [institutional approval](research/canvas-authentication.md), an authorized desktop flow, minimum scopes, tested credential lifecycle and account isolation. Individual acceptance cannot clear this gate.
 
 Later candidates include published grades, instructor feedback, announcements, modules, document downloads, PDF extraction, multimodal processing, persistent caching and other LMS integrations. None is scheduled here.

@@ -126,6 +126,6 @@ The academic PTY drives the command dispatcher across processes. The onboarding 
 
 The native matrix repeats lifecycle and stale-result tests ten times. Manual device acceptance remains a distribution prerequisite. These checks do not establish live Canvas compatibility or institutional authorization.
 
-## Personal build checks
+## Internal acceptance checks
 
-Run `go test -race -tags personal -run '^TestPersonal' ./cmd/poli ./internal/lms/canvas`. Compile the tagged command tests with `go test -tags personal -c -o "$out/personal.test" ./cmd/poli` and run `python3 -B scripts/check-academic.py "$out/personal.test" personal`. The helper uses synthetic authentication for hidden input, rejection, cancellation, selection, logout and terminal restoration. Never invoke the real personal command in CI. The ordinary and CGO-free public binaries must reject the command and omit its command string.
+Run `go test -race -tags acceptance -run '^TestPersonal' ./cmd/poli ./internal/lms/canvas`. Compile the tagged command tests with `go test -tags acceptance -c -o "$out/acceptance.test" ./cmd/poli` and run `python3 -B scripts/check-academic.py "$out/acceptance.test" campus-check`. The helper uses synthetic authentication for hidden input, rejection, cancellation, selection, logout and terminal restoration. Never enable live acceptance in CI. The ordinary and CGO-free public binaries must reject the command and omit its command string.

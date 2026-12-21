@@ -1,4 +1,4 @@
-//go:build personal && acceptance
+//go:build acceptance
 
 package canvas
 

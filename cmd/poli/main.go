@@ -25,7 +25,7 @@ import (
 var version = cli.DefaultVersion
 
 func main() {
-	os.Exit(run(os.Args[1:]))
+	os.Exit(dispatch(os.Args[1:], nil))
 }
 
 func campusFactory(auth interaction.AcademicAuthenticator) func() (*interaction.AcademicSession, error) {

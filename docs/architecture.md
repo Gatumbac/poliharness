@@ -1,5 +1,7 @@
 # Architecture
 
+The sole entry point dispatches the full application without a campus authenticator. The acceptance tag enables test helpers only and never selects a different application.
+
 Use one module, `github.com/Gatumbac/poliharness`, and one executable, `poli`. Go 1.26 supports [os.Root](https://go.dev/blog/osroot) for workspace operations. Follow the [Go module layout guide](https://go.dev/doc/modules/layout). Internal packages allow changes without a public library compatibility commitment.
 
 ## Implemented engine
