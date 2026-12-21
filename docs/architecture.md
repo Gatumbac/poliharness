@@ -224,3 +224,5 @@ Canvas reads request embedded submission metadata. NewStudentClient accepts a pr
 An optional DetailReader supplies assignment and rubric together. Service.Task validates the selected identity and converts dates on both paths. Null criterion and rating points denote unavailable values. A published zero remains numeric.
 
 The internal Authenticate constructor verifies the current user before exposing a reader. Only the exact account ID is retained. Public builds still use demo coursework.
+
+AcademicMemoryStore and AcademicFileStore in internal/credentials share Load, Save and Delete semantics. Only offer saving after identity verification. Use an empty revision to create and the last observed revision to replace or delete. Each successful save returns a new revision. The file store checks the existing account and revision under the same exclusive directory lock as the mutation. On ErrConflict discard the stale operation and reload before making another decision. Never retry deletion against a newly loaded revision automatically. Network operations stay outside the lock.
