@@ -30,7 +30,7 @@ The terminal keeps one structured presentation copy per conversation in memory. 
 
 ## Conversation consent
 
-A conversation opens on the first submitted question. General mode grants no tools. Academic mode starts with the selected task alone unless the student includes files. Local mode uses the permitted reader without academic identifiers. For an academic file request the student may explicitly request task-only access and must confirm the reduced scope separately. Dismissing the dialog denies the request. Inline approval defaults to cancellation and requires scrolling through the disclosure. Plain approval requires the displayed phrase.
+A conversation opens on the first submitted question. General mode grants no tools. Academic mode starts with the selected task alone unless the student includes files. Local mode uses the permitted reader without academic identifiers. File access requires local approval before external authorization. Declining either ends the session. Select a new context to try again. Dismissing the dialog denies the request. Inline approval defaults to cancellation and requires scrolling through the disclosure. Plain approval requires the displayed phrase.
 
 Scope changes and account management discard session state. Each transfer and retry remains subject to the same grant. Revocation prevents further authorized transfers and cannot recall previously sent data. Terminal scrollback may retain messages. Enter credentials only in the dedicated connection prompt.
 
@@ -116,7 +116,7 @@ Academic CLI login and logout require terminal input and diagnostics, with no to
 
 Interactive academic login is synthetic only. Both terminal modes take a hidden token, validate a candidate and default to temporary use. Saving requires affirmative consent after the plaintext warning. Canceling before commit discards the candidate. Local logout binds the confirmation to the observed revision. It can remove an older saved token even while a temporary connection is active. Exiting the process only closes clients.
 
-Connected coursework is for interactive browsing only in synthetic tests. The general chat coordinator receives no campus service or implicit linked assignment. Explicit local conversation uses the local workspace. Connected tasks are excluded from context choices and review actions. Snapshots are process-local and discarded on access replacement, expiration or logout.
+Connected review is available only through synthetic test composition. The general chat coordinator receives no campus service or implicit linked assignment. Explicit local conversation uses the local workspace. Explicit academic review binds the verified generation and one task. The tool sends only title, instructions, dates, rubric status and visible rubric content including criterion and rating identifiers. Submission metadata and routing identifiers stay local. Student text and excerpts may contain personal information. Snapshots are process-local and discarded on access replacement, expiration or logout.
 
 ## Academic revision checks
 

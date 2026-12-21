@@ -26,6 +26,9 @@ with private_home() as home:
     for command in ("courses", "tasks", "week"):
         run(command, "--source", "canvas-espol", "--json", code=1)
         assert run(command, "--source", "demo", "--json")["source"] == "demo"
+    for command in ("link", "unlink", "review"):
+        run(command, "--source", "canvas-espol", "--course", "1", "--id", "2", code=1)
+    run("status", "--source", "canvas-espol", code=1)
     assert run("tasks", "--json")["source"] == "demo"
     assert not list(pathlib.Path(home).rglob("academic-credentials.json"))
     data = binary.read_bytes()

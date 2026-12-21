@@ -180,12 +180,12 @@ The [review protocol](review.md) defines the boundary between model interpretati
 sequenceDiagram
     Student->>Review: Select assignment and folder
     Review->>Academic: Read requirements
-    Review->>Student: Confirm inherited or unscoped access
-    Review->>Workspace: Gather permitted excerpts
+    Review->>Student: Confirm local read scope if files are requested
     Review->>Student: Explain scope and destination
     Student-->>Review: Authorize session
     loop Each external request including retries
-    Review->>Review: Check grant and final payload
+    Review->>Workspace: Validate reader and scope if present
+    Review->>Review: Check generation, grant and final payload
     Review->>Agent: Analyze approved evidence
     end
     Agent-->>Review: Proposed findings

@@ -116,5 +116,12 @@ The academic PTY drives the command dispatcher across processes. The onboarding 
 | ACC-28 | Native Linux and macOS on amd64 and arm64 | CI native validation matrix and host checks |
 | ACC-29 | Terminal restoration and hidden input | check-academic.py, check-onboarding.py, check-terminal.py |
 | ACC-30 | Synthetic campus and provider requests only | TestOfflineAcademicJourney, TestConnectedRetryIsolation, check-public-campus.py |
+| ACC-31 | Explicit selection and task-only default | TestResolve, TestConversationModes, TestCampusFreshness |
+| ACC-32 | Separate permissions and terminal denial | TestFixedPermission, TestReviewPermissionDenial |
+| ACC-33 | Unrelated links and removed scopes | TestReviewLinkRevision, TestInheritedCollidingScopes |
+| ACC-34 | Local TLS Canvas and HTTP provider, both CLI scenarios | TestCampusReviewCLI |
+| ACC-35 | Demo and synthetic campus reviews, both terminal modes | check-review.py, TestReviewScenarios |
+| ACC-36 | Disclosure revocation during 429 and 503 waits | TestRevisionBeforeRetry, TestRevokeBeforeRetry |
+| ACC-37 | Public review and link boundaries | check-public-campus.py |
 
 The native matrix repeats lifecycle and stale-result tests ten times. Manual device acceptance remains a distribution prerequisite. These checks do not establish live Canvas compatibility or institutional authorization.

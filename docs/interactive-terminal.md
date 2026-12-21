@@ -330,6 +330,6 @@ On launch, check a saved campus preference and credential once. Return to welcom
 
 Entering home after verified login or restoration loads courses and assignments. Open a task for instructions and available rubric details. Press R in panel navigation, choose the refresh action or enter `/refresh` in chat or plain mode. Escape cancels a pending read. Date changes and passing deadlines recalculate on interaction without background requests. The last query timestamp stays visible when refresh fails. A restricted or expired session cannot reuse the previous overview as an offline fallback.
 
-With a configured model the editor keeps focus. A linked assignment can appear on the dashboard while the conversation remains general. Connected assignment review is deferred to 6G.
+With a configured model the editor keeps focus. A linked assignment can appear on the dashboard while the conversation remains general. Phase 6G allows explicit selection from the detail or `/context` in synthetic campus sessions. Plain mode requires the displayed phrase for each permission.
 
 Inline and plain controllers check the observed credential revision at interaction boundaries and before restoring a suspended campus panel. Checks are local and do not refresh coursework. There is no idle polling. Existing output can remain visible until the next interaction and in terminal scrollback. If verification fails, reconnect from Connections. The AI configuration and workspace links survive disconnection.

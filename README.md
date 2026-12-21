@@ -149,16 +149,17 @@ poli review "Which requirements are still missing?"
 poli review --local
 poli review --general
 poli review --course programming --id inventory-01
+poli review --source demo --course research --id proposal-01 --files
 poli review --model gemini-3.5-flash-lite
 ```
 
-The nearest linked task is selected automatically when unique. Academic tasks are examples. Without links, choose a standalone folder, an example task or general chat. Local mode accepts optional student instructions. General chat never opens a workspace. Use a saved key or enter one for this command. Temporary keys and model overrides require a catalog lookup before generation consent. They do not change saved preferences.
+Choose an activity explicitly, even with a single link. The initial scope covers only that activity. Add `--files` to request the current folder. The folder requires a separate local decision before disclosure. Declining either prompt ends the session. Academic tasks are examples. Without links, choose a standalone folder, an example task or general chat. Local mode accepts optional student instructions. General chat never opens a workspace. Use a saved key or enter one for this command. Temporary keys and model overrides require a catalog lookup before generation consent. They do not change saved preferences.
 
 After the initial report, ask follow-up questions. Use `/review` for fresh evidence, `/review <question>` for a targeted check, `/status` for session details and `/help` for commands. Leave with `/exit`, `/quit` or Ctrl+D. Ctrl+C cancels the session. Prompts and activity go to stderr. Responses and reports go to stdout. Input is limited to 4096 bytes per line.
 
 ## Review privacy
 
-Approve the provider, destination and scope once per session. Approval includes conversation history, instructions, rubrics, ordinary personal information and new or changed files within scope. Secret detection has limits. Choose narrow scopes. Reports can contain private information. Redirect output only to a trusted location. Review is read-only. Live assessment quality remains to be verified.
+Approve the provider, destination and scope once per session. Approval includes conversation history, assignment titles, dates, instructions, visible rubrics, ordinary personal information and new or changed files within scope. Secret detection has limits. Choose narrow scopes. Reports can contain private information. Redirect output only to a trusted location. Review is read-only. Live assessment quality remains to be verified.
 
 ## Planned experience
 

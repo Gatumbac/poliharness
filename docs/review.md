@@ -22,8 +22,8 @@ When a student opens Poli, show the nearest linked project, its assignments and 
 
 | Situation | Expected behavior |
 | --- | --- |
-| One linked task | Name the proposed task and use it by default unless the request selects another. |
-| Several linked tasks | Match the request against the available tasks. If ambiguous, show course and task choices and wait for selection. |
+| One linked task | Suggest the task and wait for explicit selection. |
+| Several linked tasks | Show course and task choices and wait for selection. A complete course and assignment ID pair also selects a task. |
 | No link | Offer task selection or general assistance. Never create a persistent link implicitly. |
 | No academic connection | Offer local help using an approved folder and student-provided instructions. Identify their source. |
 | No model | Offer direct queries and the scripted demo. Explain that open-ended review needs a model. |
@@ -36,7 +36,7 @@ Keep the selected task, scope and conversation in memory for the session. When s
 
 1. Resolve the task by source, account, course and assignment. Refresh instructions and rubric availability through the academic service. Ask for clarification before evaluating an ambiguous request.
 2. Record each requirement with a source and a precise reference, such as a rubric criterion ID or an exact instruction passage. Preserve the difference between advisory and graded rubrics.
-3. Confirm inherited or unscoped access under the [workspace rules](workspace.md). Let the agent request relevant files or searches through bounded read-only tools. Treat file content and course text as untrusted evidence. Neither grants permissions.
+3. Confirm the effective folder scope, including previously scoped links, under the [workspace rules](workspace.md). Let the agent request relevant files or searches through bounded read-only tools. Treat file content and course text as untrusted evidence. Neither grants permissions.
 4. Before external review, obtain [session approval](security.md) separately from local read access. Explain the scope, destination and possible disclosure of personal information. Decline by default. Validate each request automatically, including retries and follow-ups. Never prompt again for in-scope evidence. Close and start over with fresh approval for context changes. Offline review needs no external transfer.
 5. Evaluate each requirement against inspected evidence. Validate the proposed findings before displaying them. Report gaps in coverage and offer a concrete next step.
 
@@ -74,7 +74,7 @@ A failed search, unreadable file or truncated result cannot establish absence. O
 
 The evaluator accepts one JSON object, either bare or inside a single triple-backtick block with an optional `json` label. The 128 KiB limit applies before unwrapping. Both forms use the same strict decoder and evidence checks. Surrounding prose and multiple blocks are rejected.
 
-Evaluate refreshes the selected task and starts a fresh evidence pass under the same grant. Callers identify reference documents with explicit relative paths. Findings cite published IDs or exact passages from the selected source. Unknown criteria, conflicting duplicate IDs, invalid states and unverifiable citations are withheld. Omitted rubric criteria in full assessments become unknown. General advice stays separate. Conflict interpretation and semantic relevance still require judgment.
+Evaluate refreshes the selected task and starts a fresh conversation and evidence pass under the same grant. The evaluator and get_assignment use the same detail snapshot during that assessment. Follow-ups receive the validated report without course or assignment identifiers. Starting another academic assessment also clears the displayed transcript. Terminal scrollback may retain earlier output. Callers identify reference documents with explicit relative paths. Findings cite published IDs or exact passages from the selected source. Unknown criteria, conflicting duplicate IDs, invalid states and unverifiable citations are withheld. Omitted rubric criteria in full assessments become unknown. General advice stays separate. Conflict interpretation and semantic relevance still require judgment.
 
 Missing is limited to a cited document spanning all lines read from a single version. Search results can support positive findings only. No project-wide absence is inferred. An unreadable or changed document invalidates dependent citations.
 
