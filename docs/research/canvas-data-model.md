@@ -1,6 +1,6 @@
 # Translating Canvas coursework into PoliHarness
 
-Use this design with the [ESPOL read reference](canvas-api.md) and [field inventory](canvas-fields.json). Course and assignment readers are tested offline. Submission and rubric mappings remain proposals. Field names come from documentation examples, not captured traffic. See the [limited student read check](canvas-api.md) for observed shapes. Permissions and effective dates still require broader confirmation.
+Use this design with the [ESPOL read reference](canvas-api.md) and [field inventory](canvas-fields.json). Course and assignment readers are tested offline. Embedded submission and rubric mappings use synthetic fixtures pending individual acceptance. Field names come from documentation examples, not captured traffic. See the [limited student read check](canvas-api.md) for observed shapes. Permissions and effective dates still require broader confirmation.
 
 ## Boundaries
 
@@ -61,3 +61,7 @@ The offline reader suite in internal/academictest checks normalized inventories,
 ### Offline deadline resolution
 
 Request effective student dates. Explicit null means undated. Missing or conflicting due dates trigger at most ten detail reads per course. Only when detail still omits the field, consult one TODO collection for matching nested assignment dates. Unresolved dates invalidate that course. The entire lookup has a one-minute deadline. These rules are tested with synthetic fixtures only.
+
+### Submission and rubric acceptance
+
+Excused work takes precedence over redo requests. Submitted and pending-review states count as submitted. Graded work needs a valid submission instant. Unsubmitted work without a submission instant counts as pending. Other uncertain states stay unknown. Late, missing and positive attempt numbers are independent. A missing rubric in detail allows assignment-only review. Explicitly hidden points are discarded before tool serialization. No live permissions or general availability are implied.

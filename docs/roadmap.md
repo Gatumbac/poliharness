@@ -106,7 +106,7 @@ Requires Phase 4. Follow the [interactive terminal design](interactive-terminal.
 
 ### Phase 6 · P1 · Independent integrations
 
-Both tracks depend on Phase 4 and can proceed independently. 6A through 6D are complete offline. Next is planning for 6E, submissions and rubrics. Later increments describe proposed work requiring separate approval. Keep live checks out of CI and obtain independent authorization for each run.
+Both tracks depend on Phase 4 and can proceed independently. 6A through 6E are complete offline. Next is planning for 6F, academic connection experience. Later increments describe proposed work requiring separate approval. Keep live checks out of CI and obtain independent authorization for each run.
 
 #### 6A · Provider compatibility
 
@@ -139,12 +139,13 @@ Aula Virtual Espol (Canvas) is the only planned campus integration for the first
   - [x] 6D.3. Normalize untrusted HTML descriptions.
   - [x] 6D.4. Resolve effective dates and bounded TODO fallback.
   - [x] 6D.5. Verify reader contracts and offline consumer compatibility.
-- [ ] **6E · Submissions and rubrics.** Distinguish unknown, late and resubmitted work. Preserve fractional ratings, advisory rubrics and restricted or missing requirements.
+- [x] **6E · Submissions and rubrics.** Distinguish unknown, late and resubmitted work. Preserve fractional ratings, advisory rubrics and restricted or missing requirements.
   - [x] 6E.1. Normalize embedded submissions and verify ownership.
   - [x] 6E.2. Check weekly counters and account isolation.
   - [x] 6E.3. Support combined details and nullable points.
   - [x] 6E.4. Read embedded criteria and discard hidden points.
   - [x] 6E.5. Keep restricted scales qualitative.
+  - [x] 6E.6. Verify offline submission and rubric acceptance.
 - [ ] **6F · Academic connection experience.** Verify independent setup without environment files, accurate source labels, CLI and JSON compatibility, inline and plain refresh, cancellation and stale response rejection. Keep demo offline.
 - [ ] **6G · Contextual review and privacy.** Test both academic scenarios with simulated Canvas and AI. Bind links and tools to the selected account and task. Start with coursework alone, require explicit folder access and check each external attempt under one revocable session grant.
 - [ ] **6H · Individual acceptance.** After offline acceptance, compare separately authorized personal reads with visible coursework, deadlines, submissions and rubrics. Check disconnection. Record discrepancies without retaining student content or transmitting it to AI.
