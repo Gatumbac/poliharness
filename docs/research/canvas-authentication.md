@@ -46,7 +46,7 @@ A Canvas client belongs to one connection lifetime. Closing it cancels reads and
 
 ## Individual comparison
 
-Phase 6H.1–6H.4 provides a developer-only entry point for one personal account. Offline tests use a loopback TLS server and an injected PTY fixture. Live acceptance remains pending. Never distribute this build or ask other students to supply personal tokens.
+Phase 6H.1–6H.4 provides a developer-only entry point for one personal account. Offline tests use a loopback TLS server and an injected PTY fixture. Individual acceptance has partial evidence. Visual parity remains unverified. Never distribute this build or ask other students to supply personal tokens.
 
 Build locally with `go build -tags personal -o bin/poli-personal ./cmd/poli`. Keep the ordinary binary separate. Only after explicit authorization for this run, start `./bin/poli-personal campus-check` in a private, unrecorded terminal. Enter the token only at the hidden prompt. Never put it in chat, command arguments, shell variables, files or screenshots. Screen history can retain coursework.
 
@@ -61,3 +61,11 @@ Confirm each operation separately. Declining identity verification closes the pr
 | H10 | Disconnect locally, verify exit and confirm that no session is restored. |
 
 Record only check numbers, pass, discrepancy or unobserved, and sanitized field or error categories. Do not retain identifiers, coursework, exact dates, response bodies or terminal recordings. Reproduce differences using synthetic data before any separately approved retest. This exercise cannot authorize institutional access.
+
+### Individual batch evidence
+
+One authorized session used 234 successful GETs including identity and pagination. All 10 course lists and 221 details were read. Normalized dates, submission metadata and assignment identity matched. There were 24 available rubrics and 197 absent. Restricted rubrics were not observed. Disconnect cleared the client credential. No independent UI completeness check was performed.
+
+Before the filter correction, 42 were pending including 20 past closure (13 flagged missing), 159 submitted and 20 uncertain. Eight deadlines were more than 365 days old. These aggregates cannot identify the causes of uncertain submissions.
+
+The developer test requires both personal and acceptance tags. Without the explicit campus-batch flag it stays offline. Each live run requires fresh authorization, a private Zenity prompt and a maximum of 300 GETs. Never enable live runs in CI.
