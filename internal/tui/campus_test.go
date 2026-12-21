@@ -36,7 +36,7 @@ func injectCampus(c *interaction.Connections) {
 		d.Source = func(time.Time) a.Source { return access.Source }
 		return d
 	}
-	c.Campus = interaction.NewSyntheticSession(credentials.AcademicFileStore{Dir: d}, func(ctx context.Context, token string) (interaction.AcademicClient, a.Identity, error) {
+	c.Campus = interaction.NewAcademicSession(credentials.AcademicFileStore{Dir: d}, func(ctx context.Context, token string) (interaction.AcademicClient, a.Identity, error) {
 		id := a.Identity{Source: a.ESPOL, Account: "42"}
 		switch token {
 		case "foreign":

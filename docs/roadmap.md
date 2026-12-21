@@ -173,18 +173,19 @@ Aula Virtual Espol (Canvas) is the only planned campus integration for the first
     - [x] Validate offline terminal, lifecycle and provider isolation scenarios.
     - [x] Verify the instrumented plain terminal with a temporary individual session and local logout (14 successful GETs). Real persistence remains untested.
     - [ ] Complete the independent visual comparison from 6H.5.
-  - [ ] 6H.9. Evaluate external processing permissions and consent before enabling AI for real coursework.
+  - [x] 6H.9. Individual review and external processing.
     - [x] 6H.9.2. Route bounded academic pages through synthetic review and validate delivered requirements.
-    - [ ] 6H.9.3. Resolve provider and external processing conditions before enabling real coursework.
+    - [x] 6H.9.3. Document provider conditions and assign sharing decisions to the individual user.
       - [x] 6H.9.3.1. Document draft [terms of use](terms-of-use.md) and [privacy policy](privacy.md) for individual testing. Legal review remains pending before public distribution.
       - [x] 6H.9.3.2. Require explicit local acceptance of versioned terms and privacy documents and provide offline access in both terminal modes.
       - [x] 6H.9.3.3. Validate acceptance persistence, renewal, command restrictions and terminal behavior offline.
       - [x] 6H.9.3.4. Unify workspace read and external processing authorization into one conversation decision.
       - [x] 6H.9.3.5. Validate unified authorization and document individual processing boundaries.
+      - [x] 6H.9.3.6. Review [individual external processing eligibility](research/external-processing.md). External rights are assessed by the user for each activity and destination.
 
-    Individual processing currently covers general questions, synthetic activities and explicitly selected local material the student may share. Direct processing of ESPOL coursework remains blocked pending external sharing permission. A conversation decision cannot grant rights over third-party content.
+    Individual users must check sharing rights, course rules and provider practices. Conversation approval cannot grant rights over third-party content.
 
-  - [ ] 6H.9.4 (proposed). Enable individual AI review of permitted real coursework once external processing conditions are resolved. Reuse bounded academic context and optional file access. Validate offline before any independently authorized live check.
+  - [x] 6H.9.4. Support individual AI review of authorized ESPOL tasks. Reuse bounded academic context and optional file access. Verified offline with synthetic clients. Live review remains untested.
 - [ ] **6I · Institutional authorization.** Research may begin during 6B. Gate multiuser access on [institutional approval](research/canvas-authentication.md), an authorized desktop flow, minimum scopes, tested credential lifecycle and account isolation. Individual acceptance cannot clear this gate.
 
 Later candidates include published grades, instructor feedback, announcements, modules, document downloads, PDF extraction, multimodal processing, persistent caching and other LMS integrations. None is scheduled here.

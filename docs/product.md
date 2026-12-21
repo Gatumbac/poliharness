@@ -6,7 +6,7 @@ The first audience is students in computing and other technology programs. Every
 
 ## Platform choice
 
-Students choose an academic connection independently of their AI provider. Gemini, OpenRouter and DeepSeek are [registered AI providers](research/ai-providers.md). The first release targets one student connection to **Aula Virtual Espol** (Canvas at ESPOL). There is no institution picker or custom server setting. Individual builds support ESPOL and synthetic coursework. AI processing of real campus tasks is disabled.
+Students choose an academic connection independently of their AI provider. Gemini, OpenRouter and DeepSeek are [registered AI providers](research/ai-providers.md). The first release targets one student connection to **Aula Virtual Espol** (Canvas at ESPOL). There is no institution picker or custom server setting. Individual builds support ESPOL and synthetic coursework. Individual AI review requires permission to share the selected task and explicit conversation approval.
 
 Show only available integrations during onboarding. Explain missing capabilities and let students skip either connection. Follow the [brand guide](brand.md) for the welcome screen.
 

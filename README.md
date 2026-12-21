@@ -41,7 +41,7 @@ An unset, empty or dumb TERM selects line input. Color terminals can report thei
 
 With a provider key and model selected, type a question at home. Press Tab for the academic menu and Tab again at home to resume typing. Use Up on an empty draft to copy a suggestion. Enter submits and Alt+Enter inserts a newline. Shift+Enter also works on terminals that distinguish it. Messages are limited to 4096 bytes.
 
-Use `/context` to choose general help, local files or a demo activity. At the first question or assessment, choose the activity alone, include the displayed folder scope or cancel. Only the folder option authorizes reading and sharing file excerpts. Check the actual destination and scope before authorizing. **External conversations may incur provider charges**, even with synthetic coursework. The guided example and temporary preview stay offline.
+Use `/context` to choose general help, local files or an activity. At the first question or assessment, choose the activity alone, include the displayed folder scope or cancel. Only the folder option authorizes reading and sharing file excerpts. Check the actual destination and scope before authorizing. **External conversations may incur provider charges**, even with synthetic coursework. The guided example and temporary preview stay offline.
 
 Use `/status` to inspect permission, `/new` to end the session and `/connections` or `/models` to manage the account. Esc cancels an active inline request. Already transmitted data cannot be recalled. Use `//` to send a literal leading slash. Use `/review` for a full assessment or `/review <question>` for a targeted check. You can also start a review from the activity detail. In general chat, choose a task or a local folder and supply local requirements when prompted. Task access alone cannot establish omissions in your files.
 
@@ -53,7 +53,7 @@ In `poli --plain`, use `/back` for the menu. Start a block with `/multiline` and
 
 Open `/connections` in `poli` or `poli --plain`. Use your own personal Canvas token in the hidden prompt, never an institutional password. A temporary login lasts for the interactive session. For separate commands, `poli auth login` can verify once or save after explicit confirmation. The private file is unencrypted and other processes running as you can read it. Saving selects ESPOL for subsequent coursework commands. Use `poli auth logout` to remove the local credential. This does not revoke the token remotely.
 
-The connected home loads coursework on entry. Refresh explicitly and open a task for details and rubrics. AI review of ESPOL tasks is disabled. General chat and local files remain separate. Do not paste private coursework into a chat.
+The connected home loads coursework on entry. Refresh explicitly and open a task for details and rubrics. For individual AI review, select one task and authorize only material you may share with the selected provider. General chat and local files remain separate. Do not paste private coursework into a chat.
 
 ## Coursework
 

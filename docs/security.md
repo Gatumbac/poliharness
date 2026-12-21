@@ -14,7 +14,7 @@ The student controls the folder, account and destination. Treat coursework, file
 
 ## Current enforcement
 
-The review command can register restricted local reads and synthetic academic reads. Direct workspace commands persist private associations outside the project. See [local access and disclosure controls](workspace.md) for the internal reader, exclusions, limits and residual risks. The engine rejects unknown permissions, requires approval for write and execution, checks JSON object arguments and returns controlled failure messages. Each tool must validate its own fields before acting. Offline commands use no credentials or external requests. Provider setup uses no persistent logs. The following checks also cover future integrations.
+The review command can register restricted local reads and scoped academic reads. Direct workspace commands persist private associations outside the project. See [local access and disclosure controls](workspace.md) for the internal reader, exclusions, limits and residual risks. The engine rejects unknown permissions, requires approval for write and execution, checks JSON object arguments and returns controlled failure messages. Each tool must validate its own fields before acting. Offline commands use no credentials or external requests. Provider setup uses no persistent logs. The following checks also cover future integrations.
 
 ## Local document acceptance
 
@@ -120,7 +120,7 @@ Academic CLI login and logout require terminal input and diagnostics, with no to
 
 Interactive academic login supports individual ESPOL sessions. Both terminal modes take a hidden token, validate a candidate and default to temporary use. Saving requires affirmative consent after the plaintext warning. Canceling before commit discards the candidate. Local logout binds the confirmation to the observed revision. It can remove an older saved token even while a temporary connection is active. Exiting the process only closes clients.
 
-Connected review is available only through synthetic test composition. The general chat coordinator receives no campus service or implicit linked assignment. Explicit local conversation uses the local workspace. Explicit academic review binds the verified generation and one task. The tool sends only course name, title, instructions, dates, rubric status and visible rubric content including criterion and rating identifiers. Submission metadata and routing identifiers stay local. Student text and excerpts may contain personal information. Snapshots are process-local and discarded on access replacement, expiration or logout.
+Individual connected review requires active academic access and explicit conversation approval. The general chat coordinator receives no campus service or implicit linked assignment. Explicit local conversation uses the local workspace. Explicit academic review binds the verified generation and one task. The tool sends only course name, title, instructions, dates, rubric status and visible rubric content including criterion and rating identifiers. Submission metadata and routing identifiers stay local. Student text and excerpts may contain personal information. Snapshots are process-local and discarded on access replacement, expiration or logout.
 
 ## Academic revision checks
 

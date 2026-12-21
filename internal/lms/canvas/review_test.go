@@ -115,7 +115,7 @@ func TestCampusReviewCLI(t *testing.T) {
 					return s, nil
 				},
 				Campus: func() (*interaction.AcademicSession, error) {
-					return interaction.NewSyntheticSession(store, tlsAuthenticator(campus)), nil
+					return interaction.NewAcademicSession(store, tlsAuthenticator(campus)), nil
 				},
 				AccountWorkspace: func(id a.Identity) (*workspace.Service, error) {
 					links, err := config.New(root)

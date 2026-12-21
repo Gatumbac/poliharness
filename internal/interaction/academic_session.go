@@ -38,22 +38,14 @@ type login struct {
 	restore    bool
 }
 
-// NewSyntheticSession enables contextual review only for injected test fixtures.
-func NewSyntheticSession(store academicStore, auth AcademicAuthenticator) *AcademicSession {
-	s := NewAcademicSession(store, auth)
-	s.synthetic = true
-	return s
-}
-
 func (access AcademicAccess) AllowsReview() bool {
 	r, ok := access.Source.(sessionReader)
-	return ok && r.session != nil && r.session.synthetic
+	return ok && r.session != nil && access.Lifetime != nil && access.Lifetime.Err() == nil
 }
 
 // AcademicSession serializes local transitions. Authentication and reader calls
 // run outside the lock and must still own their generation on return.
 type AcademicSession struct {
-	synthetic    bool
 	mu           sync.Mutex
 	connection   AcademicConnection
 	store        academicStore

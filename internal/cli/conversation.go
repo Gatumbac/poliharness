@@ -70,7 +70,7 @@ func reviewError(e error) string {
 	}
 	switch e {
 	case interaction.ErrCampusReview:
-		return "La revisión con IA de actividades de Aula Virtual Espol aún no está disponible."
+		return "Vuelve a conectar Aula Virtual Espol para revisar la actividad con IA."
 	case interaction.ErrChoice:
 		return "Esa opción no está disponible."
 	case agent.AccessRejected, provider.CatalogStatus(400), provider.CatalogStatus(401), provider.CatalogStatus(403):

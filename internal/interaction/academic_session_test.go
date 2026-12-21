@@ -9,6 +9,7 @@ import (
 
 	a "github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/academictest"
+	"github.com/Gatumbac/poliharness/internal/consent"
 	"github.com/Gatumbac/poliharness/internal/credentials"
 	"github.com/Gatumbac/poliharness/internal/private"
 	"github.com/Gatumbac/poliharness/internal/review"
@@ -296,7 +297,7 @@ func TestUnreadableAcademicRevision(t *testing.T) {
 	}
 }
 
-func TestCampusReviewBlocked(t *testing.T) {
+func TestConnectedReviewRequiresConsent(t *testing.T) {
 	s := NewAcademicSession(new(credentials.AcademicMemoryStore), simulated)
 	defer s.Close()
 	access := connectFixture(t, s, false)
@@ -306,8 +307,12 @@ func TestCampusReviewBlocked(t *testing.T) {
 		if mode != "" {
 			q.Review.Mode = review.Academic
 		}
-		if _, err := co.Open(t.Context(), q, nil, Hooks{}); err != ErrCampusReview {
+		if _, err := co.Open(t.Context(), q, nil, Hooks{}); err != consent.ErrRequired {
 			t.Fatal(err)
 		}
+	}
+	s.Close()
+	if access.AllowsReview() || (AcademicAccess{}).AllowsReview() {
+		t.Fatal("review available without active access")
 	}
 }

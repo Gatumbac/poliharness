@@ -6,11 +6,11 @@ Al conectarte o consultar actividades, Poli envía solicitudes autenticadas a ES
 
 Al consultar modelos, el proveedor puede recibir tu clave. Esta consulta no incluye tus actividades.
 
-Cuando autorizas una conversación, el proveedor elegido puede recibir mensajes, historial, instrucciones, informes previos y resultados de herramientas. El chat general no tiene acceso a archivos ni herramientas académicas. Al revisar una actividad simulada, puede recibir la materia, el título, las instrucciones, fechas y rúbrica visible con identificadores de criterios y niveles.
+Cuando autorizas una conversación, el proveedor elegido puede recibir mensajes, historial, instrucciones, informes previos y resultados de herramientas. El chat general no tiene acceso a archivos ni herramientas académicas. Al revisar una actividad de ejemplo o de Aula Virtual Espol, puede recibir la materia, el título, las instrucciones, fechas y rúbrica visible con identificadores de criterios y niveles.
 
 Si incluyes archivos, puede recibir nombres relativos, coincidencias de búsqueda y fragmentos. Varias lecturas pueden abarcar archivos completos, incluso nuevos o modificados dentro del alcance autorizado.
 
-Poli bloquea la revisión directa con IA de actividades reales. No puede identificar el origen del texto que pegas o guardas en archivos. Retira lo que no puedas compartir. Los nombres y correos pueden enviarse sin cambios. Los controles de secretos pueden fallar. Mantén claves y material confidencial fuera de las carpetas autorizadas. Nunca escribas credenciales en el chat.
+Comparte solo actividades que tengas permiso de enviar al proveedor elegido. Poli no puede identificar el origen del texto que pegas o guardas en archivos. Retira lo que no puedas compartir. Los nombres y correos pueden enviarse sin cambios. Los controles de secretos pueden fallar. Mantén claves y material confidencial fuera de las carpetas autorizadas. Nunca escribas credenciales en el chat.
 
 Tus decisiones
 

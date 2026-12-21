@@ -1,6 +1,6 @@
 # PoliHarness privacy policy
 
-Draft 0.3 · Reviewed 2026-12-21 · Pending legal review before public distribution
+Draft 0.4 · Reviewed 2026-12-21 · Pending legal review before public distribution
 
 This policy covers the individual development build described in the [terms of use](terms-of-use.md). You can use the scripted demo offline. Connecting Aula Virtual Espol is independent of AI use. One conversation decision covers processing and any selected local files.
 
@@ -11,10 +11,10 @@ This policy covers the individual development build described in the [terms of u
 | Connect to Aula Virtual Espol or query coursework | Poli sends authenticated requests to ESPOL for account verification, courses, tasks, dates, submission status and visible rubrics. These views do not call an AI model. See [ESPOL data protection](https://www.espol.edu.ec/es/proteccion-datos-personales). |
 | Check an AI provider's model catalog | The provider receives a catalog request that may use your key. This does not send your coursework. |
 | Authorize a conversation | The selected provider can receive your messages, conversation history, instructions, prior report content and tool results. General chat has no academic or file tools. |
-| Review a demo task | The provider can receive the course name, title, instructions, dates and visible rubric, including criterion and rating identifiers. |
+| Review a demo or ESPOL task | The provider can receive the course name, title, instructions, dates and visible rubric, including criterion and rating identifiers. |
 | Include local files | The provider can receive relative names, search matches and file contents in excerpts. Repeated reads may cover a whole file, including new or changed content within the approved scope. |
 
-**Poli blocks direct AI review of real campus tasks.** This protection cannot tell where text you paste or include in local files came from. Remove material you cannot share. Ordinary personal information such as names and email addresses may pass through unchanged.
+Only authorize coursework you have permission to share with the chosen provider. Poli cannot tell where text you paste or include in local files came from. Remove material you cannot share. Ordinary personal information such as names and email addresses may pass through unchanged.
 
 ## Your choices
 

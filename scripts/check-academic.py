@@ -37,7 +37,7 @@ def interact(args, steps, code):
                     transcript += os.read(master, 4096)
                 assert marker not in transcript and b"synthetic-other" not in transcript
                 if args and args[0] == "review":
-                    assert b"de actividades de Aula Virtual Espol" in transcript
+                    assert b"Conecta un proveedor de IA con poli ai login." in transcript
                 assert original == terminal_state(slave)
             finally:
                 if proc.poll() is None:

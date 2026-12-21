@@ -14,7 +14,7 @@ var terms string
 //go:embed privacy.txt
 var privacy string
 
-func versions() config.Acceptance { return config.Acceptance{Version: 1, Terms: "0.2", Privacy: "0.3"} }
+func versions() config.Acceptance { return config.Acceptance{Version: 1, Terms: "0.3", Privacy: "0.4"} }
 func Terms() string               { return "Términos de uso · Borrador " + versions().Terms + "\n\n" + terms }
 func Privacy() string {
 	return "Política de privacidad · Borrador " + versions().Privacy + "\n\n" + privacy

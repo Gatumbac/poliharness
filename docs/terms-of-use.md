@@ -1,6 +1,6 @@
 # PoliHarness terms of use
 
-Draft 0.2 · Reviewed 2026-12-21 · Pending legal review before public distribution
+Draft 0.3 · Reviewed 2026-12-21 · Pending legal review before public distribution
 
 PoliHarness is an independent terminal application for organizing coursework and reviewing work. It is not an official service of ESPOL, Instructure or any AI provider. This draft describes the individual development build. Poli asks you to accept these terms and the privacy policy together before setup. You can read both documents offline in either terminal mode. Your decision stays on this computer. A change to either version requires fresh acceptance.
 
@@ -8,7 +8,7 @@ PoliHarness is an independent terminal application for organizing coursework and
 
 Use the offline demo to explore Poli without credentials. Individual testing with Aula Virtual Espol is read-only. Use only your own authorized account and follow the [Canvas API policy](https://www.instructure.com/policies/canvas-api-policy) and your institution's rules. Do not distribute this build or ask other students for tokens. [Canvas requires OAuth for multiuser applications](https://developerdocs.instructure.com/services/canvas/oauth2/file.oauth).
 
-**AI review of real campus activities is disabled.** Permission to read an activity does not establish permission to send it elsewhere. External processing conditions for campus material remain unresolved. Institutional approval for multiuser access is a separate open question.
+Individual AI review is available for coursework you have permission to send to your chosen provider. You are responsible for checking course rules, sharing rights and provider storage and training practices before authorizing a conversation. Access alone does not establish sharing rights. Institutional approval for multiuser access remains unresolved.
 
 ## Respect course rules and ownership
 

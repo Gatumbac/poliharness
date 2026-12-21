@@ -4,7 +4,7 @@ Usa tu propia cuenta
 
 La demostración funciona sin conexión ni credenciales. El acceso a Aula Virtual Espol es de solo lectura. Usa únicamente tu cuenta autorizada y respeta las normas de tu institución y la política de la API de Canvas. No distribuyas esta versión ni pidas tokens a otros estudiantes. Canvas exige OAuth para aplicaciones de varios usuarios. La autorización institucional sigue pendiente.
 
-La revisión con IA de actividades reales está desactivada. Poder leer una actividad no implica tener permiso para enviarla a terceros. Las condiciones para procesarla fuera de la plataforma siguen pendientes.
+Puedes revisar una actividad de Aula Virtual Espol con IA si tienes permiso para enviarla al proveedor elegido. Antes de autorizar, verifica las reglas de la materia y las condiciones de almacenamiento y entrenamiento del proveedor. Tú decides qué compartir y eres responsable de esa decisión.
 
 Respeta las reglas de tu curso
 
