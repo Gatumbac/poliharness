@@ -34,7 +34,18 @@ def walk(plain, steps):
             if i == 0:
                 print(args[-1], expected, round((time.monotonic()-start)*1000, 2), "ms")
             os.write(master, keys)
-        assert proc.wait(timeout=5) == 0
+        # A policy can exceed the macOS PTY buffer after its heading matches.
+        # Keep reading so the child can finish printing and handle quit.
+        deadline = time.monotonic() + 5
+        tail = frame
+        while proc.poll() is None:
+            assert time.monotonic() < deadline, "terminal did not exit"
+            if select.select([master], [], [], .05)[0]:
+                tail += os.read(master, 8192)
+                assert root.encode() not in tail
+                if plain:
+                    assert b"\x1b" not in tail
+        assert proc.returncode == 0
         assert original == terminal_state(slave), (original, terminal_state(slave))
     finally:
         if proc.poll() is None:
