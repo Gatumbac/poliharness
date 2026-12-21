@@ -41,7 +41,7 @@ Phase 4B provides an internal session for offline integration tests. The caller 
 
 | Tool | Input | Source |
 | --- | --- | --- |
-| `get_assignment` | Empty object | Academic task detail including rubric availability |
+| `get_assignment` | Empty object or section, offset and optional fragment | Selected course name and task detail, with bounded pages for long instructions and rubrics |
 | `list_files` | Empty object | Authorized relative paths |
 | `read_file` | Relative path and optional pair of inclusive line numbers | Numbered lines from one workspace snapshot with total line count |
 | `search_files` | Literal query | Matching lines from the reader |

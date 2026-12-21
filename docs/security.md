@@ -90,7 +90,7 @@ Keep memory as the default. The optional private file remains unencrypted. Defer
 
 CI uses standard GitHub-hosted runners only for public repositories. It reads repository contents without persisting checkout credentials. No application secrets, integration build tags, provider requests, deployment jobs or artifact uploads are required. Tool installation, Go modules and the vulnerability database require network access. Review pinned action commits before upgrades.
 
-The event loop owns one academic connection. Each attempt gets a new generation and cancellation context. Replacing or expiring it cancels panel and academic review work, rejects late messages and releases the snapshot. Transport and login remain unavailable.
+The event loop owns one academic connection. Each attempt gets a new generation and cancellation context. Replacing or expiring it cancels panel and academic review work, rejects late messages and releases the snapshot. Individual login uses the read-only ESPOL client.
 
 The academic service rejects an entire course listing containing a foreign assignment and rejects mismatched detail IDs before reading rubrics. Both failures use the existing unavailable classification. Parent cancellation discards the result even when a reader returns success.
 
@@ -114,9 +114,9 @@ The 6F.6 lifecycle simulator is compiled only into tests. It uses invented token
 
 Academic CLI login and logout require terminal input and diagnostics, with no token arguments or environment fallback. Confirmation binds logout to the locally observed revision. Status performs no network check and never emits account IDs or secrets. Explicit demo queries bypass academic configuration. Campus access does not initialize AI, review or workspace tools.
 
-Interactive academic login is synthetic only. Both terminal modes take a hidden token, validate a candidate and default to temporary use. Saving requires affirmative consent after the plaintext warning. Canceling before commit discards the candidate. Local logout binds the confirmation to the observed revision. It can remove an older saved token even while a temporary connection is active. Exiting the process only closes clients.
+Interactive academic login supports individual ESPOL sessions. Both terminal modes take a hidden token, validate a candidate and default to temporary use. Saving requires affirmative consent after the plaintext warning. Canceling before commit discards the candidate. Local logout binds the confirmation to the observed revision. It can remove an older saved token even while a temporary connection is active. Exiting the process only closes clients.
 
-Connected review is available only through synthetic test composition. The general chat coordinator receives no campus service or implicit linked assignment. Explicit local conversation uses the local workspace. Explicit academic review binds the verified generation and one task. The tool sends only title, instructions, dates, rubric status and visible rubric content including criterion and rating identifiers. Submission metadata and routing identifiers stay local. Student text and excerpts may contain personal information. Snapshots are process-local and discarded on access replacement, expiration or logout.
+Connected review is available only through synthetic test composition. The general chat coordinator receives no campus service or implicit linked assignment. Explicit local conversation uses the local workspace. Explicit academic review binds the verified generation and one task. The tool sends only course name, title, instructions, dates, rubric status and visible rubric content including criterion and rating identifiers. Submission metadata and routing identifiers stay local. Student text and excerpts may contain personal information. Snapshots are process-local and discarded on access replacement, expiration or logout.
 
 ## Academic revision checks
 

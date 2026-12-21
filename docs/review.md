@@ -166,3 +166,9 @@ The proposal follow-up checks that a rejected citation never reaches the convers
 A missing or restricted rubric still permits a limited assessment using available instructions. Losing access to the selected assignment stops the turn and revokes disclosure before another provider request. Expiration also invalidates the academic connection. Course list failures elsewhere do not invalidate a readable selected assignment.
 
 Hidden points, unknown grading, ranges, free-form rubrics and incomplete discrete scales support qualitative feedback only. A selectable scale must have published zero and maximum levels. Never infer hidden points from text.
+
+## Long assignments
+
+In synthetic academic review, call `get_assignment({})` first. A small response includes the selected course name when available. A partial summary lists sections. Request each with offset zero, for example `{"section":"instructions","offset":0}`. Follow next_offset in Unicode code points for instructions and criterion indexes for rubrics. For an oversized criterion, concatenate criterion_json strings before parsing. Pass next_fragment as fragment with the same rubric offset until the criterion ends.
+
+The tool checks for recognized secrets before splitting. One conversational turn shares a detail snapshot. A new turn can fetch a fresh detail. Assessments track successful delivery after compaction. Read pages in order from the beginning. Incomplete coverage prevents an overall estimate and unseen criteria remain unknown in full reports. Turn and history limits still apply. Real campus review remains blocked.
