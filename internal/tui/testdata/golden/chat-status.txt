@@ -1,5 +1,5 @@
     PoliHarness
-    Contexto: Propuesta de investigación (demostración)
+    Contexto: Consulta general (demostración)
     Archivos: Sin acceso
 
     Tú
@@ -8,7 +8,7 @@
     Poli
     Respuesta sintética
 
-    Cuenta: Demostración
+    Cuenta: Datos de demostración
     Materia: Metodología de la Investigación
     Actividad: Propuesta de investigación
     Archivos: Sin acceso

@@ -36,6 +36,7 @@ type Result struct {
 	Partial  bool
 }
 type Reader struct {
+	check  func(context.Context) error
 	root   *os.Root
 	key    Key
 	scopes []string
@@ -77,9 +78,37 @@ func (s *Service) openLink(ctx context.Context, key Key, confirm Confirm) (*Read
 			root.Close()
 			return nil, ErrConflict
 		}
-		return &Reader{root, l.Key, scopes}, nil
+		return &Reader{func(ctx context.Context) error {
+			current, _, err := s.nearest(ctx)
+			if err != nil {
+				return err
+			}
+			for _, v := range current {
+				if v.Key == l.Key && v.DirectoryID == l.DirectoryID && slices.Equal(v.Scopes, l.Scopes) {
+					return nil
+				}
+			}
+			return ErrConflict
+		}, root, l.Key, scopes}, nil
 	}
 	return nil, ErrDenied
+}
+func (r *Reader) Validate(ctx context.Context) error {
+	if r == nil {
+		return nil
+	}
+	if err := r.check(ctx); err != nil {
+		return err
+	}
+	root, err := os.OpenRoot(r.key.Workspace)
+	if err != nil {
+		return ErrConflict
+	}
+	defer root.Close()
+	if identity(root) != identity(r.root) {
+		return ErrConflict
+	}
+	return ctx.Err()
 }
 func (r *Reader) Close() error { return r.root.Close() }
 
@@ -276,6 +305,12 @@ func (s *Service) OpenTemporary(ctx context.Context, selected *Key, confirm Conf
 	if selected != nil {
 		return nil, ErrMissing
 	}
+	return s.openUnlinked(ctx, confirm)
+}
+func (s *Service) openUnlinked(ctx context.Context, confirm Confirm) (*Reader, error) {
+	if confirm == nil {
+		return nil, ErrDenied
+	}
 	root, e := os.OpenRoot(s.root)
 	if e != nil {
 		return nil, ErrDenied
@@ -284,7 +319,13 @@ func (s *Service) OpenTemporary(ctx context.Context, selected *Key, confirm Conf
 		root.Close()
 		return nil, ErrDenied
 	}
-	return &Reader{root, Key{Workspace: s.root}, []string{"."}}, nil
+	return &Reader{func(ctx context.Context) error {
+		links, _, err := s.nearest(ctx)
+		if err != nil || len(links) > 0 {
+			return ErrConflict
+		}
+		return nil
+	}, root, Key{Workspace: s.root}, []string{"."}}, nil
 }
 
 // OpenForTask attaches an unlinked selection only to this temporary reader.
@@ -292,7 +333,13 @@ func (s *Service) OpenForTask(ctx context.Context, k Key, confirm Confirm) (*Rea
 	if s.source == "" || k.Course == "" || k.Assignment == "" || k != s.Selection(k.Course, k.Assignment) {
 		return nil, ErrDenied
 	}
-	r, e := s.OpenTemporary(ctx, nil, confirm)
+	all := *s
+	all.source = ""
+	all.account = ""
+	if links, _, err := all.nearest(ctx); err != nil || len(links) > 0 {
+		return nil, ErrConflict
+	}
+	r, e := all.openUnlinked(ctx, confirm)
 	if e != nil {
 		return nil, e
 	}

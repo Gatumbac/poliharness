@@ -91,6 +91,9 @@ type Service struct {
 	now    time.Time
 }
 
+// WithSource preserves the academic clock while binding a verified reader.
+func (s *Service) WithSource(source Source) *Service { return New(source, s.now) }
+
 func New(source Source, now time.Time) *Service { return &Service{source, now} }
 func (s *Service) Courses(ctx context.Context) ([]Course, error) {
 	if err := ctx.Err(); err != nil {

@@ -36,7 +36,7 @@ func TestResolve(t *testing.T) {
 	for _, id := range [][2]string{{"programming", "inventory-01"}, {"research", "proposal-01"}} {
 		l = append(l, workspace.Link{Key: workspace.Key{Workspace: root, Source: "demo", Account: "demo", Course: id[0], Assignment: id[1]}})
 		if len(l) == 1 {
-			check(Request{}, Academic)
+			check(Request{}, "")
 		}
 	}
 	check(Request{}, "")

@@ -170,6 +170,7 @@ func TestReviewScenarios(t *testing.T) {
 				}
 			}
 			send("3")
+			send("Permitir lectura")
 			send("Autorizar esta sesión")
 			r := m.chat.report
 			if r == nil || len(r.Findings) != 5 || r.Estimate != nil || len(r.Rejections) != 0 {
@@ -242,6 +243,9 @@ func TestReviewRestrictedScopes(t *testing.T) {
 			}
 			if p.calls != 0 || m.chat.ask == nil {
 				t.Fatal("approval")
+			}
+			if localOnly {
+				send("Permitir lectura")
 			}
 			send("Autorizar esta sesión")
 			r := m.chat.report

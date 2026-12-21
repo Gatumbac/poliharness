@@ -1,7 +1,7 @@
     PoliHarness
     Autorizar conversación
 
-    Cuenta: Demostración
+    Cuenta: Datos de demostración
     Materia: Metodología de la Investigación
     Actividad: Propuesta de investigación
     Archivos: Sin acceso
@@ -10,9 +10,9 @@
     Destino: https://example.invalid/chat/completions
 
     Poli enviará tus preguntas y la conversación al
-    proveedor. Podrá incluir la actividad, sus instrucciones
-    y la rúbrica. Pueden incluir datos personales. El
-    proveedor puede cobrar por el uso.
+    proveedor. Podrá incluir la actividad, sus fechas,
+    instrucciones y la rúbrica. Pueden incluir datos
+    personales. El proveedor puede cobrar por el uso.
     › Cancelar
       Autorizar esta sesión
     ↑ ↓  Elegir    Enter  Confirmar    Esc  Cancelar

@@ -14,23 +14,28 @@ import (
 
 const reviewHelp = `Uso: poli review [opciones] [pregunta]
 
-  --course ID --id ID   Seleccionar una actividad de ejemplo
+  --course ID --id ID   Seleccionar una actividad
+  --files               Incluir la carpeta previa autorización
+  --source FUENTE       demo o canvas-espol
   --local               Revisar la carpeta actual
   --general             Conversar sin acceso a archivos
   --model ID            Usar otro modelo durante esta sesión
   --help                Mostrar esta ayuda`
 
 type reviewUI struct {
-	d               Dependencies
-	out, diag       io.Writer
-	req             review.Request
-	info            interaction.SessionInfo
-	model, question string
+	d                       Dependencies
+	out, diag               io.Writer
+	req                     review.Request
+	info                    interaction.SessionInfo
+	model, question, source string
+	files                   bool
 }
 
 func (u *reviewUI) parse(args []string) error {
 	f := flag.NewFlagSet("review", flag.ContinueOnError)
 	f.SetOutput(io.Discard)
+	f.BoolVar(&u.files, "files", false, "")
+	f.StringVar(&u.source, "source", "", "")
 	local, general := f.Bool("local", false, ""), f.Bool("general", false, "")
 	f.StringVar(&u.model, "model", "", "")
 	f.StringVar(&u.req.Course, "course", "", "")
@@ -45,7 +50,11 @@ func (u *reviewUI) parse(args []string) error {
 			invalid = true
 		}
 	})
-	if invalid || f.NArg() > 1 || *local && *general || (u.req.Course == "") != (u.req.Assignment == "") || (*local || *general) && u.req.Course != "" {
+	standalone := *local || *general
+	if invalid || f.NArg() > 1 || *local && *general || (u.req.Course == "") != (u.req.Assignment == "") {
+		return interaction.ErrChoice
+	}
+	if standalone && (u.files || u.source != "" || u.req.Course != "") || u.source != "" && u.source != "demo" && u.source != "canvas-espol" {
 		return interaction.ErrChoice
 	}
 	if *local {
@@ -84,7 +93,7 @@ func (u *reviewUI) Choose(ctx context.Context, s interaction.Selection) (int, er
 	}
 	if s.Kind == interaction.SelectMode {
 		fmt.Fprintln(u.diag, "Esta carpeta no tiene actividades vinculadas.")
-		return u.choose([]string{"Revisar esta carpeta", "Seleccionar una actividad de ejemplo", "Hacer una consulta general", "Salir"})
+		return u.choose([]string{"Revisar esta carpeta", "Seleccionar una actividad", "Hacer una consulta general", "Salir"})
 	}
 	if s.Kind == interaction.SelectLink {
 		fmt.Fprintln(u.diag, "Elige la actividad que delimita el acceso a los archivos.")

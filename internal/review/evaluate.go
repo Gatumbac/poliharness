@@ -228,6 +228,10 @@ func consolidate(r requirements, p proposal, c coverage) Report {
 func (s *Session) LastReport() (Report, bool) {
 	var r Report
 	e := json.Unmarshal(s.last, &r)
+	if e == nil {
+		r.Course = s.key.Course
+		r.Assignment = s.key.Assignment
+	}
 	return r, e == nil
 }
 func (s *Session) Evaluate(ctx context.Context, q EvaluationRequest) (Report, error) {
@@ -259,6 +263,7 @@ func (s *Session) Evaluate(ctx context.Context, q EvaluationRequest) (Report, er
 			return empty, ErrSelection
 		}
 		r.task = d
+		ctx = context.WithValue(ctx, assessmentTask{}, d)
 	}
 	if q.Criterion != "" {
 		if _, ok := r.criterion(q.Criterion); !ok {
@@ -276,9 +281,15 @@ func (s *Session) Evaluate(ctx context.Context, q EvaluationRequest) (Report, er
 	}
 	out := consolidate(r, p, inspect(ctx, s.reader, s.Evidence()))
 	out.Mode = s.mode
+	if s.mode == Academic && s.reader == nil {
+		out.Limitations = append(out.Limitations, "Solo revisé la actividad. No tuve acceso a tus archivos.")
+	}
 	if ctx.Err() != nil {
 		return empty, ctx.Err()
 	}
-	s.last, _ = json.Marshal(out)
+	// Keep routing identifiers out of the report sent with follow-ups.
+	shared := out
+	shared.Course, shared.Assignment = "", ""
+	s.last, _ = json.Marshal(shared)
 	return out, nil
 }

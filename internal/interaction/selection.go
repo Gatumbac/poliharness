@@ -3,6 +3,7 @@ package interaction
 import (
 	"context"
 	"errors"
+	"github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/review"
 )
 
@@ -44,13 +45,33 @@ func (u *opening) resolve(ctx context.Context) error {
 		u.service = review.New(nil, nil)
 		return nil
 	}
+	if u.d.Workspace == nil {
+		return review.ErrSelection
+	}
 	w, e := u.d.Workspace()
 	if e != nil {
 		return e
 	}
-	a := u.d.Academic()
+	var a *academic.Service
+	if u.req.Mode != review.Local && u.d.Academic != nil {
+		a = u.d.Academic()
+	}
 	if a == nil && u.req.Mode != review.Local {
 		return review.ErrSelection
+	}
+	if u.req.Mode != review.Local {
+		k := w.Selection("", "")
+		u.identity = academic.Identity{Source: k.Source, Account: k.Account}
+		if u.d.Access == nil && u.identity != academic.DemoIdentity() || u.d.Access != nil && u.d.Access.Identity != u.identity {
+			return review.ErrSelection
+		}
+		if u.d.Access != nil {
+			if err := u.d.Access.Validate(ctx); err != nil {
+				return err
+			}
+			a = a.WithSource(u.d.Access.Source)
+		}
+		u.summary.Source = u.identity.Label()
 	}
 	u.service = review.New(w, a)
 	c, e := u.service.Resolve(ctx, u.req)
@@ -65,6 +86,13 @@ func (u *opening) resolve(ctx context.Context) error {
 		switch n {
 		case 0:
 			u.req.Mode = review.Local
+			if u.d.LocalWorkspace != nil {
+				local, err := u.d.LocalWorkspace()
+				if err != nil {
+					return err
+				}
+				u.service = review.New(local, nil)
+			}
 		case 1:
 			list, e := a.Tasks(ctx, "")
 			if e != nil {
@@ -97,7 +125,7 @@ func (u *opening) resolve(ctx context.Context) error {
 			return e
 		}
 	}
-	if len(c.Choices) > 1 {
+	if len(c.Choices) > 1 || c.Mode == "" && len(c.Choices) == 1 {
 		var options []Option
 		for _, v := range c.Choices {
 			options = append(options, Option{v.Course, v.Assignment})
@@ -124,6 +152,9 @@ func (u *opening) resolve(ctx context.Context) error {
 		u.summary.Assignment = c.Task.Title
 		u.req.Course = c.Task.CourseID
 		u.req.Assignment = c.Task.ID
+	}
+	if c.Mode != review.Academic {
+		u.summary = Approval{}
 	}
 	if c.Mode == review.Local {
 		u.req.Instructions, e = u.ui.Instructions(ctx)

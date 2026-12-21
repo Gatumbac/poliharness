@@ -247,8 +247,8 @@ func TestPartialPanelRecovery(t *testing.T) {
 	}
 	m.screen = local
 	m.contextMenu()
-	if strings.Contains(m.chat.ask.text, "2 de 3") || len(m.chat.ask.options) != 3 {
-		t.Fatal("campus data in chat context")
+	if !strings.Contains(m.chat.ask.text, "2 de 3") || len(m.chat.ask.options) != 3+len(m.snap.Tasks) {
+		t.Fatal("missing explicit campus choices")
 	}
 	m.endChat()
 	src.restricted = false
@@ -376,7 +376,7 @@ func TestCampusFreshness(t *testing.T) {
 		t.Fatal("local rollover")
 	}
 	m.linked = next
-	if m.chatLink() != nil {
+	if m.chat.request().Review.Mode != "general" {
 		t.Fatal("implicit academic context")
 	}
 	m.syncAction(preview)

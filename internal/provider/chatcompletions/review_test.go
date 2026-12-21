@@ -92,9 +92,9 @@ func runReview(ctx context.Context, t *testing.T, s scenario, p agent.Provider, 
 			t.Fatal("synthetic workspace")
 		}
 	}
-	answers := []string{"s", "/exit"}
+	answers := []string{"s", "s", "/exit"}
 	if s.id == proposalCase.id {
-		answers = []string{"s", "¿Cuántos estudiantes incluye mi muestra y cómo puedo reclutarlos?", "/exit"}
+		answers = []string{"s", "s", "¿Cuántos estudiantes incluye mi muestra y cómo puedo reclutarlos?", "/exit"}
 	}
 	var out, diag strings.Builder
 	var report string
@@ -136,7 +136,7 @@ func runReview(ctx context.Context, t *testing.T, s scenario, p agent.Provider, 
 			return a, nil
 		},
 	}
-	args := []string{"review", "--course", s.course, "--id", s.id}
+	args := []string{"review", "--files", "--course", s.course, "--id", s.id}
 	code := cli.Run(ctx, args, &out, &diag, deps)
 	if code != 0 {
 		t.Fatalf("review failed exit=%d stage=%s reason=%s", code, stage, reason)

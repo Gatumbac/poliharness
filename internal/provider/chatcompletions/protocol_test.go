@@ -151,7 +151,7 @@ func TestProtocolFollowUp(t *testing.T) {
 						ID            string `json:"tool_call_id"`
 					}
 					var detail academic.Detail
-					if json.Unmarshal(call, &original) != nil || json.Unmarshal(ms[2+j], &result) != nil || result.Role != "tool" || result.ID != original.ID || json.Unmarshal([]byte(result.Content), &detail) != nil || detail.ID != "inventory-01" || detail.Title != fmt.Sprintf("Read %d", j+1) {
+					if json.Unmarshal(call, &original) != nil || json.Unmarshal(ms[2+j], &result) != nil || result.Role != "tool" || result.ID != original.ID || json.Unmarshal([]byte(result.Content), &detail) != nil || detail.ID != "" || detail.Title != fmt.Sprintf("Read %d", j+1) {
 						t.Fatal("tool result correlation")
 					}
 				}

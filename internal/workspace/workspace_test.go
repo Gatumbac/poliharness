@@ -346,3 +346,32 @@ func TestInheritedCollidingScopes(t *testing.T) {
 		r.Close()
 	}
 }
+
+func TestReviewLinkRevision(t *testing.T) {
+	root, newService := project(t)
+	ctx := t.Context()
+	s := newService(root, "a")
+	if err := s.Link(ctx, "c", "1", []string{"."}, false); err != nil {
+		t.Fatal(err)
+	}
+	for _, other := range []*w.Service{s, newService(root, "b")} {
+		if _, err := other.OpenForTask(ctx, other.Selection("c", "2"), func(string, []string) bool { t.Fatal("unrelated link offered"); return true }); err != w.ErrConflict {
+			t.Fatal("unrelated scope reused")
+		}
+	}
+	links, _, _ := s.Status(ctx)
+	r, err := s.Open(ctx, links[0].Key, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	if r.Validate(ctx) != nil {
+		t.Fatal("valid link")
+	}
+	if err := s.Unlink(ctx, "c", "1"); err != nil {
+		t.Fatal(err)
+	}
+	if r.Validate(ctx) == nil {
+		t.Fatal("removed link remains valid")
+	}
+}

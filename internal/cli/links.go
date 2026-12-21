@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"github.com/Gatumbac/poliharness/internal/academic"
+	"github.com/Gatumbac/poliharness/internal/interaction"
 	w "github.com/Gatumbac/poliharness/internal/workspace"
 	"io"
 	"strings"
@@ -23,6 +24,7 @@ func links(ctx context.Context, args []string, out, diag io.Writer, deps Depende
 	cmd := args[0]
 	flags := flag.NewFlagSet(cmd, flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
+	source := flags.String("source", "", "")
 	machine := flags.Bool("json", false, "")
 	var course, id string
 	var scopes []string
@@ -41,7 +43,7 @@ func links(ctx context.Context, args []string, out, diag io.Writer, deps Depende
 			return nil
 		})
 	}
-	if flags.Parse(args[1:]) != nil || flags.NArg() != 0 || cmd != "status" && (course == "" || id == "" || strings.HasPrefix(course, "--") || strings.HasPrefix(id, "--")) {
+	if flags.Parse(args[1:]) != nil || *source != "" && *source != academic.Demo && *source != academic.ESPOL || flags.NArg() != 0 || cmd != "status" && (course == "" || id == "" || strings.HasPrefix(course, "--") || strings.HasPrefix(id, "--")) {
 		fmt.Fprintln(diag, "Revisa los argumentos del comando. Consulta poli --help para ver las opciones.")
 		return 2
 	}
@@ -67,6 +69,14 @@ func links(ctx context.Context, args []string, out, diag io.Writer, deps Depende
 	if ctx.Err() != nil {
 		return fail(ctx.Err())
 	}
+	access, closeSession, err := deps.bindSource(ctx, *source)
+	if err != nil {
+		if errors.Is(err, errCampusDisabled) {
+			return unavailable(diag)
+		}
+		return campusError(diag, err)
+	}
+	defer closeSession()
 	s, e := deps.Workspace()
 	if e != nil {
 		return fail(e)
@@ -143,6 +153,11 @@ func links(ctx context.Context, args []string, out, diag io.Writer, deps Depende
 		result["course_id"] = course
 		result["assignment_id"] = id
 	}
+	if access != nil {
+		if err := access.Validate(ctx); err != nil {
+			return fail(err)
+		}
+	}
 	if *machine {
 		e = json.NewEncoder(out).Encode(result)
 	} else {
@@ -169,4 +184,47 @@ func writeScopes(b *strings.Builder, paths []string, indent string, inherited bo
 	for _, p := range paths {
 		fmt.Fprintf(b, "%s  %s\n", indent, clean(p))
 	}
+}
+
+func (d *Dependencies) bindSource(ctx context.Context, source string) (*interaction.AcademicAccess, func(), error) {
+	if source == "" && d.Preferred != nil {
+		var err error
+		source, err = d.Preferred(ctx)
+		if err != nil {
+			return nil, nil, err
+		}
+	}
+	if source == "" {
+		return nil, func() {}, nil
+	}
+	if source == academic.Demo {
+		if d.Identity.Source != academic.Demo {
+			return nil, nil, academic.ErrUnavailable
+		}
+		return nil, func() {}, nil
+	}
+	if source == academic.ESPOL && d.Campus == nil {
+		return nil, nil, errCampusDisabled
+	}
+	if source != academic.ESPOL || d.AccountWorkspace == nil {
+		return nil, nil, academic.ErrUnavailable
+	}
+	session, err := d.Campus()
+	if err != nil {
+		return nil, nil, err
+	}
+	if err = session.Restore(ctx); err != nil {
+		session.Close()
+		return nil, nil, err
+	}
+	access, err := session.Access()
+	if err != nil {
+		session.Close()
+		return nil, nil, err
+	}
+	d.Identity = access.Identity
+	d.Origin = academic.ESPOLOrigin
+	d.Source = func(time.Time) academic.Source { return access.Source }
+	d.Workspace = func() (*w.Service, error) { return d.AccountWorkspace(access.Identity) }
+	return &access, session.Close, nil
 }

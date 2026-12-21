@@ -108,6 +108,9 @@ func TestConversationModes(t *testing.T) {
 			if p.calls != 0 || m.chat.ask == nil || !m.chat.ask.approval {
 				t.Fatal("approval missing")
 			}
+			if tc.files {
+				send("Permitir lectura")
+			}
 			send("Autorizar esta sesión")
 			send("Otra pregunta")
 			if p.calls != 2 || p.tools != tc.tools || m.chat.info.Files != tc.files {
@@ -153,6 +156,7 @@ func TestChatScreens(t *testing.T) {
 	m.saved = "demo"
 	m.snap = m.data.Load(t.Context(), true)
 	m.linked = m.snap.Next
+	m.chat.scope = activityRequest(*m.linked, false)
 	chatGolden(t, m, "academic")
 	m.chat.insert("Hola\n¿Qué piden?")
 	chatGolden(t, m, "editor")
@@ -192,11 +196,16 @@ func TestChatRetryAndScopeReduction(t *testing.T) {
 	m := chatModel(t, p)
 	defer m.endChat()
 	m.chat.scope = activityRequest(a.Assignment{CourseID: "research", ID: "proposal-01"}, true)
-	for _, s := range []string{"Consulta", "Continuar solo con la actividad"} {
+	for _, s := range []string{"Consulta", "Cancelar"} {
 		if err := m.plainTurn(s, io.Discard); err != nil {
 			t.Fatal(err)
 		}
 	}
+	if m.chat.live != nil || p.calls != 0 {
+		t.Fatal("denial must close")
+	}
+	m.chat.scope = activityRequest(a.Assignment{CourseID: "research", ID: "proposal-01"}, false)
+	m.plainTurn("Consulta", io.Discard)
 	if m.chat.ask == nil || !strings.Contains(m.chat.ask.text, "Sin acceso") || p.calls != 0 {
 		t.Fatal("missing revised scope")
 	}
@@ -406,7 +415,7 @@ func TestConnectedLocalIsolation(t *testing.T) {
 		m.linked.Title = "campus-canary-" + id
 		m.chat.scope.Review.Mode = review.Local
 		before := p.calls
-		for _, line := range []string{"Pregunta", "Autorizar esta sesión", "Otra pregunta"} {
+		for _, line := range []string{"Pregunta", "Permitir lectura", "Autorizar esta sesión", "Otra pregunta"} {
 			if err := m.plainTurn(line, io.Discard); err != nil {
 				t.Fatal(err)
 			}

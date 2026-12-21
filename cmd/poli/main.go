@@ -60,11 +60,13 @@ func runWithCampus(ctx context.Context, args []string, auth interaction.Academic
 			}
 			return config.SelectAcademicSource(ctx, dir, connected)
 		},
-		NewDemo:     demo.New,
-		Interactive: func() bool { return term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stderr.Fd())) },
-		Read:        func(hidden bool) (string, error) { return readTerminal(ctx, hidden) },
-		Provider:    newProvider,
-		Identity:    data.Identity, Origin: data.Origin, Workspace: data.Workspace,
+		NewDemo:        demo.New,
+		Interactive:    func() bool { return term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stderr.Fd())) },
+		Read:           func(hidden bool) (string, error) { return readTerminal(ctx, hidden) },
+		Provider:       newProvider,
+		LocalWorkspace: newLocalWorkspace, AccountWorkspace: func(id academic.Identity) (*workspace.Service, error) {
+			return coursework(id, academic.ESPOLOrigin, nil).Workspace()
+		}, Identity: data.Identity, Origin: data.Origin, Workspace: data.Workspace,
 		Now:    data.Now,
 		Source: data.Source,
 	})

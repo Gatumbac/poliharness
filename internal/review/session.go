@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/agent"
 	"github.com/Gatumbac/poliharness/internal/consent"
 	"github.com/Gatumbac/poliharness/internal/tools"
@@ -14,6 +15,7 @@ var ErrModel = errors.New("model required")
 var ErrClosed = errors.New("review session closed")
 
 type Options struct {
+	Validate  consent.Check
 	Activity  func(tools.Activity)
 	Agent     agent.Config
 	Offline   bool // Explicit opt-in for trusted scripted providers only.
@@ -23,8 +25,20 @@ type Options struct {
 	Approve   consent.Approve
 }
 
+// assessmentTask keeps tool reads consistent with the evaluator for one turn.
+type assessmentTask struct{}
+type taskReader struct{ tools.TaskReader }
+
+func (r taskReader) Task(ctx context.Context, course, id string) (academic.Detail, error) {
+	if d, ok := ctx.Value(assessmentTask{}).(academic.Detail); ok && d.CourseID == course && d.ID == id {
+		return d, nil
+	}
+	return r.TaskReader.Task(ctx, course, id)
+}
+
 // Session owns its reader and one sequential conversation.
 type Session struct {
+	check        consent.Check
 	mode         Mode
 	manual       string
 	tasks        tools.TaskReader
@@ -53,7 +67,7 @@ func (s *Service) Open(ctx context.Context, q Request, o Options) (*Session, err
 	key := c.key
 	switch c.Mode {
 	case Academic:
-		tasks = s.source
+		tasks = taskReader{s.source}
 		if o.Files {
 			if c.Link != nil {
 				reader, e = s.workspace.Open(ctx, key, o.Confirm)
@@ -75,10 +89,24 @@ func (s *Service) Open(ctx context.Context, q Request, o Options) (*Session, err
 	if e != nil {
 		return nil, e
 	}
-	session := &Session{mode: c.Mode, manual: c.Instructions, tasks: tasks, key: key, reader: reader, instructions: c.Instructions, lifetime: ctx}
+	if reader != nil && c.Mode == Academic && c.Link != nil && !c.Inherited && len(c.Link.Scopes) > 0 {
+		if o.Confirm == nil || !o.Confirm(key.Workspace, reader.Scopes()) {
+			reader.Close()
+			return nil, workspace.ErrDenied
+		}
+	}
+	check := func(ctx context.Context) error {
+		if o.Validate != nil {
+			if err := o.Validate(ctx); err != nil {
+				return err
+			}
+		}
+		return reader.Validate(ctx)
+	}
+	session := &Session{check: check, mode: c.Mode, manual: c.Instructions, tasks: tasks, key: key, reader: reader, instructions: c.Instructions, lifetime: ctx}
 	o.Agent.SystemPrompt = identity + "\nCurrent assistance mode: " + string(c.Mode)
 	if !o.Offline {
-		session.conversation, e = tools.NewExternalSession(ctx, o.Agent, tasks, key, reader, o.Approve)
+		session.conversation, e = tools.NewExternalSession(ctx, o.Agent, tasks, key, reader, o.Approve, check)
 	} else {
 		session.conversation, e = tools.NewSession(o.Agent, tasks, key, reader)
 	}
@@ -88,6 +116,12 @@ func (s *Service) Open(ctx context.Context, q Request, o Options) (*Session, err
 	}
 	session.conversation.Activity = o.Activity
 	return session, nil
+}
+func (s *Session) Validate(ctx context.Context) error {
+	if s.check == nil {
+		return ctx.Err()
+	}
+	return s.check(ctx)
 }
 func (s *Session) Send(ctx context.Context, prompt string) (agent.Result, error) {
 	if s.conversation == nil {

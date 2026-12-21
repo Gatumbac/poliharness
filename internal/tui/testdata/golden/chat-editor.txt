@@ -14,7 +14,7 @@
     │ Hoy 23:59                                            │
     ╰──────────────────────────────────────────────────────╯
     Datos de demostración.
-    Contexto: Propuesta de investigación (demostración)
+    Contexto: Consulta general (demostración)
     Archivos: Sin acceso
     Proveedor: Fake    Modelo: alpha
 

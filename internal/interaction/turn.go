@@ -5,6 +5,7 @@ import (
 	"errors"
 	"github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/review"
+	"github.com/Gatumbac/poliharness/internal/workspace"
 	"strings"
 )
 
@@ -86,6 +87,12 @@ func (s *Session) Run(ctx context.Context, t Turn) (out Result, err error) {
 		stage = "assessment"
 	}
 	defer func() {
+		if err == nil {
+			err = s.inner.Validate(ctx)
+			if err != nil {
+				out = Result{}
+			}
+		}
 		if ctx.Err() != nil || s.ctx.Err() != nil {
 			if ctx.Err() != nil {
 				err = ctx.Err()
@@ -96,7 +103,7 @@ func (s *Session) Run(ctx context.Context, t Turn) (out Result, err error) {
 			s.cancel()
 			s.inner.Close()
 		}
-		if errors.Is(err, academic.ErrExpired) || errors.Is(err, academic.ErrForbidden) {
+		if errors.Is(err, academic.ErrExpired) || errors.Is(err, academic.ErrForbidden) || errors.Is(err, academic.ErrAccessInvalid) || errors.Is(err, academic.ErrNotFound) || errors.Is(err, workspace.ErrConflict) {
 			s.cancel()
 			s.inner.Close()
 		}
@@ -106,6 +113,10 @@ func (s *Session) Run(ctx context.Context, t Turn) (out Result, err error) {
 	}()
 	if ctx.Err() != nil {
 		return out, ctx.Err()
+	}
+	if e := s.inner.Validate(ctx); e != nil {
+		s.cancel()
+		return out, e
 	}
 	if s.h.Progress != nil {
 		s.h.Progress(stage)

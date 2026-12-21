@@ -11,7 +11,7 @@ import (
 )
 
 func TestReviewArgs(t *testing.T) {
-	for _, a := range []string{"--local --general", "--course a", "--id a", "--model=", "--local --course a --id b", "a b", "--bad"} {
+	for _, a := range []string{"--general --source demo", "--source invalid", "--local --files", "--local --general", "--course a", "--id a", "--model=", "--local --course a --id b", "a b", "--bad"} {
 		if new(reviewUI).parse(strings.Fields(a)) == nil {
 			t.Fatal(a)
 		}

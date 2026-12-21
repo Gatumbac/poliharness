@@ -20,21 +20,23 @@ import (
 )
 
 type Dependencies struct {
-	Campus        func() (*interaction.AcademicSession, error)
-	Preferred     func(context.Context) (string, error)
-	SelectCampus  func(context.Context, bool) error
-	Identity      a.Identity
-	Origin        string
-	Version       string
-	Interactive   func() bool
-	ReviewFailure func(stage, reason string) // Optional diagnostics for development tests.
-	ReviewClient  func(context.Context, string) (agent.Provider, error)
-	Provider      func() (*provider.Service, error)
-	Read          func(bool) (string, error)
-	Workspace     func() (*workspace.Service, error)
-	NewDemo       func() (*agent.Agent, error)
-	Source        func(time.Time) a.Source
-	Now           func() time.Time
+	LocalWorkspace   func() (*workspace.Service, error)
+	AccountWorkspace func(a.Identity) (*workspace.Service, error)
+	Campus           func() (*interaction.AcademicSession, error)
+	Preferred        func(context.Context) (string, error)
+	SelectCampus     func(context.Context, bool) error
+	Identity         a.Identity
+	Origin           string
+	Version          string
+	Interactive      func() bool
+	ReviewFailure    func(stage, reason string) // Optional diagnostics for development tests.
+	ReviewClient     func(context.Context, string) (agent.Provider, error)
+	Provider         func() (*provider.Service, error)
+	Read             func(bool) (string, error)
+	Workspace        func() (*workspace.Service, error)
+	NewDemo          func() (*agent.Agent, error)
+	Source           func(time.Time) a.Source
+	Now              func() time.Time
 }
 
 func coursework(ctx context.Context, args []string, out, diag io.Writer, deps Dependencies) int {

@@ -36,27 +36,23 @@ func (m model) canChat() bool {
 	return m.service != nil && m.account.Present && m.account.Model != "" && !m.temporary && m.onPanel() && !m.busy && !m.loading
 }
 func (m model) writing() bool { return m.canChat() && m.screen == local && !m.chat.menu }
-func (c conversation) request(link *a.Assignment) interaction.Request {
+func (c conversation) request() interaction.Request {
 	if c.scope.Review.Mode != "" {
 		return c.scope
 	}
-	if link != nil {
-		return activityRequest(*link, false)
-	}
+
 	return interaction.Request{Review: review.Request{Mode: review.General}}
 }
 func activityRequest(t a.Assignment, files bool) interaction.Request {
-	return interaction.Request{TaskOnly: !files, Review: review.Request{Mode: review.Academic, Course: t.CourseID, Assignment: t.ID}}
+	return interaction.Request{Files: files, Review: review.Request{Mode: review.Academic, Course: t.CourseID, Assignment: t.ID}}
 }
 func (m *model) contextMenu() {
 	opts := []string{"Cancelar", "Consulta general", "Trabajar con esta carpeta"}
-	if !m.campusPanel() {
-		for _, t := range m.snap.Tasks {
-			opts = append(opts, safeLabel(t.Title)+"    "+m.courseName(t.CourseID))
-		}
+	for _, t := range m.snap.Tasks {
+		opts = append(opts, safeLabel(t.Title)+"    "+m.courseName(t.CourseID))
 	}
 	m.chat.ask = &decision{text: "Contexto de la conversación\nCambiar de contexto cerrará la sesión actual.", options: opts}
-	if !m.campusPanel() && m.snap.Coverage.Partial() {
+	if m.snap.Coverage.Partial() {
 		m.chat.ask.text += "\n" + m.coverageMessage()
 	}
 	m.chat.index = 0
@@ -106,9 +102,6 @@ func (m *model) decide(i int) tea.Cmd {
 	return nil
 }
 func (m *model) pickActivity(t a.Assignment) tea.Cmd {
-	if m.campusPanel() {
-		return nil
-	}
 	m.candidate = &t
 	m.chat.index = 1
 	m.chat.scroll = 0
@@ -215,7 +208,7 @@ func (m *model) chatLine(line string) tea.Cmd {
 		}
 		turn := interaction.ParseTurn(line)
 		if turn.Kind == interaction.Assessment {
-			switch c.request(m.chatLink()).Review.Mode {
+			switch c.request().Review.Mode {
 			case review.General:
 				c.intent = line
 				m.contextMenu()
@@ -359,7 +352,7 @@ func (m *model) chatKey(k tea.KeyPressMsg) tea.Cmd {
 	return nil
 }
 func (m model) suggestion() string {
-	switch m.chat.request(m.chatLink()).Review.Mode {
+	switch m.chat.request().Review.Mode {
 	case review.Academic:
 		return "¿Qué me pide esta actividad?"
 	case review.Local:
@@ -381,18 +374,16 @@ func (m model) chatText() string {
 	title := c.title
 	if title == "" {
 		title = "Consulta general"
-		if m.chatLink() != nil {
-			title = safeLabel(m.linked.Title)
-		}
+
 	}
-	q := c.request(m.chatLink())
+	q := c.request()
 	if q.Review.Mode == review.Academic {
 		if m.data.Identity.Source == a.Demo {
 			title += " (demostración)"
 		} else {
 			title += " (" + m.data.Identity.Label() + ")"
 		}
-		if q.TaskOnly || c.info.Mode != "" && !c.info.Files {
+		if !q.Files || c.info.Mode != "" && !c.info.Files {
 			title += "\nArchivos: Sin acceso"
 		} else {
 			title += "\nCon carpeta"
@@ -521,12 +512,4 @@ func (m model) chatView() tea.View {
 		}
 	}
 	return tea.NewView(strings.Join(lines, "\n"))
-}
-
-// Connected coursework is browse-only until academic disclosure is supported.
-func (m model) chatLink() *a.Assignment {
-	if m.campusPanel() {
-		return nil
-	}
-	return m.linked
 }

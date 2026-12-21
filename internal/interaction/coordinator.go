@@ -13,10 +13,12 @@ import (
 )
 
 type Dependencies struct {
-	Workspace    func() (*workspace.Service, error)
-	Academic     func() *academic.Service
-	Provider     func() (*provider.Service, error)
-	ReviewClient func(context.Context, string) (agent.Provider, error)
+	Access         *AcademicAccess
+	LocalWorkspace func() (*workspace.Service, error)
+	Workspace      func() (*workspace.Service, error)
+	Academic       func() *academic.Service
+	Provider       func() (*provider.Service, error)
+	ReviewClient   func(context.Context, string) (agent.Provider, error)
 }
 type Prompter interface {
 	Choose(context.Context, Selection) (int, error)
@@ -25,10 +27,10 @@ type Prompter interface {
 	Authorize(context.Context, Approval) (bool, error)
 }
 type Hooks struct {
-	Activity      func(tools.Activity)
-	Retry, Notice func()
-	Progress      func(string)
-	Failure       func(string, string)
+	Activity func(tools.Activity)
+	Retry    func()
+	Progress func(string)
+	Failure  func(string, string)
 }
 type Coordinator struct{ d Dependencies }
 
@@ -37,16 +39,17 @@ func New(d Dependencies) *Coordinator { return &Coordinator{d} }
 type Request struct {
 	Review          review.Request
 	Model, Question string
-	TaskOnly        bool
+	Files           bool
 }
 type opening struct {
-	d       Dependencies
-	ui      Prompter
-	req     review.Request
-	model   string
-	summary Approval
-	service *review.Service
-	link    *workspace.Key
+	identity academic.Identity
+	d        Dependencies
+	ui       Prompter
+	req      review.Request
+	model    string
+	summary  Approval
+	service  *review.Service
+	link     *workspace.Key
 }
 
 func (u *opening) resolveClient(ctx context.Context) (agent.Provider, error) {
@@ -119,27 +122,22 @@ func (co *Coordinator) Open(parent context.Context, q Request, ui Prompter, h Ho
 		c.OnRetry(h.Retry)
 	}
 	p := permission{opening: u, ctx: ctx, target: t.Target()}
-	o := review.Options{Activity: h.Activity, Agent: agent.Config{Provider: client, HistoryBytes: 512 << 10}, Files: u.req.Mode != review.General && !(q.TaskOnly && u.req.Mode == review.Academic), LocalLink: u.link, Confirm: p.confirm, Approve: p.approve}
+	o := review.Options{Activity: h.Activity, Agent: agent.Config{Provider: client, HistoryBytes: 512 << 10}, Files: u.req.Mode == review.Local || q.Files && u.req.Mode == review.Academic, LocalLink: u.link, Confirm: p.confirm, Approve: p.approve}
+	if u.req.Mode == review.Academic && u.d.Access != nil {
+		access := *u.d.Access
+		stop := context.AfterFunc(access.Lifetime, cancel)
+		context.AfterFunc(ctx, func() { stop() })
+		o.Validate = access.Validate
+		if err := access.Validate(ctx); err != nil {
+			return nil, err
+		}
+	}
 	s, e := u.service.Open(ctx, u.req, o)
 	if ctx.Err() != nil && e != nil {
 		return nil, ctx.Err()
 	}
 	if p.err != nil {
 		return nil, p.err
-	}
-	if e != nil && p.asked && !p.accepted && p.root != "" && u.req.Mode == review.Academic && ctx.Err() == nil {
-		if h.Notice != nil {
-			h.Notice()
-		}
-		p = permission{opening: u, ctx: ctx, target: t.Target()}
-		o.Files = false
-		s, e = u.service.Open(ctx, u.req, o)
-		if ctx.Err() != nil && e != nil {
-			return nil, ctx.Err()
-		}
-		if p.err != nil {
-			return nil, p.err
-		}
 	}
 	if e != nil {
 		return nil, e

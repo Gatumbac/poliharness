@@ -28,6 +28,9 @@ func runReview(ctx context.Context, args []string, out, diag io.Writer, d Depend
 		fmt.Fprintln(diag, "Revisa las opciones con poli review --help.")
 		return 2
 	}
+	if u.source == academic.ESPOL && d.Campus == nil {
+		return unavailable(diag)
+	}
 	if d.Interactive == nil || !d.Interactive() {
 		fmt.Fprintln(diag, "Abre una terminal interactiva para autorizar la sesión.")
 		return 1
@@ -43,7 +46,16 @@ func runReview(ctx context.Context, args []string, out, diag io.Writer, d Depend
 	fmt.Fprintln(diag, reviewError(e))
 	return 1
 }
+
+var errCampusDisabled = errors.New("campus disabled")
+
 func reviewError(e error) string {
+	if errors.Is(e, errCampusDisabled) {
+		return campusUnavailable
+	}
+	if errors.Is(e, academic.ErrAccessInvalid) {
+		return "Cambió la conexión de Aula Virtual Espol. Vuelve a conectarte."
+	}
 	if errors.Is(e, academic.ErrExpired) {
 		return "La sesión de Aula Virtual Espol expiró. Vuelve a conectarte."
 	}
@@ -64,6 +76,8 @@ func reviewError(e error) string {
 		return "El proveedor no está disponible. Inténtalo más tarde."
 	case agent.TimedOut:
 		return "Se agotó el tiempo de espera. Vuelve a intentarlo."
+	case workspace.ErrConflict:
+		return "Elige solo la actividad o crea el vínculo correcto con poli link."
 	case review.ErrSelection:
 		return "No pude identificar la actividad. Consulta poli tasks."
 	case io.ErrShortBuffer:
@@ -84,7 +98,20 @@ func reviewError(e error) string {
 
 func (u *reviewUI) start(ctx context.Context) error {
 	d := u.d
-	co := interaction.New(interaction.Dependencies{
+	var access *interaction.AcademicAccess
+	if u.req.Mode == review.Local && d.LocalWorkspace != nil {
+		d.Workspace = d.LocalWorkspace
+	}
+	if u.req.Mode != review.General && u.req.Mode != review.Local {
+
+		a, closeSession, err := d.bindSource(ctx, u.source)
+		if err != nil {
+			return err
+		}
+		defer closeSession()
+		access = a
+	}
+	co := interaction.New(interaction.Dependencies{Access: access, LocalWorkspace: d.LocalWorkspace,
 		Workspace: d.Workspace, Provider: d.Provider, ReviewClient: d.ReviewClient,
 		Academic: func() *academic.Service {
 			loc, err := time.LoadLocation(academic.DefaultZone)
@@ -96,8 +123,8 @@ func (u *reviewUI) start(ctx context.Context) error {
 		},
 	})
 	h := interaction.Hooks{Activity: u.activity, Failure: d.ReviewFailure,
-		Retry:  func() { fmt.Fprintln(u.diag, "El proveedor está ocupado. Se reintentará la consulta.") },
-		Notice: func() { fmt.Fprintln(u.diag, "Puedes continuar solo con la actividad.") },
+		Retry: func() { fmt.Fprintln(u.diag, "El proveedor está ocupado. Se reintentará la consulta.") },
+
 		Progress: func(stage string) {
 			switch stage {
 			case "assessment":
@@ -108,7 +135,7 @@ func (u *reviewUI) start(ctx context.Context) error {
 				fmt.Fprintln(u.diag, "Analizando tu consulta...")
 			}
 		}}
-	s, e := co.Open(ctx, interaction.Request{TaskOnly: d.Identity.Source == academic.ESPOL, Review: u.req, Model: u.model, Question: u.question}, u, h)
+	s, e := co.Open(ctx, interaction.Request{Files: u.files, Review: u.req, Model: u.model, Question: u.question}, u, h)
 	if e != nil {
 		return e
 	}
@@ -124,6 +151,11 @@ func (u *reviewUI) start(ctx context.Context) error {
 		line, e := u.ask("> ", false)
 		if e != nil {
 			return e
+		}
+		if access != nil && u.info.Mode == review.Academic {
+			if err := access.Validate(ctx); err != nil {
+				return err
+			}
 		}
 		switch line {
 		case "":

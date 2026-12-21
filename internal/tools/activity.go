@@ -17,6 +17,14 @@ type observed struct {
 }
 
 func (t observed) Run(ctx context.Context, args json.RawMessage) (string, error) {
+	if g := t.session.grant; g != nil {
+		bound, finish, err := g.Bind(ctx, t.session.scope)
+		if err != nil {
+			return "", err
+		}
+		defer finish()
+		ctx = bound
+	}
 	out, e := t.Tool.Run(ctx, args)
 	if notify := t.session.Activity; notify != nil && ctx.Err() == nil {
 		var meta struct {

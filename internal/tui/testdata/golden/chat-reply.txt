@@ -1,5 +1,5 @@
     PoliHarness
-    Contexto: Propuesta de investigación (demostración)
+    Contexto: Consulta general (demostración)
     Archivos: Sin acceso
 
     Tú

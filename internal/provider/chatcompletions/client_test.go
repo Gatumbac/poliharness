@@ -42,7 +42,7 @@ func TestAgentHTTP(t *testing.T) {
 			io.WriteString(w, invocation)
 			return
 		}
-		for _, want := range []string{"thought_signature", "inventory-01", `"tool_call_id":"a"`, "rubric_status"} {
+		for _, want := range []string{"thought_signature", "instructions", `"tool_call_id":"a"`, "rubric_status"} {
 			if !strings.Contains(body, want) {
 				t.Error(want)
 			}

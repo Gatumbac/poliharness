@@ -70,3 +70,35 @@ func TestRevokeBeforeRetry(t *testing.T) {
 		t.Fatal("retry after revocation")
 	}
 }
+
+func TestRevisionBeforeRetry(t *testing.T) {
+	for _, code := range []int{429, 503} {
+		var calls atomic.Int32
+		c := local(t, func(w http.ResponseWriter, r *http.Request) { calls.Add(1); w.WriteHeader(code) })
+		scope := consent.Scope{Mode: consent.Academic, Task: workspace.Key{Source: "canvas-espol", Account: "42", Course: "1", Assignment: "2"}, Target: c.Target()}
+		valid := true
+		g, err := consent.Authorize(t.Context(), scope, func(consent.Scope) bool { return true }, func(context.Context) error {
+			if !valid {
+				return workspace.ErrConflict
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		ctx, done, err := g.Bind(t.Context(), scope)
+		if err != nil {
+			t.Fatal(err)
+		}
+		c.wait = func(context.Context, time.Duration) error { valid = false; return nil }
+		_, err = c.Complete(ctx, agent.CompletionRequest{})
+		done()
+		if err == nil || calls.Load() != 1 {
+			t.Fatal("sent after revision change")
+		}
+		valid = true
+		if _, _, err = g.Bind(t.Context(), scope); err == nil {
+			t.Fatal("revoked grant reused")
+		}
+	}
+}

@@ -5,6 +5,7 @@ import (
 	a "github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/credentials"
 	"github.com/Gatumbac/poliharness/internal/interaction"
+	"github.com/Gatumbac/poliharness/internal/workspace"
 	"os"
 	"strings"
 	"sync"
@@ -25,6 +26,12 @@ func injectCampus(c *interaction.Connections) {
 	c.CampusPanel = func(access interaction.AcademicAccess) interaction.Coursework {
 		d := panelData()
 		d.Identity = access.Identity
+		root := os.Getenv("XDG_CONFIG_HOME") + "/work"
+		if _, err := os.Stat(root); err == nil {
+			d.Workspace = func() (*workspace.Service, error) {
+				return workspace.New(fakeLinks{}, root, access.Identity.Source, access.Identity.Account)
+			}
+		}
 		d.Origin = a.ESPOLOrigin
 		d.Source = func(time.Time) a.Source { return access.Source }
 		return d

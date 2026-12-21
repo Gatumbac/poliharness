@@ -1,7 +1,7 @@
 PoliHarness    PgUp PgDn
 Autorizar conversación
 
-Cuenta: Demostración
+Cuenta: Datos de demostración
 Materia: Metodología de la
 Investigación
 Actividad: Propuesta de

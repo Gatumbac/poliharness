@@ -98,7 +98,7 @@ func value(raw json.RawMessage) string {
 }
 
 // NewExternalSession fixes the task, reader and destination before prompting.
-func NewExternalSession(ctx context.Context, cfg agent.Config, tasks TaskReader, key workspace.Key, r *workspace.Reader, approve consent.Approve) (*Session, error) {
+func NewExternalSession(ctx context.Context, cfg agent.Config, tasks TaskReader, key workspace.Key, r *workspace.Reader, approve consent.Approve, checks ...consent.Check) (*Session, error) {
 	p, ok := cfg.Provider.(interface{ Target() consent.Target })
 	if !ok {
 		return nil, consent.ErrDenied
@@ -117,7 +117,7 @@ func NewExternalSession(ctx context.Context, cfg agent.Config, tasks TaskReader,
 	if r != nil {
 		s.scope.Paths = r.Scopes()
 	}
-	s.grant, e = consent.Authorize(ctx, s.scope, approve)
+	s.grant, e = consent.Authorize(ctx, s.scope, approve, checks...)
 	if e != nil {
 		return nil, e
 	}
@@ -156,7 +156,7 @@ func NewSession(cfg agent.Config, tasks TaskReader, key workspace.Key, r *worksp
 	b := binding{s, r, limit}
 	assignment := tool{"get_assignment", "Read the selected assignment, instructions and optional rubric.", emptySchema, func(ctx context.Context, _ map[string]json.RawMessage) (string, error) {
 		d, e := tasks.Task(ctx, key.Course, key.Assignment)
-		if errors.Is(e, academic.ErrExpired) || errors.Is(e, academic.ErrForbidden) {
+		if errors.Is(e, academic.ErrExpired) || errors.Is(e, academic.ErrForbidden) || errors.Is(e, academic.ErrAccessInvalid) || errors.Is(e, academic.ErrNotFound) {
 			if stop, ok := ctx.Value(stopTurn{}).(context.CancelCauseFunc); ok {
 				stop(e)
 			}
@@ -167,7 +167,7 @@ func NewSession(cfg agent.Config, tasks TaskReader, key workspace.Key, r *worksp
 		if d.ID != key.Assignment || d.CourseID != key.Course {
 			return "", errors.New("unexpected assignment")
 		}
-		data, e := json.Marshal(d)
+		data, e := json.Marshal(map[string]any{"title": d.Title, "instructions": d.Instructions, "due_at": d.Due, "unlock_at": d.Unlock, "lock_at": d.Lock, "rubric": d.Rubric, "rubric_status": d.RubricStatus})
 		if len(data) > limit {
 			return tooLarge, nil
 		}
@@ -204,6 +204,7 @@ func NewSession(cfg agent.Config, tasks TaskReader, key workspace.Key, r *worksp
 // Assess uses fresh history and evidence under the existing sequential grant.
 // Do not commit unvalidated model output to the conversation.
 func (s *Session) Assess(ctx context.Context, prompt string) (agent.Result, error) {
+	s.session = s.engine.NewSession()
 	clear(s.pending)
 	clear(s.seen)
 	s.record = nil
@@ -227,7 +228,7 @@ func (s *Session) runTurn(ctx context.Context, prompt string, run func(context.C
 	child, cancel := context.WithCancelCause(ctx)
 	defer cancel(nil)
 	r, err := run(context.WithValue(child, stopTurn{}, cancel), prompt)
-	if cause := context.Cause(child); errors.Is(cause, academic.ErrExpired) || errors.Is(cause, academic.ErrForbidden) {
+	if cause := context.Cause(child); errors.Is(cause, academic.ErrExpired) || errors.Is(cause, academic.ErrForbidden) || errors.Is(cause, academic.ErrAccessInvalid) || errors.Is(cause, academic.ErrNotFound) {
 		s.Close()
 		return agent.Result{}, cause
 	}

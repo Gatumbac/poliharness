@@ -82,12 +82,9 @@ func (s *Service) Resolve(ctx context.Context, q Request) (Context, error) {
 		return empty, ErrSelection
 	}
 	if !explicit {
-		if len(links) != 1 || s.source == nil {
-			c.Mode = ""
-			c.Choices = links
-			return c, nil
-		}
-		q.Course, q.Assignment = links[0].Course, links[0].Assignment
+		c.Mode = ""
+		c.Choices = links
+		return c, nil
 	}
 	if s.source == nil {
 		return empty, ErrSelection

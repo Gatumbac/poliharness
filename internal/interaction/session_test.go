@@ -45,7 +45,7 @@ func TestReviewWithoutTerminal(t *testing.T) {
 	})
 	ui := prompts{approve: func(_ context.Context, a Approval) (bool, error) {
 		approvals++
-		if a.Files != (approvals == 1) || a.Mode != review.Academic {
+		if a.Files || a.Mode != review.Academic {
 			t.Fatal("unexpected scope")
 		}
 		return !a.Files, nil
@@ -56,7 +56,7 @@ func TestReviewWithoutTerminal(t *testing.T) {
 	}
 	defer s.Close()
 	first, ok := s.Initial()
-	if !ok || s.Info().Files || approvals != 2 {
+	if !ok || s.Info().Files || approvals != 1 {
 		t.Fatal("expected fresh academic-only approval")
 	}
 	for _, turn := range []Turn{first, ParseTurn("why?"), ParseTurn("/review")} {
@@ -65,7 +65,7 @@ func TestReviewWithoutTerminal(t *testing.T) {
 			t.Fatal("unexpected result", e)
 		}
 	}
-	if calls != 3 || approvals != 2 {
+	if calls != 3 || approvals != 1 {
 		t.Fatal("session was not reused")
 	}
 }
@@ -142,7 +142,7 @@ func TestConversationWithoutReader(t *testing.T) {
 		return agent.CompletionResponse{Message: agent.Message{Role: agent.Assistant, Content: "ok"}}, nil
 	})
 	ui := prompts{approve: func(_ context.Context, a Approval) (bool, error) { approvals++; return !a.Files, nil }}
-	s, e := co.Open(t.Context(), Request{TaskOnly: true, Review: review.Request{Mode: review.Academic, Course: "research", Assignment: "proposal-01"}}, ui, Hooks{})
+	s, e := co.Open(t.Context(), Request{Review: review.Request{Mode: review.Academic, Course: "research", Assignment: "proposal-01"}}, ui, Hooks{})
 	if e != nil {
 		t.Fatal(e)
 	}

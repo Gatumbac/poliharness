@@ -29,14 +29,16 @@ type Scope struct {
 	Paths  []string
 }
 type Approve func(Scope) bool
+type Check func(context.Context) error
 type Grant struct {
+	checks   []Check
 	scope    Scope
 	lifetime context.Context
 	revoke   context.CancelFunc
 }
 type contextKey struct{}
 
-func Authorize(ctx context.Context, scope Scope, approve Approve) (*Grant, error) {
+func Authorize(ctx context.Context, scope Scope, approve Approve, checks ...Check) (*Grant, error) {
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
 	}
@@ -73,14 +75,36 @@ func Authorize(ctx context.Context, scope Scope, approve Approve) (*Grant, error
 		return nil, ctx.Err()
 	}
 	life, cancel := context.WithCancel(ctx)
-	return &Grant{scope, life, cancel}, nil
+	g := &Grant{slices.Clone(checks), scope, life, cancel}
+	if err := g.validate(ctx); err != nil {
+		return nil, err
+	}
+	return g, nil
 }
 func (g *Grant) Revoke() { g.revoke() }
+
+func (g *Grant) validate(ctx context.Context) error {
+	for _, check := range g.checks {
+		if check != nil {
+			if err := check(ctx); err != nil {
+				g.Revoke()
+				return err
+			}
+		}
+	}
+	if g.lifetime.Err() != nil {
+		return ErrRequired
+	}
+	return ctx.Err()
+}
 
 // Bind checks the session's fixed inputs and links revocation to in-flight HTTP.
 func (g *Grant) Bind(ctx context.Context, s Scope) (context.Context, func(), error) {
 	if g == nil || g.lifetime == nil || g.lifetime.Err() != nil || g.scope.Mode != s.Mode || g.scope.Task != s.Task || g.scope.Target != s.Target || !slices.Equal(g.scope.Paths, s.Paths) {
 		return nil, nil, ErrRequired
+	}
+	if err := g.validate(ctx); err != nil {
+		return nil, nil, err
 	}
 	child, cancel := context.WithCancel(context.WithValue(ctx, contextKey{}, g))
 	stop := context.AfterFunc(g.lifetime, cancel)
@@ -102,6 +126,9 @@ func Transfer(ctx context.Context, t Target, payload, key string, send func(cont
 	var body any
 	if json.Unmarshal([]byte(payload), &body) != nil || unsafe(payload) || contains(body, unsafe) {
 		return ErrDenied
+	}
+	if err := g.validate(ctx); err != nil {
+		return err
 	}
 	return workspace.Transfer(ctx, snapshot, func(workspace.Snapshot) bool { return g.lifetime.Err() == nil }, send)
 }

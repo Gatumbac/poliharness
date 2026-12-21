@@ -10,6 +10,7 @@ import (
 	"github.com/Gatumbac/poliharness/internal/provider"
 	"github.com/Gatumbac/poliharness/internal/review"
 	"github.com/Gatumbac/poliharness/internal/tools"
+	"github.com/Gatumbac/poliharness/internal/workspace"
 	"strings"
 )
 
@@ -99,7 +100,7 @@ func scopeText(s interaction.Approval) string {
 		text = "Consulta local"
 	}
 	if s.Mode == review.Academic {
-		text = "Cuenta: Demostración\nMateria: " + safeLabel(s.Course) + "\nActividad: " + safeLabel(s.Assignment)
+		text = "Cuenta: " + safeLabel(s.Source) + "\nMateria: " + safeLabel(s.Course) + "\nActividad: " + safeLabel(s.Assignment)
 	}
 	if s.Files {
 		text += "\nCarpeta: " + safeLabel(s.Project) + "\nLectura permitida:"
@@ -112,25 +113,29 @@ func scopeText(s interaction.Approval) string {
 	} else {
 		text += "\nArchivos: Sin acceso"
 	}
+	if s.ReadOnly {
+		return strings.Replace(text, "Lectura permitida:", "Alcance solicitado:", 1)
+	}
 	return text + "\nProveedor: " + safeLabel(t.Provider) + "\nModelo: " + safeLabel(t.Model) + "\nDestino: " + safeLabel(t.Endpoint)
 }
 func (d *dialog) Authorize(ctx context.Context, s interaction.Approval) (bool, error) {
+	if s.ReadOnly {
+		i, e := d.ask(ctx, "¿Me permites leer esta carpeta?\n"+scopeText(s), []string{"Cancelar", "Permitir lectura"}, true)
+		return i == 1, e
+	}
 	title := "Autorizar conversación"
 	if d.assessment {
 		title = "Autorizar evaluación"
 	}
 	text := title + "\n\n" + scopeText(s) + "\n\nPoli enviará tus preguntas y la conversación al proveedor."
 	if s.Mode == review.Academic {
-		text += " Podrá incluir la actividad, sus instrucciones y la rúbrica."
+		text += " Podrá incluir la actividad, sus fechas, instrucciones y la rúbrica."
 	}
 	if s.Files {
 		text += " Podrá leer los archivos indicados y enviar fragmentos, instrucciones y cambios durante esta sesión."
 	}
 	text += " Pueden incluir datos personales. El proveedor puede cobrar por el uso."
 	opts := []string{"Cancelar", "Autorizar esta sesión"}
-	if s.Files && s.Mode == review.Academic {
-		opts = append(opts, "Continuar solo con la actividad")
-	}
 	i, e := d.ask(ctx, text, opts, true)
 	return i == 1, e
 }
@@ -172,10 +177,8 @@ func (m *model) submitChat(line string, turn interaction.Turn) tea.Cmd {
 		return nil
 	}
 	if c.live == nil {
-		q := c.request(m.chatLink())
-		if m.campusPanel() && q.Review.Mode == review.Academic {
-			return nil
-		}
+		q := c.request()
+
 		parent := m.ctx
 		if q.Review.Mode == review.Academic {
 			parent = m.academicContext()
@@ -187,19 +190,29 @@ func (m *model) submitChat(line string, turn interaction.Turn) tea.Cmd {
 		if co == nil {
 			service := m.snap.Service
 			ws := m.data.Workspace
-			if m.campusPanel() {
+			var access *interaction.AcademicAccess
+			if q.Review.Mode == review.Academic && m.campusPanel() {
+				captured := m.access
+				access = &captured
+			} else if m.campusPanel() {
 				service = nil
 				ws = m.data.LocalWorkspace
-			} else if m.saved == "" && m.data.LocalWorkspace != nil {
+			} else if q.Review.Mode == review.Local && m.data.LocalWorkspace != nil {
 				ws = m.data.LocalWorkspace
 			}
-			co = interaction.New(interaction.Dependencies{Workspace: ws, Academic: func() *a.Service { return service }, Provider: m.service.ConversationProvider})
+			co = interaction.New(interaction.Dependencies{Access: access, Workspace: ws, Academic: func() *a.Service { return service }, Provider: m.service.ConversationProvider})
 		}
 		m.workers.Go(func() { d.run(co, q) })
 	}
 	c.pending = true
 	c.scroll = 0
 	c.notice = "Consultando…"
+	if turn.Kind == interaction.Assessment && c.request().Review.Mode == review.Academic {
+		// A fresh assessment replaces the academic evidence and transcript.
+		c.history = nil
+		c.bytes = 0
+		c.trimmed = false
+	}
 	c.record("Tú\n" + line)
 	if turn.Kind == interaction.Assessment {
 		c.report = nil
@@ -211,6 +224,9 @@ func (m *model) submitChat(line string, turn interaction.Turn) tea.Cmd {
 func (m *model) chatResult(e chatEvent) tea.Cmd {
 	c := &m.chat
 	if c.live != e.owner || !c.pending {
+		return nil
+	}
+	if c.scope.Review.Mode == review.Academic && !m.checkCampus() {
 		return nil
 	}
 	if c.live.ctx.Err() != nil && !e.done {
@@ -255,6 +271,8 @@ func (m *model) chatResult(e chatEvent) tea.Cmd {
 }
 func chatError(err error) string {
 	switch {
+	case errors.Is(err, workspace.ErrConflict):
+		return "Elige solo la actividad o crea el vínculo correcto con poli link."
 	case errors.Is(err, a.ErrForbidden):
 		return "No tienes acceso a esta actividad."
 	case errors.Is(err, review.ErrAssessment):

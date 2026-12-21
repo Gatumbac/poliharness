@@ -7,7 +7,7 @@ from terminal_fixture import private_home
 helpers = runpy.run_path(str(pathlib.Path(__file__).with_name("check-onboarding.py")))
 walk, marker = helpers["walk"], helpers["marker"]
 
-for mode, proposal in itertools.product(("plain", "inline"), (True, False)):
+for mode, proposal, campus in itertools.product(("plain", "inline"), (True, False), (True, False)):
     with private_home() as home:
         plain = mode == "plain"
         enter = b"1\n" if plain else b"\r"
@@ -29,13 +29,17 @@ for mode, proposal in itertools.product(("plain", "inline"), (True, False)):
             path.write_text(path.read_text().rstrip() + "\n" + change + "\n")
             return b"Revisa los cambios" + send
 
-        walk(home, mode, [
-            ("Bienvenido", enter), ("Ambas", enter), ("Usar datos", enter), ("Ambas", second), ("fake4", enter),
+        source = [("Conectar Aula", enter), ("oculto", marker + b"\r"),
+                  ("verificada", enter), ("Conectada", second)] if campus else [
+                      ("Usar datos", enter), ("Ambas", second)]
+        walk(home, mode, [("Bienvenido", enter), ("Ambas", enter)] + source + [
+            ("fake4", enter),
             ("oculta", marker + b"\r"), ("alpha", second), ("conservar", enter),
             ("actualizada", enter), ("Ambas", third),
             ("Consulta general", b"/review" + send),
             ("evaluar", choose),
             ("Solo la actividad", second if not plain else third),
+            ("Permitir lectura", b"Permitir lectura\n" if plain else second),
             ("Autorizar esta", approval),
             ("Sin determinar: " + ("Plantilla" if proposal else "Cumplimiento"), b"/report 2" + send),
             ("Criterio 2", b"Explica" + send if plain else b"\x1b"),
@@ -46,5 +50,5 @@ for mode, proposal in itertools.product(("plain", "inline"), (True, False)):
             ("Nueva", b"/review" + send),
             ("evaluar", enter),
             ("Consulta general", b"/exit" + send),
-        ])
+        ], "1" if campus else "0")
         assert not any(marker in f.read_bytes() for f in pathlib.Path(home).rglob("*") if f.is_file())
