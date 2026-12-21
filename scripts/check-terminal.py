@@ -127,7 +127,7 @@ with private_home() as home:
             master, slave = pty.openpty()
             original = terminal_state(slave)
             try:
-                with subprocess.Popen([binary, "auth", "login"], env=env,
+                with subprocess.Popen([binary, "ai", "login"], env=env,
                                       stdin=slave, stdout=slave, stderr=slave) as proc:
                     try:
                         for step in range(1 + hidden):

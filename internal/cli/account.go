@@ -11,7 +11,7 @@ import (
 	"strings"
 )
 
-const loginRequired = "Conecta un proveedor de IA con poli auth login."
+const loginRequired = "Conecta un proveedor de IA con poli ai login."
 
 func keyPrompt(info provider.Info) string {
 	return fmt.Sprintf("Obtén tu clave en %s\nPoli la enviará a %s para comprobar el acceso y consultar los modelos.\nIntroduce tu clave de %s para esta operación: ", info.CredentialURL, info.CredentialTarget, info.DisplayName)
@@ -21,7 +21,7 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 	cmd := strings.Join(args, " ")
 	machine := strings.HasSuffix(cmd, " --json")
 	switch cmd {
-	case "auth login", "auth status", "auth status --json", "auth logout", "models", "models --json", "models select":
+	case "ai login", "ai status", "ai status --json", "ai logout", "models", "models --json", "models select":
 	default:
 		fmt.Fprintln(diag, "Consulta poli --help para revisar las opciones.")
 		return 2
@@ -44,7 +44,7 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 		case provider.CatalogStatus(503), provider.ErrCatalog:
 			msg = fmt.Sprintf("No pudimos consultar el catálogo de %s. Inténtalo más tarde.", activeLabel)
 		case provider.ErrRestore:
-			msg = "No se pudo restaurar la clave anterior. Revisa tu conexión con poli auth login."
+			msg = "No se pudo restaurar la clave anterior. Revisa tu conexión con poli ai login."
 		case io.EOF:
 			msg = "Usa una terminal interactiva e introduce una opción válida."
 		default:
@@ -72,21 +72,21 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 	}
 	if !configured {
 		switch cmd {
-		case "auth logout":
+		case "ai logout":
 			fmt.Fprintln(out, "No hay un proveedor configurado.")
 			return 0
-		case "auth status":
+		case "ai status":
 			if !machine {
 				fmt.Fprintln(out, "Proveedor: Sin configurar\nModelo: Sin seleccionar\nCredencial: Sin guardar")
 				return 0
 			}
-		case "auth login":
+		case "ai login":
 		default:
 			fmt.Fprintln(diag, loginRequired)
 			return 1
 		}
 	}
-	if cmd == "auth logout" {
+	if cmd == "ai logout" {
 		if e = s.Logout(ctx); e != nil {
 			return fail(e)
 		}
@@ -94,7 +94,7 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 		return 0
 	}
 	data := map[string]any{"provider": p.Provider, "model": p.Model, "credentialStored": has}
-	if cmd == "auth status" {
+	if cmd == "ai status" {
 		if machine {
 			json.NewEncoder(out).Encode(data)
 		} else {
@@ -115,7 +115,7 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 		}
 		return strings.TrimSpace(v), err
 	}
-	if cmd == "auth login" {
+	if cmd == "ai login" {
 		providers := s.Providers()
 		if len(providers) == 0 {
 			fmt.Fprintln(diag, "No hay proveedores disponibles.")
@@ -145,9 +145,9 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 		activeLabel = info.DisplayName
 	}
 	key := ""
-	if cmd == "auth login" || !has {
+	if cmd == "ai login" || !has {
 		if machine {
-			fmt.Fprintf(diag, "Conecta %s con poli auth login.\n", activeLabel)
+			fmt.Fprintf(diag, "Conecta %s con poli ai login.\n", activeLabel)
 			return 1
 		}
 		key, e = ask(keyPrompt(info), true)
@@ -211,7 +211,7 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 		return fail(io.EOF)
 	}
 	persist := false
-	if cmd == "auth login" {
+	if cmd == "ai login" {
 		v, e = ask("1. Archivo privado\n2. Solo durante este comando\nElige dónde usar tu clave: ", false)
 		if e != nil {
 			return fail(e)

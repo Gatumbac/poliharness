@@ -17,7 +17,39 @@ func Run(ctx context.Context, args []string, out, diag io.Writer, deps Dependenc
 	switch args[0] {
 	case "review":
 		return runReview(ctx, args[1:], out, diag, deps)
-	case "auth", "models":
+	case "auth":
+		fmt.Fprintln(diag, "Aula Virtual Espol aún no está disponible. Para administrar tu proveedor de IA, usa poli ai.")
+		return 2
+	case "ai":
+		if len(args) == 1 {
+			if deps.Interactive == nil || !deps.Interactive() {
+				return account(ctx, []string{"ai", "status"}, out, diag, deps)
+			}
+			fmt.Fprintln(diag, "Inteligencia artificial\n1. Consultar estado\n2. Conectar o cambiar proveedor\n3. Cambiar modelo\n4. Desconectar\n5. Volver")
+			choice, err := deps.Read(false)
+			if err != nil {
+				return 130
+			}
+			switch choice {
+			case "1":
+				args = []string{"ai", "status"}
+			case "2":
+				args = []string{"ai", "login"}
+			case "3":
+				args = []string{"models", "select"}
+			case "4":
+				args = []string{"ai", "logout"}
+			case "5":
+				return 0
+			default:
+				fmt.Fprintln(diag, "Elige una opción del 1 al 5.")
+				return 2
+			}
+		} else if args[1] == "models" {
+			args = args[1:]
+		}
+		return account(ctx, args, out, diag, deps)
+	case "models":
 		return account(ctx, args, out, diag, deps)
 	case "link", "unlink", "status":
 		return links(ctx, args, out, diag, deps)
@@ -28,7 +60,7 @@ func Run(ctx context.Context, args []string, out, diag io.Writer, deps Dependenc
 		switch args[0] {
 		case "-h", "--help":
 			fmt.Fprintln(out, "Uso: poli [comando]\n  review    Revisar un trabajo o conversar con Poli [--help]\n  link      Vincular tarea --course ID --id ID [--scope RUTA] [--replace] [--json]\n  unlink    Desvincular tarea --course ID --id ID [--json]\n  status    Consultar vínculos [--json]\n  courses   Listar materias [--json]\n  tasks     Consultar tareas [--course ID [--id ID]] [--timezone ZONA] [--json]\n  week      Consultar la semana [--timezone ZONA] [--json]\n  version   Mostrar la versión\n  demo      Ver una revisión de ejemplo")
-			fmt.Fprintln(out, "  auth login    Conectar un proveedor de IA\n  auth status   Consultar la credencial [--json]\n  auth logout   Eliminar la clave local\n  models        Consultar modelos [--json]\n  models select Elegir modelo")
+			fmt.Fprintln(out, "  ai            Administrar inteligencia artificial\n  ai login    Conectar un proveedor de IA\n  ai status   Consultar la credencial [--json]\n  ai logout   Eliminar la clave local\n  ai models        Consultar modelos [--json]\n  ai models select Elegir modelo")
 			return 0
 		case "demo":
 			return runDemo(ctx, out, diag, deps)

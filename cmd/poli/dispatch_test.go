@@ -16,7 +16,7 @@ func TestDispatch(t *testing.T) {
 				if selectMode(nil, in, out, term) != want || selectMode([]string{"--plain"}, in, out, term) != modePlain {
 					t.Fatalf("input=%v output=%v term=%q", in, out, term)
 				}
-				for _, args := range [][]string{{"--plain", "tasks"}, {"--help"}, {"review"}, {"tasks", "--json"}, {"unknown"}, {"auth", "login"}} {
+				for _, args := range [][]string{{"--plain", "tasks"}, {"--help"}, {"review"}, {"tasks", "--json"}, {"unknown"}, {"ai", "login"}} {
 					if selectMode(args, in, out, term) != modeCLI {
 						t.Fatal(args)
 					}

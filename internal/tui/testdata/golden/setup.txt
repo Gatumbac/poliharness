@@ -6,7 +6,7 @@
     Para conectar tu cuenta, sal de Poli y ejecuta en tu
     terminal
 
-    poli auth login
+    poli ai login
 
     Plataforma académica
     Por ahora puedes explorar materias y actividades

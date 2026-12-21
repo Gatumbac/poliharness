@@ -72,7 +72,7 @@ var (
 func guide(s screen) page {
 	switch s {
 	case setup:
-		return page{"Configura tus conexiones\n\nProveedor de IA\nPara conectar tu cuenta, sal de Poli y ejecuta en tu terminal\n\npoli auth login\n\nPlataforma académica\nPor ahora puedes explorar materias y actividades simuladas.\n\nAmbas conexiones son opcionales.", []choice{explore, skip, goBack}}
+		return page{"Configura tus conexiones\n\nProveedor de IA\nPara conectar tu cuenta, sal de Poli y ejecuta en tu terminal\n\npoli ai login\n\nPlataforma académica\nPor ahora puedes explorar materias y actividades simuladas.\n\nAmbas conexiones son opcionales.", []choice{explore, skip, goBack}}
 	case local:
 		return page{"Puedes empezar sin conectar ninguna cuenta.\n\nExplora una revisión de ejemplo o consulta los comandos para ver materias y actividades simuladas.", []choice{explore, {"Ver comandos disponibles", commands}, configure}}
 	case commands:

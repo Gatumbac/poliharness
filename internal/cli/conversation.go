@@ -57,7 +57,7 @@ func reviewError(e error) string {
 	case interaction.ErrChoice:
 		return "Esa opción no está disponible."
 	case agent.AccessRejected, provider.CatalogStatus(400), provider.CatalogStatus(401), provider.CatalogStatus(403):
-		return "El proveedor rechazó el acceso. Revisa tu clave con poli auth login."
+		return "El proveedor rechazó el acceso. Revisa tu clave con poli ai login."
 	case agent.RateLimited, provider.CatalogStatus(429):
 		return "Alcanzaste el límite de solicitudes. Revisa tu cuota."
 	case agent.Unavailable, provider.CatalogStatus(503), provider.ErrCatalog:
@@ -69,7 +69,7 @@ func reviewError(e error) string {
 	case io.ErrShortBuffer:
 		return "La entrada supera el límite de 4096 bytes."
 	case agent.UnknownModel, provider.ErrUnavailableModel:
-		return "El modelo no aparece en el catálogo. Consulta poli models."
+		return "El modelo no aparece en el catálogo. Consulta poli ai models."
 	case review.ErrModel:
 		return loginRequired
 	case consent.ErrDenied, consent.ErrRequired, workspace.ErrDenied:

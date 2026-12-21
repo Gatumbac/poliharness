@@ -60,57 +60,57 @@ func TestAccounts(t *testing.T) {
 		diagnostics = diag.String()
 		return out.String()
 	}
-	if status := run("auth status --json", 0); !strings.Contains(status, `"provider":""`) || !strings.Contains(status, `"model":""`) {
+	if status := run("ai status --json", 0); !strings.Contains(status, `"provider":""`) || !strings.Contains(status, `"model":""`) {
 		t.Fatal(status)
 	}
-	run("auth logout", 0)
+	run("ai logout", 0)
 	for _, cmd := range []string{"models", "models select", "models --json", "review", "review --general"} {
 		if run(cmd, 1) != "" || strings.TrimSpace(diagnostics) != loginRequired {
 			t.Fatal(cmd)
 		}
 	}
-	run("auth login", 130, "1", marker, "1", "1", "n")
+	run("ai login", 130, "1", marker, "1", "1", "n")
 	run("models --json", 1)
-	run("auth login", 0, "1", marker, "1", "2")
+	run("ai login", 0, "1", marker, "1", "2")
 	run("models --json", 1)
-	run("auth login", 0, "1", marker, "1", "1", "s")
-	run("models --json", 0)
-	run("models select", 0, "2")
-	if !strings.Contains(run("auth status --json", 0), `"other"`) {
+	run("ai login", 0, "1", marker, "1", "1", "s")
+	run("ai models --json", 0)
+	run("ai models select", 0, "2")
+	if !strings.Contains(run("ai status --json", 0), `"other"`) {
 		t.Fatal("wrong model")
 	}
 	// Switch to OpenRouter and select by exact model ID.
-	run("auth login", 0, "2", marker, "openai/gpt-4.1-mini", "1", "s")
-	status := run("auth status --json", 0)
+	run("ai login", 0, "2", marker, "openai/gpt-4.1-mini", "1", "s")
+	status := run("ai status --json", 0)
 	if !strings.Contains(status, `"openrouter"`) || !strings.Contains(status, `"openai/gpt-4.1-mini"`) {
 		t.Fatalf("unexpected openrouter status: %s", status)
 	}
-	if !strings.Contains(run("auth status", 0), "Proveedor: OpenRouter") {
+	if !strings.Contains(run("ai status", 0), "Proveedor: OpenRouter") {
 		t.Fatal("missing OpenRouter label")
 	}
 	run("models --json", 0)
 	run("models select", 0, "google/gemini-2.5-flash")
-	if !strings.Contains(run("auth status --json", 0), `"google/gemini-2.5-flash"`) {
+	if !strings.Contains(run("ai status --json", 0), `"google/gemini-2.5-flash"`) {
 		t.Fatal("wrong openrouter model")
 	}
-	run("auth logout", 0)
+	run("ai logout", 0)
 	run("models --json", 1)
 	// Switch to DeepSeek and verify status, models, and logout.
-	run("auth login", 0, "3", marker, "1", "1", "s")
-	if !strings.Contains(run("auth status", 0), "Proveedor: DeepSeek") {
+	run("ai login", 0, "3", marker, "1", "1", "s")
+	if !strings.Contains(run("ai status", 0), "Proveedor: DeepSeek") {
 		t.Fatal("missing DeepSeek label")
 	}
-	if !strings.Contains(run("auth status --json", 0), `"deepseek-chat"`) {
+	if !strings.Contains(run("ai status --json", 0), `"deepseek-chat"`) {
 		t.Fatal("wrong deepseek model")
 	}
 	run("models --json", 0)
-	run("auth logout", 0)
+	run("ai logout", 0)
 	run("models --json", 1)
 
-	if out := run("auth login", 0, "4", marker, "unit-model", "1", "s"); !strings.Contains(out, "4. Test Provider") || !strings.Contains(diagnostics, fourth.CredentialURL) || !strings.Contains(diagnostics, fourth.CredentialTarget) {
+	if out := run("ai login", 0, "4", marker, "unit-model", "1", "s"); !strings.Contains(out, "4. Test Provider") || !strings.Contains(diagnostics, fourth.CredentialURL) || !strings.Contains(diagnostics, fourth.CredentialTarget) {
 		t.Fatal("missing descriptor metadata")
 	}
-	if !strings.Contains(run("auth status --json", 0), "unit-model") {
+	if !strings.Contains(run("ai status --json", 0), "unit-model") {
 		t.Fatal("missing saved model")
 	}
 	svc, err := d.Provider()
@@ -121,13 +121,13 @@ func TestAccounts(t *testing.T) {
 	if err != nil || client.Target().Endpoint != fourth.BaseURL+"/chat/completions" {
 		t.Fatal("wrong destination")
 	}
-	run("auth logout", 0)
+	run("ai logout", 0)
 	run("models --json", 1)
 	entries = entries[3:]
-	run("auth login", 0, marker, "1", "1", "s")
-	run("auth logout", 0)
+	run("ai login", 0, marker, "1", "1", "s")
+	run("ai logout", 0)
 	entries = nil
-	run("auth login", 1)
+	run("ai login", 1)
 }
 
 func TestAbandonedLogin(t *testing.T) {
@@ -157,7 +157,7 @@ func TestAbandonedLogin(t *testing.T) {
 			}
 			return "", tc.err
 		}}
-		if Run(ctx, []string{"auth", "login"}, &out, &diag, deps) != tc.code || strings.Contains(out.String()+diag.String(), "synthetic-candidate") {
+		if Run(ctx, []string{"ai", "login"}, &out, &diag, deps) != tc.code || strings.Contains(out.String()+diag.String(), "synthetic-candidate") {
 			t.Fatal("unsafe termination")
 		}
 		if key, _ := store.Get(ctx, d.ID); key != "saved" {
