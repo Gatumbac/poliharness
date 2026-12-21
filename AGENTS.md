@@ -60,7 +60,7 @@ Update affected guides and milestone checks alongside changes. Keep examples syn
 
 ## Git
 
-Use focused Conventional Commits. Review staged files and run `git diff --cached --check` before committing.
+Use focused Conventional Commits. Review staged files and run `git diff --cached --check` before committing. After completing and validating an approved plan or phase, commit and push the changes unless the user explicitly asks to keep them local.
 
 ## Project memory
 
