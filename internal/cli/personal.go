@@ -133,7 +133,7 @@ func CampusCheck(ctx context.Context, out io.Writer, read func(bool) (string, er
 				return fail(e)
 			}
 			tasks = result.Tasks
-			fmt.Fprint(out, render(tasks, a.DefaultZone, nil, access.Identity, false))
+			fmt.Fprint(out, render(tasks, a.DefaultZone, nil, access.Identity, false, time.Now().In(zone)))
 		case "5":
 			if len(tasks) == 0 {
 				continue
@@ -153,7 +153,7 @@ func CampusCheck(ctx context.Context, out io.Writer, read func(bool) (string, er
 			if e != nil {
 				return fail(e)
 			}
-			fmt.Fprint(out, render(detail, a.DefaultZone, nil, access.Identity, false))
+			fmt.Fprint(out, render(detail, a.DefaultZone, nil, access.Identity, false, time.Now().In(zone)))
 			if detail.Submission.Attempt > 0 {
 				fmt.Fprintf(out, "Intento de entrega: %d\n", detail.Submission.Attempt)
 			}

@@ -8,7 +8,7 @@
     PoliHarness                                          dev
     Tus materias, tus archivos y tu IA en una sola terminal.
     ╭─ Tu semana ──────────────────────────────────────────╮
-    │ Materias: 3    Pendientes en total: 4    Hoy: 1      │
+    │ Materias: 3  Pendientes: 4  Hoy: 1  Sin confirmar: 1 │
     │ Próxima entrega                                      │
     │ Metodología de la Investigación                      │
     │ Propuesta de investigación    Hoy 23:59              │

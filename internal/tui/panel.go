@@ -288,24 +288,7 @@ func date(t *time.Time, now time.Time) string {
 	return t.Format("02/01/2006 15:04")
 }
 func (m model) status(t a.Assignment) string {
-	s := "Estado sin confirmar"
-	switch t.Submission.Status {
-	case "pending":
-		s = "Pendiente"
-	case "resubmit":
-		s = "Requiere otra entrega"
-	case "excused":
-		s = "Exonerada"
-	case "submitted":
-		s = "Entregada"
-		if t.Submission.Late {
-			s += " con retraso"
-		}
-	}
-	if a.Overdue.Matches(t, m.snap.Now) {
-		s = "Vencida. " + s
-	}
-	return s
+	return interaction.AssignmentStatus(t, m.snap.Now)
 }
 func (m model) accountLine() string {
 	p := m.account
@@ -333,6 +316,19 @@ func (m model) summaryCard() string {
 		empty = "No encontramos próximas entregas en las materias consultadas."
 	} else if s.Error != nil {
 		return m.academicFailure()
+	}
+	unknown := 0
+	for _, task := range s.Tasks {
+		if task.Submission.Status == "unknown" {
+			unknown++
+		}
+	}
+	if unknown > 0 {
+		if s.Coverage.Partial() {
+			lines = append(lines, fmt.Sprintf("Estados sin confirmar: %d", unknown))
+		} else {
+			lines[0] = fmt.Sprintf("Materias: %d  Pendientes: %d  Hoy: %d  Sin confirmar: %d", len(s.Courses), s.Pending, s.Today, unknown)
+		}
 	}
 	if t := m.linked; t != nil {
 		title = "Tu trabajo actual"

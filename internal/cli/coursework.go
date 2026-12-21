@@ -174,7 +174,7 @@ func coursework(ctx context.Context, args []string, out, diag io.Writer, deps De
 		}
 		err = json.NewEncoder(&payload).Encode(data)
 	} else {
-		_, err = io.WriteString(&payload, render(result, zone, names, deps.Identity, o.Coverage.Partial()))
+		_, err = io.WriteString(&payload, render(result, zone, names, deps.Identity, o.Coverage.Partial(), now.In(loc)))
 	}
 	if err == nil && validate != nil {
 		if e := validate(ctx); e != nil {
@@ -209,10 +209,9 @@ func clean(text string) string {
 		return r
 	}, text)
 }
-func render(result any, zone string, names map[string]string, id a.Identity, partial bool) string {
+func render(result any, zone string, names map[string]string, id a.Identity, partial bool, now time.Time) string {
 	var b strings.Builder
 	print := func(format string, args ...any) { fmt.Fprintf(&b, format+"\n", args...) }
-	statuses := map[string]string{"pending": "Pendiente", "submitted": "Entregada", "resubmit": "Reentrega requerida", "excused": "Exonerada", "unknown": "Estado desconocido"}
 	const layout = "02/01/2006 15:04"
 	list := func(title string, tasks []a.Assignment) {
 		print("\n%s", title)
@@ -228,7 +227,7 @@ func render(result any, zone string, names map[string]string, id a.Identity, par
 			if t.Due != nil {
 				due = t.Due.Format(layout)
 			}
-			status := statuses[t.Submission.Status]
+			status := interaction.AssignmentStatus(t, now)
 			course := clean(t.CourseID)
 			if name := names[t.CourseID]; name != "" {
 				course = fmt.Sprintf("%s (%s)", clean(name), course)
@@ -237,7 +236,7 @@ func render(result any, zone string, names map[string]string, id a.Identity, par
 			print("    Materia: %s", course)
 			print("    ID: %s", clean(t.ID))
 			print("    Estado: %s", status)
-			if t.Submission.Late {
+			if t.Submission.Late && t.Submission.Status != "submitted" {
 				print("    Se entregó fuera de plazo.")
 			}
 			if t.Submission.Missing {

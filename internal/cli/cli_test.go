@@ -111,7 +111,7 @@ func TestPresentation(t *testing.T) {
 			}
 		}
 		if args == "week" {
-			for _, field := range []string{"Semana del 14 al 20 de diciembre de 2026", "Programación (programming)", "ID: inventory-01", "Marcada como faltante", "fuera de plazo"} {
+			for _, field := range []string{"Semana del 14 al 20 de diciembre de 2026", "Programación (programming)", "ID: inventory-01", "Marcada como faltante", "con retraso"} {
 				if !strings.Contains(out.String(), field) {
 					t.Fatal(field)
 				}
@@ -119,7 +119,7 @@ func TestPresentation(t *testing.T) {
 		}
 	}
 	title := "A · B; plan-01.md"
-	if !strings.Contains(render([]a.Assignment{{Title: title}}, "UTC", nil, a.DemoIdentity(), false), title) {
+	if !strings.Contains(render([]a.Assignment{{Title: title}}, "UTC", nil, a.DemoIdentity(), false, time.Time{}), title) {
 		t.Fatal("changed supplied title")
 	}
 	var b strings.Builder
