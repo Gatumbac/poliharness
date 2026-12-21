@@ -65,3 +65,9 @@ Request effective student dates. Explicit null means undated. Missing or conflic
 ### Submission and rubric acceptance
 
 Excused work takes precedence over redo requests. Submitted and pending-review states count as submitted. Graded work needs a valid submission instant. Unsubmitted work without a submission instant counts as pending. Other uncertain states stay unknown. Late, missing and positive attempt numbers are independent. A missing rubric in detail allows assignment-only review. Explicitly hidden points are discarded before tool serialization. No live permissions or general availability are implied.
+
+### Closure and uncertainty
+
+The academic projection uses the effective lock instant inclusively. A pending submission or required resubmission stops contributing to pending, today, overdue and next at that instant. Calendar and undated groups still retain relevant rows. Future openings count toward planning. A missing lock does not prove that the student can submit. Age alone never hides work. The original submission status and flags remain unchanged in JSON.
+
+The tagged offline suite runs with `go test -race -tags=personal,acceptance ./internal/lms/canvas`. Its diagnostic distinguishes absent submissions, missing states, unrecognized states, graded work without timestamps, invalid timestamps and contradictory submission times. Wire counters describe list rows before filtering and deduplication. They cannot retrospectively explain earlier aggregates. Synthetic checks cover these categories and historical deadlines. Personal UI parity and post-correction live behavior remain unverified.

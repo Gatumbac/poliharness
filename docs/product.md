@@ -16,7 +16,7 @@ Poli is a flexible tutor. Prioritize understanding, explain choices and provide 
 
 ## Academic home
 
-Select demo coursework during setup or preview it from home. The panel uses synthetic courses, task states, deadlines and rubrics. Students can browse them with either terminal mode independently of provider setup. The next delivery includes future weeks. Pending totals include overdue work and required resubmissions. Unknown submission states do not establish completion.
+Select demo coursework during setup or preview it from home. The panel uses synthetic courses, task states, deadlines and rubrics. Students can browse them with either terminal mode independently of provider setup. The next delivery includes future weeks. Pending totals include overdue work, future openings and required resubmissions until the effective closing instant. Closed work remains visible in task lists and applicable calendar groups. Neither an old deadline nor a missing flag establishes closure. Unknown submission states do not establish completion.
 
 ## Across courses
 
