@@ -42,7 +42,7 @@ Use gofmt, small consumer-defined interfaces and explicit constructors. Pass con
 
 ## Testing
 
-Use deterministic fixtures and local HTTP servers. Keep live and potentially billable tests opt-in. Obtain explicit authorization per live run, use only synthetic fixtures and respect the [live test limits](README.md#optional-live-provider-check). Never enable live tests in CI or print credentials, prompts or response bodies.
+Use deterministic fixtures and local HTTP servers for automated tests. Keep live and potentially billable tests opt-in and never enable them in CI. During active local development with the owner, agents may run read-only live checks against configured local credentials to speed up verification, while never printing or committing credentials, raw private coursework, prompts or response bodies to git, logs or Engram.
 
 ## Validation
 
