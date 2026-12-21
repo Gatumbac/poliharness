@@ -6,6 +6,7 @@ import select
 import subprocess
 import sys
 import time
+import termios
 
 from terminal_fixture import private_home, terminal_state
 
@@ -15,6 +16,7 @@ marker = b"synthetic-secret"
 
 def interact(args, steps, code):
     master, slave = pty.openpty()
+    termios.tcsetwinsize(slave, (35, 110))
     original = terminal_state(slave)
     try:
         with subprocess.Popen(command + args, env=env, stdin=slave,
@@ -24,16 +26,16 @@ def interact(args, steps, code):
                 for prompt, answer in steps:
                     frame = b""
                     deadline = time.monotonic() + 6
-                    while prompt not in frame or (args != ["--plain"] and terminal_state(slave) == original):
-                        assert time.monotonic() < deadline, "prompt unavailable"
+                    while prompt not in frame or (args and args != ["--plain"] and terminal_state(slave) == original):
+                        assert time.monotonic() < deadline, (args, prompt)
                         if select.select([master], [], [], .02)[0]:
                             frame += os.read(master, 4096)
                     transcript += frame
-                    os.write(master, answer)
+                    os.write(master, answer() if callable(answer) else answer)
                 assert proc.wait(timeout=6) == code
                 while select.select([master], [], [], .02)[0]:
                     transcript += os.read(master, 4096)
-                assert marker not in transcript
+                assert marker not in transcript and b"synthetic-other" not in transcript
                 assert original == terminal_state(slave)
             finally:
                 if proc.poll() is None:
@@ -44,7 +46,7 @@ def interact(args, steps, code):
 
 
 with private_home() as home:
-    env = dict(HOME=home, XDG_CONFIG_HOME=home)
+    env = dict(HOME=home, XDG_CONFIG_HOME=home, TERM="xterm-256color", NO_COLOR="1")
     login = ["auth", "login"]
     interact(login, [(b"Token:", marker + b"\x03")], 130)
     interact(login, [(b"Token:", marker + b"\r"), (b"Elige", b"1\r"),
@@ -55,4 +57,22 @@ with private_home() as home:
                                 input=b"", capture_output=True, check=True, timeout=6)
         assert json.loads(result.stdout)["source"] == "canvas-espol"
         assert not result.stderr and marker not in result.stdout
+    other = b"synthetic-other"
+    interact(login, [(b"Token:", other + b"\r")], 1)
+    interact(login, [(b"Token:", marker + b"\r"), (b"Elige", b"3\r")], 130)
+
+    def replace_account():
+        interact(["auth", "logout"], [(b"[s/N]", b"s\r")], 0)
+        interact(login, [(b"Token:", other + b"\r"), (b"Elige", b"1\r"),
+                         (b"[s/N]", b"s\r")], 0)
+        return b"/courses\n"
+
+    interact([], [(b"ALPHA", b"\x03")], 0)
+    interact(["--plain"], [(b"ALPHA", replace_account),
+                           ("cambió".encode(), b"/exit\n")], 0)
+    for args, quit_keys in [([], b"\x03"), (["--plain"], b"/exit\n")]:
+        interact(args, [(b"BETA", quit_keys)], 0)
+    result = subprocess.run(command + ["courses", "--json"], env=env,
+                            capture_output=True, check=True, timeout=6)
+    assert b"BETA" in result.stdout and b"ALPHA" not in result.stdout
     interact(["auth", "logout"], [(b"[s/N]", b"s\r")], 0)

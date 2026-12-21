@@ -8,13 +8,14 @@ import (
 	"os"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
 
 func terminalConnections() *interaction.Connections {
 	c := fakeConnections()
-	if mode := os.Getenv("POLI_FAKE_CAMPUS"); mode == "1" || mode == "blocked" {
+	if mode := os.Getenv("POLI_FAKE_CAMPUS"); mode != "" && mode != "0" {
 		injectCampus(c)
 	}
 	return c
@@ -42,7 +43,8 @@ func injectCampus(c *interaction.Connections) {
 		default:
 			return nil, id, a.ErrExpired
 		}
-		return &panelClient{Source: panelData().Source(panelData().Now()), blocked: os.Getenv("POLI_FAKE_CAMPUS") == "blocked"}, id, nil
+		mode := os.Getenv("POLI_FAKE_CAMPUS")
+		return &journeyClient{panelClient: &panelClient{Source: panelData().Source(panelData().Now()), blocked: mode == "blocked"}, mode: mode}, id, nil
 	})
 }
 func TestCampusOnboarding(t *testing.T) {
@@ -161,4 +163,32 @@ func TestCampusRecovery(t *testing.T) {
 			}
 		})
 	}
+}
+
+type journeyClient struct {
+	*panelClient
+	mode  string
+	reads atomic.Int32
+}
+
+func (c *journeyClient) ListCourses(ctx context.Context) ([]a.Course, error) {
+	n := c.reads.Add(1)
+	if n == 2 {
+		switch c.mode {
+		case "outage":
+			return nil, a.ErrUnavailable
+		case "expire":
+			return nil, a.ErrExpired
+		}
+	}
+	rows, err := c.panelClient.ListCourses(ctx)
+	if n >= 3 && err == nil {
+		for i := range rows {
+			rows[i].Name = "Actualizada " + rows[i].Name
+		}
+	}
+	return rows, err
+}
+func (c *journeyClient) GetDetail(ctx context.Context, course, id string) (a.Detail, error) {
+	return a.New(c.Source, panelData().Now()).Task(ctx, course, id)
 }
