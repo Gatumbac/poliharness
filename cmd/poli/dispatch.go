@@ -73,6 +73,18 @@ func dispatch(args []string, auth interaction.AcademicAuthenticator) int {
 		}
 		return result
 	}
+	ok, gateErr := tui.RequireAcceptance(ctx, os.Stdin, os.Stdout, selected == modePlain)
+	if !ok || gateErr != nil {
+		cancel()
+		if code := <-done; code != 0 {
+			return code
+		}
+		if gateErr != nil {
+			fmt.Fprintln(os.Stderr, "No se pudo comprobar la aceptación. Revisa la configuración privada.")
+			return 1
+		}
+		return 0
+	}
 	c := &interaction.Connections{Directory: private.New, New: newProvider}
 	data := demoCoursework()
 	var err error

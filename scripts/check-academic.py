@@ -8,7 +8,7 @@ import sys
 import time
 import termios
 
-from terminal_fixture import private_home, terminal_state
+from terminal_fixture import accepted_home, private_home, terminal_state
 
 command = [sys.argv[1], "-test.run=^TestAcademicPTY$", "--"]
 marker = b"synthetic-secret"
@@ -60,6 +60,7 @@ with private_home() as home:
                         (b"ALPHA", b"1\r"), confirm, (b"Actualizar tareas", b"3\r")], 0)
         assert not os.listdir(home)
         sys.exit(0)
+    accepted_home(home)
     login = ["auth", "login"]
     interact(login, [(b"Token:", marker + b"\x03")], 130)
     interact(login, [(b"Token:", marker + b"\r"), (b"Elige", b"1\r"),

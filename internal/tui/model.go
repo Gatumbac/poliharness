@@ -12,6 +12,7 @@ import (
 )
 
 type model struct {
+	firstDecision bool
 	campusUI
 	terminal  *os.File
 	base      interaction.Coursework

@@ -47,6 +47,9 @@ func links(ctx context.Context, args []string, out, diag io.Writer, deps Depende
 		fmt.Fprintln(diag, "Revisa los argumentos del comando. Consulta poli --help para ver las opciones.")
 		return 2
 	}
+	if cmd != "unlink" && !deps.allowed(ctx, diag) {
+		return 1
+	}
 	fail := func(e error) int {
 		if ctx.Err() != nil {
 			fmt.Fprintln(diag, "Operación cancelada.")

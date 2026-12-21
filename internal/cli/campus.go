@@ -78,6 +78,9 @@ func campusAuth(ctx context.Context, args []string, out, diag io.Writer, d Depen
 		fmt.Fprintln(diag, "Consulta poli auth --help.")
 		return 2
 	}
+	if cmd != "auth logout" && !d.allowed(ctx, diag) {
+		return 1
+	}
 	tty := d.Interactive != nil && d.Interactive() && d.Read != nil
 	if cmd == "auth" && (!tty || d.Campus == nil) {
 		cmd = "auth status"

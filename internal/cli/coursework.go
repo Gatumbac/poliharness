@@ -20,6 +20,7 @@ import (
 )
 
 type Dependencies struct {
+	Accepted         func(context.Context) (bool, error)
 	LocalWorkspace   func() (*workspace.Service, error)
 	AccountWorkspace func(a.Identity) (*workspace.Service, error)
 	Campus           func() (*interaction.AcademicSession, error)
@@ -81,6 +82,9 @@ func coursework(ctx context.Context, args []string, out, diag io.Writer, deps De
 	}
 	if *source != "" && *source != a.Demo && *source != a.ESPOL {
 		return invalid()
+	}
+	if !deps.allowed(ctx, diag) {
+		return 1
 	}
 	if *source == "" && deps.Preferred != nil {
 		*source, err = deps.Preferred(ctx)

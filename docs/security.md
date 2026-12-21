@@ -16,6 +16,10 @@ The student controls the folder, account and destination. Treat coursework, file
 
 The review command can register restricted local reads and synthetic academic reads. Direct workspace commands persist private associations outside the project. See [local access and disclosure controls](workspace.md) for the internal reader, exclusions, limits and residual risks. The engine rejects unknown permissions, requires approval for write and execution, checks JSON object arguments and returns controlled failure messages. Each tool must validate its own fields before acting. Offline commands use no credentials or external requests. Provider setup uses no persistent logs. The following checks also cover future integrations.
 
+## Local document acceptance
+
+Both terminal modes check the private version record before restoring connections. Restricted commands check it after parsing and before service access. Missing or stale records require an explicit choice. Invalid or unsafe records block access without automatic replacement. This user-controlled preference is not identity verification or evidence of permission to disclose data. Keep embedded Spanish texts and the English drafts in sync and bump the affected version when revising a document.
+
 ## Offline demonstration
 
 The first welcome menu and scripted demo do not resolve credentials. The returning home screen and connection management check local status without contacting a catalog. No workspace links are needed. The example opens a fresh scripted agent only on request. Both questions are fixed. Only synthetic in-memory requirements and draft tools are registered. Repeating or leaving discards the session. No shell commands run from the guides.

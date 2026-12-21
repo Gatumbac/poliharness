@@ -375,6 +375,15 @@ func (m *model) releaseAttempt() {
 	m.service.Cancel()
 }
 func (m *model) route(target screen) tea.Cmd {
+	if target >= policies || m.screen >= policies && target == previous {
+		m.visit(target)
+		return nil
+	}
+	if m.screen >= policies {
+		for m.screen >= policies {
+			m.visit(previous)
+		}
+	}
 	if m.screen >= tokenEntry && target == previous {
 		target = academic
 		if m.screen == tokenConsent {

@@ -4,7 +4,7 @@ import pathlib
 import subprocess
 import sys
 
-from terminal_fixture import private_home
+from terminal_fixture import accepted_home, private_home
 
 binary = pathlib.Path(sys.argv[1]).resolve()
 with private_home() as home:
@@ -20,6 +20,10 @@ with private_home() as home:
             assert not result.stderr
             return json.loads(result.stdout)
 
+    for args in (["auth", "status"], ["ai", "status"], ["models"], ["courses"], ["week"], ["tasks", "--json"], ["status"], ["review"], ["link", "--course", "1", "--id", "2"]):
+        result = subprocess.run([binary, *args], env=env, cwd=home, input=b"", capture_output=True, timeout=6)
+        assert result.returncode == 1 and not result.stdout and b"poli --plain" in result.stderr, args
+    accepted_home(home)
     assert run("auth", "status", "--json") == dict(
         source="canvas-espol", status="disconnected", authenticated=False, credential="none")
     run("auth", "login", code=1)

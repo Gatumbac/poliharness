@@ -28,6 +28,9 @@ func runReview(ctx context.Context, args []string, out, diag io.Writer, d Depend
 		fmt.Fprintln(diag, "Revisa las opciones con poli review --help.")
 		return 2
 	}
+	if !d.allowed(ctx, diag) {
+		return 1
+	}
 	if u.source == academic.ESPOL && d.Campus == nil {
 		return unavailable(diag)
 	}

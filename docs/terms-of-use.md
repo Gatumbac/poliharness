@@ -1,8 +1,8 @@
 # PoliHarness terms of use
 
-Draft 0.1 · Reviewed 2026-12-21 · Pending legal review before public distribution
+Draft 0.2 · Reviewed 2026-12-21 · Pending legal review before public distribution
 
-PoliHarness is an independent terminal application for organizing coursework and reviewing work. It is not an official service of ESPOL, Instructure or any AI provider. This draft describes the individual development build. Poli does not collect acceptance of these terms.
+PoliHarness is an independent terminal application for organizing coursework and reviewing work. It is not an official service of ESPOL, Instructure or any AI provider. This draft describes the individual development build. Poli asks you to accept these terms and the privacy policy together before setup. You can read both documents offline in either terminal mode. Your decision stays on this computer. A change to either version requires fresh acceptance.
 
 ## Use your own account
 

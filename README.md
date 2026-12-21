@@ -8,6 +8,8 @@ Bring your coursework, files, and AI together in one terminal.
 
 [Terms of use](docs/terms-of-use.md) · [Privacy policy](docs/privacy.md) (drafts for individual testing)
 
+Open `poli` or `poli --plain` to read and accept both documents before setup or scripted use. Reopen them from the welcome or home menu. Help, version, the standalone demo, `auth logout`, `ai logout` and `unlink` remain available without acceptance. Other valid commands exit with code 1 and a diagnostic on stderr until both versions are accepted.
+
 **Status — individual ESPOL access, demo coursework and multi-provider review.** Build with Go 1.26 from the repository root. The demo needs no credentials. Normal source builds include read-only Aula Virtual Espol access for individual testing. Do not distribute this build. The [internal acceptance suite](docs/research/canvas-authentication.md#individual-comparison) is for separately authorized developer research only. Building downloads the Go terminal dependencies.
 
 ```sh

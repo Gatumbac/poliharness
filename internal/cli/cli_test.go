@@ -213,3 +213,13 @@ func TestPartialCLI(t *testing.T) {
 		}
 	}
 }
+
+func TestAcceptanceBeforeServices(t *testing.T) {
+	for _, cmd := range []string{"auth", "auth login", "auth status --json", "ai", "ai login", "ai models", "models select", "ai status", "courses", "week", "tasks --json", "link --course a --id b", "status", "review"} {
+		var out, diag bytes.Buffer
+		d := Dependencies{Accepted: func(context.Context) (bool, error) { return false, nil }}
+		if code := Run(t.Context(), strings.Fields(cmd), &out, &diag, d); code != 1 || out.Len() != 0 || !strings.Contains(diag.String(), "poli --plain") {
+			t.Errorf("%s: %d %s", cmd, code, diag.String())
+		}
+	}
+}

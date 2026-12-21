@@ -21,6 +21,9 @@ func Run(ctx context.Context, args []string, out, diag io.Writer, deps Dependenc
 		return campusAuth(ctx, args, out, diag, deps)
 	case "ai":
 		if len(args) == 1 {
+			if !deps.allowed(ctx, diag) {
+				return 1
+			}
 			if deps.Interactive == nil || !deps.Interactive() {
 				return account(ctx, []string{"ai", "status"}, out, diag, deps)
 			}
@@ -96,4 +99,19 @@ func runDemo(ctx context.Context, out, diag io.Writer, deps Dependencies) int {
 		fmt.Fprintf(out, "\n%s\n%s\n", q, r)
 	}
 	return 0
+}
+
+func (d Dependencies) allowed(ctx context.Context, diag io.Writer) bool {
+	if d.Accepted == nil {
+		return true
+	}
+	ok, err := d.Accepted(ctx)
+	if err != nil {
+		fmt.Fprintln(diag, "No se pudo comprobar la aceptación. Revisa la configuración privada.")
+		return false
+	}
+	if !ok {
+		fmt.Fprintln(diag, "Antes de continuar, abre poli o poli --plain para revisar y aceptar los términos de uso y la política de privacidad.")
+	}
+	return ok
 }

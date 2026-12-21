@@ -30,3 +30,13 @@ def terminal_state(fd):
     if sys.platform == "darwin":
         state[3] &= ~termios.PENDIN
     return state
+
+
+def accepted_home(home):
+    import json
+    directory = configuration(home)
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    record = directory / "acceptance.json"
+    record.write_text(json.dumps(dict(version=1, termsVersion="0.2", privacyVersion="0.2")))
+    record.chmod(0o600)
+    return record

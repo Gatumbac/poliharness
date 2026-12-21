@@ -2,6 +2,10 @@
 
 [Run 50442896172](https://github.com/Gatumbac/poliharness/actions/runs/50442896172) at 909406c passed native tests, all five PTYs per host and CGO-free smoke tests on Linux amd64, Linux arm64, macOS Intel and macOS Apple Silicon. Cross builds, quality and security passed. The [final 5I.9 run](https://github.com/Gatumbac/poliharness/actions/runs/50443192982) at `40c1b46` confirmed these results. Phase 5 is complete. Human accessibility testing remains pending.
 
+## Document acceptance
+
+The coursework PTY exercises first use, both embedded documents, exit without acceptance, interactive acceptance, subsequent access and version renewal in a temporary home. Other suites use an isolated current record when testing later workflows. The public binary check verifies restricted commands before installing that fixture.
+
 ## Reproduce
 
 Use Go from go.mod and Python 3.11 or later. Keep TMPDIR outside Git trees and use a physical path. The PTY helper checks the temporary root and tries /var/tmp when needed. Private configuration checks remain enabled. Do not enable provider integration tests.

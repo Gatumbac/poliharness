@@ -1,0 +1,37 @@
+Esta política cubre las pruebas individuales de PoliHarness y está pendiente de revisión legal. La demostración funciona sin conexión. Conectar Aula Virtual Espol, leer archivos y autorizar una conversación con IA son decisiones independientes.
+
+Qué sale de tu equipo
+
+Al conectarte o consultar actividades, Poli envía solicitudes autenticadas a ESPOL para verificar tu cuenta y consultar materias, actividades, fechas, estado de entregas y rúbricas visibles. Estas vistas no usan IA.
+
+Al consultar modelos, el proveedor puede recibir tu clave. Esta consulta no incluye tus actividades.
+
+Cuando autorizas una conversación, el proveedor elegido puede recibir mensajes, historial, instrucciones, informes previos y resultados de herramientas. El chat general no tiene acceso a archivos ni herramientas académicas. Al revisar una actividad simulada, puede recibir la materia, el título, las instrucciones, fechas y rúbrica visible con identificadores de criterios y niveles.
+
+Si incluyes archivos, puede recibir nombres relativos, coincidencias de búsqueda y fragmentos. Varias lecturas pueden abarcar archivos completos, incluso nuevos o modificados dentro del alcance autorizado.
+
+Poli bloquea la revisión directa con IA de actividades reales. No puede identificar el origen del texto que pegas o guardas en archivos. Retira lo que no puedas compartir. Los nombres y correos pueden enviarse sin cambios. Los controles de secretos pueden fallar. Mantén claves y material confidencial fuera de las carpetas autorizadas. Nunca escribas credenciales en el chat.
+
+Tus decisiones
+
+Revisa el proveedor, modelo, destino y alcance. Vincular una carpeta no autoriza el envío. Puedes rechazar el acceso local o el envío externo. La autorización cubre la conversación, sus siguientes preguntas y reintentos. Los cambios de destino o alcance requieren otra autorización. Usa /new o sal de Poli para detener envíos futuros. Esto no recupera lo ya enviado.
+
+Qué pueden conservar los proveedores
+
+Según el servicio, plan y configuración, pueden almacenar solicitudes y respuestas, someterlas a revisión humana o usarlas para entrenar modelos. Poli no garantiza su eliminación ni controla los plazos.
+
+Gemini puede usar contenido de servicios gratuitos para mejorar productos y permitir revisión humana. No envíes datos personales, confidenciales ni sensibles a estos servicios. En servicios de pago se excluye la mejora de productos con tus mensajes y respuestas, aunque puede haber registros limitados.
+
+DeepSeek requiere permiso para enviar los datos. La caché en disco está activa de forma predeterminada. Las entradas sin uso suelen desaparecer en horas o días. Esto no fija un plazo para todos los registros ni descarta el entrenamiento.
+
+OpenRouter dirige solicitudes a otros proveedores con prácticas distintas. La retención depende de la cuenta y el destino. Puede haber registros de seguridad incluso al solicitar retención cero.
+
+Consulta las condiciones vigentes y solicita acceso o eliminación directamente al servicio receptor.
+
+Qué queda en tu equipo
+
+Poli mantiene el historial, informes y evidencias en memoria durante la sesión. El historial de la terminal, las redirecciones y los respaldos pueden conservar copias. Salir no las borra ni garantiza el borrado físico de la memoria.
+
+La configuración privada puede contener las versiones aceptadas de ambos documentos, preferencias, modelos, fuente académica y vínculos con rutas, identificadores y permisos. La aceptación se guarda solo en este equipo. Usa poli unlink para quitar un vínculo sin borrar archivos.
+
+Las credenciales temporales permanecen en memoria. Guardarlas requiere confirmación y usa un archivo local sin cifrar. Otros programas de tu usuario y las copias de seguridad podrían exponerlo. Una conexión temporal puede dejar una credencial anterior guardada. Usa poli auth logout para Aula Virtual Espol y poli ai logout para el proveedor elegido. Revoca las credenciales por separado en el servicio de origen.

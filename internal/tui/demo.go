@@ -69,6 +69,16 @@ func (m *model) receive(r outcome) {
 	m.result = r
 }
 func (m model) page() page {
+	if m.screen >= policies {
+		return documents(m.screen, m.firstDecision, m.notice)
+	}
+	p := m.standardPage()
+	if m.service != nil && !m.busy && (m.screen == welcome || m.screen == local) {
+		p.choices = append(p.choices, choice{"Términos y privacidad", policies})
+	}
+	return p
+}
+func (m model) standardPage() page {
 	if m.onPanel() && !m.busy {
 		return m.panelPage()
 	}

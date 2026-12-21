@@ -53,7 +53,7 @@ func campusFactory(auth interaction.AcademicAuthenticator) func() (*interaction.
 func runWithCampus(ctx context.Context, args []string, auth interaction.AcademicAuthenticator) int {
 	data := demoCoursework()
 	return cli.Run(ctx, args, os.Stdout, os.Stderr, cli.Dependencies{
-		Version: version, Campus: campusFactory(auth),
+		Accepted: interaction.Accepted, Version: version, Campus: campusFactory(auth),
 		Preferred: func(ctx context.Context) (string, error) {
 			dir, err := private.New()
 			if err != nil {

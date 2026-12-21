@@ -7,7 +7,7 @@ import select
 import signal
 import subprocess
 import sys
-from terminal_fixture import private_home, terminal_state
+from terminal_fixture import accepted_home, private_home, terminal_state
 import termios
 import time
 
@@ -100,6 +100,7 @@ def check(action, args=(), term="xterm-256color", background=None, walk=False):
 with private_home() as home:
     env = dict(HOME=home, XDG_CONFIG_HOME=home, NO_COLOR="1",
                TEA_TRACE=os.path.join(home, "trace"), TEA_DEBUG="1")
+    record = accepted_home(home)
     for action in (b"\x1b", b"\x03", b"\x04", signal.SIGINT, signal.SIGTERM, None):
         check(action)
     for action in (b"/help\n/exit\n", b"\x04", signal.SIGINT, signal.SIGTERM):
@@ -109,7 +110,7 @@ with private_home() as home:
         check(b"\x03", background=background)
     check(b"\x03", walk=True)
     check(b"/quit\n", ("--plain",), walk=True)
-    assert not os.listdir(home)
+    assert [p for p in record.parents[1].rglob("*") if p.is_file()] == [record]
     for args, expected in [((), 0), (("--plain",), 1), (("--plain", "tasks"), 2),
                            (("auth", "status", "--json"), 0), (("auth", "login"), 1),
                            (("courses", "--source", "canvas-espol"), 1),

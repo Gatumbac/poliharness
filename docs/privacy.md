@@ -1,6 +1,6 @@
 # PoliHarness privacy policy
 
-Draft 0.1 · Reviewed 2026-12-21 · Pending legal review before public distribution
+Draft 0.2 · Reviewed 2026-12-21 · Pending legal review before public distribution
 
 This policy covers the individual development build described in the [terms of use](terms-of-use.md). You can use the scripted demo offline. Connecting Aula Virtual Espol, allowing local file access and approving an AI conversation are separate decisions.
 
@@ -33,6 +33,8 @@ Depending on the service, plan and settings, requests and responses may be store
 Check the applicable service's current terms before sharing. Contact the receiving service about access or deletion of data it holds.
 
 ## What stays on your computer
+
+Poli stores the accepted terms and privacy versions in a private local file called `acceptance.json`. It contains a format version and the two document versions, without a timestamp or account identifier. Deleting it prompts for acceptance again. This record never authorizes a conversation, file access or credential storage.
 
 Poli keeps conversation history, reports and evidence in memory for the session. Terminal scrollback, redirected output and backups may retain copies. Closing Poli cannot clear those copies or guarantee physical erasure from memory.
 

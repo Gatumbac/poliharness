@@ -26,6 +26,9 @@ func account(ctx context.Context, args []string, out, diag io.Writer, d Dependen
 		fmt.Fprintln(diag, "Consulta poli --help para revisar las opciones.")
 		return 2
 	}
+	if cmd != "ai logout" && !d.allowed(ctx, diag) {
+		return 1
+	}
 	cmd = strings.TrimSuffix(cmd, " --json")
 	activeLabel := "el proveedor"
 	fail := func(e error) int {
