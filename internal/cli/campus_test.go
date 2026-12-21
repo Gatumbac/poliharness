@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -179,5 +181,76 @@ func TestLastCourseConflict(t *testing.T) {
 		if code := Run(ctx, strings.Fields(command+" --source canvas-espol"), &out, &diag, d); code != 1 || out.Len() != 0 || !strings.Contains(diag.String(), "cambió") {
 			t.Fatal(command, code, out.Len())
 		}
+	}
+}
+
+type collidingCampus struct {
+	sessionFixture
+	marker string
+}
+
+func (c collidingCampus) ListCourses(context.Context) ([]a.Course, error) {
+	return []a.Course{{ID: "1", Name: "COURSE_" + c.marker}}, nil
+}
+func (c collidingCampus) ListAssignments(context.Context, string) ([]a.Assignment, error) {
+	instructions := "DESCRIPTION_" + c.marker
+	return []a.Assignment{{ID: "2", CourseID: "1", Title: "TASK_" + c.marker, Instructions: &instructions, Submission: a.Submission{Status: "SUBMISSION_" + c.marker}}}, nil
+}
+func (c collidingCampus) GetDetail(ctx context.Context, course, id string) (a.Detail, error) {
+	tasks, _ := c.ListAssignments(ctx, course)
+	return a.Detail{Assignment: tasks[0], RubricStatus: "available", Rubric: &a.Rubric{Criteria: []a.Criterion{{Description: "RUBRIC_" + c.marker}}}}, nil
+}
+func TestCollidingCampusOutput(t *testing.T) {
+	ctx := t.Context()
+	dir := t.TempDir() + "/private"
+	store := credentials.AcademicFileStore{Dir: private.Dir(dir)}
+	labels := map[string]string{"41": "ALPHA", "42": "BETA"}
+	auth := func(_ context.Context, token string) (interaction.AcademicClient, a.Identity, error) {
+		id := strings.TrimPrefix(token, "fixture-")
+		return collidingCampus{marker: labels[id]}, a.Identity{Source: a.ESPOL, Account: id}, nil
+	}
+	factory := func() (*interaction.AcademicSession, error) { return interaction.NewAcademicSession(store, auth), nil }
+	d := Dependencies{Campus: factory, Now: func() time.Time { return time.Unix(0, 0) }}
+	for _, id := range []string{"41", "42", "41"} {
+		s, _ := factory()
+		g, err := s.BeginLogin(ctx, []byte("fixture-"+id))
+		if err != nil || s.CommitLogin(ctx, g, true) != nil {
+			t.Fatal("login")
+		}
+		for _, command := range []string{"courses", "tasks", "week", "tasks --course 1 --id 2"} {
+			for _, format := range []string{"", " --json"} {
+				var out, diag bytes.Buffer
+				code := Run(ctx, strings.Fields(command+" --source canvas-espol"+format), &out, &diag, d)
+				if code != 0 || !strings.Contains(out.String(), labels[id]) || diag.Len() != 0 || strings.Contains(out.String(), "fixture-") {
+					t.Fatal(command, format, code)
+				}
+				for other, label := range labels {
+					if other != id && strings.Contains(out.String(), label) {
+						t.Fatal("foreign coursework")
+					}
+				}
+				if format != "" && strings.Contains(command, "--id") {
+					for _, prefix := range []string{"DESCRIPTION_", "RUBRIC_", "SUBMISSION_"} {
+						if !strings.Contains(out.String(), prefix+labels[id]) {
+							t.Fatal("missing detail")
+						}
+					}
+				}
+			}
+		}
+		entries, err := os.ReadDir(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, entry := range entries {
+			data, err := os.ReadFile(filepath.Join(dir, entry.Name()))
+			if err != nil || bytes.Contains(data, []byte("ALPHA")) || bytes.Contains(data, []byte("BETA")) {
+				t.Fatal("persisted coursework")
+			}
+		}
+		if err := s.Logout(ctx); err != nil {
+			t.Fatal(err)
+		}
+		s.Close()
 	}
 }

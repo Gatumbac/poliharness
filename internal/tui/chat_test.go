@@ -3,11 +3,13 @@ package tui
 import (
 	tea "charm.land/bubbletea/v2"
 	"context"
+	"encoding/json"
 	"fmt"
 	a "github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/agent"
 	"github.com/Gatumbac/poliharness/internal/consent"
 	"github.com/Gatumbac/poliharness/internal/interaction"
+	"github.com/Gatumbac/poliharness/internal/provider/chatcompletions"
 	"github.com/Gatumbac/poliharness/internal/review"
 	"github.com/Gatumbac/poliharness/internal/workspace"
 	"io"
@@ -48,7 +50,7 @@ func (p *chatProvider) Target() consent.Target {
 }
 func (p *chatProvider) Complete(ctx context.Context, r agent.CompletionRequest) (agent.CompletionResponse, error) {
 	p.calls++
-	p.leaked = strings.Contains(fmt.Sprint(r), "campus-canary")
+	p.leaked = p.leaked || strings.Contains(fmt.Sprint(r), "campus-canary")
 	if p.useTool && p.calls == 1 {
 		p.retry()
 		return agent.CompletionResponse{Message: agent.Message{Role: agent.Assistant, Calls: []agent.ToolCall{{ID: "call", Name: "get_assignment", Arguments: []byte("{}")}}}}, nil
@@ -387,5 +389,89 @@ func TestConnectedGeneralChat(t *testing.T) {
 	}
 	if p.calls != 1 || p.tools != 0 || p.leaked || m.chat.info.Mode != review.General {
 		t.Fatal("unexpected academic disclosure")
+	}
+}
+
+func TestConnectedLocalIsolation(t *testing.T) {
+	p := new(chatProvider)
+	m := chatModel(t, p)
+	defer m.endChat()
+	for _, id := range []string{"41", "42", "41"} {
+		d := panelData()
+		d.Identity = a.Identity{Source: a.ESPOL, Account: id}
+		d.Origin = a.ESPOLOrigin
+		attachCampus(t, m, d)
+		m.syncAction(refresh)
+		m.linked = &m.snap.Tasks[0]
+		m.linked.Title = "campus-canary-" + id
+		m.chat.scope.Review.Mode = review.Local
+		before := p.calls
+		for _, line := range []string{"Pregunta", "Autorizar esta sesión", "Otra pregunta"} {
+			if err := m.plainTurn(line, io.Discard); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if p.calls != before+2 || p.tools != 3 || p.leaked || m.chat.info.Mode != review.Local {
+			t.Fatal("local disclosure")
+		}
+		if err := m.session.Logout(m.ctx); err != nil {
+			t.Fatal(err)
+		}
+		if m.checkCampus() || m.chat.live != nil || len(m.chat.history) != 0 || m.linked != nil || m.account.Model != "alpha" {
+			t.Fatal("logout isolation")
+		}
+	}
+}
+
+type isolatedRetry struct {
+	attempts int
+	leaked   bool
+}
+
+func (r *isolatedRetry) RoundTrip(req *http.Request) (*http.Response, error) {
+	defer req.Body.Close()
+	data, err := io.ReadAll(req.Body)
+	if err != nil {
+		return nil, err
+	}
+	r.attempts++
+	var payload struct{ Tools []json.RawMessage }
+	if json.Unmarshal(data, &payload) != nil || len(payload.Tools) != 0 {
+		r.leaked = true
+	}
+	for _, marker := range []string{"campus-canary", "canvas-espol"} {
+		r.leaked = r.leaked || strings.Contains(string(data), marker)
+	}
+	status, body := 503, ""
+	if r.attempts > 1 {
+		status = 200
+		req.Body = io.NopCloser(strings.NewReader(string(data)))
+		body = scriptedResponse(req)
+	}
+	return &http.Response{StatusCode: status, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(body))}, nil
+}
+func TestConnectedRetryIsolation(t *testing.T) {
+	transport := new(isolatedRetry)
+	client, err := chatcompletions.New(chatcompletions.Config{Provider: "fake4", BaseURL: "https://example.invalid", APIKey: "fixture", Model: "alpha", HTTPClient: &http.Client{Transport: transport}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := chatModel(t, new(chatProvider))
+	defer m.endChat()
+	m.chatCoordinator = interaction.New(interaction.Dependencies{ReviewClient: func(context.Context, string) (agent.Provider, error) { return client, nil }})
+	d := panelData()
+	d.Identity = a.Identity{Source: a.ESPOL, Account: "41"}
+	d.Origin = a.ESPOLOrigin
+	attachCampus(t, m, d)
+	m.syncAction(refresh)
+	m.linked = &m.snap.Tasks[0]
+	m.linked.Title = "campus-canary"
+	for _, line := range []string{"Pregunta", "Autorizar esta sesión"} {
+		if err := m.plainTurn(line, io.Discard); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if transport.attempts != 2 || transport.leaked {
+		t.Fatal("unexpected transfer", transport.attempts)
 	}
 }

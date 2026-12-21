@@ -57,3 +57,5 @@ Interactive review can share authorized excerpts. Direct workspace commands rema
 ## Acceptance checks
 
 Use temporary directories and isolated user configuration. Verify two tasks in one folder, one task in two folders, nearest-root resolution, scoped reads, selective unlink and persistence. Exercise corrupt stores, concurrent updates, denied paths, oversized files, incomplete search, refusal and cancellation. Confirm the project tree stays unchanged and no model is initialized.
+
+TestInheritedCollidingScopes verifies that identical course and assignment IDs in different accounts retain separate inherited file scopes. Changing academic access discards active readers and leaves stored links and personal files intact.

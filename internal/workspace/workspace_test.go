@@ -299,3 +299,50 @@ func TestOverlappingCampusLinks(t *testing.T) {
 		}
 	}
 }
+
+func TestInheritedCollidingScopes(t *testing.T) {
+	root, _ := project(t)
+	store, err := config.New(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := t.Context()
+	scopes := map[string]string{"41": "alpha", "42": "beta"}
+	for id, scope := range scopes {
+		if err := os.Mkdir(filepath.Join(root, scope), 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, scope, "work.txt"), []byte(scope), 0600); err != nil {
+			t.Fatal(err)
+		}
+		s, err := w.New(store, root, "canvas-espol", id)
+		if err != nil || s.Link(ctx, "1", "2", []string{scope}, false) != nil {
+			t.Fatal("link")
+		}
+	}
+	for id, scope := range scopes {
+		s, err := w.New(store, filepath.Join(root, "alpha"), "canvas-espol", id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		links, inherited, err := s.Status(ctx)
+		if err != nil || !inherited || len(links) != 1 || links[0].Account != id {
+			t.Fatal("wrong inherited link")
+		}
+		key := links[0].Key
+		if _, err := s.Open(ctx, key, nil); err != w.ErrDenied {
+			t.Fatal("missing consent")
+		}
+		r, err := s.Open(ctx, key, func(_ string, paths []string) bool { return len(paths) == 1 && paths[0] == scope })
+		if err != nil {
+			t.Fatal(err)
+		}
+		for other, path := range scopes {
+			data, err := r.Read(ctx, path+"/work.txt")
+			if other == id && (err != nil || data != scope) || other != id && (err == nil || data != "") {
+				t.Fatal("cross-scope read")
+			}
+		}
+		r.Close()
+	}
+}

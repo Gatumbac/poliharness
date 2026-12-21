@@ -156,7 +156,7 @@ Aula Virtual Espol (Canvas) is the only planned campus integration for the first
   - [x] 6F.7. Integrate academic CLI authentication and source selection with synthetic PTY acceptance. Public builds report unavailable and support demo only.
   - [x] 6F.8. Manage synthetic academic sessions in inline and plain onboarding. Preserve the public availability boundary.
   - [x] 6F.9. Connect home, browsing, manual refresh and freshness indicators in offline fixtures.
-  - [ ] 6F.10. Verify privacy and account isolation across academic surfaces.
+  - [x] 6F.10. Verify privacy and account isolation across academic surfaces.
   - [ ] 6F.11. Complete offline acceptance across all supported targets.
 - [ ] **6G · Contextual review and privacy.** Test both academic scenarios with simulated Canvas and AI. Bind links and tools to the selected account and task. Start with coursework alone, require explicit folder access and check each external attempt under one revocable session grant.
 - [ ] **6H · Individual acceptance.** After offline acceptance, compare separately authorized personal reads with visible coursework, deadlines, submissions and rubrics. Check disconnection. Record discrepancies without retaining student content or transmitting it to AI.

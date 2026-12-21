@@ -117,3 +117,9 @@ Academic CLI login and logout require terminal input and diagnostics, with no to
 Interactive academic login is synthetic only. Both terminal modes take a hidden token, validate a candidate and default to temporary use. Saving requires affirmative consent after the plaintext warning. Canceling before commit discards the candidate. Local logout binds the confirmation to the observed revision. It can remove an older saved token even while a temporary connection is active. Exiting the process only closes clients.
 
 Connected coursework is for interactive browsing only in synthetic tests. The general chat coordinator receives no campus service or implicit linked assignment. Explicit local conversation uses the local workspace. Connected tasks are excluded from context choices and review actions. Snapshots are process-local and discarded on access replacement, expiration or logout.
+
+## Academic revision checks
+
+Temporary and saved sessions both observe the local credential revision, including absence. A change or unreadable record closes local access and discards dependent state. A newer record remains untouched. A successful replacement starts a fresh generation even for the same account. Cancellation of a candidate preserves a still-valid session.
+
+The CLI checks access before publishing buffered results. Access loss aborts aggregation even on the final course. Exit code 3 remains reserved for legitimate partial coverage. Validation cannot retract bytes already written or guarantee atomicity with a concurrent process changing the credential after the check.

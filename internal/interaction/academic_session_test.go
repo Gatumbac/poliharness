@@ -276,3 +276,21 @@ func TestTemporaryRevisionChange(t *testing.T) {
 		}
 	}
 }
+
+func TestUnreadableAcademicRevision(t *testing.T) {
+	dir := t.TempDir() + "/private"
+	store := credentials.AcademicFileStore{Dir: private.Dir(dir)}
+	s := NewAcademicSession(store, simulated)
+	defer s.Close()
+	access := connectFixture(t, s, true)
+	path := dir + "/academic-credentials.json"
+	if err := os.WriteFile(path, []byte("invalid"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if access.Validate(t.Context()) == nil || access.Lifetime.Err() == nil {
+		t.Fatal("invalid file retained access")
+	}
+	if data, err := os.ReadFile(path); err != nil || string(data) != "invalid" {
+		t.Fatal("invalid file modified")
+	}
+}

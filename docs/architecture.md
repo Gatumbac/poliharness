@@ -236,3 +236,5 @@ The interactive composition injects an optional AcademicSession alongside provid
 Completing onboarding checks the observed source under the private directory lock. A concurrent source change prevents the stale write. A temporary login overrides the source for the current process only. Persistent login and local logout update the source independently of the completion flag.
 
 Snapshot.FetchedAt records the reference instant of the accepted query. Overview.Recalculate updates time-dependent projections from loaded tasks without moving that timestamp or calling a reader. Manual refresh replaces the overview and service together. A usable partial response replaces previous data without merging missing courses. A recoverable outage can keep the prior overview only within the current access lifetime. Temporary demo navigation suspends that dashboard in memory.
+
+AcademicAccess.Validate checks the captured generation and observed revision before reuse. ErrAccessInvalid carries terminal access loss through aggregation without exposing storage dependencies to the academic domain. The CLI and interactive controllers own publication checks.
