@@ -197,7 +197,7 @@ Captured after completing 6H before the owner's hands-on session and Phase 7 dis
 
 - [ ] Canvas performance and resilience: replace `AuthenticatePersonal`'s `DisableKeepAlives: true` and `retryBudget = 0` in production with keep-alive, bounded transient retries (429/503), and bounded per-course concurrency to reduce ~15–26s full coursework loads to ~2–4s.
 - [ ] Conversation UX: evaluate streaming responses for `internal/provider/chatcompletions`, smoother folder inclusion from activity-only CLI review without restarting, and actionable token-renewal instructions (`aulavirtual.espol.edu.ec/profile/settings`) on 401 expiry.
-- [ ] Documentation sync: update stale pre-6H statements in `README.md` and `docs/product.md` (remove prototype/demo-only/planned-`poli` wording and reflect `6H.10.1` conversational activity-only behavior).
+- [x] Documentation sync: updated stale pre-6H statements in `README.md`, `docs/product.md`, `docs/architecture.md` and `docs/interactive-terminal.md` (removed prototype/demo-only/planned-`poli` wording and reflected `6H.8`–`6H.10.1` individual ESPOL and conversational activity-only behavior).
 - [ ] Release hygiene: wire version/commit metadata via `-ldflags` for `poli version`, keep an eye on large TUI files (`chat.go`, `panel.go`, `connections.go`), and review the public-repo-only guard in `.github/workflows/ci.yml`.
 
 ### Phase 7 · P1 · Distribution

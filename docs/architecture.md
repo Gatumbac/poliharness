@@ -211,13 +211,13 @@ Flash Lite passed text generation and each of the four synthetic tool checks ind
 
 ### Academic identity (6B.1)
 
-The reserved demo pair remains `demo/demo`. The internal `canvas-espol` source binds an opaque student ID to the exact HTTPS origin `https://aulavirtual.espol.edu.ec`. Credentials and presentation labels are not identity keys. Only demo is available to students.
+The reserved demo pair remains `demo/demo`. The `canvas-espol` source binds an opaque student ID to the exact HTTPS origin `https://aulavirtual.espol.edu.ec`. Credentials and presentation labels are not identity keys. Normal source builds support both `demo` and individual `canvas-espol` sessions.
 
-CLI, inline and plain coursework use the same identity, source factory and workspace binding. Demo generation uses America/Guayaquil even when the CLI renders a different time zone. Alternative sources are test-only.
+CLI, inline and plain coursework use the same identity, source factory and workspace binding. Demo generation uses America/Guayaquil even when the CLI renders a different time zone. Additional sources beyond `demo` and `canvas-espol` are test-only.
 
 ### Canvas HTTP boundary
 
-The internal Canvas client accepts a connection lifetime and a temporary token. Canvas readers use get for raw JSON and list for complete arrays of raw JSON elements. Validate and map those elements inside the adapter before returning academic types. Each operation accepts its own cancellation context. Local TLS fixtures exercise the transport without wiring it into the executable.
+The internal Canvas client accepts a connection lifetime and a temporary token. Canvas readers use get for raw JSON and list for complete arrays of raw JSON elements. Validate and map those elements inside the adapter before returning academic types. Each operation accepts its own cancellation context. Normal builds wire the read-only client into `cmd/poli` for individual ESPOL sessions, while offline tests exercise the transport against local TLS fixtures.
 
 Canvas course reads request active student enrollments and string IDs. Decimal JSON integers are also accepted without floating-point conversion. Identical normalized course rows collapse in server order. Conflicting identities invalidate the inventory.
 

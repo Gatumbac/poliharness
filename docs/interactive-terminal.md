@@ -320,16 +320,16 @@ Both terminal modes use the same coverage snapshot. Counts, filters and the next
 
 Offline panel tests exercise both renderers with independent synthetic data. Detail navigation reuses the current academic service. Explicit refresh constructs a new service and clock snapshot.
 
-### Synthetic academic onboarding
+### Academic onboarding
 
-Standard builds explain campus unavailability and offer demo or skip. The isolated fixture adds hidden entry, cancelable verification, same-account replacement and confirmed local logout. Inline and plain modes share actions and results. Plain suspends line input during verification and restores terminal settings before resuming the menu.
+Standard builds offer individual Aula Virtual Espol login (using a personal Canvas token), demo coursework or skip. Both inline and plain modes support hidden entry, cancelable verification, same-account replacement and confirmed local logout. Plain suspends line input during verification and restores terminal settings before resuming the menu.
 
 On launch, check a saved campus preference and credential once. Return to welcome if setup is incomplete. Otherwise show home with the observed status and keep a configured conversation editor focused. An unreachable service leaves the credential unverified. Expiration requires manual reconnection. Neither condition switches to demo.
 
-### Connected academic home (offline fixtures)
+### Connected academic home
 
 Entering home after verified login or restoration loads courses and assignments. Open a task for instructions and available rubric details. Press R in panel navigation, choose the refresh action or enter `/refresh` in chat or plain mode. Escape cancels a pending read. Date changes and passing deadlines recalculate on interaction without background requests. The last query timestamp stays visible when refresh fails. A restricted or expired session cannot reuse the previous overview as an offline fallback.
 
-With a configured model the editor keeps focus. A linked assignment can appear on the dashboard while the conversation remains general. Phase 6G allows explicit selection from the detail or `/context` in synthetic campus sessions. Plain mode requires the displayed phrase for the single conversation decision.
+With a configured model the editor keeps focus. A linked assignment can appear on the dashboard while the conversation remains general. Students can explicitly select an activity from the task detail or `/context` in both demo and individual ESPOL sessions. Activity-only sessions remain conversational, while formal `/review` assessments require authorized workspace files. Plain mode requires the displayed phrase for the single conversation decision.
 
 Inline and plain controllers check the observed credential revision at interaction boundaries and before restoring a suspended campus panel. Checks are local and do not refresh coursework. There is no idle polling. Existing output can remain visible until the next interaction and in terminal scrollback. If verification fails, reconnect from Connections. The AI configuration and workspace links survive disconnection.

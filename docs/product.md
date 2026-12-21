@@ -12,7 +12,7 @@ Show only available integrations during onboarding. Explain missing capabilities
 
 ## Academic assistance
 
-Poli is a flexible tutor. Prioritize understanding, explain choices and provide complete worked solutions when requested. Support course tasks, independent projects with optional student instructions and general study questions. Sessions are read-only. The internal foundation is available in Phase 4D.1. Students can review coursework inside the terminal, in `poli --plain` or through `poli review`. They can inspect individual criteria locally and reassess changes within the approved scope. Phase 6G exercises connected reviews with a simulated campus and provider. Students select one task explicitly. One conversation decision covers external processing and, only when selected, local reads and disclosure of file excerpts. Only demo coursework is publicly available.
+Poli is a flexible tutor. Prioritize understanding, explain choices and provide complete worked solutions when requested. Support course tasks, independent projects with optional student instructions and general study questions. Sessions are read-only. Students can review coursework inside the terminal (`poli`), in `poli --plain` or through `poli review`, using either an individual Aula Virtual Espol connection or demo coursework. Students select one task explicitly. One conversation decision covers external processing and, only when selected, local reads and disclosure of file excerpts. Activity-only sessions remain conversational for explaining instructions and rubrics, while formal `/review` assessments require authorized workspace files and allow inspecting individual criteria locally and reassessing changes within scope.
 
 ## Academic home
 
@@ -45,7 +45,7 @@ Allow skipping AI and choosing session-only access or protected storage. Phase 5
 
 ## First session
 
-Phase 5E offers a welcome menu, independent connection setup, a local command guide and a two-step offline demonstration in both terminal modes. The home experience below is planned.
+Both terminal modes (`poli` and `poli --plain`) provide a welcome menu, independent connection setup, a local command guide, a two-step offline demonstration and the contextual academic home described below. Prebuilt single-command binary distribution is planned for Phase 7.
 
 Install a prebuilt binary with one command. Open Poli, choose a demo or configure connections, confirm the working folder and review permissions. All connections are optional and can be changed later. Keep folder associations outside the student's repository. Ask the student to choose when several assignments match.
 
@@ -100,6 +100,6 @@ Measure time to first useful review, unsupported conclusions, valid citations, d
 
 ### Academic CLI availability
 
-Standard builds support local availability reporting through `poli auth`. For individual use, `poli auth login` checks one account, offers a one-command check or consent to plaintext storage, and selects Aula Virtual Espol after saving. `poli auth logout` confirms local deletion. Integrated acceptance with real credentials is pending.
+Standard builds support local availability reporting through `poli auth`. For individual use, `poli auth login` checks one account, offers a one-command check or consent to plaintext storage, and selects Aula Virtual Espol after saving. `poli auth logout` confirms local deletion. Individual acceptance with real Aula Virtual Espol credentials and live conversational review was verified in Phase 6H.
 
 During onboarding, successful login returns to connections. Students decide when to leave setup. Launch verifies a stored token only when Aula Virtual Espol is selected. Verification can be canceled. Demo previews preserve an existing campus preference. Entering home with verified access loads coursework once. Students can browse without AI, explicitly refresh or cancel. A recoverable outage retains the last usable snapshot in memory with a warning and its original timestamp.

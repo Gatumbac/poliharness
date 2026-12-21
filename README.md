@@ -19,7 +19,7 @@ go build -o bin/poli ./cmd/poli
 ./bin/poli demo
 ```
 
-The Spanish demo runs two scripted questions about a research proposal. The engine calls two in-memory tools and uses the conversation history for the follow-up. It cannot yet read your files, contact a model or connect to a course. Run `go test ./...` to check the prototype.
+The standalone Spanish demo (`poli demo`) runs two scripted questions about a research proposal. It calls two in-memory tools and uses conversation history for the follow-up without reading local files, contacting a model or connecting to a course. Run `go test ./...` to verify the offline test suite.
 
 ## Interactive terminal
 
@@ -163,27 +163,23 @@ poli review --source demo --course research --id proposal-01 --files
 poli review --model gemini-3.5-flash-lite
 ```
 
-Choose an activity explicitly, even with a single link. The initial scope covers only that activity. Add `--files` to request the current folder. One prompt covers the activity and optional folder. With an eligible folder, enter 1 to authorize the activity alone or 2 to include the folder. Empty input cancels. Academic tasks are examples. Without links, choose a standalone folder, an example task or general chat. Local mode accepts optional student instructions. General chat never opens a workspace. Use a saved key or enter one for this command. Temporary keys and model overrides require a catalog lookup before generation consent. They do not change saved preferences.
+Choose an activity explicitly, even with a single link. The initial scope covers only that activity. Add `--files` to request the current folder. One prompt covers the activity and optional folder. With an eligible folder, enter 1 to authorize the activity alone or 2 to include the folder. Empty input cancels. Academic tasks come from your selected source (Aula Virtual Espol or demo). Without links, choose a standalone folder, an academic task or general chat. Local mode accepts optional student instructions. General chat never opens a workspace. Use a saved key or enter one for this command. Temporary keys and model overrides require a catalog lookup before generation consent. They do not change saved preferences.
 
-After the initial report, ask follow-up questions. Use `/review` for fresh evidence, `/review <question>` for a targeted check, `/status` for session details and `/help` for commands. Leave with `/exit`, `/quit` or Ctrl+D. Ctrl+C cancels the session. Prompts and activity go to stderr. Responses and reports go to stdout. Input is limited to 4096 bytes per line.
+Activity-only sessions start conversationally so you can ask about instructions, dates or rubrics without forcing a formal report. Formal assessments (`/review` or `/review <question>`) require authorized files (`--files` in the CLI or authorizing a folder in a new TUI conversation); local reviews and academic reviews with files still produce an initial report. Ask follow-up questions directly, or use `/status` for session details and `/help` for commands. Leave with `/exit`, `/quit` or Ctrl+D. Ctrl+C cancels the session. Prompts and activity go to stderr. Responses and reports go to stdout. Input is limited to 4096 bytes per line.
 
 ## Review privacy
 
 Approve the provider, destination and scope once per session. Approval includes conversation history, assignment titles, dates, instructions, visible rubrics, ordinary personal information and new or changed files within scope. Secret detection has limits. Choose narrow scopes. Reports can contain private information. Redirect output only to a trusted location. Review is read-only. Live assessment quality remains to be verified.
 
-## Planned experience
+## Background and next milestones
 
-Asking AI for help with an assignment often starts with copying instructions, uploading files and explaining the course all over again. Poli aims to gather the relevant material from your learning platform and an authorized folder, then let you choose what to share with your AI provider.
+Asking AI for help with an assignment often starts with copying instructions, uploading files and explaining the course all over again. Poli gathers the relevant material from your learning platform and an authorized folder, then lets you choose what to share with your AI provider.
 
-Imagine revising a research proposal. You ask what still needs work. Poli should match your draft to the rubric, point to the section where you describe your sample and flag that you still need to explain how you will recruit participants.
+Imagine revising a research proposal. You ask what still needs work. Poli matches your draft to the rubric, points to the section where you describe your sample and flags that you still need to explain how you will recruit participants.
 
-| Planned command | What a student can do |
-| --- | --- |
-| `poli` | Open an interactive session with optional connections |
+Individual Aula Virtual Espol access uses a personal Canvas token; multiuser institutional OAuth (Phase 6I) is not planned while institutional support is unavailable. The demo remains available offline with synthetic coursework.
 
-Multiuser access is pending institutional approval. The demo uses synthetic coursework.
-
-The goal is a single-command installation of a prebuilt binary and a guided first run. Students should be able to explore a synthetic course without Go, credentials or a paid model.
+The next milestone (Phase 7) is a single-command installation of prebuilt signed binaries so students can explore synthetic coursework or connect their own accounts without Go.
 
 The project grew out of an AI club at ESPOL. Building a small agent engine lets students study tool calls, context and permissions through a familiar academic problem. PoliHarness is independent and is not affiliated with or endorsed by ESPOL or Instructure.
 
