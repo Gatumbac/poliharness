@@ -36,7 +36,6 @@ func selectMode(args []string, input, output bool, term string) mode {
 	return modeTUI
 }
 
-func run(args []string) int { return dispatch(args, nil) }
 func dispatch(args []string, auth interaction.AcademicAuthenticator) int {
 	in, out := term.IsTerminal(int(os.Stdin.Fd())), term.IsTerminal(int(os.Stdout.Fd()))
 	selected := selectMode(args, in, out, os.Getenv("TERM"))

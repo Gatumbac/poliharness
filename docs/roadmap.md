@@ -160,6 +160,12 @@ Aula Virtual Espol (Canvas) is the only planned campus integration for the first
   - [x] 6F.11. Complete offline acceptance across all supported targets.
 - [x] **6G · Contextual review and privacy.** Both scenarios use synthetic coursework and AI. Select one activity explicitly, approve optional folder reads separately and validate every external attempt under one revocable grant. See [offline acceptance](terminal-acceptance.md) ACC-31 through ACC-37. Public campus access remains unavailable.
 - [ ] **6H · Individual acceptance.** After offline acceptance, compare separately authorized personal reads with visible coursework, deadlines, submissions and rubrics. Check disconnection. Record discrepancies without retaining student content or transmitting it to AI.
+  - [x] 6H.1. Isolate the developer-only personal build from the public command.
+  - [x] 6H.2. Restrict reads to approved operations with temporary credentials and no automatic retries.
+  - [x] 6H.3. Guide one student through account verification, active courses, one course and selected task details.
+  - [x] 6H.4. Validate permissions, cancellation, terminal privacy and release boundaries offline.
+  - [ ] 6H.5. Run the [individual comparison](research/canvas-authentication.md#individual-comparison) with separate live authorization.
+  - [ ] 6H.6. Reproduce discrepancies with synthetic fixtures, validate corrections and record acceptance.
 - [ ] **6I · Institutional authorization.** Research may begin during 6B. Gate multiuser access on [institutional approval](research/canvas-authentication.md), an authorized desktop flow, minimum scopes, tested credential lifecycle and account isolation. Individual acceptance cannot clear this gate.
 
 Later candidates include published grades, instructor feedback, announcements, modules, document downloads, PDF extraction, multimodal processing, persistent caching and other LMS integrations. None is scheduled here.

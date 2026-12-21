@@ -123,3 +123,7 @@ Connected review is available only through synthetic test composition. The gener
 Temporary and saved sessions both observe the local credential revision, including absence. A change or unreadable record closes local access and discards dependent state. A newer record remains untouched. A successful replacement starts a fresh generation even for the same account. Cancellation of a candidate preserves a still-valid session.
 
 The CLI checks access before publishing buffered results. Access loss aborts aggregation even on the final course. Exit code 3 remains reserved for legitimate partial coverage. Validation cannot retract bytes already written or guarantee atomicity with a concurrent process changing the credential after the check.
+
+## Personal acceptance boundary
+
+The `personal` build accepts only `campus-check` on a terminal with all three streams attached. It uses an empty memory store and the fixed ESPOL HTTPS origin. Authorization covers the selected operation including bounded pagination and up to ten same-course detail reads for ambiguous dates. Unresolved dates fail closed before the global TODO fallback. The client disables transport reuse and application retries. Closing the process discards local session state. The public build has no personal entry point.

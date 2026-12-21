@@ -30,9 +30,14 @@ type Client struct {
 	limit           int64
 	collectionLimit int
 	retryBudget     int
+	personal        bool
 }
 
 func NewClient(parent context.Context, token string) (*Client, error) {
+	return newClient(parent, token, false)
+}
+
+func newClient(parent context.Context, token string, personal bool) (*Client, error) {
 	if parent.Err() != nil {
 		return nil, parent.Err()
 	}
@@ -40,7 +45,13 @@ func NewClient(parent context.Context, token string) (*Client, error) {
 		return nil, a.ErrUnavailable
 	}
 	life, stop := context.WithCancelCause(parent)
-	c := &Client{collectionLimit: 32 << 20, retryBudget: 4, now: time.Now, wait: sleep, stop: stop, gate: make(chan struct{}, 1), origin: a.ESPOLOrigin, token: token, parent: life, limit: 4 << 20, http: &http.Client{Transport: &http.Transport{}, Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+	budget := 4
+	if personal {
+		budget = 0
+	}
+	// Disable reuse to prevent transparent GET retries on stale connections.
+	transport := &http.Transport{DisableKeepAlives: personal}
+	c := &Client{personal: personal, collectionLimit: 32 << 20, retryBudget: budget, now: time.Now, wait: sleep, stop: stop, gate: make(chan struct{}, 1), origin: a.ESPOLOrigin, token: token, parent: life, limit: 4 << 20, http: &http.Client{Transport: transport, Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 	context.AfterFunc(life, c.Close)
 	return c, nil
 }

@@ -31,7 +31,10 @@ with private_home() as home:
     run("status", "--source", "canvas-espol", code=1)
     assert run("tasks", "--json")["source"] == "demo"
     assert not list(pathlib.Path(home).rglob("academic-credentials.json"))
+    check = subprocess.run([binary, "campus-check"], env=env, cwd=home,
+                           input=b"", capture_output=True, timeout=6)
+    assert check.returncode == 2 and not check.stdout
     data = binary.read_bytes()
-    for marker in (b"POLI_FAKE_CAMPUS", b"synthetic-secret", b"synthetic-other",
+    for marker in (b"campus-check", b"POLI_FAKE_CAMPUS", b"synthetic-secret", b"synthetic-other",
                    b"TestAcademicPTY", b"TestOfflineAcademicJourney"):
         assert marker not in data

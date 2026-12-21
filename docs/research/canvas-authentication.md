@@ -43,3 +43,21 @@ A Canvas client belongs to one connection lifetime. Closing it cancels reads and
 **Synthetic checks.** Test-only fixtures separate simulated server time from workstation time, issuance and advertised expiry. At 45 and 61 simulated minutes the authority can still accept a credential. It can also reject one after ten minutes. AcademicSession never receives these timestamps. It restores from a verified identity and handles actual rejection independently of the local clock. Restart tests reopen a temporary private directory after interrupted or confirmed replacement. Independent sessions race to commit against one saved revision.
 
 **Limits.** The revocation model distinguishes explicit acknowledgement, denial and uncertainty. A timeout can represent either a completed operation or an unchanged authority. This is a scripted model, not a Canvas endpoint test. No production token management requests, background jobs, expiry estimates or storage fields were added. Actual lifetime, permission to renew, repeated replacement and remote revocation semantics remain unverified. Manual reconnection remains the recovery path.
+
+## Individual comparison
+
+Phase 6H.1–6H.4 provides a developer-only entry point for one personal account. Offline tests use a loopback TLS server and an injected PTY fixture. Live acceptance remains pending. Never distribute this build or ask other students to supply personal tokens.
+
+Build locally with `go build -tags personal -o bin/poli-personal ./cmd/poli`. Keep the ordinary binary separate. Only after explicit authorization for this run, start `./bin/poli-personal campus-check` in a private, unrecorded terminal. Enter the token only at the hidden prompt. Never put it in chat, command arguments, shell variables, files or screenshots. Screen history can retain coursework.
+
+Confirm each operation separately. Declining identity verification closes the process. Later refusals return to the menu. Each new execution or retry needs fresh approval. No automatic refresh, retries, credential restoration, remote revocation, file access tools or AI calls are available. A failed read ends the run.
+
+| Check | Compare locally with Aula Virtual Espol |
+| --- | --- |
+| H01–H02 | The token is accepted and the active student course list belongs to the expected account. The account ID stays internal. |
+| H03–H04 | Check active student memberships and select one course. |
+| H05–H07 | Compare assignments, dated and undated deadlines in America/Guayaquil, availability, submission status and attempt number when available. |
+| H08–H09 | Select individual tasks. Check published criteria, visible points, grading use and missing rubric behavior. |
+| H10 | Disconnect locally, verify exit and confirm that no session is restored. |
+
+Record only check numbers, pass, discrepancy or unobserved, and sanitized field or error categories. Do not retain identifiers, coursework, exact dates, response bodies or terminal recordings. Reproduce differences using synthetic data before any separately approved retest. This exercise cannot authorize institutional access.

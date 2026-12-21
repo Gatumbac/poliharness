@@ -47,6 +47,17 @@ def interact(args, steps, code):
 
 with private_home() as home:
     env = dict(HOME=home, XDG_CONFIG_HOME=home, TERM="xterm-256color", NO_COLOR="1")
+    if len(sys.argv) == 3 and sys.argv[2] == "personal":
+        command[1] = "-test.run=^TestPersonalPTY$"
+        args = ["campus-check"]
+        token = (b"(oculto):", marker + b"\r")
+        confirm = (b"[s/N]", b"s\r")
+        interact(args, [(b"(oculto):", marker + b"\x03")], 130)
+        interact(args, [token, (b"[s/N]", b"n\r")], 130)
+        interact(args, [token, confirm, (b"Elige", b"1\r"), confirm,
+                        (b"ALPHA", b"1\r"), confirm, (b"Actualizar tareas", b"3\r")], 0)
+        assert not os.listdir(home)
+        sys.exit(0)
     login = ["auth", "login"]
     interact(login, [(b"Token:", marker + b"\x03")], 130)
     interact(login, [(b"Token:", marker + b"\r"), (b"Elige", b"1\r"),

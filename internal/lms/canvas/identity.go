@@ -12,6 +12,10 @@ func Authenticate(lifetime context.Context, token string) (*Client, a.Identity, 
 	if err != nil {
 		return nil, a.Identity{}, err
 	}
+	return c.authenticate(lifetime)
+}
+
+func (c *Client) authenticate(lifetime context.Context) (*Client, a.Identity, error) {
 	id, err := c.identify(lifetime)
 	if err != nil {
 		c.Close()

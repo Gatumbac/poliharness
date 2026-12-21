@@ -95,6 +95,10 @@ func (c *Client) inventory(ctx context.Context, course, id string, detail *json.
 		}
 	}
 	if len(missing) > 0 {
+		// Personal acceptance must never expand a course read to the global TODO list.
+		if c.personal {
+			return nil, a.ErrUnavailable
+		}
 		if e := c.todoDates(ctx, course, missing, out); e != nil {
 			return nil, e
 		}
