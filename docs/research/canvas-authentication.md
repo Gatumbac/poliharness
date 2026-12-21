@@ -22,6 +22,8 @@ Keep credential retrieval separate from academic operations. `poli auth status` 
 
 ## Multiuser access
 
+**Not planned (GTSI unavailable).** Institutional OAuth registration with ESPOL GTSI is currently unavailable, so Phase 6I is unscheduled and PoliHarness continues with the individual personal-token flow validated in 6H.
+
 [Canvas OAuth guidance](https://developerdocs.instructure.com/services/canvas/oauth2/file.oauth) requires OAuth for multiuser applications and prohibits asking other users to generate and paste personal tokens. Local storage does not resolve authorization. Keep club demonstrations synthetic while institutional requirements remain unresolved.
 
 Confirm desktop client support, permitted redirect URIs, minimum read scopes, refresh and revocation behavior, student rubric visibility and permission to share coursework externally. Never embed a confidential client secret in a distributed binary.
