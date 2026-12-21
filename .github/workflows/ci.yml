@@ -94,11 +94,13 @@ jobs:
           go vet ./...
           go test -race -cover -count=1 ./...
           go test -race -count=10 ./internal/tui -run 'Cancellation|Interrupted|ResizePending|Grapheme'
+          go test -race -count=10 ./internal/interaction ./internal/tui ./internal/cli ./internal/lms/canvas -run 'Lifecycle|AcademicSession|TemporaryRevision|UnreadableAcademic|CampusCachedRevision|CampusLatePanel|CanceledAndStalePanel|LastCourseConflict|OfflineAcademicJourney'
       - name: Native terminal acceptance
         run: |
           go build -o "$TMPDIR/poli" ./cmd/poli
           go test -c -o "$TMPDIR/tui.test" ./internal/tui
           go test -c -o "$TMPDIR/cli.test" ./cmd/poli
+          python3 -B scripts/check-public-campus.py "$TMPDIR/poli"
           python3 -B scripts/check-academic.py "$TMPDIR/cli.test"
           for suite in terminal coursework onboarding conversation review; do
             echo "Testing $suite"
@@ -113,7 +115,7 @@ jobs:
           CGO_ENABLED=0 go build -o "$TMPDIR/static-poli" ./cmd/poli
           "$TMPDIR/static-poli" version
           "$TMPDIR/static-poli" --help
-          "$TMPDIR/static-poli" tasks --json | python3 -m json.tool >/dev/null
+          python3 -B scripts/check-public-campus.py "$TMPDIR/static-poli"
 
   cross:
     name: Cross compilation

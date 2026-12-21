@@ -146,7 +146,7 @@ Aula Virtual Espol (Canvas) is the only planned campus integration for the first
   - [x] 6E.4. Read embedded criteria and discard hidden points.
   - [x] 6E.5. Keep restricted scales qualitative.
   - [x] 6E.6. Verify offline submission and rubric acceptance.
-- [ ] **6F · Academic connection experience.** Verify independent setup without environment files, accurate source labels, CLI and JSON compatibility, inline and plain refresh, cancellation and stale response rejection. Keep demo offline.
+- [x] **6F · Academic connection experience.** Verify independent setup without environment files, accurate source labels, CLI and JSON compatibility, inline and plain refresh, cancellation and stale response rejection. Keep demo offline.
   - [x] 6F.1. Move provider commands to `poli ai` and reserve `poli auth` for academic access.
   - [x] 6F.2. Preserve active academic sessions until a same-account replacement succeeds.
   - [x] 6F.3. Bind the current user ID to an unpublished Canvas client using offline TLS fixtures.
@@ -157,7 +157,7 @@ Aula Virtual Espol (Canvas) is the only planned campus integration for the first
   - [x] 6F.8. Manage synthetic academic sessions in inline and plain onboarding. Preserve the public availability boundary.
   - [x] 6F.9. Connect home, browsing, manual refresh and freshness indicators in offline fixtures.
   - [x] 6F.10. Verify privacy and account isolation across academic surfaces.
-  - [ ] 6F.11. Complete offline acceptance across all supported targets.
+  - [x] 6F.11. Complete offline acceptance across all supported targets.
 - [ ] **6G · Contextual review and privacy.** Test both academic scenarios with simulated Canvas and AI. Bind links and tools to the selected account and task. Start with coursework alone, require explicit folder access and check each external attempt under one revocable session grant.
 - [ ] **6H · Individual acceptance.** After offline acceptance, compare separately authorized personal reads with visible coursework, deadlines, submissions and rubrics. Check disconnection. Record discrepancies without retaining student content or transmitting it to AI.
 - [ ] **6I · Institutional authorization.** Research may begin during 6B. Gate multiuser access on [institutional approval](research/canvas-authentication.md), an authorized desktop flow, minimum scopes, tested credential lifecycle and account isolation. Individual acceptance cannot clear this gate.

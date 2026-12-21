@@ -13,11 +13,13 @@ go test -race -cover ./...
 go mod verify
 govulncheck ./...
 go test -race -count=10 ./internal/tui -run 'Cancellation|Interrupted|ResizePending|Grapheme'
+go test -race -count=10 ./internal/interaction ./internal/tui ./internal/cli ./internal/lms/canvas -run 'Lifecycle|AcademicSession|TemporaryRevision|UnreadableAcademic|CampusCachedRevision|CampusLatePanel|CanceledAndStalePanel|LastCourseConflict|OfflineAcademicJourney'
 go test ./internal/tui -run '^$' -bench . -benchmem -count=5
 out=$(mktemp -d)
 go build -o "$out/poli" ./cmd/poli
 go test -c -o "$out/tui.test" ./internal/tui
 go test -c -o "$out/cli.test" ./cmd/poli
+python3 -B scripts/check-public-campus.py "$out/poli"
 python3 -B scripts/check-academic.py "$out/cli.test"
 for suite in terminal coursework; do
     python3 -B "scripts/check-$suite.py" "$out/poli" || exit 1
@@ -62,7 +64,7 @@ All five PTYs and existing golden fixtures passed. The race-enabled coverage run
 
 [CI](https://github.com/Gatumbac/poliharness/actions/workflows/ci.yml) runs on main pushes, pull requests targeting main and manual dispatch. The public repository guard limits execution to standard public runners. The quality, vulnerability, native and cross-build jobs must all pass for CI result to succeed. No branch policy is changed.
 
-Use the go.mod toolchain (Go 1.26.12) and Python 3.13 to reproduce CI. Each native job checks its host architecture, builds with the race detector for tests and runs the five PTY suites. It separately smoke-tests version, help and tasks JSON with CGO disabled. Cross builds use -trimpath and report binary sizes without uploading binaries. Benchmarks remain local.
+Use the go.mod toolchain (Go 1.26.12) and Python 3.13 to reproduce CI. Each native job checks its host architecture, builds with the race detector for tests and runs the six PTY suites. It separately smoke-tests version, help and the public campus boundary with CGO disabled. Cross builds use -trimpath and report binary sizes without uploading binaries. Benchmarks remain local.
 
 The first [run](https://github.com/Gatumbac/poliharness/actions/runs/50442020338) exposed vulnerable standard library calls with Go 1.26.0 and a Darwin terminal restoration discrepancy. Keep security checks enabled and use the patched toolchain.
 
@@ -77,3 +79,42 @@ The academic suite checks CLI login followed by plain onboarding and separate CL
 The onboarding PTY checks automatic connected home loading, manual refresh and interruption of a blocked course query in both modes. Deterministic panel tests count course reads across deadline and day changes, preview, outage, retry and permission loss. General chat tests use a synthetic linked title to detect unintended disclosure.
 
 Run TestCampusCachedRevision, TestConnectedLocalIsolation and TestConnectedRetryIsolation with the panel suite. Exercise external deletion while browsing and previewing demo, independent local conversations and both attempts of a scripted 503 retry. TestCollidingCampusOutput checks the same course and assignment IDs across successive synthetic accounts in text and JSON.
+
+## Phase 6F offline acceptance
+
+The academic PTY drives the command dispatcher across processes. The onboarding PTY exercises both interactive modes. The TLS journey uses a loopback server, a private temporary store and the Canvas adapter. The public binary has no injected authenticator. Reproduce the CGO-free boundary separately with `CGO_ENABLED=0 go build -o "$out/static-poli" ./cmd/poli` and `python3 -B scripts/check-public-campus.py "$out/static-poli"`.
+
+| ID | Required behavior | Executable evidence |
+|---|---|---|
+| ACC-01 | Fresh setup in an isolated home | check-onboarding.py |
+| ACC-02 | Independent academic setup | check-academic.py, TestCampusOutput |
+| ACC-03 | Temporary access without storage | TestCampusOnboarding |
+| ACC-04 | Explicit plaintext consent and private file | check-onboarding.py, TestAcademicFiles |
+| ACC-05 | Restart and restore | check-academic.py, TestOfflineAcademicJourney |
+| ACC-06 | Real adapter with synthetic local TLS | TestOfflineAcademicJourney |
+| ACC-07 | Pagination and course mapping | TestPages, TestCourses, TestContracts |
+| ACC-08 | Assignment detail and instructions | check-onboarding.py, TestContracts |
+| ACC-09 | Submission and rubric visibility | TestSubmission, TestHiddenScaleConsumers, TestEmbedded |
+| ACC-10 | Week boundaries and deadlines | TestSubmissionWeek, TestZones |
+| ACC-11 | Empty courses or assignments | TestEmptyAcademicHome |
+| ACC-12 | Partial coverage and exit code 3 | TestPartialCLI, TestCoverage |
+| ACC-13 | Refresh changed data | TestOfflineAcademicJourney, check-onboarding.py |
+| ACC-14 | Local rollover without extra requests | TestCampusFreshness |
+| ACC-15 | Outage fallback and retry | check-onboarding.py, TestCampusFreshness |
+| ACC-16 | Cancellation and late results | TestCanceledAndStalePanel, TestStopRetries, check-onboarding.py |
+| ACC-17 | Expiry and cleanup | TestSessionRestoreTLS, check-onboarding.py |
+| ACC-18 | Reconnect after expiry | TestOfflineAcademicJourney, check-onboarding.py |
+| ACC-19 | Interrupted and concurrent replacement | TestLifecycleInterruptedReplacement, TestLifecycleConcurrentCommit |
+| ACC-20 | External revision change | check-academic.py, TestCampusCachedRevision, TestLastCourseConflict |
+| ACC-21 | Account and inherited scope isolation | TestCollidingCampusOutput, TestInheritedCollidingScopes |
+| ACC-22 | Demo preview and return | check-onboarding.py, TestCampusFreshness |
+| ACC-23 | Logout and credential ownership | TestAcademicSessionRestore, TestAcademicSessionStorageFailure, check-academic.py |
+| ACC-24 | CLI text, JSON and exit codes | TestCampusCommands, TestPartialCLI, TestLastCourseConflict |
+| ACC-25 | Inline and plain navigation parity | check-onboarding.py |
+| ACC-26 | No implicit campus disclosure | TestConnectedGeneralChat, TestConnectedLocalIsolation, TestConnectedRetryIsolation |
+| ACC-27 | Public campus unavailable, demo usable | check-public-campus.py |
+| ACC-28 | Native Linux and macOS on amd64 and arm64 | CI native validation matrix and host checks |
+| ACC-29 | Terminal restoration and hidden input | check-academic.py, check-onboarding.py, check-terminal.py |
+| ACC-30 | Synthetic campus and provider requests only | TestOfflineAcademicJourney, TestConnectedRetryIsolation, check-public-campus.py |
+
+The native matrix repeats lifecycle and stale-result tests ten times. Manual device acceptance remains a distribution prerequisite. These checks do not establish live Canvas compatibility or institutional authorization.
