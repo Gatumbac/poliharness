@@ -35,3 +35,11 @@ The [Canvas OAuth endpoints](https://developerdocs.instructure.com/services/canv
 Before enabling multiuser access, obtain institutional approval for registration, redirects, minimum read scopes, refresh and revocation. Verify isolation across institutions and accounts. Confirm external processing permissions separately before sharing coursework with an AI provider. Keep public demonstrations synthetic while authorization remains unresolved.
 
 A Canvas client belongs to one connection lifetime. Closing it cancels reads and releases its token reference locally. A 401 expires the client. Neither action renews or remotely deletes a token.
+
+## 6F.6 offline lifecycle experiments
+
+**Historical observations.** Two trials on one account sampled access every five minutes. The later credential outlasted the first by 601 seconds. Neither a universal lifetime nor successive renewal was established.
+
+**Synthetic checks.** Test-only fixtures separate simulated server time from workstation time, issuance and advertised expiry. At 45 and 61 simulated minutes the authority can still accept a credential. It can also reject one after ten minutes. AcademicSession never receives these timestamps. It restores from a verified identity and handles actual rejection independently of the local clock. Restart tests reopen a temporary private directory after interrupted or confirmed replacement. Independent sessions race to commit against one saved revision.
+
+**Limits.** The revocation model distinguishes explicit acknowledgement, denial and uncertainty. A timeout can represent either a completed operation or an unchanged authority. This is a scripted model, not a Canvas endpoint test. No production token management requests, background jobs, expiry estimates or storage fields were added. Actual lifetime, permission to renew, repeated replacement and remote revocation semantics remain unverified. Manual reconnection remains the recovery path.
