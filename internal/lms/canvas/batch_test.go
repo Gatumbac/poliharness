@@ -5,11 +5,14 @@ package canvas
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"flag"
 	"fmt"
 	a "github.com/Gatumbac/poliharness/internal/academic"
+	"io"
 	"net/http"
 	"os/exec"
+	"strings"
 	"testing"
 	"time"
 )
@@ -45,6 +48,24 @@ func (b bounded) RoundTrip(r *http.Request) (*http.Response, error) {
 	b.m[fmt.Sprintf("http_%d", res.StatusCode)]++
 	if res.StatusCode == 429 || res.StatusCode >= 500 || res.Header.Get("X-Rate-Limit-Remaining") == "0" {
 		b.c.stop(a.ErrUnavailable)
+	}
+	// Inspect only list pages. Replay the same bounded bytes to the adapter.
+	if res.StatusCode == 200 && strings.HasSuffix(r.URL.Path, "/assignments") {
+		data, err := io.ReadAll(io.LimitReader(res.Body, b.c.limit+1))
+		res.Body.Close()
+		if err != nil {
+			return nil, a.ErrUnavailable
+		}
+		res.Body = io.NopCloser(bytes.NewReader(data))
+		var rows []assignment
+		if int64(len(data)) <= b.c.limit && json.Unmarshal(data, &rows) == nil {
+			for _, row := range rows {
+				sub, err := row.Submission.normalize(b.c.account, string(row.ID))
+				if err == nil && sub.Status == "unknown" {
+					b.m["wire_unknown_"+uncertainty(row.Submission)]++
+				}
+			}
+		}
 	}
 	return res, nil
 }
@@ -108,6 +129,7 @@ func auditBatch(ctx context.Context, c *Client, now time.Time) (m totals) {
 			m.count("inverted_window", x.Lock != nil && x.Unlock != nil && x.Lock.Before(*x.Unlock))
 			if x.Lock != nil && !x.Lock.After(now) {
 				m["locked"]++
+				m.count("locked_unsubmitted", s.Status == "pending" || s.Status == "resubmit")
 				if a.Pending.Matches(x, now) {
 					m["locked_pending"]++
 					m.count("locked_pending_missing", s.Missing)
@@ -186,5 +208,46 @@ func TestBatchOffline(t *testing.T) {
 	r, _ := http.NewRequest("GET", c.origin+route, nil)
 	if _, e := b.RoundTrip(r); e == nil {
 		t.Fatal("budget")
+	}
+}
+
+// Only fixed categories may reach the aggregate report.
+func uncertainty(s *submission) string {
+	if s == nil {
+		return "absent"
+	}
+	var at *time.Time
+	if s.Submitted != nil && json.Unmarshal(s.Submitted, &at) != nil {
+		return "invalid_time"
+	}
+	switch s.State {
+	case "graded":
+		return "graded_without_time"
+	case "unsubmitted":
+		return "conflicting_time"
+	case "":
+		return "insufficient"
+	default:
+		return "other_state"
+	}
+}
+
+func TestUncertainEvidence(t *testing.T) {
+	for raw, want := range map[string]string{
+		"null": "absent",
+		`{"workflow_state":"graded","attempt":2}`:                                "graded_without_time",
+		`{"workflow_state":"unsubmitted","submitted_at":"2024-01-01T05:00:00Z"}`: "conflicting_time",
+		`{"workflow_state":"submitted","submitted_at":"bad"}`:                    "invalid_time",
+		`{"workflow_state":"future"}`:                                            "other_state",
+		`{"attempt":1}`:                                                          "insufficient",
+	} {
+		var s *submission
+		if json.Unmarshal([]byte(raw), &s) != nil {
+			t.Fatal(want)
+		}
+		v, e := s.normalize("1", "2")
+		if e != nil || v.Status != "unknown" || uncertainty(s) != want {
+			t.Fatal(want)
+		}
 	}
 }

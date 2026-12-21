@@ -164,3 +164,12 @@ func TestClosureProjection(t *testing.T) {
 		}
 	}
 }
+
+func TestOldOpenDeadline(t *testing.T) {
+	now := time.Date(2026, 12, 21, 0, 0, 0, 0, time.UTC)
+	due := now.AddDate(-2, 0, 0)
+	task := a.Assignment{Due: &due, Submission: a.Submission{Status: "pending"}}
+	if !a.Overdue.Matches(task, now) || !a.Pending.Matches(task, now) {
+		t.Fatal("age alone cannot establish closure")
+	}
+}
