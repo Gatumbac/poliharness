@@ -127,3 +127,49 @@ func textPage(p pageMap, text string, start, limit int, criterion, more bool) st
 	}
 	return render(n)
 }
+
+// AssignmentCoverage counts only pages delivered to the provider in an assessment.
+type AssignmentCoverage struct {
+	Full, Summary bool
+	Instructions  int
+	Criteria      map[string]bool
+	fragments     map[int]int
+}
+
+func (s *Session) AssignmentCoverage() AssignmentCoverage { return s.coverage }
+func (c *AssignmentCoverage) record(raw string, d *academic.Detail) {
+	var p struct {
+		Error, Section, Instructions, CriterionJSON string
+		Offset, Fragment                            int
+		Next                                        int `json:"next_fragment"`
+		Partial                                     bool
+		Criteria                                    []academic.Criterion
+	}
+	if d == nil || json.Unmarshal([]byte(raw), &p) != nil || p.Error != "" {
+		return
+	}
+	switch p.Section {
+	case "":
+		c.Summary = true
+		c.Full = !p.Partial
+	case "instructions":
+		if p.Offset == c.Instructions {
+			c.Instructions += len([]rune(p.Instructions))
+		}
+	case "rubric":
+		if c.Criteria == nil {
+			c.Criteria = map[string]bool{}
+			c.fragments = map[int]int{}
+		}
+		for _, v := range p.Criteria {
+			c.Criteria[v.ID] = true
+		}
+		if len(p.Criteria) == 0 && c.fragments[p.Offset] == p.Fragment {
+			if p.Next > 0 {
+				c.fragments[p.Offset] = p.Next
+			} else {
+				c.Criteria[d.Rubric.Criteria[p.Offset].ID] = true
+			}
+		}
+	}
+}

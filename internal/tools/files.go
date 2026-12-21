@@ -61,6 +61,10 @@ func (r recorder) Complete(ctx context.Context, req agent.CompletionRequest) (ag
 		if msg.Role != agent.ToolResult {
 			continue
 		}
+		if s.pages[msg.Content] {
+			s.coverage.record(msg.Content, s.snapshot)
+			delete(s.pages, msg.Content)
+		}
 		for _, e := range s.pending[msg.Content] {
 			if !s.seen[e] {
 				// A match may be a substring backed by a much larger file.
@@ -72,6 +76,7 @@ func (r recorder) Complete(ctx context.Context, req agent.CompletionRequest) (ag
 		}
 	}
 	clear(s.pending)
+	clear(s.pages)
 	return result, nil
 }
 func cost(e workspace.Evidence) int { return len(e.Path) + len(e.Excerpt) + 1 }

@@ -27,6 +27,8 @@ type TaskReader interface {
 	Task(context.Context, string, string) (academic.Detail, error)
 }
 type Session struct {
+	pages      map[string]bool
+	coverage   AssignmentCoverage
 	snapshot   *academic.Detail
 	Activity   func(Activity)
 	supplement string
@@ -179,7 +181,11 @@ func NewSession(cfg agent.Config, tasks TaskReader, key workspace.Key, r *worksp
 		if named, ok := tasks.(interface{ CourseName() string }); ok {
 			fields["course_name"] = named.CourseName()
 		}
-		return assignmentPage(fields, d, args, limit), nil
+		out := assignmentPage(fields, d, args, limit)
+		if s.pages != nil {
+			s.pages[out] = true
+		}
+		return out, nil
 	}}
 	var ts []agent.Tool
 	if tasks != nil {
@@ -213,6 +219,9 @@ func NewSession(cfg agent.Config, tasks TaskReader, key workspace.Key, r *worksp
 // Do not commit unvalidated model output to the conversation.
 func (s *Session) Assess(ctx context.Context, prompt string) (agent.Result, error) {
 	s.session = s.engine.NewSession()
+	s.pages = make(map[string]bool)
+	s.coverage = AssignmentCoverage{}
+	defer func() { s.pages = nil }()
 	clear(s.pending)
 	clear(s.seen)
 	s.record = nil
