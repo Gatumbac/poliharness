@@ -210,7 +210,7 @@ Captured after completing 6H before the owner's hands-on session and Phase 7 dis
 
 ### Pre-distribution conversation review
 
-Implementation through 4.3 is complete. [MVP acceptance](qa/mvp-acceptance.md) remains open. Six-size emulator checks, selected recovery tests and live task listing have run. Verify native rendering and complete the folder and academic journeys before sign-off.
+Implementation through 4.3 is complete. [MVP acceptance](qa/mvp-acceptance.md) remains open. Six-size emulator checks, selected recovery tests and live task listing have run. A linked CLI review produced a report with a live rubric and a synthetic file. Verify native rendering and complete the folder and academic journeys before sign-off.
 
 - [x] 4A. Review consent groups activity, file scope and provider details. Cancel remains the default.
 - [x] 4B. Review progress groups repeated operations while preserving partial results, errors and retries.

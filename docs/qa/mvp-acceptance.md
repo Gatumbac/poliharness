@@ -22,6 +22,10 @@ Use a fresh directory with only `proposal.md`. Put an objective on line one and 
 
 Two individually authorized DeepSeek sessions used only this synthetic project. The first check established topic and file mentions only. The second verified one of two requirements satisfied, the objective satisfied, sample size pending and line one cited for both. The CLI returned to the conversation prompt. This does not establish reassessment or real coursework quality.
 
+### Linked folder with a live rubric
+
+D, partial. One authorized CLI assessment used a real Canvas rubric and DeepSeek with a synthetic draft in a separate directory. The link scoped access to one Markdown file. The report covered all four criteria, cited the file five times, displayed the estimate field and returned to the conversation prompt. This verifies report generation only. Check citation accuracy, the interactive report, follow-up and reassessment separately. No submission was changed.
+
 ## Remaining checks
 
 Start with A and E offline. Follow [terminal acceptance](../terminal-acceptance.md) and record the tested revision, environment, result and sanitized evidence for each row. Recheck any affected rows after fixes.
