@@ -18,4 +18,4 @@
       Restablecer filtros
       Volver
 
-    ↑ ↓ navegar    Enter abrir    Esc volver    Tab grupo    R actualizar
+    0 restablecer  Esc    Enter    ↑ ↓    Tab    R

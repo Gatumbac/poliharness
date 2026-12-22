@@ -124,6 +124,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return m, nil
 		}
+		if key.Matches(v, back) && m.screen == local && m.canChat() {
+			m.chat.menu = false
+			return m, nil
+		}
 		if key.Matches(v, back) && m.screen == local && !m.temporary && len(m.history) == 0 {
 			m.exiting = true
 			return m, tea.Quit
@@ -184,6 +188,11 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			case "r", "R":
 				if m.active() {
 					cmd := m.route(refresh)
+					return m, cmd
+				}
+			case "0":
+				if m.canResetFilters() {
+					cmd := m.route(resetFilters)
 					return m, cmd
 				}
 			case "f", "F":

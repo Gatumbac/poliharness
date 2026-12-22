@@ -416,3 +416,7 @@ Cancel review consent from a task and verify the detail, selection and scroll po
 ### 4.3C
 
 Search /context and /review by title or course without accents. Verify grouping, paging, wheel movement, empty results and selection after resizing. Plain mode retains numbered choices.
+
+### 4.3D
+
+Use Esc or Tab to return from the main menu to the available editor. Ctrl+C exits at idle. Check F for filters and 0 inside filters to reset applied choices, preserving the selected course in its own list.

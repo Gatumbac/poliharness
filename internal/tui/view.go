@@ -195,7 +195,7 @@ func (m model) panelView(p page, l layout) tea.View {
 	}
 	if m.screen == local && !m.temporary {
 		if m.canChat() {
-			actions = append(actions, shortcut{"Tab", "volver al chat"})
+			actions = append(actions, shortcut{"Esc/Tab", "volver al chat"})
 		}
 		actions = append(actions, shortcut{"Ctrl+C", "salir"})
 	} else {
@@ -203,6 +203,9 @@ func (m model) panelView(p page, l layout) tea.View {
 			actions = append(actions, shortcut{"F", "filtrar"})
 		}
 		actions = append(actions, shortcut{"Esc", "volver"})
+	}
+	if m.canResetFilters() {
+		actions = append(actions, shortcut{"0", "restablecer"})
 	}
 	if m.screen == filtersView && !m.courseFilters() {
 		actions = append(actions, shortcut{"Tab", "grupo"})
@@ -337,6 +340,22 @@ func (m model) panelView(p page, l layout) tea.View {
 	if m.screen != local && bottom > 0 && len(lines)+1 < m.height {
 		lines = append(lines, "")
 		bottom--
+	}
+	if !m.loading {
+		for _, item := range actions {
+			if (item.key == "F" || item.key == "0") && !strings.Contains(hint, item.action) {
+				prefix := m.theme.emphasis(item.key) + " " + item.action + "  "
+				if remaining := width - ansi.StringWidth(prefix); remaining >= 10 {
+					compact := []shortcut{{"Esc", ""}, {"Enter", ""}}
+					for _, other := range actions {
+						if other.key != item.key && other.key != "Esc" && other.key != "Enter" {
+							compact = append(compact, shortcut{other.key, ""})
+						}
+					}
+					hint = prefix + m.theme.hints(remaining, compact...)
+				}
+			}
+		}
 	}
 	lines = append(lines, hint)
 	if bottom > 0 && len(lines) < m.height {

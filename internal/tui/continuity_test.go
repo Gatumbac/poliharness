@@ -1,6 +1,7 @@
 package tui
 
 import (
+	tea "charm.land/bubbletea/v2"
 	"fmt"
 	a "github.com/Gatumbac/poliharness/internal/academic"
 	"strings"
@@ -73,5 +74,32 @@ func TestSearchContext(t *testing.T) {
 	m.pickerKey("enter", "")
 	if m.chat.request().Review.Assignment != "99" {
 		t.Fatal("wrong task")
+	}
+}
+
+func TestEscapeAndFilterReset(t *testing.T) {
+	m := chatModel(t, new(chatProvider))
+	m.snap = m.data.Load(t.Context(), true)
+	m.chat.insert("draft")
+	press := func(r rune) { next, _ := m.Update(tea.KeyPressMsg{Code: r}); *m = next.(model) }
+	press(tea.KeyEsc)
+	if !m.chat.menu {
+		t.Fatal("menu missing")
+	}
+	press(tea.KeyEsc)
+	if m.exiting || !m.writing() || m.chat.draft != "draft" {
+		t.Fatal("lost editor")
+	}
+	m.chat.menu = true
+	m.visit(tasksView)
+	m.category = 1
+	m.width = 40
+	if !strings.Contains(m.View().Content, "F filtrar") {
+		t.Fatal(m.View().Content)
+	}
+	press('f')
+	press('0')
+	if m.screen != tasksView || m.category != 0 {
+		t.Fatal("reset failed")
 	}
 }

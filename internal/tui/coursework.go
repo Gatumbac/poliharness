@@ -200,7 +200,7 @@ func (m model) panelPage() page {
 			}
 			filter(label, pickCategory, i == prior.category)
 		}
-		if (!scoped && prior.course != "") || prior.category != 0 {
+		if m.canResetFilters() {
 			add("Restablecer filtros", resetFilters)
 		}
 	case courseView, tasksView, weekView:

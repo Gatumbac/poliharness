@@ -187,3 +187,11 @@ func (m model) ratingBlock(r a.Rating) string {
 	}
 	return label
 }
+
+func (m model) canResetFilters() bool {
+	if m.screen != filtersView || len(m.history) == 0 {
+		return false
+	}
+	prior := m.history[len(m.history)-1]
+	return prior.category != 0 || prior.screen == tasksView && prior.course != ""
+}
