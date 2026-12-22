@@ -221,6 +221,7 @@ Captured after completing 6H before the owner's hands-on session and Phase 7 dis
 - [x] 3B. Group filter choices, mark active filters and simplify course counts.
 - [x] 3C. Distinguish task metadata, instructions and rubric criteria.
 - [x] 3.1. Prioritize current deadlines, preserve course titles and support line and page navigation in rubrics.
+- [x] Highlight rubric level names and preserve indentation across wrapped descriptions.
 - [ ] Review academic screens manually with the owner.
 
 - [x] Differentiate the active editor, student turns, assistant replies and tool activity in the inline interface.

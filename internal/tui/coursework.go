@@ -322,19 +322,17 @@ func (m model) panelPage() page {
 			if c.LongDescription != "" {
 				p.body += "\n" + safeLabel(c.LongDescription)
 			}
-			for _, r := range c.Ratings {
-				if r.Points == nil {
-					p.body += "\n  " + safeLabel(r.Description)
-				} else {
-					if m.inline {
-						points := fmt.Sprintf("%g puntos", *r.Points)
-						if *r.Points == 1 {
-							points = "1 punto"
-						}
-						p.body += "\n" + columns("  "+safeLabel(r.Description), m.theme.tint(m.theme.colors.secondary, points), fit(m.width, m.height).width)
-					} else {
-						p.body += fmt.Sprintf("\n  %s    %g puntos", safeLabel(r.Description), *r.Points)
+			for j, r := range c.Ratings {
+				if m.inline {
+					if j > 0 && (r.LongDescription != "" || c.Ratings[j-1].LongDescription != "") {
+						p.body += "\n"
 					}
+					p.body += "\n" + m.ratingBlock(r)
+					continue
+				}
+				p.body += "\n  " + safeLabel(r.Description)
+				if r.Points != nil {
+					p.body += fmt.Sprintf("    %g puntos", *r.Points)
 				}
 				if r.LongDescription != "" {
 					p.body += "\n    " + safeLabel(r.LongDescription)

@@ -141,3 +141,35 @@ func visibleOptions(rows []string, starts, headings []int, groups map[int]string
 	}
 	return rows[off:last]
 }
+
+// Wrap before indenting so continuation lines stay under the same level.
+func (m model) ratingBlock(r a.Rating) string {
+	width := max(1, fit(m.width, m.height).width)
+	indent := func(text string, n int) string {
+		n = min(n, width-1)
+		pad := strings.Repeat(" ", n)
+		lines := ansi.Hardwrap(ansi.Wordwrap(text, width-n, ""), width-n, false)
+		return pad + strings.ReplaceAll(lines, "\n", "\n"+pad)
+	}
+	name := safeLabel(r.Description)
+	if !m.theme.colored() {
+		name = "Nivel: " + name
+	}
+	label := indent(name, 2)
+	label = m.theme.tint(m.theme.colors.cyan, m.theme.emphasis(label))
+	if r.Points != nil {
+		points := fmt.Sprintf("%g puntos", *r.Points)
+		if *r.Points == 1 {
+			points = "1 punto"
+		}
+		if strings.Contains(label, "\n") || ansi.StringWidth(label)+2+len(points) > width {
+			label += "\n" + m.theme.tint(m.theme.colors.secondary, indent(points, 2))
+		} else {
+			label = columns(label, m.theme.tint(m.theme.colors.secondary, points), width)
+		}
+	}
+	if r.LongDescription != "" {
+		label += "\n" + indent(safeLabel(r.LongDescription), 4)
+	}
+	return label
+}

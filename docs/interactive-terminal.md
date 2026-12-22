@@ -365,6 +365,8 @@ Weekly panels show pending work due today and later this week first. Other weekl
 
 In an inline rubric, use Up and Down for individual lines, PgUp and PgDn for pages, Home and End for the endpoints, and Esc to return. The percentage indicates scroll position. Existing numbered criterion headings retain their original numbers. Empty activity lists accept F, Esc and R without a selectable placeholder.
 
+Level names use bold cyan or a text label on monochrome terminals. Wrapped descriptions keep their indentation.
+
 Tab switches between course and status filters. Check marks indicate applied filters independently of focus. Reset clears both selections. Course counts omit zero secondary totals.
 
 Activity details separate status and deadlines from instructions. Rubric scores align when space permits. Use PgUp and PgDn for long text and Esc to return to the previous selection.

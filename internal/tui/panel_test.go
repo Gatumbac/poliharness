@@ -10,6 +10,7 @@ import (
 	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/Gatumbac/poliharness/internal/workspace"
+	"github.com/charmbracelet/colorprofile"
 	"github.com/charmbracelet/x/ansi"
 	"os"
 	"strings"
@@ -621,5 +622,30 @@ func TestAcademicListBoundaries(t *testing.T) {
 	next, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	if cmd != nil || next.(model).screen != tasksView || strings.Contains(m.View().Content, "Enter") {
 		t.Fatal("empty selection")
+	}
+}
+
+func TestRatingHierarchy(t *testing.T) {
+	points := 0.5
+	r := a.Rating{Description: "En desarrollo", Points: &points, LongDescription: strings.Repeat("Una explicación extensa. ", 6)}
+	for _, colors := range []palette{light, dark} {
+		m := model{width: 40, height: 16, theme: theme{known: true, profile: colorprofile.TrueColor, colors: colors}}
+		got := m.ratingBlock(r)
+		if !strings.Contains(got, m.theme.tint(colors.cyan, m.theme.emphasis("  En desarrollo"))) {
+			t.Fatal(got)
+		}
+		lines := strings.Split(ansi.Strip(got), "\n")
+		if len(lines) < 3 || !strings.HasSuffix(lines[0], "0.5 puntos") {
+			t.Fatal(lines)
+		}
+		for _, line := range lines[1:] {
+			if !strings.HasPrefix(line, "    ") || ansi.StringWidth(line) > 36 {
+				t.Fatal(lines)
+			}
+		}
+		m.theme.noColor = true
+		if got := m.ratingBlock(r); !strings.Contains(got, "Nivel: En desarrollo") || got != ansi.Strip(got) {
+			t.Fatal(got)
+		}
 	}
 }
