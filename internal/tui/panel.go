@@ -171,10 +171,10 @@ func (m *model) acceptPanel(r panelResult) {
 func (m model) rows() []a.Assignment {
 	var rows []a.Assignment
 	if m.screen == weekView {
-		w := m.snap.Week
-		rows = append(rows, w.Overdue...)
-		rows = append(rows, w.ThisWeek...)
-		return append(rows, w.Undated...)
+		for _, g := range m.weekGroups() {
+			rows = append(rows, g.tasks...)
+		}
+		return rows
 	}
 	for _, t := range m.snap.Tasks {
 		if (m.course == "" || t.CourseID == m.course) && a.Filter(m.category).Matches(t, m.snap.Now) {

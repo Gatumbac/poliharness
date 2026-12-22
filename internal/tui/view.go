@@ -2,6 +2,7 @@ package tui
 
 import (
 	tea "charm.land/bubbletea/v2"
+	"fmt"
 	"github.com/charmbracelet/x/ansi"
 	"strings"
 )
@@ -22,9 +23,14 @@ func (m model) pageSize() int {
 		m.inline = true
 		width := fit(m.width, m.height).width
 		rows := 0
-		for i, c := range m.page().choices {
+		p := m.page()
+		if m.readOnlyPage(p) {
+			return space
+		}
+		groups := m.groupHeadings()
+		for i, c := range p.choices {
 			rows += len(choiceLines(c, width))
-			if m.groupHeading(i) != "" {
+			if groups[i] != "" {
 				rows++
 			}
 			if rows >= space/2 {
@@ -175,6 +181,10 @@ func (m model) panelView(p page, l layout) tea.View {
 	width := max(1, l.width)
 	actions := []shortcut{{"↑ ↓", "navegar"}, {"Enter", "abrir"}}
 	singleBack := len(p.choices) == 1 && p.choices[0].target == previous && m.screen != local
+	if m.readOnlyPage(p) {
+		p.choices = nil
+		singleBack = true
+	}
 	if singleBack {
 		actions = nil
 	}
@@ -209,12 +219,14 @@ func (m model) panelView(p page, l layout) tea.View {
 	body := m.bodyLines()
 	var rows []string
 	start, end := 0, 0
-	var headings []int
+	groups := m.groupHeadings()
+	var headings, starts []int
 	for i, c := range p.choices {
-		if heading := m.groupHeading(i); heading != "" {
+		if heading := groups[i]; heading != "" {
 			headings = append(headings, len(rows))
-			rows = append(rows, heading)
+			rows = append(rows, m.theme.emphasis(heading))
 		}
+		starts = append(starts, len(rows))
 		if i == m.focus {
 			start = len(rows)
 		}
@@ -255,8 +267,14 @@ func (m model) panelView(p page, l layout) tea.View {
 		n := min(len(body), max(1, space-min(len(rows), max(1, space/2))))
 		if n < len(body) {
 			off := min(m.scroll, len(body)-n)
+			if m.screen == rubricView {
+				title := fmt.Sprintf("Rúbrica    %d%%", 100*off/(len(body)-n))
+				lines[0] = title
+				actions = []shortcut{{"↑ ↓", "línea"}, {"PgUp PgDn", "página"}, {"Esc", "volver"}, {"R", "actualizar"}}
+				hint = m.theme.hints(width, actions...)
+			}
 			body = body[off : off+n]
-			if !m.loading {
+			if !m.loading && m.screen != rubricView {
 				scrollHint := shortcut{"PgUp PgDn", "desplazar"}
 				if singleBack || len(p.choices) > 1 {
 					actions = append([]shortcut{scrollHint}, actions...)
@@ -269,23 +287,18 @@ func (m model) panelView(p page, l layout) tea.View {
 		limit := max(1, space-len(body))
 		if len(rows) > limit {
 			off := min(start, max(0, end-limit))
-			for j := len(headings) - 1; j >= 0; j-- {
-				h := headings[j]
-				if h >= start {
-					continue
-				}
-				if h >= off {
-					break
-				}
-				if limit > end-start {
-					rows[off] = rows[h]
-					break
-				}
+			if m.screen == tasksView || m.screen == weekView || m.screen == courseView || m.screen == coursesView || m.screen == filtersView {
+				rows = visibleOptions(rows, starts, headings, groups, m.focus, off, end, limit)
+			} else {
+				rows = rows[off:min(len(rows), off+limit)]
 			}
-			rows = rows[off:min(len(rows), off+limit)]
 		}
 	}
+
 	lines = append(lines, body...)
+	if m.screen == detailView && m.height >= 16 && len(rows) > 0 && len(body) > 0 && body[len(body)-1] != "" {
+		lines = append(lines, "")
+	}
 	lines = append(lines, rows...)
 	bar := m.statusBar(width)
 	if len(bar) > 0 && len(lines)+len(bar)+1+bottom < m.height {

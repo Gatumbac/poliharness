@@ -5,19 +5,19 @@
     Materia: Todas    Estado: Todas
 
     › Gestor de inventario                                13/12/2026 23:59
-        Programación · Vencida. Pendiente
+        Programación    Vencida. Pendiente
       Borrador                                            14/12/2026 23:59
-        Metodología de la Investigación · Entregada con retraso
+        Metodología de la Investigación    Entregada con retraso
       Borrador                                            16/12/2026 23:59
-        Programación · Vencida. Requiere otra entrega
+        Programación    Vencida. Requiere otra entrega
       Diagrama                                            17/12/2026 23:59
-        Sistemas de Información · Exonerada
+        Sistemas de Información    Exonerada
       Propuesta de investigación                                 Hoy 23:59
-        Metodología de la Investigación · Pendiente
+        Metodología de la Investigación    Pendiente
       Pruebas                                             22/12/2026 23:59
-        Programación · Pendiente
+        Programación    Pendiente
       Análisis de procesos                            Sin fecha de entrega
-        Sistemas de Información · Estado sin confirmar
+        Sistemas de Información    Estado sin confirmar
       Filtrar actividades
       Volver
     ↑ ↓ navegar    Enter abrir    F filtrar    Esc volver    R actualizar

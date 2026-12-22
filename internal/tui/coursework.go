@@ -149,10 +149,10 @@ func (m model) panelPage() page {
 						if pending == 1 {
 							v = "1 pendiente"
 						}
-						count += " · " + m.theme.tint(m.theme.colors.warning, v)
+						count += "    " + m.theme.tint(m.theme.colors.warning, v)
 					}
 					if unknown > 0 {
-						count += fmt.Sprintf(" · %d sin confirmar", unknown)
+						count += fmt.Sprintf("    %d sin confirmar", unknown)
 					}
 					add(label+"\n"+count, courseView)
 					continue
@@ -211,6 +211,7 @@ func (m model) panelPage() page {
 		case weekView:
 			p.body = "Mi semana\n" + s.Week.Start.Format("02/01/2006") + " al " + s.Week.End.AddDate(0, 0, -1).Format("02/01/2006")
 		}
+		headings := m.groupHeadings()
 		for i, t := range m.rows() {
 			if m.inline {
 				add(m.taskLabel(t), detailView)
@@ -221,16 +222,8 @@ func (m model) panelPage() page {
 			if m.screen != courseView {
 				label += "    " + m.courseName(t.CourseID)
 			}
-			if m.screen == weekView {
-				w := s.Week
-				switch {
-				case i == 0 && len(w.Overdue) > 0:
-					label = "Vencidas    " + label
-				case i == len(w.Overdue) && len(w.ThisWeek) > 0:
-					label = "Esta semana    " + label
-				case i == len(w.Overdue)+len(w.ThisWeek):
-					label = "Sin fecha    " + label
-				}
+			if heading := headings[i]; heading != "" {
+				label = heading + "    " + label
 			}
 			add(label, detailView)
 		}
@@ -251,7 +244,7 @@ func (m model) panelPage() page {
 				p.body += "\nNo encontramos actividades en las materias consultadas para esta vista."
 			} else {
 				if m.inline && m.screen == tasksView && (m.course != "" || m.category != 0) {
-					p.body += "\nNo hay actividades con estos filtros. Pulsa F para cambiarlos."
+					p.body += "\nNo hay actividades con estos filtros."
 				} else {
 					p.body += "\nNo hay actividades en esta vista."
 				}
@@ -264,7 +257,7 @@ func (m model) panelPage() page {
 		if m.canChat() && m.canReviewTasks() {
 			add("Preguntar sobre esta actividad", askActivity)
 			if m.inline {
-				add("Revisar mi trabajo · requiere archivos", reviewActivity)
+				add("Revisar mi trabajo (requiere archivos)", reviewActivity)
 			} else {
 				add("Revisar mi trabajo", reviewActivity)
 			}
@@ -272,13 +265,31 @@ func (m model) panelPage() page {
 		d := m.detail
 		p.body = safeLabel(d.Title) + "\n" + m.courseName(d.CourseID) + "\nEstado: " + m.status(d.Assignment) + "\nEntrega: " + date(d.Due, s.Now)
 		if m.inline {
-			p.body = m.theme.emphasis(safeLabel(d.Title)) + "\n" + m.theme.tint(m.theme.colors.secondary, m.courseName(d.CourseID)) + "\n\nEstado:    " + m.academicStatus(d.Assignment) + "\nEntrega:   " + date(d.Due, s.Now)
-		}
-		if d.Unlock != nil {
-			p.body += "\nDisponible desde: " + date(d.Unlock, s.Now)
-		}
-		if d.Lock != nil {
-			p.body += "\nCierre: " + date(d.Lock, s.Now)
+			both := d.Due != nil && d.Lock != nil && d.Lock.Equal(*d.Due)
+			width := 8
+			if both || d.Unlock != nil {
+				width = 17
+			}
+			field := func(k, v string) string { return fmt.Sprintf("\n%-*s  %s", width, k+":", v) }
+			p.body = safeLabel(d.Title) + "\n" + m.theme.tint(m.theme.colors.secondary, m.courseName(d.CourseID)) + "\n" + field("Estado", m.academicStatus(d.Assignment))
+			label := "Entrega"
+			if both {
+				label = "Entrega y cierre"
+			}
+			p.body += field(label, date(d.Due, s.Now))
+			if d.Unlock != nil {
+				p.body += field("Disponible desde", date(d.Unlock, s.Now))
+			}
+			if d.Lock != nil && !both {
+				p.body += field("Cierre", date(d.Lock, s.Now))
+			}
+		} else {
+			if d.Unlock != nil {
+				p.body += "\nDisponible desde: " + date(d.Unlock, s.Now)
+			}
+			if d.Lock != nil {
+				p.body += "\nCierre: " + date(d.Lock, s.Now)
+			}
 		}
 		if d.Instructions != nil {
 			heading := "Instrucciones"
@@ -303,7 +314,7 @@ func (m model) panelPage() page {
 			p.body += "\n" + note
 		}
 		for i, c := range m.detail.Rubric.Criteria {
-			criterion := fmt.Sprintf("%d. %s", i+1, safeLabel(c.Description))
+			criterion := criterionTitle(i, c.Description)
 			if m.inline {
 				criterion = m.theme.emphasis(criterion)
 			}
@@ -342,7 +353,17 @@ func (m model) panelPage() page {
 			}
 			p.body += "\n" + coverage
 		}
-		if m.campusPanel() {
+		if m.campusPanel() && m.inline {
+			title, rest, _ := strings.Cut(p.body, "\n")
+			color := m.theme.colors.secondary
+			if m.stale != "" {
+				color = m.theme.colors.warning
+			}
+			p.body = title + "\n" + m.theme.tint(color, m.freshness())
+			if rest != "" {
+				p.body += "\n" + rest
+			}
+		} else if m.campusPanel() {
 			p.body = m.freshness() + "\n" + p.body
 		}
 		p.body = m.data.Identity.Label() + "\n" + p.body

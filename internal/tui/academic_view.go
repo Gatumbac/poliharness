@@ -4,6 +4,7 @@ import (
 	"fmt"
 	a "github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/charmbracelet/x/ansi"
+	"regexp"
 	"strings"
 )
 
@@ -38,32 +39,105 @@ func (m model) taskLabel(t a.Assignment) string {
 	}
 	meta := m.academicStatus(t)
 	if m.screen != courseView && m.width >= 40 {
-		meta = m.theme.tint(m.theme.colors.secondary, m.courseName(t.CourseID)+" · ") + meta
+		meta = m.theme.tint(m.theme.colors.secondary, m.courseName(t.CourseID)+"    ") + meta
 	}
 	return columns(title, due, width) + "\n" + meta
 }
 
-// Headings occupy display rows only. Selection indices still address assignments.
-func (m model) groupHeading(i int) string {
+var numberedCriterion = regexp.MustCompile("^[0-9]+[.)][[:space:]]+")
+
+func criterionTitle(i int, text string) string {
+	text = safeLabel(text)
+	if numberedCriterion.MatchString(strings.TrimSpace(text)) {
+		return text
+	}
+	return fmt.Sprintf("%d. %s", i+1, text)
+}
+
+type weekGroup struct {
+	title string
+	tasks []a.Assignment
+}
+
+// Keep the domain snapshot intact. Both selection and display use this order.
+func (m model) weekGroups() []weekGroup {
+	w := m.snap.Week
+	groups := []weekGroup{{title: "Hoy"}, {title: "Próximas entregas"}, {title: "Esta semana"}, {title: "Vencidas recientemente"}, {title: "Sin fecha", tasks: w.Undated}, {title: "Vencidas anteriores"}}
+	now := m.snap.Now
+	for _, t := range w.ThisWeek {
+		i := 2
+		if a.Today.Matches(t, now) {
+			i = 0
+		} else if t.Due != nil && t.Due.After(now) && a.Pending.Matches(t, now) {
+			i = 1
+		}
+		groups[i].tasks = append(groups[i].tasks, t)
+	}
+	cutoff := w.Start.AddDate(0, 0, -7)
+	for _, t := range w.Overdue {
+		i := 3
+		if t.Due != nil && t.Due.Before(cutoff) {
+			i = 5
+		}
+		groups[i].tasks = append(groups[i].tasks, t)
+	}
+	return groups
+}
+
+func (m model) groupHeadings() map[int]string {
 	if m.screen == filtersView {
-		if i == 0 {
-			return m.theme.emphasis("Materia")
-		}
-		if i == len(m.snap.Courses)+1 {
-			return m.theme.emphasis("Estado")
+		return map[int]string{0: "Materia", len(m.snap.Courses) + 1: "Estado"}
+	}
+	if m.screen != weekView {
+		return nil
+	}
+	headings := map[int]string{}
+	i := 0
+	for _, g := range m.weekGroups() {
+		if n := len(g.tasks); n > 0 {
+			headings[i] = fmt.Sprintf("%s (%d)", g.title, n)
+			i += n
 		}
 	}
-	if m.screen == weekView {
-		w := m.snap.Week
-		for _, g := range []struct {
-			name  string
-			count int
-		}{{"Vencidas", len(w.Overdue)}, {"Esta semana", len(w.ThisWeek)}, {"Sin fecha", len(w.Undated)}} {
-			if i == 0 && g.count > 0 {
-				return m.theme.emphasis(fmt.Sprintf("%s (%d)", g.name, g.count))
+	return headings
+}
+
+// Keep the numbered interface intact while offering direct keys in inline mode.
+func (m model) readOnlyPage(p page) bool {
+	return m.screen == rubricView || m.screen == tasksView && len(p.choices) == 2 && p.choices[0].target == filtersView
+}
+
+func visibleOptions(rows []string, starts, headings []int, groups map[int]string, focus, off, end, limit int) []string {
+	// Never start on the metadata line of a previous activity.
+	first := 0
+	for first < len(starts)-1 && starts[first] < off {
+		first++
+	}
+	off = starts[first]
+	header := -1
+	for _, h := range headings {
+		if h >= off {
+			break
+		}
+		header = h
+	}
+	if header >= 0 && end-off < limit {
+		off--
+		rows[off] = rows[header]
+	}
+	last := min(len(rows), off+limit)
+	for k := focus + 1; k < len(starts); k++ {
+		next := len(rows)
+		if k+1 < len(starts) {
+			next = starts[k+1]
+		}
+		if next > last {
+			last = starts[k]
+			if _, ok := groups[k]; ok {
+				last--
 			}
-			i -= g.count
+			break
 		}
 	}
-	return ""
+	return rows[off:last]
 }

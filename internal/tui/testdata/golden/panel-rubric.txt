@@ -1,4 +1,4 @@
-    Demo    PoliHarness
+    Rúbrica    0%
     Datos de demostración
     Rúbrica de la actividad
     Propuesta de investigación
@@ -19,6 +19,6 @@
 
     4. Verificación de estadísticas
       Completo                                                    2.5 puntos
-    › Volver
-    PgUp PgDn desplazar    Esc volver    R actualizar
+      Sin evidencia                                                 0 puntos
+    ↑ ↓ línea    PgUp PgDn página    Esc volver    R actualizar
 

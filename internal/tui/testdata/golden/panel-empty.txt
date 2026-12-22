@@ -3,9 +3,7 @@
     Datos de demostración
     Mis actividades
     Materia: Sistemas de Información    Estado: Pendientes
-    No hay actividades con estos filtros. Pulsa F para cambiarlos.
+    No hay actividades con estos filtros.
 
-    › Filtrar actividades
-      Volver
-    ↑ ↓ navegar    Enter abrir    F filtrar    Esc volver    R actualizar
+    F filtrar    Esc volver    R actualizar
 

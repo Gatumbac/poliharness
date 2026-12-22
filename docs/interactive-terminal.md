@@ -361,6 +361,10 @@ After onboarding, the inline connections menu separates verified campus access f
 
 Weekly headings count loaded activities and do not take keyboard focus. Deadlines move below titles on small terminals. Today and overdue labels use the existing academic clock. Press F to change activity filters.
 
+Weekly panels show pending work due today and later this week first. Other weekly items follow. Recent overdue work starts on the previous Monday. Older overdue activities remain available after undated items. These groups do not change CLI or JSON results. Course names retain their original case and period.
+
+In an inline rubric, use Up and Down for individual lines, PgUp and PgDn for pages, Home and End for the endpoints, and Esc to return. The percentage indicates scroll position. Existing numbered criterion headings retain their original numbers. Empty activity lists accept F, Esc and R without a selectable placeholder.
+
 Tab switches between course and status filters. Check marks indicate applied filters independently of focus. Reset clears both selections. Course counts omit zero secondary totals.
 
 Activity details separate status and deadlines from instructions. Rubric scores align when space permits. Use PgUp and PgDn for long text and Esc to return to the previous selection.

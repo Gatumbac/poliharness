@@ -18,5 +18,9 @@ func fit(w, h int) layout {
 }
 
 func (m model) panelSpace() int {
-	return max(1, m.height-2-m.bottomMargin()-len(m.statusBar(fit(m.width, m.height).width)))
+	gap := 0
+	if m.screen == detailView && m.height >= 16 {
+		gap = 1
+	}
+	return max(1, m.height-2-gap-m.bottomMargin()-len(m.statusBar(fit(m.width, m.height).width)))
 }

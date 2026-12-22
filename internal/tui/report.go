@@ -174,7 +174,7 @@ func (m model) criterionDetail() string {
 	section("Evaluación", interaction.ReportText(f.Explanation))
 	var citations []string
 	add := func(v review.Citation) {
-		text := fmt.Sprintf("%s · líneas %d a %d", interaction.ReportText(v.Path), v.Start, v.End)
+		text := fmt.Sprintf("%s, líneas %d a %d", interaction.ReportText(v.Path), v.Start, v.End)
 		citations = append(citations, m.theme.tint(m.theme.colors.secondary, text))
 	}
 	if f.Reference != nil {
@@ -206,5 +206,5 @@ func (c conversation) reviewSummary() string {
 			parts = append(parts, fmt.Sprintf("%s: %d", interaction.FindingStatus(s), n))
 		}
 	}
-	return title + "\n" + strings.Join(parts, " · ")
+	return title + "\n" + strings.Join(parts, "    ")
 }

@@ -176,7 +176,7 @@ func TestAuthorizedBatch(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Minute)
 	defer cancel()
-	raw, e := exec.CommandContext(ctx, "/usr/bin/zenity", "--password", "--title=PoliHarness · Token de Aula Virtual Espol").Output()
+	raw, e := exec.CommandContext(ctx, "/usr/bin/zenity", "--password", "--title=PoliHarness: Token de Aula Virtual Espol").Output()
 	defer clear(raw)
 	if e != nil {
 		t.Fatal("dialog unavailable or canceled")

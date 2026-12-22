@@ -37,14 +37,15 @@ func description(raw string) (string, error) {
 			if unicode.IsControl(r) && r != '\n' && r != '\t' {
 				continue
 			}
-			if space {
+			if space && !strings.HasSuffix(out.String(), "    ") {
 				out.WriteByte(' ')
-				space = false
 			}
+			space = false
 			out.WriteRune(r)
 			line = r == '\n'
 		}
 	}
+	inCell := false
 	var walk func(*html.Node, int, bool) error
 	walk = func(n *html.Node, depth int, pre bool) error {
 		if depth > 128 {
@@ -90,7 +91,14 @@ func description(raw string) (string, error) {
 			newline()
 			return nil
 		case "td", "th":
-			space = !line
+			// Keep adjacent cells on one line even when Canvas wraps each in a paragraph.
+			previous := inCell
+			inCell = true
+			defer func() { inCell = previous }()
+			if !line {
+				out.WriteString("    ")
+				space = false
+			}
 		case "pre":
 			pre = true
 			newline()
@@ -99,7 +107,15 @@ func description(raw string) (string, error) {
 			newline()
 			write("- ", false)
 			defer newline()
-		case "p", "div", "section", "article", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "tr", "ul", "ol":
+		case "p", "div":
+			if inCell {
+				space = !line
+				defer func() { space = !line }()
+				break
+			}
+			newline()
+			defer newline()
+		case "section", "article", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "tr", "ul", "ol":
 			newline()
 			defer newline()
 		}

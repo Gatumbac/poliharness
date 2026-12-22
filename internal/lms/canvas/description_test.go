@@ -10,7 +10,8 @@ func TestDescription(t *testing.T) {
 	for raw, want := range map[string]string{
 		`<h2>Historia</h2><p>A &amp; B</p><ol><li>Uno<li>Dos</ol>`: "Historia\nA & B\n- Uno\n- Dos",
 		`<table><tr><td>X<td>Y</table><pre>  a
-    b</pre>`: "X Y\n  a\n    b",
+    b</pre>`: "X    Y\n  a\n    b",
+		"<table><tr><th><p>A</p></th><th>B</th></tr><tr><td><div>C</div></td><td><p>D</p></td></tr></table>":                                           "A    B\nC    D",
 		`<script>secret</script><p hidden>secret</p><style>secret</style><a href="https://example.invalid/?token=secret">Guía</a><img alt=" fórmula">`: "Guía fórmula",
 		"<p>Control\x1b\u202e": "Control",
 	} {

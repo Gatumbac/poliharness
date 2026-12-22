@@ -10,7 +10,7 @@
     Mencionas 30 estudiantes sin explicar su selección.
 
     Evidencia
-    proposal.md · líneas 4 a 8
+    proposal.md, líneas 4 a 8
 
     Qué puedes mejorar
     Explica el reclutamiento.

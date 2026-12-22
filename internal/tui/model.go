@@ -152,6 +152,25 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		options := m.page().choices
 		if m.onPanel() {
+			if m.readOnlyPage(page{choices: options}) {
+				switch v.String() {
+				case "up", "down", "home", "end":
+					limit := m.maxScroll()
+					switch v.String() {
+					case "up":
+						m.scroll = max(0, min(limit, m.scroll)-1)
+					case "down":
+						m.scroll = min(limit, m.scroll+1)
+					case "home":
+						m.scroll = 0
+					case "end":
+						m.scroll = limit
+					}
+					return m, nil
+				case "enter":
+					return m, nil
+				}
+			}
 			switch v.String() {
 			case "tab", "shift+tab":
 				if m.screen == filtersView {

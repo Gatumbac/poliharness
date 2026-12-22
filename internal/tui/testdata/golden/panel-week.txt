@@ -3,22 +3,22 @@
     Datos de demostración
     Mi semana
     14/12/2026 al 20/12/2026
-
-    Vencidas (2)
-    › Gestor de inventario                                13/12/2026 23:59
-        Programación · Vencida. Pendiente
-      Borrador                                            16/12/2026 23:59
-        Programación · Vencida. Requiere otra entrega
-    Esta semana (3)
+    Hoy (1)
+    › Propuesta de investigación                                 Hoy 23:59
+        Metodología de la Investigación    Pendiente
+    Esta semana (2)
       Borrador                                            14/12/2026 23:59
-        Metodología de la Investigación · Entregada con retraso
+        Metodología de la Investigación    Entregada con retraso
       Diagrama                                            17/12/2026 23:59
-        Sistemas de Información · Exonerada
-      Propuesta de investigación                                 Hoy 23:59
-        Metodología de la Investigación · Pendiente
+        Sistemas de Información    Exonerada
+    Vencidas recientemente (2)
+      Gestor de inventario                                13/12/2026 23:59
+        Programación    Vencida. Pendiente
+      Borrador                                            16/12/2026 23:59
+        Programación    Vencida. Requiere otra entrega
     Sin fecha (1)
       Análisis de procesos                            Sin fecha de entrega
-        Sistemas de Información · Estado sin confirmar
+        Sistemas de Información    Estado sin confirmar
       Volver
     ↑ ↓ navegar    Enter abrir    Esc volver    R actualizar
 

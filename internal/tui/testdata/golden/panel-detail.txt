@@ -4,8 +4,8 @@
     Propuesta de investigación
     Metodología de la Investigación
 
-    Estado:    Pendiente
-    Entrega:   Hoy 23:59
+    Estado:   Pendiente
+    Entrega:  Hoy 23:59
 
     Instrucciones
     Formula una pregunta sobre la relación entre el tiempo de viaje a la

@@ -71,7 +71,7 @@ func TestPanel(t *testing.T) {
 	gold("week")
 	m.height = 12
 	m.focus = 4
-	if got := m.View().Content; !strings.Contains(got, "Esta semana (3)") || !strings.Contains(got, "› Propuesta") {
+	if got := m.View().Content; !strings.Contains(got, "Vencidas recientemente (2)") || !strings.Contains(got, "› Borrador") {
 		t.Fatal(got)
 	}
 	m.height = 24
@@ -530,5 +530,96 @@ func TestAcademicNavigationAndUnicode(t *testing.T) {
 		if !strings.Contains(label, "…") || !strings.Contains(label, date(want.Due, m.snap.Now)) || !strings.Contains(label, m.status(want)) {
 			t.Fatal(label)
 		}
+	}
+}
+
+func TestRubricReadingKeys(t *testing.T) {
+	m := model{ctx: t.Context(), workers: new(sync.WaitGroup), width: 80, height: 16}
+	m.data = panelData()
+	m.screen = local
+	m.saved = "demo"
+	m.completed = true
+	m.acceptPanel(m.ensurePanel()().(panelResult))
+	m.syncAction(nextTask)
+	m.syncAction(rubricView)
+	m.detail.Rubric.Criteria[0].Description = "4. Léxico"
+	m.detail.Rubric.Criteria[0].LongDescription = strings.Repeat("contenido ", 500)
+	press := func(code rune) {
+		t.Helper()
+		next, cmd := m.Update(tea.KeyPressMsg{Code: code})
+		if cmd != nil {
+			t.Fatal("unexpected command")
+		}
+		m = next.(model)
+	}
+	got := m.View().Content
+	if !strings.Contains(got, "4. Léxico") || strings.Contains(got, "1. 4.") || strings.Contains(got, "› Volver") || criterionTitle(0, "Texto") != "1. Texto" {
+		t.Fatal(got)
+	}
+	press(tea.KeyDown)
+	if m.scroll != 1 {
+		t.Fatal(m.scroll)
+	}
+	press(tea.KeyUp)
+	press(tea.KeyPgDown)
+	if m.scroll != m.pageSize() {
+		t.Fatal(m.scroll)
+	}
+	press(tea.KeyPgUp)
+	if m.scroll != 0 {
+		t.Fatal(m.scroll)
+	}
+	press(tea.KeyEnd)
+	if !strings.Contains(m.View().Content, "100%") {
+		t.Fatal(m.View().Content)
+	}
+	press(tea.KeyHome)
+	press(tea.KeyEnter)
+	if m.scroll != 0 || m.screen != rubricView {
+		t.Fatal("unexpected navigation")
+	}
+	press(tea.KeyEsc)
+	if m.screen != detailView {
+		t.Fatal("lost activity")
+	}
+}
+
+func TestAcademicListBoundaries(t *testing.T) {
+	m := model{ctx: t.Context(), workers: new(sync.WaitGroup), width: 100, height: 14}
+	m.data = panelData()
+	m.screen = local
+	m.saved = "demo"
+	m.completed = true
+	m.acceptPanel(m.ensurePanel()().(panelResult))
+	m.syncAction(weekView)
+	old := m.snap.Week.Overdue[0]
+	date := m.snap.Week.Start.AddDate(-3, 0, 0)
+	old.Due = &date
+	old.ID = "old"
+	m.snap.Week.Overdue = append(m.snap.Week.Overdue, old)
+	rows := m.rows()
+	if rows[len(rows)-1].ID != "old" || !a.Today.Matches(rows[0], m.snap.Now) {
+		t.Fatal("week order")
+	}
+	m.syncAction(previous)
+	m.syncAction(tasksView)
+	name := "MATERIA DE EJEMPLO – II PAO 2026"
+	for i := range m.snap.Courses {
+		m.snap.Courses[i].Name = name
+	}
+	m.focus = 5
+	got := m.View().Content
+	if !strings.Contains(got, name) || strings.Contains(got, "·") {
+		t.Fatal(got)
+	}
+	lines := visibleOptions([]string{"one", "metadata", "two", "metadata", "three", "metadata"}, []int{0, 2, 4}, nil, nil, 2, 1, 6, 5)
+	if len(lines) != 4 || lines[0] != "two" {
+		t.Fatal(lines)
+	}
+	m.course = "missing"
+	m.focus = 0
+	next, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	if cmd != nil || next.(model).screen != tasksView || strings.Contains(m.View().Content, "Enter") {
+		t.Fatal("empty selection")
 	}
 }
