@@ -127,6 +127,14 @@ func (m *model) navigateText(key string, chat bool) bool {
 }
 
 func (m *model) wheel(e tea.MouseWheelMsg) {
+	if m.writing() && m.chat.ask != nil && m.chat.ask.picker {
+		if e.Button == tea.MouseWheelDown {
+			m.pickerKey("wheeldown", "")
+		} else if e.Button == tea.MouseWheelUp {
+			m.pickerKey("wheelup", "")
+		}
+		return
+	}
 	switch e.Button {
 	case tea.MouseWheelUp:
 		m.navigateText("wheelup", m.writing())

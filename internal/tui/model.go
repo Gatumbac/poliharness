@@ -80,6 +80,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		cmd := m.ensurePanel()
 		return m, cmd
 	case tea.PasteMsg:
+		if m.writing() && m.chat.ask != nil && m.chat.ask.picker {
+			m.pickerKey("", v.Content)
+			return m, nil
+		}
 		if m.writing() && !m.chat.pending && m.chat.ask == nil {
 			m.chat.insert(v.Content)
 			return m, nil

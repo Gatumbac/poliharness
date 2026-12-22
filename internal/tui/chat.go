@@ -62,7 +62,7 @@ func (m *model) contextMenu() {
 		}
 	}
 	m.chat.reading = false
-	m.chat.ask = &decision{text: "Contexto de la conversación\nCambiar de contexto cerrará la sesión actual.", options: opts}
+	m.chat.ask = &decision{picker: true, text: "Contexto de la conversación\nCambiar de contexto cerrará la sesión actual.", options: opts}
 	if m.snap.Coverage.Partial() {
 		m.chat.ask.text += "\n" + m.coverageMessage()
 	}
@@ -90,6 +90,9 @@ func (m *model) decide(i int) tea.Cmd {
 	if intent != "" {
 		i++
 	}
+	if intent == "" && (i == 1 && c.request().Review.Mode == review.General || i == 2 && c.request().Review.Mode == review.Local) {
+		return nil
+	}
 	if i >= 3 {
 		return m.pickActivity(m.snap.Tasks[i-3])
 	}
@@ -97,6 +100,9 @@ func (m *model) decide(i int) tea.Cmd {
 		m.setScope(interaction.Request{Review: review.Request{Mode: review.General}}, "Consulta general")
 	} else {
 		m.setScope(interaction.Request{Review: review.Request{Mode: review.Local}}, "Carpeta local")
+		m.saveDraft()
+		m.chat.draft = ""
+		m.chat.cursor = 0
 		m.chat.manual = true
 		m.chat.intent = intent
 	}
@@ -151,6 +157,7 @@ func (m *model) chatLine(line string) tea.Cmd {
 		}
 		c.manual = false
 		c.instructions = line
+		m.restoreDraft()
 		if c.intent != "" {
 			intent := c.intent
 			c.intent = ""
@@ -294,6 +301,9 @@ func (m *model) chatKey(k tea.KeyPressMsg) tea.Cmd {
 	}
 	if m.width < 20 || m.height < 6 {
 		return nil
+	}
+	if c.ask != nil && c.ask.picker {
+		return m.pickerKey(key, k.Text)
 	}
 	if m.navigateText(key, true) {
 		return nil
@@ -578,6 +588,9 @@ func (m model) chatOffset(limit int) int {
 func (m model) chatView() tea.View {
 	if m.width < 20 || m.height < 6 {
 		return tea.NewView(ansi.Truncate("Amplía la terminal o pulsa Esc", m.width, ""))
+	}
+	if m.chat.ask != nil && m.chat.ask.picker {
+		return m.pickerView()
 	}
 	l := fit(m.width, m.height)
 	body, footer := m.chatLines()

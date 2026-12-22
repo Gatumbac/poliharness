@@ -220,6 +220,7 @@ Captured after completing 6H before the owner's hands-on session and Phase 7 dis
 - [x] Share line, page and wheel scrolling across long text views while preserving selection and editor focus.
 - [x] 4.3A. Keep unsent text and cursor positions in memory per account, mode, course and activity. Verify switching and returning, including Unicode drafts. Reset the current draft on /new and discard stored drafts on account changes.
 - [x] 4.3B. Cancel review consent from a task and verify the detail, selection and scroll position return. Cancel from chat and verify the scope remains selected without an active grant.
+- [x] 4.3C. Search /context and /review by title or course without accents. Verify grouping, paging, wheel movement, empty results and selection after resizing. Plain mode retains numbered choices.
 - [ ] Review permission, progress and report screens manually with the owner.
 
 - [x] 3A. Separate weekly groups from selectable rows and align task deadlines.

@@ -1,7 +1,9 @@
 package tui
 
 import (
+	"fmt"
 	a "github.com/Gatumbac/poliharness/internal/academic"
+	"strings"
 	"testing"
 )
 
@@ -50,5 +52,26 @@ func TestCanceledReviewOrigin(t *testing.T) {
 	m.visit(previous)
 	if m.screen != weekView || m.focus != 2 {
 		t.Fatal("lost list position")
+	}
+}
+func TestSearchContext(t *testing.T) {
+	m := chatModel(t, new(chatProvider))
+	for i := 0; i < 100; i++ {
+		m.snap.Tasks = append(m.snap.Tasks, a.Assignment{ID: fmt.Sprint(i), CourseID: fmt.Sprint(i % 2), Title: fmt.Sprintf("Álgebra %d", i)})
+	}
+	m.contextMenu()
+	m.pickerKey("", "ALGEBRA 99")
+	m.width, m.height = 32, 12
+	if !strings.Contains(m.View().Content, "Álgebra 99") {
+		t.Fatal(m.View().Content)
+	}
+	m.pickerKey("", "z")
+	if !strings.Contains(m.View().Content, "Sin resultados") {
+		t.Fatal(m.View().Content)
+	}
+	m.pickerKey("backspace", "")
+	m.pickerKey("enter", "")
+	if m.chat.request().Review.Assignment != "99" {
+		t.Fatal("wrong task")
 	}
 }

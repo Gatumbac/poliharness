@@ -21,6 +21,8 @@ for mode, proposal, campus in itertools.product(("plain", "inline"), (True, Fals
         for name in files:
             (work / name).write_bytes((fixture / name).read_bytes())
         choose = (b"7\n" if plain else b"\x1b[B" * 6 + send) if proposal else third
+        if not plain:
+            choose = (b"propuesta" if proposal else b"inventario") + send
 
         def update():
             path = work / ("proposal.md" if proposal else "README.md")

@@ -153,3 +153,7 @@ Keep unsent text and cursor positions in memory per account, mode, course and ac
 ### 4.3B acceptance
 
 Cancel review consent from a task and verify the detail, selection and scroll position return. Cancel from chat and verify the scope remains selected without an active grant.
+
+### 4.3C acceptance
+
+Search /context and /review by title or course without accents. Verify grouping, paging, wheel movement, empty results and selection after resizing. Plain mode retains numbered choices.

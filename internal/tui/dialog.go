@@ -16,6 +16,8 @@ import (
 )
 
 type decision struct {
+	picker   bool
+	query    string
 	text     string
 	options  []string
 	answer   chan int
@@ -95,7 +97,7 @@ func (d *dialog) emit(e chatEvent) {
 	}
 }
 func (d *dialog) ask(ctx context.Context, text string, opts []string, approval bool) (int, error) {
-	p := &decision{text, opts, make(chan int, 1), approval}
+	p := &decision{text: text, options: opts, answer: make(chan int, 1), approval: approval}
 	d.emit(chatEvent{ask: p})
 	select {
 	case <-ctx.Done():
