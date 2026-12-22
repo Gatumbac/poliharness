@@ -45,7 +45,13 @@ func (m model) panelPage() page {
 			} else {
 				p.body = m.summaryCard() + "\n" + m.data.Identity.Label() + ". Actualizados a las " + s.Now.Format("15:04") + "."
 				if m.campusPanel() {
-					p.body = m.summaryCard() + "\nAula Virtual Espol · Conectada\n" + m.freshness()
+					line := "Aula Virtual Espol: " + m.campusHomeLabel()
+					if m.stale == "" && !s.FetchedAt.IsZero() {
+						line += "    Actualizado: " + s.FetchedAt.Format("15:04")
+					} else if f := m.freshness(); f != "" {
+						line += "\n" + f
+					}
+					p.body = m.summaryCard() + "\n" + line
 				}
 				if s.LinkError {
 					p.body += "\nNo pudimos consultar los vínculos de esta carpeta."
@@ -138,7 +144,7 @@ func (m model) panelPage() page {
 		for _, c := range s.Courses {
 			label := safeLabel(c.Name)
 			if reason := s.Coverage.Reason(c.ID); reason != "" {
-				label += " · " + interaction.CourseReason(reason)
+				label += "    " + interaction.CourseReason(reason)
 			}
 			add(label, pickCourse)
 		}

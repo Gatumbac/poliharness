@@ -46,23 +46,32 @@ func (m model) campusLabel() string {
 	case m.session == nil && m.source == a.ESPOL:
 		return "No disponible en esta versión"
 	case m.connected() && m.campusStatus.Temporary:
-		return "Conectada · Solo esta sesión"
+		return "Conectada (solo esta sesión)"
 	case m.connected():
-		return "Conectada · Token guardado"
+		return "Conectada (token guardado)"
 	case m.campusStatus.State == interaction.Expired:
-		return "Sesión expirada · Vuelve a conectarte"
+		return "Sesión expirada. Vuelve a conectarte"
 	case m.campusStatus.Stored:
-		return "Token guardado · Sin comprobar"
+		return "Token guardado sin comprobar"
 	case m.source == a.Demo:
 		return "Demostración"
 	}
 	return "Sin conectar"
 }
+func (m model) campusHomeLabel() string {
+	if m.connected() && !m.campusStatus.Temporary {
+		return "Conectada"
+	}
+	return m.campusLabel()
+}
 func (m model) campusHome() string {
 	if m.saved != a.ESPOL && !m.connected() && m.message == "" {
 		return ""
 	}
-	s := "Aula Virtual Espol · " + m.campusLabel()
+	s := "Aula Virtual Espol: " + m.campusHomeLabel()
+	if m.campusPanel() && m.stale == "" && !m.snap.FetchedAt.IsZero() {
+		s += "    Actualizado: " + m.snap.FetchedAt.Format("15:04")
+	}
 	if m.message != "" {
 		s += "\n" + m.message
 	}
@@ -70,7 +79,9 @@ func (m model) campusHome() string {
 		if m.notice != "" {
 			s += "\n" + m.notice
 		}
-		s += "\n" + m.freshness()
+		if m.stale != "" {
+			s += "\n" + m.freshness()
+		}
 	}
 	return s + "\n"
 }

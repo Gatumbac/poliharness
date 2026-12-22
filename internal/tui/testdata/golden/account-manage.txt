@@ -1,6 +1,6 @@
     PoliHarness                                                          dev
 
-    fake4 · epsilon
+    fake4    epsilon
     Clave guardada en este equipo
 
     › Cambiar modelo

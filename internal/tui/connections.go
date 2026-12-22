@@ -87,7 +87,7 @@ func (s settings) summary() string {
 			state = "Clave temporal"
 		}
 	}
-	return a.Active.DisplayName + " · " + a.Model + "\n" + state
+	return a.Active.DisplayName + "    " + a.Model + "\n" + state
 }
 func (s settings) matches() []string {
 	if s.filter == "" {
@@ -118,7 +118,7 @@ func (m model) accountPage() page {
 		if s.source == "demo" && !m.connected() {
 			src = "Demostración"
 		}
-		return page{"Configura tus conexiones\n\nAula Virtual Espol · " + src + "\nProveedor de IA · " + s.summary() + "\n" + s.notice + "\nAmbas conexiones son opcionales." + m.messageLine(), []choice{{"Aula Virtual Espol", academic}, {"Proveedor de IA", manage}, {"Continuar", finish}}}
+		return page{"Configura tus conexiones\n\nAula Virtual Espol: " + src + "\nProveedor de IA: " + s.summary() + "\n" + s.notice + "\nAmbas conexiones son opcionales." + m.messageLine(), []choice{{"Aula Virtual Espol", academic}, {"Proveedor de IA", manage}, {"Continuar", finish}}}
 	case manage:
 		return page{s.summary(), []choice{{"Cambiar modelo", changeModel}, {"Cambiar proveedor", providers}, {"Actualizar clave API", updateKey}, {"Desconectar", disconnect}, goBack}}
 	case providers:
@@ -132,7 +132,7 @@ func (m model) accountPage() page {
 		return page{body: "Conectar " + s.selected.DisplayName + "\n\nObtén tu clave en " + s.selected.CredentialURL + "\n\nPoli enviará la clave a " + s.selected.CredentialTarget + " para comprobar el acceso y consultar los modelos.\n\nClave API (oculta)" + strings.TrimRight(" "+s.secret.mask(), " ")}
 	case catalog:
 		ids := s.matches()
-		p := page{body: fmt.Sprintf("%s · Elige un modelo\nLos precios y límites dependen del proveedor.\nBuscar (/buscar en modo lineal)%s\n%d resultados", s.selected.DisplayName, strings.TrimRight(" "+s.filter, " "), len(ids))}
+		p := page{body: fmt.Sprintf("%s: Elige un modelo\nLos precios y límites dependen del proveedor.\nBuscar (/buscar en modo lineal)%s\n%d resultados", s.selected.DisplayName, strings.TrimRight(" "+s.filter, " "), len(ids))}
 		if len(ids) == 1 {
 			p.body = strings.TrimSuffix(p.body, "resultados") + "resultado"
 		}

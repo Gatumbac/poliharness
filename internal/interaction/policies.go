@@ -15,9 +15,9 @@ var terms string
 var privacy string
 
 func versions() config.Acceptance { return config.Acceptance{Version: 1, Terms: "0.3", Privacy: "0.4"} }
-func Terms() string               { return "Términos de uso · Borrador " + versions().Terms + "\n\n" + terms }
+func Terms() string               { return "Términos de uso (Borrador " + versions().Terms + ")\n\n" + terms }
 func Privacy() string {
-	return "Política de privacidad · Borrador " + versions().Privacy + "\n\n" + privacy
+	return "Política de privacidad (Borrador " + versions().Privacy + ")\n\n" + privacy
 }
 
 func Accepted(ctx context.Context) (bool, error) {
