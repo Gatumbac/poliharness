@@ -41,3 +41,7 @@ Poli keeps conversation history, reports and evidence in memory for the session.
 The private user configuration directory can contain setup preferences, selected models, academic source and workspace links with paths, identifiers and scopes. Use `poli unlink` for the selected association. Unlinking leaves your project files intact.
 
 Temporary credentials stay in process memory. Saving a credential requires confirmation and uses an **unencrypted local file**. Other programs running as you and backups may expose it. A temporary login can leave a previously saved credential in place. Use `poli auth logout` for campus access and `poli ai logout` for the selected AI connection. Revoke credentials separately at the issuing service. See the [security model](security.md) for storage and session details.
+
+## Conversation display
+
+Poli checks reply lines for common credential patterns before displaying them. This filter can miss secrets. It does not change what has already reached the provider. Avoid entering credentials in chat.

@@ -200,7 +200,18 @@ Captured after completing 6H before the owner's hands-on session and Phase 7 dis
 - [x] Documentation sync: updated stale pre-6H statements in `README.md`, `docs/product.md`, `docs/architecture.md` and `docs/interactive-terminal.md` (removed prototype/demo-only/planned-`poli` wording and reflected `6H.8`–`6H.10.1` individual ESPOL and conversational activity-only behavior).
 - [x] Release hygiene: wired version/commit metadata via `-ldflags` (`main.version`, `main.commit`, `main.date`) with `runtime/debug.ReadBuildInfo` fallback, fixed `Tu semana` card word-wrapping and duplicate ESPOL home subtitle, and allowed manual `workflow_dispatch` CI runs in `.github/workflows/ci.yml`.
 
+### Phase 6J · P1 · Pre-release stabilization
+
+- [x] Filter conversation output across chunk boundaries and defer tool-enabled replies.
+- [x] Preserve nested tool metadata and reject conflicting stream identifiers.
+- [x] Retain activity-only history when folder access is declined and verify Canvas cancellation during backoff.
+- [x] Integrate bounded display output with the terminal and document release gates.
+
+Require offline race tests, PTY acceptance, cross-compilation and green CI before advancing to release work.
+
 ### Phase 7 · P1 · Distribution
+
+Plan versioned GitHub Releases for Linux and macOS on amd64 and arm64. Verify signed checksums before installation. Test user-local installation without Go, administrator privileges or a managed environment file. Keep credentials separate from executable replacement and removal. Assess signing and notarization costs before publication.
 
 Requires Phase 5 and checks for each enabled integration. A compromised installer can bypass application safeguards.
 

@@ -125,7 +125,7 @@ Offer task-only review and optional folder access together. Default to cancellat
     /review  Revisar de nuevo       /status  Consultar permisos
 ```
 
-Use real activity and retry events, approved relative paths and controlled failures. The adapter returns complete replies. Avoid fabricated percentages or simulated token streaming. Render validated findings with all five evidence states, next steps and eligible estimates. Keep follow-up distinct from reassessment.
+Use real activity and retry events, approved relative paths and controlled failures. Without tools, show complete filtered lines as they arrive and release the last fragment only after success. With tools, show the final validated reply once. Cancellation discards pending text. Previously printed CLI lines can remain visible. Avoid fabricated percentages or simulated token streaming. Render validated findings with all five evidence states, next steps and eligible estimates. Keep follow-up distinct from reassessment.
 
 ## Terminal contract
 

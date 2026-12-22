@@ -172,3 +172,7 @@ Hidden points, unknown grading, ranges, free-form rubrics and incomplete discret
 In synthetic academic review, call `get_assignment({})` first. A small response includes the selected course name when available. A partial summary lists sections. Request each with offset zero (or omit `offset` to default to zero), for example `{"section":"instructions","offset":0}`. Follow next_offset in Unicode code points for instructions and criterion indexes for rubrics. For an oversized criterion, concatenate criterion_json strings before parsing. Pass next_fragment as fragment with the same rubric offset until the criterion ends.
 
 The tool checks for recognized secrets before splitting. One conversational turn shares a detail snapshot. A new turn can fetch a fresh detail. Assessments track successful delivery after compaction. Read pages in order from the beginning. Incomplete coverage prevents an overall estimate and unseen criteria remain unknown in full reports. Turn and history limits still apply. Individual campus review requires active academic access and explicit conversation approval.
+
+## Changing folder access
+
+In the standalone CLI, `/files [question]` requests fresh authorization for the current assignment. Replace the conversation only after folder access is confirmed. Canceling, selecting activity only or lacking an eligible folder preserves the existing conversation. A successful switch starts a new assessment without importing earlier messages. Loss of academic access ends the session.

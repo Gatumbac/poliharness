@@ -131,3 +131,7 @@ The CLI checks access before publishing buffered results. Access loss aborts agg
 ## Personal acceptance boundary
 
 The synthetic acceptance terminal helper accepts only `campus-check` on a terminal with all three streams attached. It uses an empty memory store with an injected reader. The separate live batch uses the fixed ESPOL HTTPS origin. In the synthetic journey, authorization covers the selected operation including bounded pagination and up to ten same-course detail reads for ambiguous dates. Unresolved dates fail closed before the global TODO fallback. The client disables transport reuse and application retries. Closing the process discards local session state. The application has no diagnostic command.
+
+## Streaming output
+
+Filter complete lines before terminal output, including the final reply stored in the display history. Bound displayed content to 512 KiB per reply. Discard incomplete lines on failure. This presentation safeguard cannot replace disclosure checks or sanitize the provider's copy.
