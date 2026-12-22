@@ -43,18 +43,26 @@ The documentation checkpoint [2ce9b8d](https://github.com/Gatumbac/poliharness/a
 - B. Live Canvas in Microsoft TUI Test at 145x46 showed upcoming and overdue work. Applied and reset the pending filter in a course, opened instructions and a rubric and returned to the same selected task. Full terminal frames differed. A separate synthetic long-list check restored identical focus, scroll and rendered content. Exact live viewport restoration and the nearest deadline remain unconfirmed.
 - C. A general DeepSeek conversation recalled a synthetic code on turn two. A third response streamed before Page Up and cancellation. The editor returned. Switching between two academic contexts and back left access unauthorized. No coursework or files were included in the provider session. Independent drafts and streaming scroll position passed offline.
 
+### Focused offline verification at `6b22413`
+
+Linux amd64, Go 1.26.11. [Baseline CI](https://github.com/Gatumbac/poliharness/actions/runs/51201371931) passed 8/8 jobs. The last functional change at `76a8761` passed [8/8 jobs](https://github.com/Gatumbac/poliharness/actions/runs/51199169901). All new checks used synthetic data.
+
+**A.** In detached tmux 3.8, use a temporary Go test overlay changing only the fake terminal's noColor argument to false. Supply black and white OSC 11 background replies in separate sessions. Captured secondary text used RGB (148,163,184) and (71,85,105), respectively. From Home at 120x40 open `/context`, resize to each baseline size in descending order, restore 120x40 and press Esc. Include the unchanged control. All 12 visible panes matched the initial Home text after trimming outer whitespace, with one editor and no picker residue. At 40x16 and 32x12 the restored content started one row higher in both palettes. Low impact in tmux. This does not test scrollback, physical contrast or starting a new process at each small size.
+
+**E.** The unmodified test executable passed onboarding and review PTYs in plain and inline modes. The simulated account recovered after a failed refresh and retry, canceled a blocked query, removed the expired credential and reconnected temporarily. Linked consent cancellation returned to an available editor. The PTYs also checked terminal restoration and synthetic credential handling. Across seven packages, 34 distinct top-level tests passed three times under the race detector, including late reads, access loss, pending consent cancellation, restricted scopes, retry isolation and local chat across account changes. The Canvas isolation test required a loopback listener outside the sandbox. No live service was contacted. These checks cover specific transitions. Canceling a reply alone does not demonstrate revocation of an existing conversation grant.
+
 ## Remaining checks
 
-Start with A and E offline. Follow [terminal acceptance](../terminal-acceptance.md) and record the tested revision, environment, result and sanitized evidence for each row. Recheck any affected rows after fixes.
+Use the [terminal checklist](../terminal-acceptance.md) for manual comparisons. Leave all four pre-distribution manual roadmap items open until the owner confirms them.
 
-| Block | Student journey | Evidence still needed |
-| --- | --- | --- |
-| A | Move between the editor, menu and tasks | Check both themes in Herdr. Shrink and expand during context selection. Residual rows appeared in Microsoft TUI Test but were unconfirmed in synthetic tmux. |
-| B | Find the next deadline and read the rubric | Verify real weekly and course lists, filters, instructions and a task with a rubric. Return to the same selection and scroll position. |
-| C | Ask a question and switch tasks | Verify independent drafts, several turns, cancellation, reading during streaming and return to the original context after 4.3. |
-| D | Review work against criteria | Verify canceling consent, scope limits, progress, report details, evidence, follow-up and reassessment with /report and /review. The linked live report and detail navigation passed. Live follow-up and reassessment ran. Resolve the consistency finding below before sign-off. |
-| E | Recover from failures | Simulate expiry, network loss, rejected access and late replies. Check that canceled sessions cannot reuse grants and that private data stays isolated. |
-| F | Complete a typical week without guidance | Record the owner's usability verdict and any remaining blockers. |
+| Block | Disposition and remaining evidence |
+| --- | --- |
+| A | Medium, open. Repeat small-start expansion and shrink/restore in both physical Herdr themes. Check residual labels, cursor, menu focus and consent reachability before considering redraw changes. |
+| B | Partial. Confirm the nearest upcoming deadline against the source and compare the first visible row and selection after rubric return. Course and activity lists sort by descending deadline, so the first item cannot establish this. |
+| C | Live recall and cancellation and synthetic draft checks passed. Manually compare multiline editing, Tab, streaming, tool activity and scope while paging in both themes, limited color and plain mode. |
+| D | High navigation defect fixed. Medium judgment variation remains open. Treat estimates as advisory. Check evidence against individual criteria before accepting that risk. In-bounds lines alone cannot establish correctness. Review permission, progress and report screens with the owner. Standalone live reassessment remains unverified. |
+| E | Focused offline checks passed. Preserve the distinction between interrupted generation, refused consent and ending a session when checking access after context changes. |
+| F | Awaiting owner verdict on completing a typical week unaided, any blocking step and acceptance or rejection of the remaining risks. |
 
 Use isolated fixtures first. Obtain separate explicit owner authorization for each live Canvas or AI execution and retry. Confirm the exact academic or file scope before external disclosure. Keep credentials, private screenshots, prompts, responses and coursework out of logs, Git and project memory.
 
