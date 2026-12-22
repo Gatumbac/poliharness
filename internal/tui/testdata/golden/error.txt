@@ -1,11 +1,10 @@
-    PoliHarness                                          dev
+    PoliHarness                                                          dev
 
     Demostración
     Metodología de la Investigación
     Propuesta de investigación
 
-    Usamos datos simulados y no nos conectamos a una IA
-    externa.
+    Usamos datos simulados y no nos conectamos a una IA externa.
 
     No se pudo completar la demostración.
 
@@ -13,3 +12,4 @@
       Volver al inicio
 
     ↑ ↓  Navegar    Enter  Continuar    Esc  Volver
+

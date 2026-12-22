@@ -1,12 +1,13 @@
-    PoliHarness                                          dev
+    PoliHarness                                                          dev
 
     Puedes empezar sin conectar ninguna cuenta.
 
-    Explora una revisión de ejemplo o consulta los comandos
-    para ver materias y actividades simuladas.
+    Explora una revisión de ejemplo o consulta los comandos para ver
+    materias y actividades simuladas.
 
     › Explorar la demostración
       Ver comandos disponibles
       Configurar Poli
 
     ↑ ↓  Navegar    Enter  Continuar    Esc  Volver
+

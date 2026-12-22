@@ -1,4 +1,4 @@
-  PoliHarness                       dev
+  PoliHarness                      dev
 
   Bienvenido a Poli.
 
@@ -9,3 +9,4 @@
     Continuar sin configurar
 
   ↑ ↓   Enter   Esc
+

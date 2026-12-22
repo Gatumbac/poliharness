@@ -1,12 +1,12 @@
-    PoliHarness                                          dev
+    PoliHarness                                                          dev
 
     Guardar la clave en este equipo
 
-    Se guardará sin cifrar en un archivo privado. Otros
-    programas de tu usuario y las copias de seguridad
-    podrían acceder a ella.
+    Se guardará sin cifrar en un archivo privado. Otros programas de tu
+    usuario y las copias de seguridad podrían acceder a ella.
 
     › Cancelar
       Guardar la clave
 
     ↑ ↓  Navegar    Enter  Continuar    Esc  Volver
+

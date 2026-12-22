@@ -1,4 +1,4 @@
-    PoliHarness                                          dev
+    PoliHarness                                                          dev
 
     Datos de demostración
     Programación
@@ -11,3 +11,4 @@
         Pendiente
       Volver
     ↑ ↓  Navegar    Enter  Abrir    Esc  Volver
+

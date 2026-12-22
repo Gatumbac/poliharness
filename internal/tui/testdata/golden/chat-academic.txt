@@ -5,14 +5,14 @@
     ██║     ╚██████╔╝███████╗██║
     ╚═╝      ╚═════╝ ╚══════╝╚═╝
 
-    PoliHarness                                          dev
+    PoliHarness                                                          dev
     Tus materias, tus archivos y tu IA en una sola terminal.
-    ╭─ Tu trabajo actual ──────────────────────────────────╮
-    │ Propuesta de investigación                           │
-    │ Metodología de la Investigación                      │
-    │ Pendiente                                            │
-    │ Hoy 23:59                                            │
-    ╰──────────────────────────────────────────────────────╯
+    ╭─ Tu trabajo actual ──────────────────────────────────────────────────╮
+    │ Propuesta de investigación                                           │
+    │ Metodología de la Investigación                                      │
+    │ Pendiente                                                            │
+    │ Hoy 23:59                                                            │
+    ╰──────────────────────────────────────────────────────────────────────╯
     Datos de demostración.
     Contexto: Consulta general (demostración)
     Archivos: Sin acceso
@@ -21,3 +21,4 @@
     ↑  ¿Qué me pide esta actividad?
     › Pregúntale a Poli
     Tab  Menú    /context  Contexto    /help  Ayuda
+

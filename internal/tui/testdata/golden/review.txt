@@ -1,20 +1,20 @@
-    PoliHarness                                          dev
+    PoliHarness                                                          dev
 
     Demostración
     Metodología de la Investigación
     Propuesta de investigación
 
-    Usamos datos simulados y no nos conectamos a una IA
-    externa.
+    Usamos datos simulados y no nos conectamos a una IA externa.
 
     ¿Qué me falta para completar esta actividad?
 
     ✓ Ya definiste la pregunta de investigación.
-    ◐ Describiste la muestra, pero falta explicar cómo
-    reclutarás a los participantes.
+    ◐ Describiste la muestra, pero falta explicar cómo reclutarás a los
+    participantes.
     ✗ Falta incluir el cronograma.
 
     › ¿Por dónde empiezo?
       Volver al inicio
 
     ↑ ↓  Navegar    Enter  Continuar    Esc  Volver
+

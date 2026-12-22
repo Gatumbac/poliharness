@@ -5,15 +5,15 @@
     ██║     ╚██████╔╝███████╗██║
     ╚═╝      ╚═════╝ ╚══════╝╚═╝
 
-    PoliHarness                                          dev
+    PoliHarness                                                                                      dev
     Tus materias, tus archivos y tu IA en una sola terminal.
 
-    ╭─ Tu semana ──────────────────────────────────────────╮
-    │ Materias: 3  Pendientes: 4  Hoy: 1  Sin confirmar: 1 │
-    │ Próxima entrega                                      │
-    │ Metodología de la Investigación                      │
-    │ Propuesta de investigación    Hoy 23:59              │
-    ╰──────────────────────────────────────────────────────╯
+    ╭─ Tu semana ──────────────────────────────────────────────────────────────────────────────────────╮
+    │ Materias: 3  Pendientes: 4  Hoy: 1  Sin confirmar: 1                                             │
+    │ Próxima entrega                                                                                  │
+    │ Metodología de la Investigación                                                                  │
+    │ Propuesta de investigación    Hoy 23:59                                                          │
+    ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
     Datos de demostración. Actualizados a las 10:00.
     Carpeta actual sin vínculos.
     IA: Sin configurar
@@ -26,3 +26,4 @@
       Probar una revisión de ejemplo
       Actualizar datos
     ↑ ↓  Navegar    Enter  Abrir    Ctrl+C  Salir
+

@@ -1,4 +1,4 @@
-    PoliHarness                                          dev
+    PoliHarness                                                          dev
 
     Configura tus conexiones
 
@@ -12,3 +12,4 @@
       Continuar
 
     ↑ ↓  Navegar    Enter  Continuar    Esc  Volver
+

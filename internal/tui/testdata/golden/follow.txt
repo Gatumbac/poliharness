@@ -1,20 +1,19 @@
-    PoliHarness                                          dev
+    PoliHarness                                                          dev
 
     Demostración
     Metodología de la Investigación
     Propuesta de investigación
 
-    Usamos datos simulados y no nos conectamos a una IA
-    externa.
+    Usamos datos simulados y no nos conectamos a una IA externa.
 
     ¿Por dónde empiezo?
 
-    Empieza por explicar cómo contactarás a los
-    participantes. Después, añade las fechas de recolección
-    y análisis de datos.
+    Empieza por explicar cómo contactarás a los participantes. Después,
+    añade las fechas de recolección y análisis de datos.
 
     › Configurar Poli
       Repetir la demostración
       Volver al inicio
 
     ↑ ↓  Navegar    Enter  Continuar    Esc  Volver
+

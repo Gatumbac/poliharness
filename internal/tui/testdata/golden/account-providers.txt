@@ -1,9 +1,8 @@
-    PoliHarness                                          dev
+    PoliHarness                                                          dev
 
     Elige un proveedor de IA
 
-    Necesitarás una clave API. El uso del modelo puede
-    generar cargos.
+    Necesitarás una clave API. El uso del modelo puede generar cargos.
 
     › fake1
       fake2
@@ -12,3 +11,4 @@
       Volver
 
     ↑ ↓  Navegar    Enter  Continuar    Esc  Volver
+

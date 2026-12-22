@@ -1,9 +1,10 @@
-    PoliHarness                                          dev
+    PoliHarness                                                          dev
 
-    Se eliminará la clave local de fake4. Seguirá existiendo
-    en el proveedor.
+    Se eliminará la clave local de fake4. Seguirá existiendo en el
+    proveedor.
 
     › Cancelar
       Desconectar
 
     ↑ ↓  Navegar    Enter  Continuar    Esc  Volver
+

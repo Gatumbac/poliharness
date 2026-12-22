@@ -1,4 +1,4 @@
-    PoliHarness                                          dev
+    PoliHarness                                                          dev
 
     Datos de demostración
     Actividades vinculadas
@@ -9,3 +9,4 @@
       Continuar sin seleccionar
       Volver
     ↑ ↓  Navegar    Enter  Abrir    Esc  Volver
+

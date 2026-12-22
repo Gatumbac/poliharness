@@ -9,11 +9,11 @@
     Modelo: alpha
     Destino: https://example.invalid/chat/completions
 
-    Poli enviará tus preguntas y la conversación al
-    proveedor. Podrá incluir la actividad, sus fechas,
-    instrucciones y la rúbrica. Pueden incluir datos
-    personales. El proveedor puede cobrar por el uso.
-    Comparte solo contenido que tengas permiso de enviar.
+    Poli enviará tus preguntas y la conversación al proveedor. Podrá incluir
+    la actividad, sus fechas, instrucciones y la rúbrica. Pueden incluir
+    datos personales. El proveedor puede cobrar por el uso. Comparte solo
+    contenido que tengas permiso de enviar.
     › Cancelar
       Solo actividad
     ↑ ↓  Elegir    Enter  Confirmar    Esc  Cancelar
+

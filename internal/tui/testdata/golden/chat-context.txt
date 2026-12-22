@@ -8,7 +8,8 @@
       Borrador    Metodología de la Investigación
       Borrador    Programación
       Diagrama    Sistemas de Información
-      Propuesta de investigación    Metodología de la Invest
+      Propuesta de investigación    Metodología de la Investigación
       Pruebas    Programación
       Análisis de procesos    Sistemas de Información
     ↑ ↓  Elegir    Enter  Confirmar    Esc  Cancelar
+

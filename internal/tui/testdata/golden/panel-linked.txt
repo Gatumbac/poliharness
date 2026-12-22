@@ -1,11 +1,11 @@
-    PoliHarness                                          dev
+    PoliHarness                                                          dev
 
-    ╭─ Tu trabajo actual ──────────────────────────────────╮
-    │ Gestor de inventario                                 │
-    │ Programación                                         │
-    │ Vencida. Pendiente                                   │
-    │ 13/12/2026 23:59                                     │
-    ╰──────────────────────────────────────────────────────╯
+    ╭─ Tu trabajo actual ──────────────────────────────────────────────────╮
+    │ Gestor de inventario                                                 │
+    │ Programación                                                         │
+    │ Vencida. Pendiente                                                   │
+    │ 13/12/2026 23:59                                                     │
+    ╰──────────────────────────────────────────────────────────────────────╯
     Datos de demostración. Actualizados a las 10:00.
     Carpeta vinculada: sample
     IA: Sin configurar
@@ -19,3 +19,4 @@
       Probar una revisión de ejemplo
       Actualizar datos
     ↑ ↓  Navegar    Enter  Abrir    Ctrl+C  Salir
+

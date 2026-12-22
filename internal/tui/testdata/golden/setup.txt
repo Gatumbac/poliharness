@@ -1,16 +1,14 @@
-    PoliHarness                                          dev
+    PoliHarness                                                          dev
 
     Configura tus conexiones
 
     Proveedor de IA
-    Para conectar tu cuenta, sal de Poli y ejecuta en tu
-    terminal
+    Para conectar tu cuenta, sal de Poli y ejecuta en tu terminal
 
     poli ai login
 
     Plataforma académica
-    Por ahora puedes explorar materias y actividades
-    simuladas.
+    Por ahora puedes explorar materias y actividades simuladas.
 
     Ambas conexiones son opcionales.
 
@@ -19,3 +17,4 @@
       Volver
 
     ↑ ↓  Navegar    Enter  Continuar    Esc  Volver
+

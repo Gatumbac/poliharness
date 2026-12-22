@@ -1,13 +1,14 @@
-    PoliHarness                                          dev
+    PoliHarness                                                          dev
 
     Conectar fake4
 
     Obtén tu clave en https://example.invalid/key
 
-    Poli enviará la clave a fake4 para comprobar el acceso y
-    consultar los modelos.
+    Poli enviará la clave a fake4 para comprobar el acceso y consultar los
+    modelos.
 
     Clave API (oculta)
 
 
     Enter  Comprobar    Esc  Cancelar
+

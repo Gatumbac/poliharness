@@ -491,7 +491,7 @@ func (m model) chatLines() ([]string, []string) {
 }
 func (m model) chatLimit() int {
 	body, footer := m.chatLines()
-	return max(0, len(body)+len(footer)+1-m.height)
+	return max(0, len(body)+len(footer)+1+m.bottomMargin()-m.height)
 }
 func (m model) chatView() tea.View {
 	if m.width < 20 || m.height < 6 {
@@ -499,7 +499,8 @@ func (m model) chatView() tea.View {
 	}
 	l := fit(m.width, m.height)
 	body, footer := m.chatLines()
-	n := max(1, m.height-len(footer)-1)
+	bottom := m.bottomMargin()
+	n := max(1, m.height-len(footer)-1-bottom)
 	limit := max(0, len(body)-n)
 	off := min(m.chat.scroll, limit)
 	if m.chat.ask == nil && !m.chat.browsing {
@@ -519,6 +520,9 @@ func (m model) chatView() tea.View {
 	}
 	lines = append(lines, body[off:min(len(body), off+n)]...)
 	lines = append(lines, footer...)
+	if bottom > 0 && len(lines) < m.height {
+		lines = append(lines, "")
+	}
 	for i, s := range lines {
 		if s != "" {
 			lines[i] = strings.Repeat(" ", l.margin) + ansi.Truncate(s, l.width, "")

@@ -1,4 +1,4 @@
-    PoliHarness                                          dev
+    PoliHarness                                                          dev
 
     Datos de demostración
     Propuesta de investigación
@@ -7,13 +7,13 @@
     Entrega: Hoy 23:59
 
     Instrucciones
-    Formula una pregunta sobre la relación entre el tiempo
-    de viaje a la universidad y la asistencia. Indica el
-    tamaño de la muestra y explica cómo invitarás a los
-    participantes. Incluye un cronograma de recolección y
-    análisis. Contrasta las cifras con sus fuentes
-    originales. Sigue la plantilla del departamento.
+    Formula una pregunta sobre la relación entre el tiempo de viaje a la
+    universidad y la asistencia. Indica el tamaño de la muestra y explica
+    cómo invitarás a los participantes. Incluye un cronograma de recolección
+    y análisis. Contrasta las cifras con sus fuentes originales. Sigue la
+    plantilla del departamento.
 
     › Consultar rúbrica (5 criterios)
       Volver
     ↑ ↓  Navegar    Enter  Abrir    Esc  Volver
+

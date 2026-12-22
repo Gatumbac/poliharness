@@ -6,9 +6,15 @@ import (
 	"strings"
 )
 
+func (m model) bottomMargin() int {
+	if m.height >= 12 {
+		return 1
+	}
+	return 0
+}
 func (m model) pageSize() int {
 	if m.onPanel() {
-		space := max(1, m.height-2)
+		space := max(1, m.height-2-m.bottomMargin())
 		return max(1, space-min(len(m.page().choices), max(1, space/2)))
 	}
 	return max(1, m.height-len(m.page().choices)-3)
@@ -89,6 +95,9 @@ func (m model) View() tea.View {
 	lines = append(lines, body...)
 	lines = append(lines, options...)
 	lines = append(lines, hint)
+	if m.bottomMargin() > 0 && len(lines) < m.height {
+		lines = append(lines, "")
+	}
 	indent := strings.Repeat(" ", l.margin)
 	for i, s := range lines {
 		if s != "" {
@@ -142,7 +151,8 @@ func (m model) panelView(p page, l layout) tea.View {
 			end = len(rows)
 		}
 	}
-	space := max(1, m.height-2)
+	bottom := m.bottomMargin()
+	space := max(1, m.height-2-bottom)
 	lines := []string{title}
 	extra := space - len(body) - len(rows)
 	if m.screen == local && l.artwork && extra >= 8 {
@@ -178,6 +188,9 @@ func (m model) panelView(p page, l layout) tea.View {
 	lines = append(lines, body...)
 	lines = append(lines, rows...)
 	lines = append(lines, hint)
+	if bottom > 0 && len(lines) < m.height {
+		lines = append(lines, "")
+	}
 	if m.height < 4 && len(rows) > 0 {
 		lines = rows
 	}

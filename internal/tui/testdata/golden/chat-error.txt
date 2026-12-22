@@ -5,7 +5,7 @@
     ██║     ╚██████╔╝███████╗██║
     ╚═╝      ╚═════╝ ╚══════╝╚═╝
 
-    PoliHarness                                          dev
+    PoliHarness                                                          dev
     Tus materias, tus archivos y tu IA en una sola terminal.
     Contexto: Consulta general
     Proveedor: Fake    Modelo: alpha
@@ -15,3 +15,4 @@
     Alcanzaste el límite de solicitudes. Revisa tu cuota.
     › Pregúntale a Poli
     Tab  Menú    /context  Contexto    /help  Ayuda
+

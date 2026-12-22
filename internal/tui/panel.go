@@ -344,14 +344,16 @@ func (m model) summaryCard() string {
 	if m.width < 60 || m.height < 18 {
 		return title + "\n" + strings.Join(lines, "\n")
 	}
-	out := "╭─ " + title + " " + strings.Repeat("─", 51-ansi.StringWidth(title)) + "╮"
+	box := max(24, fit(m.width, m.height).width)
+	inner := box - 4
+	out := "╭─ " + title + " " + strings.Repeat("─", max(1, box-5-ansi.StringWidth(title))) + "╮"
 	for _, line := range lines {
-		wrapped := ansi.Hardwrap(ansi.Wordwrap(line, 52, ""), 52, false)
+		wrapped := ansi.Hardwrap(ansi.Wordwrap(line, inner, ""), inner, false)
 		for _, part := range strings.Split(wrapped, "\n") {
-			out += "\n│ " + part + strings.Repeat(" ", max(0, 52-ansi.StringWidth(part))) + " │"
+			out += "\n│ " + part + strings.Repeat(" ", max(0, inner-ansi.StringWidth(part))) + " │"
 		}
 	}
-	return out + "\n╰" + strings.Repeat("─", 54) + "╯"
+	return out + "\n╰" + strings.Repeat("─", box-2) + "╯"
 }
 
 // Refresh before using stale menu indices. A rollover can reorder the demo.

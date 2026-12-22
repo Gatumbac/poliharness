@@ -5,7 +5,7 @@
     ██║     ╚██████╔╝███████╗██║
     ╚═╝      ╚═════╝ ╚══════╝╚═╝
 
-    PoliHarness                                          dev
+    PoliHarness                                                          dev
     Tus materias, tus archivos y tu IA en una sola terminal.
     Contexto: Consulta general
     Proveedor: Fake    Modelo: alpha
@@ -13,3 +13,4 @@
     ↑  ¿Cómo puedo organizar una investigación?
     › Pregúntale a Poli
     Tab  Menú    /context  Contexto    /help  Ayuda
+

@@ -1,4 +1,4 @@
-    PoliHarness                                          dev
+    PoliHarness                                                          dev
 
     Datos de demostración
     Mis actividades
@@ -8,3 +8,4 @@
     › Filtrar actividades
       Volver
     ↑ ↓  Navegar   Enter  Abrir   F  Filtrar   Esc  Volver
+

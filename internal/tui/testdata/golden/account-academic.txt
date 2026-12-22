@@ -1,7 +1,7 @@
-    PoliHarness                                          dev
+    PoliHarness                                                          dev
 
-    La conexión con Aula Virtual Espol todavía no está
-    disponible en esta versión.
+    La conexión con Aula Virtual Espol todavía no está disponible en esta
+    versión.
     La demostración usa materias y actividades simuladas.
 
     › Usar datos de demostración
@@ -9,3 +9,4 @@
       Volver
 
     ↑ ↓  Navegar    Enter  Continuar    Esc  Volver
+

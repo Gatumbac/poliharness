@@ -1,4 +1,4 @@
-    PoliHarness                                          dev
+    PoliHarness                                                          dev
 
     Conexión actualizada
 
@@ -10,3 +10,4 @@
     › Continuar
 
     ↑ ↓  Navegar    Enter  Continuar    Esc  Volver
+

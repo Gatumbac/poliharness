@@ -13,5 +13,6 @@ func fit(w, h int) layout {
 	case w >= 40:
 		margin = 2
 	}
-	return layout{margin, min(56, max(0, w-margin-1)), w >= 60 && h >= 12, h >= 16}
+	right := max(1, margin)
+	return layout{margin, min(100, max(0, w-margin-right)), w >= 60 && h >= 12, h >= 16}
 }

@@ -1,0 +1,2 @@
+# Golden TUI snapshots intentionally preserve trailing blank lines and layout spacing.
+internal/tui/testdata/golden/*.txt -whitespace

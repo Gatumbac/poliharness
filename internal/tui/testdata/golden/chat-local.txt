@@ -5,7 +5,7 @@
     ██║     ╚██████╔╝███████╗██║
     ╚═╝      ╚═════╝ ╚══════╝╚═╝
 
-    PoliHarness                                          dev
+    PoliHarness                                                          dev
     Tus materias, tus archivos y tu IA en una sola terminal.
     Contexto: Carpeta local
     Proveedor: Fake    Modelo: alpha
@@ -14,3 +14,4 @@
     Instrucciones del trabajo (opcional)
     › Escribe las instrucciones o pulsa Enter
     Tab  Menú    /context  Contexto    /help  Ayuda
+
