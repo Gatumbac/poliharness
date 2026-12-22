@@ -57,6 +57,15 @@ func TestFakeTerminal(t *testing.T) {
 	if os.Getenv("XDG_CONFIG_HOME") == "" {
 		t.Fatal("missing test directory")
 	}
+	if mode == "wheel" {
+		m := chatModel(t, new(chatProvider))
+		m.chat.record(messageUser, "Question")
+		m.chat.record(messageReply, strings.Repeat("Line\n", 20)+"Wheel reached\n"+strings.Repeat("Line\n", 59))
+		if _, err := tea.NewProgram(*m, tea.WithInput(os.Stdin), tea.WithOutput(os.Stdout)).Run(); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
 	var err error
 	if mode == "plain" {
 		err = RunPlainPanel(t.Context(), os.Stdin, os.Stdout, demo.New, terminalConnections(), reviewPanel())

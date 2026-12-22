@@ -27,3 +27,7 @@ for mode in ("plain", "inline"):
             ("cancelada", b"/exit" + send),
         ])
         assert not any(marker in f.read_bytes() for f in pathlib.Path(home).rglob("*") if f.is_file())
+
+# SGR wheel down scrolls three rows without changing focus or sending text.
+with private_home() as home:
+    walk(home, "wheel", [("Historial 0%", b"\x1b[<65;10;10M"), ("Wheel reached", b"\x04")])

@@ -91,6 +91,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case chatEvent:
 		cmd := m.chatResult(v)
 		return m, cmd
+	case tea.MouseWheelMsg:
+		m.wheel(v)
 	case tea.KeyPressMsg:
 		if m.writing() || m.canChat() && m.screen == local && (v.String() == "tab" || v.String() == "shift+tab") {
 			cmd := m.chatKey(v)
@@ -147,29 +149,16 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.scroll = min(m.scroll+m.pageSize(), m.maxScroll())
 			return m, nil
 		}
+		if m.navigateText(v.String(), false) {
+			return m, nil
+		}
 		if used, cmd := m.edit(v); used {
 			return m, cmd
 		}
 		options := m.page().choices
 		if m.onPanel() {
-			if m.readOnlyPage(page{choices: options}) {
-				switch v.String() {
-				case "up", "down", "home", "end":
-					limit := m.maxScroll()
-					switch v.String() {
-					case "up":
-						m.scroll = max(0, min(limit, m.scroll)-1)
-					case "down":
-						m.scroll = min(limit, m.scroll+1)
-					case "home":
-						m.scroll = 0
-					case "end":
-						m.scroll = limit
-					}
-					return m, nil
-				case "enter":
-					return m, nil
-				}
+			if m.readOnlyPage(page{choices: options}) && key.Matches(v, confirm) {
+				return m, nil
 			}
 			switch v.String() {
 			case "tab", "shift+tab":
@@ -199,22 +188,15 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				}
 			}
 		}
-		switch v.Code {
-		case tea.KeyPgDown:
-			m.scroll = min(m.scroll+m.pageSize(), m.maxScroll())
-		case tea.KeyPgUp:
-			m.scroll = max(0, min(m.scroll, m.maxScroll())-m.pageSize())
-		default:
-			if key.Matches(v, confirm) {
-				cmd := m.route(options[m.focus].target)
-				return m, cmd
-			}
-			enabled := make([]bool, len(options))
-			for i := range enabled {
-				enabled[i] = true
-			}
-			m.focus = moveFocus(m.focus, enabled, v)
+		if key.Matches(v, confirm) {
+			cmd := m.route(options[m.focus].target)
+			return m, cmd
 		}
+		enabled := make([]bool, len(options))
+		for i := range enabled {
+			enabled[i] = true
+		}
+		m.focus = moveFocus(m.focus, enabled, v)
 	}
 	return m, nil
 }

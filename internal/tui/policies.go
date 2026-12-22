@@ -67,7 +67,12 @@ func (g *gate) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch v := msg.(type) {
 	case tea.WindowSizeMsg:
 		g.width, g.height = v.Width, v.Height
+	case tea.MouseWheelMsg:
+		g.wheel(v)
 	case tea.KeyPressMsg:
+		if g.navigateText(v.String(), false) {
+			return g, nil
+		}
 		p := g.page()
 		switch v.String() {
 		case "ctrl+c", "ctrl+d":
@@ -81,10 +86,6 @@ func (g *gate) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if g.width >= 12 && g.height >= 4+len(p.choices) && g.chooseDocument(p.choices[g.focus].target) {
 				return g, tea.Quit
 			}
-		case "pgdown":
-			g.scroll = min(g.maxScroll(), g.scroll+g.pageSize())
-		case "pgup":
-			g.scroll = max(0, min(g.scroll, g.maxScroll())-g.pageSize())
 		case "down", "tab":
 			g.focus = (g.focus + 1) % len(p.choices)
 		case "up", "shift+tab":

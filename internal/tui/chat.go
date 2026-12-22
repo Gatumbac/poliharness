@@ -2,7 +2,6 @@ package tui
 
 import (
 	tea "charm.land/bubbletea/v2"
-	"fmt"
 	a "github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/Gatumbac/poliharness/internal/review"
@@ -288,19 +287,7 @@ func (m *model) chatKey(k tea.KeyPressMsg) tea.Cmd {
 	if m.width < 20 || m.height < 6 {
 		return nil
 	}
-	if key == "pgup" || key == "pgdown" {
-		body, footer := m.chatLines()
-		visible := max(1, m.height-len(footer)-1-m.bottomMargin())
-		limit := max(0, len(body)-visible)
-		delta := max(1, visible-1)
-		if c.ask != nil {
-			delta = max(1, min(m.height/2, m.height-6))
-		}
-		if key == "pgup" {
-			delta = -delta
-		}
-		c.scroll = max(0, min(limit, m.chatOffset(limit)+delta))
-		c.reading = c.ask == nil && limit > 0
+	if m.navigateText(key, true) {
 		return nil
 	}
 	if p := c.ask; p != nil {
@@ -543,7 +530,7 @@ func (m model) chatLines() ([]string, []string) {
 }
 func (m model) chatLimit() int {
 	body, footer := m.chatLines()
-	return max(0, len(body)+len(footer)+1+m.bottomMargin()-m.height)
+	return windowFor(len(body), m.height-len(footer)-1-m.bottomMargin(), 0).limit
 }
 
 // Reserve space for the longer menu so Tab keeps the home card in place.
@@ -587,18 +574,20 @@ func (m model) chatView() tea.View {
 	l := fit(m.width, m.height)
 	body, footer := m.chatLines()
 	bottom := m.bottomMargin()
-	n := max(1, m.height-len(footer)-1-bottom)
-	limit := max(0, len(body)-n)
-	off := m.chatOffset(limit)
+	w := m.chatWindow(body, footer)
+	n, limit, off := w.visible, w.limit, w.offset
 	title := "PoliHarness"
 	if limit == 0 && len(m.chat.history) == 0 && m.chat.ask == nil && m.width >= 40 {
 		title = m.title(l.width)
 	}
 	if limit > 0 {
-		title += "    PgUp PgDn"
-		if !m.chat.browsing && m.chat.ask == nil && l.width >= 40 {
-			title += fmt.Sprintf("    Historial %d%%", 100*off/limit)
+		label := "Historial"
+		if m.chat.browsing {
+			label = "Informe"
+		} else if m.chat.ask != nil {
+			label = "Permiso"
 		}
+		title = w.title(l.width, label, m.chat.lineKeys())
 	}
 	lines := []string{title}
 	if !m.chat.browsing && m.chat.ask == nil && len(m.chat.history) == 0 && l.artwork && n >= len(body)+8 && m.menuFitsArtwork(l.width) {
@@ -628,5 +617,5 @@ func (m model) chatView() tea.View {
 			lines[i] = indent + s
 		}
 	}
-	return tea.NewView(strings.Join(lines, "\n"))
+	return w.view(lines)
 }

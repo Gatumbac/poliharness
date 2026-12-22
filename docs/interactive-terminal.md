@@ -396,3 +396,11 @@ The UI batches adjacent deltas for up to 50 ms. It formats completed blocks and 
 Dependency review for increment 4.1 (Linux amd64, December 2026). Glamour v2.1.0 (MIT, published December 1) supplies the Markdown parser and terminal layout. Chroma v2.14.0 (MIT, already required by Glamour) formats selected code fences directly so padding cannot change indentation. The module file adds 12 requirements and upgrades x/sync from v0.22.0 to v0.25.0. Module verification and govulncheck passed. Recheck these dependencies during release preparation.
 
 The local development binary grew from 14,828,094 bytes at 0190e28 to 26,479,805 bytes. BenchmarkReplyHistory measured 100 short synthetic messages at 1.62 ms and 67 KB for literal rendering, 22.73 ms and 6.35 MB for cold formatting, and 1.16 ms and 40 KB for cached formatting per operation. These figures measure transcript construction only. They exclude terminal painting and provider latency.
+
+### Reading long content
+
+When inline text overflows, the percentage measures the current offset from the first to the last visible page. Page Up and Page Down move one page with one line of overlap. Ctrl+Home and Ctrl+End jump to either end. Home and End also work in documents, rubrics and reports. In chat they retain their editor behavior.
+
+Up and Down move one line in documents, rubrics, finding details and scrolling conversations with an empty editor, including during generation. In mixed views such as assignment details, permission prompts and the report index, arrows select actions or criteria. Paging and the wheel move the text independently. The provider catalog retains its own pagination.
+
+Inline views request mouse tracking only for overflowing text. A vertical wheel event moves three lines. Clicks do not activate controls. Terminal emulators and multiplexers may intercept these events or require Shift for native selection. Keyboard paging remains available. Linear mode does not request mouse tracking.

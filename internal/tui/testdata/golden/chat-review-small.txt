@@ -1,4 +1,4 @@
-  PoliHarness    PgUp PgDn
+  PoliHarness    ↑ ↓    Informe 0%
   Criterio 3 de 5
   R3
   ✗ Pendiente

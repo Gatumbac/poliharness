@@ -65,7 +65,12 @@ func (c conversation) reportText() string {
 func (m *model) reportKey(key string) {
 	c := &m.chat
 	n := len(c.report.Findings)
-	page := max(1, m.height-3)
+	if m.navigateText(key, true) {
+		return
+	}
+	if (c.detail || n == 0) && (key == "up" || key == "down") {
+		return
+	}
 	switch key {
 	case "esc":
 		if c.detail {
@@ -73,16 +78,8 @@ func (m *model) reportKey(key string) {
 		} else {
 			c.browsing = false
 		}
-	case "pgdown":
-		c.scroll = min(m.chatLimit(), c.scroll+page)
+	case "home", "end", "pgup", "pgdown":
 		return
-	case "pgup":
-		c.scroll = max(0, c.scroll-page)
-		return
-	case "end":
-		c.scroll = m.chatLimit()
-		return
-	case "home":
 	case "enter":
 		c.detail = n > 0
 	case "up", "left":

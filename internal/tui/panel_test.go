@@ -545,6 +545,14 @@ func TestRubricReadingKeys(t *testing.T) {
 	m.completed = true
 	m.acceptPanel(m.ensurePanel()().(panelResult))
 	m.syncAction(nextTask)
+	instructions := strings.Repeat("Line\n", 100)
+	m.detail.Instructions = &instructions
+	focus := m.focus
+	next, cmd := m.Update(tea.MouseWheelMsg{Button: tea.MouseWheelDown})
+	shifted := next.(model)
+	if cmd != nil || shifted.scroll != 3 || shifted.focus != focus || shifted.screen != detailView {
+		t.Fatal("wheel changed action")
+	}
 	m.syncAction(rubricView)
 	m.detail.Rubric.Criteria[0].Description = "4. Léxico"
 	m.detail.Rubric.Criteria[0].LongDescription = strings.Repeat("contenido ", 500)
@@ -566,7 +574,7 @@ func TestRubricReadingKeys(t *testing.T) {
 	}
 	press(tea.KeyUp)
 	press(tea.KeyPgDown)
-	if m.scroll != m.pageSize() {
+	if m.scroll != m.pageSize()-1 {
 		t.Fatal(m.scroll)
 	}
 	press(tea.KeyPgUp)

@@ -16,6 +16,14 @@ func TestDocumentNavigation(t *testing.T) {
 	if g.screen != termsPage || g.accepted {
 		t.Fatal("initial focus")
 	}
+	g.Update(tea.MouseWheelMsg{Button: tea.MouseWheelDown})
+	if g.scroll != 3 || g.accepted {
+		t.Fatal(g.scroll)
+	}
+	key(tea.KeyUp)
+	if g.scroll != 2 {
+		t.Fatal(g.scroll)
+	}
 	key(tea.KeyPgDown)
 	if g.scroll == 0 {
 		t.Fatal("no scrolling")

@@ -1,4 +1,4 @@
-PoliHarness    PgUp PgDn
+Permiso    PgUp PgDn    0%
 Autorizar conversación
 
 Cuenta: Datos de demostración

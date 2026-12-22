@@ -129,10 +129,12 @@ func (m model) View() tea.View {
 	if m.secretScreen() && !m.busy {
 		hint = m.theme.hints(l.width, shortcut{"Enter", "comprobar"}, shortcut{"Esc", "cancelar"})
 	}
-	if len(body) > m.pageSize() {
-		start := min(m.scroll, m.maxScroll())
+	w := windowFor(len(body), m.pageSize(), m.scroll)
+	if w.limit > 0 {
+		start := w.offset
 		body = body[start : start+m.pageSize()]
-		if m.cancel == nil {
+		if m.cancel == nil && !m.busy {
+			lines[0] = w.title(l.width, "Texto", m.pageLineKeys())
 			hint = m.theme.hints(l.width, shortcut{"PgUp PgDn", "desplazar"}, shortcut{"Enter", "continuar"}, shortcut{"Esc", "volver"})
 		}
 	} else {
@@ -173,7 +175,10 @@ func (m model) View() tea.View {
 			lines[i] = indent + ansi.Truncate(s, l.width, "")
 		}
 	}
-	return tea.NewView(strings.Join(lines, "\n"))
+	if m.loading || m.busy || m.cancel != nil {
+		w.limit = 0
+	}
+	return w.view(lines)
 }
 
 // Keep the focused row visible even if the menu itself exceeds the terminal.
@@ -244,6 +249,7 @@ func (m model) panelView(p page, l layout) tea.View {
 	bottom := m.bottomMargin()
 	space := m.panelSpace()
 	lines := []string{title}
+	w := windowFor(len(body), m.pageSize(), m.scroll)
 	extra := space - len(body) - len(rows)
 	// Expand only when every course still fits on screen.
 	if m.screen == coursesView && len(starts) > 1 && extra >= len(starts)+1 {
@@ -280,11 +286,18 @@ func (m model) panelView(p page, l layout) tea.View {
 		if m.active() && !m.campusPanel() {
 			lines[0] = "Demo    PoliHarness"
 		}
-		n := min(len(body), max(1, space-min(len(rows), max(1, space/2))))
+		n := min(len(body), w.visible)
 		if n < len(body) {
-			off := min(m.scroll, len(body)-n)
+			off := w.offset
+			if !m.loading {
+				label := "Texto"
+				if m.screen == detailView {
+					label = "Actividad"
+				}
+				lines[0] = w.title(width, label, m.pageLineKeys())
+			}
 			if m.screen == rubricView {
-				title := fmt.Sprintf("Rúbrica    %d%%", 100*off/(len(body)-n))
+				title := fmt.Sprintf("Rúbrica    %d%%", 100*off/w.limit)
 				lines[0] = title
 				actions = []shortcut{{"↑ ↓", "línea"}, {"PgUp PgDn", "página"}, {"Esc", "volver"}, {"R", "actualizar"}}
 				hint = m.theme.hints(width, actions...)
@@ -338,5 +351,8 @@ func (m model) panelView(p page, l layout) tea.View {
 			lines[i] = strings.Repeat(" ", l.margin) + ansi.Truncate(line, width, "")
 		}
 	}
-	return tea.NewView(strings.Join(lines, "\n"))
+	if m.loading || m.busy || m.cancel != nil {
+		w.limit = 0
+	}
+	return w.view(lines)
 }
