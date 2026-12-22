@@ -8,5 +8,5 @@
       Actividad no disponible. Volver a intentar
       Continuar sin seleccionar
       Volver
-    ↑ ↓ navegar    Enter abrir    Esc volver    R actualizar
 
+    ↑ ↓ navegar    Enter abrir    Esc volver    R actualizar

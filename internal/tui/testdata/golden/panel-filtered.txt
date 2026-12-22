@@ -17,5 +17,5 @@
       Sin fecha
       Restablecer filtros
       Volver
-    ↑ ↓ navegar    Enter abrir    Esc volver    Tab grupo    R actualizar
 
+    ↑ ↓ navegar    Enter abrir    Esc volver    Tab grupo    R actualizar

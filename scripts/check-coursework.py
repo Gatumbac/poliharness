@@ -78,7 +78,7 @@ with private_home() as root:
     walk(True, [("Tu semana", b"/courses\n"), ("Mis materias", b"1\n"),
                 ("Propuesta", b"/week\n"), ("Mi semana", b"/tasks\n"),
                 ("Mis actividades", b"8\n"), ("Filtrar actividades", b"2\n"),
-                ("Mis actividades", b"2\n"), ("Instrucciones", b"1\n"),
+                ("Mis actividades", b"1\n"), ("Instrucciones", b"1\n"),
                 ("Muestra y reclutamiento", b"/quit\n")])
     walk(False, [("Tu semana", b"\x1b[B\r"), ("Mi semana", b"\r"),
                  ("Instrucciones", b"\x03")])

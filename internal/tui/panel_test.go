@@ -528,6 +528,9 @@ func TestAcademicNavigationAndUnicode(t *testing.T) {
 	for _, width := range []int{32, 40, 59, 60, 100} {
 		m.width = width
 		label := m.taskLabel(want)
+		if width >= 60 && !strings.Contains(strings.Split(label, "\n")[0], date(want.Due, m.snap.Now)) {
+			t.Fatal(label)
+		}
 		if !strings.Contains(label, "…") || !strings.Contains(label, date(want.Due, m.snap.Now)) || !strings.Contains(label, m.status(want)) {
 			t.Fatal(label)
 		}
@@ -646,6 +649,62 @@ func TestRatingHierarchy(t *testing.T) {
 		m.theme.noColor = true
 		if got := m.ratingBlock(r); !strings.Contains(got, "Nivel: En desarrollo") || got != ansi.Strip(got) {
 			t.Fatal(got)
+		}
+	}
+}
+
+func TestCourseOrderAndStatusFilter(t *testing.T) {
+	m := model{ctx: t.Context(), workers: new(sync.WaitGroup), width: 80, height: 24}
+	m.data = panelData()
+	m.screen = local
+	m.saved = "demo"
+	m.completed = true
+	m.acceptPanel(m.ensurePanel()().(panelResult))
+	m.syncAction(coursesView)
+	m.focus = 1
+	m.syncAction(courseView)
+	if rows := m.rows(); len(rows) != 3 || rows[0].ID != "tests" || rows[2].ID != "inventory-01" {
+		t.Fatal("course order")
+	}
+	m.syncAction(detailView)
+	if m.detail.ID != "tests" {
+		t.Fatal("wrong first item")
+	}
+	m.syncAction(previous)
+	next, _ := m.Update(tea.KeyPressMsg{Code: 'f', Text: "f"})
+	m = next.(model)
+	if !m.courseFilters() || strings.Contains(m.View().Content, "Todas las materias") {
+		t.Fatal(m.View().Content)
+	}
+	m.focus = int(a.Overdue)
+	m.syncAction(m.page().choices[m.focus].target)
+	if rows := m.rows(); len(rows) != 2 || rows[0].ID != "draft" || rows[1].ID != "inventory-01" {
+		t.Fatal("overdue order")
+	}
+	m.syncAction(filtersView)
+	m.syncAction(resetFilters)
+	if m.course != "programming" || m.category != 0 || len(m.rows()) != 3 {
+		t.Fatal("lost course")
+	}
+	m.syncAction(previous)
+	m.syncAction(previous)
+	m.syncAction(tasksView)
+	rows := m.rows()
+	if rows[len(rows)-1].Due != nil {
+		t.Fatal("undated activity must come last")
+	}
+	m.course = "programming"
+	if strings.Count(m.View().Content, "Programación") != 1 {
+		t.Fatal(m.View().Content)
+	}
+}
+
+func TestWideRubricReadingWidth(t *testing.T) {
+	m := model{width: 160, height: 40}
+	lines := strings.Split(m.ratingBlock(a.Rating{Description: "Excelente", LongDescription: strings.Repeat("Texto extenso ", 30)}), "\n")
+	for _, line := range lines[1:] {
+		if ansi.StringWidth(line) > 94 {
+			t.Fatal(line)
 		}
 	}
 }

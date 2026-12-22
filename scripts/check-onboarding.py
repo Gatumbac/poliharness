@@ -72,7 +72,7 @@ if __name__ == "__main__":
             walk(home, mode, refresh, "1")
             down = b"\x1b[B"
             walk(home, mode, [(home_ready, b"/courses\n" if plain else down * 3 + enter),
-                              ("Mis materias", enter), ("Propuesta", second),
+                              ("Mis materias", enter), ("Propuesta", enter),
                               ("Instrucciones", enter), ("Muestra y reclutamiento", quit_keys)], "1")
             walk(home, mode, [(home_ready, b"/week\n" if plain else second),
                               ("Mi semana", quit_keys)], "1")

@@ -24,6 +24,8 @@ func (m model) academicStatus(t a.Assignment) string {
 		color = m.theme.colors.failure
 	case t.Submission.Unconfirmed() || a.Today.Matches(t, now) && a.Pending.Matches(t, now):
 		color = m.theme.colors.warning
+	case a.Submitted.Matches(t, now) && t.Submission.Late:
+		color = m.theme.colors.warning
 	case a.Submitted.Matches(t, now):
 		color = m.theme.colors.success
 	}
@@ -32,13 +34,16 @@ func (m model) academicStatus(t a.Assignment) string {
 
 func (m model) taskLabel(t a.Assignment) string {
 	width := max(1, fit(m.width, m.height).width-4)
-	title := ansi.Truncate(safeLabel(t.Title), width, "…")
+	titleWidth := width
 	due := date(t.Due, m.snap.Now)
 	if m.width < 60 {
 		width = 0
+	} else {
+		titleWidth = max(1, width-ansi.StringWidth(due)-2)
 	}
+	title := ansi.Truncate(safeLabel(t.Title), titleWidth, "…")
 	meta := m.academicStatus(t)
-	if m.screen != courseView && m.width >= 40 {
+	if (m.screen != tasksView || m.course == "") && m.screen != courseView && m.width >= 40 {
 		meta = m.theme.tint(m.theme.colors.secondary, m.courseName(t.CourseID)+"    ") + meta
 	}
 	return columns(title, due, width) + "\n" + meta
@@ -84,7 +89,14 @@ func (m model) weekGroups() []weekGroup {
 	return groups
 }
 
+func (m model) courseFilters() bool {
+	return m.screen == filtersView && len(m.history) > 0 && m.history[len(m.history)-1].screen == courseView
+}
+
 func (m model) groupHeadings() map[int]string {
+	if m.courseFilters() {
+		return map[int]string{0: "Estado"}
+	}
 	if m.screen == filtersView {
 		return map[int]string{0: "Materia", len(m.snap.Courses) + 1: "Estado"}
 	}
@@ -104,7 +116,7 @@ func (m model) groupHeadings() map[int]string {
 
 // Keep the numbered interface intact while offering direct keys in inline mode.
 func (m model) readOnlyPage(p page) bool {
-	return m.screen == rubricView || m.screen == tasksView && len(p.choices) == 2 && p.choices[0].target == filtersView
+	return m.screen == rubricView || (m.screen == tasksView || m.screen == courseView) && len(p.choices) == 2 && p.choices[0].target == filtersView
 }
 
 func visibleOptions(rows []string, starts, headings []int, groups map[int]string, focus, off, end, limit int) []string {
@@ -142,20 +154,22 @@ func visibleOptions(rows []string, starts, headings []int, groups map[int]string
 	return rows[off:last]
 }
 
-// Wrap before indenting so continuation lines stay under the same level.
+func (m model) rubricWidth() int { return min(94, max(1, fit(m.width, m.height).width)) }
+
+// Keep continuation lines aligned and limit descriptions to 90 text cells.
+func indentRubric(text string, width, n int) string {
+	n = min(n, width-1)
+	pad := strings.Repeat(" ", n)
+	lines := ansi.Hardwrap(ansi.Wordwrap(text, width-n, ""), width-n, false)
+	return pad + strings.ReplaceAll(lines, "\n", "\n"+pad)
+}
 func (m model) ratingBlock(r a.Rating) string {
-	width := max(1, fit(m.width, m.height).width)
-	indent := func(text string, n int) string {
-		n = min(n, width-1)
-		pad := strings.Repeat(" ", n)
-		lines := ansi.Hardwrap(ansi.Wordwrap(text, width-n, ""), width-n, false)
-		return pad + strings.ReplaceAll(lines, "\n", "\n"+pad)
-	}
+	width := m.rubricWidth()
 	name := safeLabel(r.Description)
 	if !m.theme.colored() {
 		name = "Nivel: " + name
 	}
-	label := indent(name, 2)
+	label := indentRubric(name, width, 2)
 	label = m.theme.tint(m.theme.colors.cyan, m.theme.emphasis(label))
 	if r.Points != nil {
 		points := fmt.Sprintf("%g puntos", *r.Points)
@@ -163,13 +177,13 @@ func (m model) ratingBlock(r a.Rating) string {
 			points = "1 punto"
 		}
 		if strings.Contains(label, "\n") || ansi.StringWidth(label)+2+len(points) > width {
-			label += "\n" + m.theme.tint(m.theme.colors.secondary, indent(points, 2))
+			label += "\n" + m.theme.tint(m.theme.colors.secondary, indentRubric(points, width, 2))
 		} else {
 			label = columns(label, m.theme.tint(m.theme.colors.secondary, points), width)
 		}
 	}
 	if r.LongDescription != "" {
-		label += "\n" + indent(safeLabel(r.LongDescription), 4)
+		label += "\n" + indentRubric(safeLabel(r.LongDescription), width, 4)
 	}
 	return label
 }

@@ -144,6 +144,7 @@ func (m model) panelPage() page {
 					if n == 1 {
 						count = "1 actividad"
 					}
+					count = m.theme.tint(m.theme.colors.secondary, count)
 					if pending > 0 {
 						v := fmt.Sprintf("%d pendientes", pending)
 						if pending == 1 {
@@ -170,31 +171,36 @@ func (m model) panelPage() page {
 	case filtersView:
 		prior := m.history[len(m.history)-1]
 		p.body = "Filtrar actividades\nMateria: " + m.courseName(prior.course) + "    Estado: " + categories[prior.category]
-		add("Todas las materias", pickCourse)
-		for _, c := range s.Courses {
-			label := safeLabel(c.Name)
-			if reason := s.Coverage.Reason(c.ID); reason != "" {
-				label += "    " + interaction.CourseReason(reason)
-			}
-			add(label, pickCourse)
-		}
-		for _, label := range categories {
-			add("Estado: "+label, pickCategory)
-		}
+		scoped := prior.screen == courseView
 		if m.inline {
 			p.body = "Filtrar actividades"
-			for i := range p.choices {
-				c := &p.choices[i]
-				if c.target == pickCategory {
-					c.label = strings.TrimPrefix(c.label, "Estado: ")
-				}
-				current := i == 0 && prior.course == "" || i > 0 && i <= len(s.Courses) && s.Courses[i-1].ID == prior.course || i == len(s.Courses)+1+prior.category
-				if current {
-					c.label += "  " + m.theme.tint(m.theme.colors.success, "✓ Actual")
-				}
+			if scoped {
+				p.body += "\n" + m.courseName(prior.course)
 			}
 		}
-		if prior.course != "" || prior.category != 0 {
+		filter := func(label string, target screen, current bool) {
+			if m.inline && current {
+				label += "  " + m.theme.tint(m.theme.colors.success, "✓ Actual")
+			}
+			add(label, target)
+		}
+		if !scoped {
+			filter("Todas las materias", pickCourse, prior.course == "")
+			for _, c := range s.Courses {
+				label := safeLabel(c.Name)
+				if reason := s.Coverage.Reason(c.ID); reason != "" {
+					label += "    " + interaction.CourseReason(reason)
+				}
+				filter(label, pickCourse, c.ID == prior.course)
+			}
+		}
+		for i, label := range categories {
+			if !m.inline {
+				label = "Estado: " + label
+			}
+			filter(label, pickCategory, i == prior.category)
+		}
+		if (!scoped && prior.course != "") || prior.category != 0 {
 			add("Restablecer filtros", resetFilters)
 		}
 	case courseView, tasksView, weekView:
@@ -206,6 +212,7 @@ func (m model) panelPage() page {
 					p.body += "    " + safeLabel(c.Code)
 				}
 			}
+			p.body += "\nEstado: " + categories[m.category]
 		case tasksView:
 			p.body = "Mis actividades\nMateria: " + m.courseName(m.course) + "    Estado: " + categories[m.category]
 		case weekView:
@@ -219,7 +226,7 @@ func (m model) panelPage() page {
 			}
 			label := safeLabel(t.Title) + "    " + date(t.Due, s.Now)
 			label += "\n" + m.status(t)
-			if m.screen != courseView {
+			if m.screen != courseView && m.course == "" {
 				label += "    " + m.courseName(t.CourseID)
 			}
 			if heading := headings[i]; heading != "" {
@@ -243,14 +250,14 @@ func (m model) panelPage() page {
 			if s.Coverage.Partial() {
 				p.body += "\nNo encontramos actividades en las materias consultadas para esta vista."
 			} else {
-				if m.inline && m.screen == tasksView && (m.course != "" || m.category != 0) {
+				if m.inline && (m.screen == tasksView && m.course != "" || m.category != 0) {
 					p.body += "\nNo hay actividades con estos filtros."
 				} else {
 					p.body += "\nNo hay actividades en esta vista."
 				}
 			}
 		}
-		if m.screen == tasksView {
+		if m.screen == tasksView || m.screen == courseView {
 			add("Filtrar actividades", filtersView)
 		}
 	case detailView:
@@ -316,15 +323,22 @@ func (m model) panelPage() page {
 		for i, c := range m.detail.Rubric.Criteria {
 			criterion := criterionTitle(i, c.Description)
 			if m.inline {
+				if i > 0 {
+					p.body += "\n"
+				}
 				criterion = m.theme.emphasis(criterion)
 			}
 			p.body += "\n\n" + criterion
 			if c.LongDescription != "" {
-				p.body += "\n" + safeLabel(c.LongDescription)
+				description := safeLabel(c.LongDescription)
+				if m.inline {
+					description = indentRubric(description, m.rubricWidth(), 2)
+				}
+				p.body += "\n" + description
 			}
 			for j, r := range c.Ratings {
 				if m.inline {
-					if j > 0 && (r.LongDescription != "" || c.Ratings[j-1].LongDescription != "") {
+					if j > 0 || c.LongDescription != "" {
 						p.body += "\n"
 					}
 					p.body += "\n" + m.ratingBlock(r)

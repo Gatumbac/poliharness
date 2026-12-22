@@ -173,7 +173,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			switch v.String() {
 			case "tab", "shift+tab":
-				if m.screen == filtersView {
+				if m.screen == filtersView && !m.courseFilters() {
 					if m.focus <= len(m.snap.Courses) {
 						m.focus = len(m.snap.Courses) + 1
 					} else {
@@ -193,7 +193,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					return m, cmd
 				}
 			case "f", "F":
-				if m.screen == tasksView {
+				if m.screen == tasksView || m.screen == courseView {
 					cmd := m.route(filtersView)
 					return m, cmd
 				}

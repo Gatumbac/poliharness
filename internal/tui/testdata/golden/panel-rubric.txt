@@ -5,20 +5,20 @@
 
     1. Pregunta de investigación
       Nivel: Completo                                             2.5 puntos
+
       Nivel: Parcial                                             1.25 puntos
+
       Nivel: Sin evidencia                                          0 puntos
+
 
     2. Muestra y reclutamiento
       Nivel: Completo                                             2.5 puntos
+
       Nivel: Sin evidencia                                          0 puntos
+
 
     3. Cronograma
       Nivel: Completo                                             2.5 puntos
-      Nivel: Parcial                                             1.25 puntos
-      Nivel: Sin evidencia                                          0 puntos
 
-    4. Verificación de estadísticas
-      Nivel: Completo                                             2.5 puntos
-      Nivel: Sin evidencia                                          0 puntos
+
     ↑ ↓ línea    PgUp PgDn página    Esc volver    R actualizar
-

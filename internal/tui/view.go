@@ -194,12 +194,12 @@ func (m model) panelView(p page, l layout) tea.View {
 		}
 		actions = append(actions, shortcut{"Ctrl+C", "salir"})
 	} else {
-		if m.screen == tasksView {
+		if m.screen == tasksView || m.screen == courseView {
 			actions = append(actions, shortcut{"F", "filtrar"})
 		}
 		actions = append(actions, shortcut{"Esc", "volver"})
 	}
-	if m.screen == filtersView {
+	if m.screen == filtersView && !m.courseFilters() {
 		actions = append(actions, shortcut{"Tab", "grupo"})
 	}
 	if m.active() {
@@ -245,6 +245,22 @@ func (m model) panelView(p page, l layout) tea.View {
 	space := m.panelSpace()
 	lines := []string{title}
 	extra := space - len(body) - len(rows)
+	// Expand only when every course still fits on screen.
+	if m.screen == coursesView && len(starts) > 1 && extra >= len(starts)+1 {
+		expanded := make([]string, 0, len(rows)+len(starts)-1)
+		for i, start := range starts {
+			if i > 0 {
+				expanded = append(expanded, "")
+			}
+			end := len(rows)
+			if i+1 < len(starts) {
+				end = starts[i+1]
+			}
+			expanded = append(expanded, rows[start:end]...)
+		}
+		rows = expanded
+		extra -= len(starts) - 1
+	}
 	if m.screen == local && l.artwork && extra >= 8 {
 		logo := m.logo
 		if logo == "" {
@@ -305,6 +321,10 @@ func (m model) panelView(p page, l layout) tea.View {
 		lines = append(lines, "")
 	}
 	lines = append(lines, bar...)
+	if m.screen != local && bottom > 0 && len(lines)+1 < m.height {
+		lines = append(lines, "")
+		bottom--
+	}
 	lines = append(lines, hint)
 	if bottom > 0 && len(lines) < m.height {
 		lines = append(lines, "")

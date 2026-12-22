@@ -5,5 +5,5 @@
     Materia: Sistemas de Información    Estado: Pendientes
     No hay actividades con estos filtros.
 
-    F filtrar    Esc volver    R actualizar
 
+    F filtrar    Esc volver    R actualizar

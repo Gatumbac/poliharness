@@ -10,6 +10,7 @@ import (
 	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/charmbracelet/x/ansi"
+	"slices"
 	"strings"
 	"time"
 	"unicode"
@@ -181,6 +182,20 @@ func (m model) rows() []a.Assignment {
 			rows = append(rows, t)
 		}
 	}
+	// Sort only the displayed copy. Equal deadlines retain the source order.
+	slices.SortStableFunc(rows, func(x, y a.Assignment) int {
+		if x.Due == nil && y.Due == nil {
+			return 0
+		}
+		if x.Due == nil {
+			return 1
+		}
+		if y.Due == nil {
+			return -1
+		}
+		return y.Due.Compare(*x.Due)
+	})
+
 	return rows
 }
 func (m *model) panelAction(target screen) (tea.Cmd, bool) {
@@ -244,7 +259,10 @@ func (m *model) panelAction(target screen) (tea.Cmd, bool) {
 		m.course = id
 	case resetFilters:
 		m.visit(previous)
-		m.focus, m.scroll, m.course, m.category = 0, 0, "", 0
+		m.focus, m.scroll, m.category = 0, 0, 0
+		if m.screen != courseView {
+			m.course = ""
+		}
 	case pickCourse, pickCategory:
 		i := m.focus
 		m.visit(previous)
@@ -256,7 +274,10 @@ func (m *model) panelAction(target screen) (tea.Cmd, bool) {
 				m.course = m.snap.Courses[i-1].ID
 			}
 		} else {
-			m.category = i - 1 - len(m.snap.Courses)
+			m.category = i
+			if m.screen != courseView {
+				m.category -= 1 + len(m.snap.Courses)
+			}
 		}
 	case filtersView, coursesView, tasksView, weekView, linksView, rubricView:
 		m.visit(target)
