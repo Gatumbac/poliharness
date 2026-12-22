@@ -22,8 +22,8 @@ When a student opens Poli, show the nearest linked project, its assignments and 
 
 | Situation | Expected behavior |
 | --- | --- |
-| One linked task | Suggest the task and wait for explicit selection. |
-| Several linked tasks | Show course and task choices and wait for selection. A complete course and assignment ID pair also selects a task. |
+| One linked task | Show the task on Home. In the terminal UI, an explicit `/review` from idle general chat opens consent for that task. Other conversations require explicit selection. |
+| Several linked tasks | Use the linked task selected on Home for an idle general `/review`. Otherwise ask which linked task to review. A complete course and assignment ID pair also selects a task. |
 | No link | Offer task selection or general assistance. Never create a persistent link implicitly. |
 | No academic connection | Offer local help using an approved folder and student-provided instructions. Identify their source. |
 | No model | Offer direct queries and the scripted demo. Explain that open-ended review needs a model. |

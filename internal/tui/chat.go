@@ -54,21 +54,6 @@ func activityRequest(t a.Assignment, files bool) interaction.Request {
 }
 func (m model) canReviewTasks() bool { return !m.campusPanel() || m.access.AllowsReview() }
 
-func (m *model) contextMenu() {
-	opts := []string{"Cancelar", "Consulta general", "Trabajar con esta carpeta"}
-	if m.canReviewTasks() {
-		for _, t := range m.snap.Tasks {
-			opts = append(opts, safeLabel(t.Title)+"    "+m.courseName(t.CourseID))
-		}
-	}
-	m.chat.reading = false
-	m.chat.ask = &decision{picker: true, text: "Contexto de la conversación\nCambiar de contexto cerrará la sesión actual.", options: opts}
-	if m.snap.Coverage.Partial() {
-		m.chat.ask.text += "\n" + m.coverageMessage()
-	}
-	m.chat.index = 0
-	m.chat.scroll = 0
-}
 func (m *model) decide(i int) tea.Cmd {
 	c := &m.chat
 	p := c.ask
@@ -87,15 +72,21 @@ func (m *model) decide(i int) tea.Cmd {
 		c.intent = ""
 		return nil
 	}
+	if n := i - (len(p.options) - len(p.targets)); n >= 0 {
+		if t := m.resolveTarget(p.targets[n]); t != nil {
+			return m.pickActivity(*t)
+		}
+		c.intent = ""
+		c.notice = "Actividad no disponible. Usa /refresh."
+		return nil
+	}
 	if intent != "" {
 		i++
 	}
 	if intent == "" && (i == 1 && c.request().Review.Mode == review.General || i == 2 && c.request().Review.Mode == review.Local) {
 		return nil
 	}
-	if i >= 3 {
-		return m.pickActivity(m.snap.Tasks[i-3])
-	}
+
 	if i == 1 {
 		m.setScope(interaction.Request{Review: review.Request{Mode: review.General}}, "Consulta general")
 	} else {
@@ -232,9 +223,10 @@ func (m *model) chatLine(line string) tea.Cmd {
 			switch c.request().Review.Mode {
 			case review.General:
 				c.intent = line
+				if t := m.currentLink(); t != nil && c.live == nil {
+					return m.pickActivity(*t)
+				}
 				m.contextMenu()
-				c.ask.text = "¿Qué quieres evaluar? Cambiar de contexto cerrará la sesión actual."
-				c.ask.options = append(c.ask.options[:1], c.ask.options[2:]...)
 				return nil
 			case review.Academic:
 				if c.live != nil && !c.info.Files {
@@ -379,6 +371,9 @@ func (m model) suggestion() string {
 	case review.Local:
 		return "¿Cómo está organizado mi trabajo?"
 	}
+	if m.currentLink() != nil {
+		return "/review"
+	}
 	return "¿Cómo puedo organizar una investigación?"
 }
 func (m model) contextLabel() string {
@@ -462,11 +457,16 @@ func (m model) chatBody(w int) string {
 				s = m.summaryCard() + "\n" + m.data.Identity.Label() + ".\n" + s
 			}
 		}
+		suggestion := m.suggestion()
+		hint := "↑  " + suggestion
+		if suggestion == "/review" {
+			hint = "/review  Revisar esta actividad con tu carpeta"
+		}
 		if w == 0 {
-			s += "\n" + m.accountLine() + "\n\n↑  " + m.suggestion()
+			s += "\n" + m.accountLine() + "\n\n" + hint
 		} else if c.draft == "" && !c.manual {
 			s = strings.TrimSuffix(s, "\n")
-			s += "\n\n" + m.theme.tint(m.theme.colors.secondary, "↑  "+m.suggestion())
+			s += "\n\n" + m.theme.tint(m.theme.colors.secondary, hint)
 		} else if m.height >= 24 {
 			s = strings.TrimSuffix(s, "\n") + "\n\n"
 		}

@@ -3,7 +3,7 @@
     Cambiar cierra el chat.
     › Cancelar
       Consulta general
-      Carpeta actual
+      Solo carpeta, sin actividad
     Programación
       Gestor de inventario
       Borrador

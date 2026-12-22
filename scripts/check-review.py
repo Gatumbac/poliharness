@@ -54,3 +54,22 @@ for mode, proposal, campus in itertools.product(("plain", "inline"), (True, Fals
             ("Consulta general", b"/exit" + send),
         ], "1" if campus else "0")
         assert not any(marker in f.read_bytes() for f in pathlib.Path(home).rglob("*") if f.is_file())
+
+for mode in ("inline", "plain"):
+    with private_home() as home:
+        work = pathlib.Path(home, "work")
+        work.mkdir()
+        (work / "linked.md").write_text("Synthetic draft.")
+        plain = mode == "plain"
+        send = b"\n" if plain else b"\r"
+        enter = b"1\n" if plain else send
+        second = b"2\n" if plain else b"\x1b[B\r"
+        third = b"3\n" if plain else b"\x1b[B\x1b[B\r"
+        walk(home, mode, [
+            ("Bienvenido", enter), ("Ambas", enter), ("Usar datos", enter),
+            ("Ambas", second), ("fake4", enter), ("oculta", marker + b"\r"),
+            ("alpha", second), ("conservar", enter), ("actualizada", enter),
+            ("Ambas", third), ("Tu trabajo actual", b"/review" + send),
+            ("Actividad y carpeta", b"Cancelar\n" if plain else b"\x1b"),
+            ("Sin autorizar" if not plain else "cancelada", b"/exit" + send),
+        ])

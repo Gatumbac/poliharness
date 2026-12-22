@@ -17,11 +17,30 @@ import (
 	"testing"
 )
 
+type fixtureLinks []workspace.Link
+
+func (s *fixtureLinks) Load(context.Context) ([]workspace.Link, error) { return *s, nil }
+func (s *fixtureLinks) Update(_ context.Context, fn func([]workspace.Link) ([]workspace.Link, error)) error {
+	next, err := fn(*s)
+	if err == nil {
+		*s = next
+	}
+	return err
+}
+
 func reviewPanel() interaction.Coursework {
 	d := panelData()
 	root := os.Getenv("XDG_CONFIG_HOME") + "/work"
 	if _, err := os.Stat(root); err == nil {
-		d.Workspace = func() (*workspace.Service, error) { return workspace.New(fakeLinks{}, root, "demo", "demo") }
+		d.Workspace = func() (*workspace.Service, error) {
+			w, err := workspace.New(new(fixtureLinks), root, d.Identity.Source, d.Identity.Account)
+			if err == nil {
+				if _, e := os.Stat(root + "/linked.md"); e == nil {
+					err = w.Link(context.Background(), "research", "proposal-01", []string{"linked.md"}, false)
+				}
+			}
+			return w, err
+		}
 	}
 	return d
 }

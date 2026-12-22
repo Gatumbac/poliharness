@@ -26,6 +26,10 @@ Two individually authorized DeepSeek sessions used only this synthetic project. 
 
 D, partial. One authorized CLI assessment used a real Canvas rubric and DeepSeek with a synthetic draft in a separate directory. The link scoped access to one Markdown file. The report covered all four criteria, cited the file five times, displayed the estimate field and returned to the conversation prompt. This verifies report generation only. Check citation accuracy, the interactive report, follow-up and reassessment separately. No submission was changed.
 
+### Linked review navigation
+
+High severity. Home showed a current task while `/review` opened the full catalog. Choosing the folder requested manual instructions. A regression test with over 200 activities failed before the fix and now opens consent without generation. Synthetic plain and inline PTYs verify a scoped link and cancellation. Microsoft TUI Test 0.1.2 showed the combined option at all six baseline sizes. Repeat the linked Home journey in Herdr with separate live authorization before closing D. The earlier CLI report does not verify the interactive shortcut.
+
 ## Remaining checks
 
 Start with A and E offline. Follow [terminal acceptance](../terminal-acceptance.md) and record the tested revision, environment, result and sanitized evidence for each row. Recheck any affected rows after fixes.

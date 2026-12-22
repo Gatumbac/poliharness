@@ -411,6 +411,10 @@ The inline editor keeps unsent text and its cursor in process memory, keyed by a
 
 Canceling review consent from a task restores the detail and its navigation stack when available. Canceling from chat retains the selected scope. Both paths close the pending external session. A subsequent request needs fresh permission.
 
+From idle general chat, `/review` and `/review <question>` use the current Home link and open evaluation consent directly. Check the task, folder and permitted paths. Cancel is the default. Activity-only consent allows questions but cannot evaluate files. A link never grants permission. A running general chat requires explicit selection before switching. Multiple unresolved choices are limited to available links. If none are available, refresh or choose another target. Explicit local and academic conversations keep their own scope.
+
+Use `/context` for other tasks or independent local work. Linked tasks appear first among academic results without duplicates. Independent folder mode requires your own requirements for an assessment.
+
 Type in `/context` or the general `/review` selector to filter loaded tasks by title or course, ignoring case and accents. Arrow keys move selection, the wheel moves three entries, and Home, End and paging navigate the list. Enter selects and Esc cancels. Plain mode retains numbered choices.
 
 Esc opens the main menu from an idle editor. Esc or Tab returns to the editor when available. Ctrl+C exits at idle. Press F in the activity or course list to open filters. Press 0 inside filters to reset applied choices while keeping the current course in a course-specific view.

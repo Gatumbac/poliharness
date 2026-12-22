@@ -16,12 +16,15 @@ import (
 )
 
 type decision struct {
-	picker   bool
-	query    string
-	text     string
-	options  []string
-	answer   chan int
-	approval bool
+	picker     bool
+	targets    []reviewTarget
+	linkedOnly bool
+	warning    string
+	query      string
+	text       string
+	options    []string
+	answer     chan int
+	approval   bool
 }
 type chatEvent struct {
 	linear   bool
@@ -175,6 +178,9 @@ func (d *dialog) Authorize(ctx context.Context, s interaction.Approval) (interac
 		opts = []string{"Cancelar", "Solo actividad"}
 		if s.Files {
 			opts = append(opts, "Actividad y carpeta")
+			if d.assessment {
+				text += "\nPara evaluar tu trabajo, elige Actividad y carpeta. Solo actividad permite consultar la consigna."
+			}
 		}
 		text += " Comparte solo contenido que tengas permiso de enviar."
 	}

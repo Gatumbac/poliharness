@@ -4,6 +4,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"fmt"
 	a "github.com/Gatumbac/poliharness/internal/academic"
+	"io"
 	"strings"
 	"testing"
 )
@@ -101,5 +102,89 @@ func TestEscapeAndFilterReset(t *testing.T) {
 	press('0')
 	if m.screen != tasksView || m.category != 0 {
 		t.Fatal("reset failed")
+	}
+}
+
+func TestLinkedReviewShortcut(t *testing.T) {
+	p := new(chatProvider)
+	m := chatModel(t, p)
+	defer m.endChat()
+	m.snap = m.data.Load(t.Context(), true)
+	m.linked = &m.snap.Tasks[0]
+	m.snap.Links = []*a.Assignment{m.linked}
+	for i := 0; i < 225; i++ {
+		m.snap.Tasks = append(m.snap.Tasks, a.Assignment{ID: fmt.Sprint(i), CourseID: "other"})
+	}
+	if err := m.plainTurn("/review Check the scope", io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	if m.chat.ask == nil || !m.chat.ask.approval || m.chat.scope.Review.Assignment != m.linked.ID || p.calls != 0 {
+		t.Fatal("expected direct approval before generation")
+	}
+	if err := m.plainTurn("Cancelar", io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	if m.chat.live != nil || p.calls != 0 {
+		t.Fatal("cancel retained access")
+	}
+}
+
+func TestLinkedChoices(t *testing.T) {
+	m := chatModel(t, new(chatProvider))
+	defer m.endChat()
+	m.snap = m.data.Load(t.Context(), true)
+	first, second := &m.snap.Tasks[0], &m.snap.Tasks[1]
+	m.snap.Links = []*a.Assignment{second, first}
+	m.snap.Inherited = true
+	m.chatLine("/context")
+	if len(m.chat.ask.targets) != len(m.snap.Tasks) || !m.chat.ask.targets[0].linked || m.chat.ask.targets[0].id != second.ID {
+		t.Fatal("expected unique linked targets first")
+	}
+	m.decide(0)
+	m.chatLine("/review")
+	if len(m.pickerRows()) != 3 || !m.chat.ask.linkedOnly {
+		t.Fatal("ambiguous links require selection")
+	}
+	m.snap.Links = []*a.Assignment{nil}
+	m.decide(1)
+	if m.chat.live != nil || m.chat.intent != "" {
+		t.Fatal("stale selection")
+	}
+	m.chatLine("/review")
+	if m.chat.ask.warning == "" || m.chat.ask.linkedOnly {
+		t.Fatal("missing fallback")
+	}
+	m.decide(0)
+	m.snap.Links = []*a.Assignment{first, second}
+	m.linked = second
+	if m.currentLink() != second {
+		t.Fatal("lost explicit choice")
+	}
+	m.snap.LinkError = true
+	if m.currentLink() != nil {
+		t.Fatal("invalid link")
+	}
+}
+
+func TestLinkedReviewWarnsBeforeClosingChat(t *testing.T) {
+	m := chatModel(t, new(chatProvider))
+	defer m.endChat()
+	m.snap = m.data.Load(t.Context(), true)
+	m.linked = &m.snap.Tasks[0]
+	m.snap.Links = []*a.Assignment{m.linked}
+	if m.suggestion() != "/review" {
+		t.Fatal("missing shortcut")
+	}
+	closed := make(chan struct{})
+	close(closed)
+	live := &dialog{cancel: func() {}, closed: closed}
+	m.chat.live = live
+	m.chatLine("/review")
+	if m.chat.ask == nil || !m.chat.ask.linkedOnly || !strings.Contains(m.chat.ask.text, "cerrará") {
+		t.Fatal("missing confirmation")
+	}
+	m.decide(0)
+	if m.chat.live != live {
+		t.Fatal("closed conversation on cancel")
 	}
 }
