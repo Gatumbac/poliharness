@@ -2,6 +2,7 @@ package tui
 
 import (
 	tea "charm.land/bubbletea/v2"
+	"fmt"
 	a "github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/Gatumbac/poliharness/internal/review"
@@ -16,6 +17,7 @@ const openChat screen = 28
 const askActivity screen = 29
 
 type conversation struct {
+	reading                               bool
 	reassessing                           bool
 	assessing                             bool
 	intent                                string
@@ -59,6 +61,7 @@ func (m *model) contextMenu() {
 			opts = append(opts, safeLabel(t.Title)+"    "+m.courseName(t.CourseID))
 		}
 	}
+	m.chat.reading = false
 	m.chat.ask = &decision{text: "Contexto de la conversación\nCambiar de contexto cerrará la sesión actual.", options: opts}
 	if m.snap.Coverage.Partial() {
 		m.chat.ask.text += "\n" + m.coverageMessage()
@@ -134,6 +137,7 @@ func (m *model) chatLine(line string) tea.Cmd {
 	c.noticeKind = messageNotice
 	c.notice = ""
 	c.scroll = 0
+	c.reading = false
 	if c.manual && !strings.HasPrefix(line, "/") {
 		if line == "" && c.intent != "" {
 			c.notice = "Escribe los requisitos para evaluar tu trabajo."
@@ -284,14 +288,18 @@ func (m *model) chatKey(k tea.KeyPressMsg) tea.Cmd {
 		return nil
 	}
 	if key == "pgup" || key == "pgdown" {
-		delta := max(1, min(m.height/2, m.height-6))
+		body, footer := m.chatLines()
+		visible := max(1, m.height-len(footer)-1-m.bottomMargin())
+		limit := max(0, len(body)-visible)
+		delta := max(1, visible-1)
+		if c.ask != nil {
+			delta = max(1, min(m.height/2, m.height-6))
+		}
 		if key == "pgup" {
 			delta = -delta
 		}
-		if c.ask == nil {
-			delta = -delta
-		}
-		c.scroll = max(0, min(m.chatLimit(), c.scroll+delta))
+		c.scroll = max(0, min(limit, m.chatOffset(limit)+delta))
+		c.reading = c.ask == nil && limit > 0
 		return nil
 	}
 	if p := c.ask; p != nil {
@@ -545,6 +553,32 @@ func (m model) menuFitsArtwork(width int) bool {
 	return m.height-2-m.bottomMargin()-len(m.statusBar(width))-lines-len(p.choices) >= 8
 }
 
+// A long reply opens at its question. Manual paging is measured from the
+// top so incoming text and the return of the editor cannot move the reader.
+func (m model) chatOffset(limit int) int {
+	c := &m.chat
+	if limit == 0 || c.ask != nil || c.browsing || c.reading {
+		return min(c.scroll, limit)
+	}
+	if c.notice != "" || len(c.history) == 0 || (c.streaming == nil && c.history[len(c.history)-1].kind != messageAssistant) {
+		return limit
+	}
+	for i := len(c.history) - 1; i >= 0; i-- {
+		if c.history[i].kind != messageUser {
+			continue
+		}
+		if i == 0 {
+			return 0
+		}
+		// Measure only earlier turns using the same wrapping as the live viewport.
+		c.history = c.history[:i]
+		c.streaming = nil
+		before, _ := m.chatLines()
+		return min(limit, len(before)+1)
+	}
+	return limit
+}
+
 func (m model) chatView() tea.View {
 	if m.width < 20 || m.height < 6 {
 		return tea.NewView(ansi.Truncate("Amplía la terminal o pulsa Esc", m.width, ""))
@@ -554,16 +588,16 @@ func (m model) chatView() tea.View {
 	bottom := m.bottomMargin()
 	n := max(1, m.height-len(footer)-1-bottom)
 	limit := max(0, len(body)-n)
-	off := min(m.chat.scroll, limit)
-	if m.chat.ask == nil && !m.chat.browsing {
-		off = limit - off
-	}
+	off := m.chatOffset(limit)
 	title := "PoliHarness"
 	if limit == 0 && len(m.chat.history) == 0 && m.chat.ask == nil && m.width >= 40 {
 		title = m.title(l.width)
 	}
 	if limit > 0 {
 		title += "    PgUp PgDn"
+		if !m.chat.browsing && m.chat.ask == nil && l.width >= 40 {
+			title += fmt.Sprintf("    Historial %d%%", 100*off/limit)
+		}
 	}
 	lines := []string{title}
 	if !m.chat.browsing && m.chat.ask == nil && len(m.chat.history) == 0 && l.artwork && n >= len(body)+8 && m.menuFitsArtwork(l.width) {

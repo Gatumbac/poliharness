@@ -494,3 +494,56 @@ func TestConnectedRetryIsolation(t *testing.T) {
 		t.Fatal("unexpected transfer", transport.attempts)
 	}
 }
+
+func TestLongAnswerHistory(t *testing.T) {
+	p := &chatProvider{answer: "Inicio de respuesta\n" + strings.Repeat("Explicación sintética\n", 55) + "Última línea"}
+	m := chatModel(t, p)
+	defer m.endChat()
+	m.width, m.height = 80, 20
+	m.chat.scope.Review.Mode = review.General
+	for _, input := range []string{"Primera pregunta", "Autorizar esta sesión", "Segunda pregunta"} {
+		if err := m.plainTurn(input, io.Discard); err != nil {
+			t.Fatal(err)
+		}
+	}
+	view := func() string { return m.View().Content }
+	if got := view(); !strings.Contains(got, "Segunda pregunta") || !strings.Contains(got, "Inicio de respuesta") || strings.Contains(got, "Última línea") {
+		t.Fatal(got)
+	}
+	m.chat.insert("borrador")
+	for range 20 {
+		m.chatKey(tea.KeyPressMsg{Code: tea.KeyPgUp})
+	}
+	if got := view(); !strings.Contains(got, "Primera pregunta") {
+		t.Fatal(got)
+	}
+	for range 20 {
+		m.chatKey(tea.KeyPressMsg{Code: tea.KeyPgDown})
+	}
+	if got := view(); !strings.Contains(got, "Última línea") || !strings.Contains(got, "borrador") || p.calls != 2 {
+		t.Fatal(got, p.calls)
+	}
+}
+
+func TestStreamingHistoryPosition(t *testing.T) {
+	m := chatModel(t, new(chatProvider))
+	c := &m.chat
+	c.live = &dialog{ctx: t.Context()}
+	c.pending = true
+	c.record(messageUser, "Pregunta")
+	chunk := strings.Repeat("Primera parte\n", 50)
+	m.chatResult(chatEvent{owner: c.live, delta: chunk})
+	if !strings.Contains(m.View().Content, "Pregunta") {
+		t.Fatal("lost question")
+	}
+	m.chatKey(tea.KeyPressMsg{Code: tea.KeyPgDown})
+	pos := c.scroll
+	m.chatResult(chatEvent{owner: c.live, delta: "Final"})
+	if pos == 0 || m.chatOffset(m.chatLimit()) != pos {
+		t.Fatal("stream moved reader")
+	}
+	m.chatResult(chatEvent{owner: c.live, done: true, result: interaction.Result{Reply: chunk + "Final"}})
+	if m.chatOffset(m.chatLimit()) != pos {
+		t.Fatal("completion moved reader")
+	}
+}

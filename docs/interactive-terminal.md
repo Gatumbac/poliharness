@@ -347,6 +347,8 @@ Home, follow-ups and manual instructions share one focused editor. At 40 columns
 
 Store sanitized text and roles separately in the display history. Render student messages with an inset and a full-width contrasting background on known 256-color or true-color themes. Keep assistant replies on the native background with a cyan speaker label. Group adjacent tool events without discarding them. Apply the same assistant label to filtered streaming text and final replies. Only the inline renderer adds styles. Linear mode retains plain labels and spacing.
 
+Long inline replies open at the latest question. PgUp and PgDn browse the in-memory history without sending another request. The percentage shows scroll position when space permits. Manual paging stays anchored as text arrives. The next question resumes automatic positioning. Existing history limits and academic assessment resets still apply.
+
 ### Context and input fields
 
 In the inline home, main menu and conversation, reserve one or two rows above the shortcut hints for the model and conversation scope. Keep these rows outside the transcript scroll region. The editor precedes the status. Narrow layouts drop provider and model before shortening the activity name. Use the opened session's approval for file access, never the selected folder or requested scope. Consent replaces the status with the full decision. Use `/status` for details.

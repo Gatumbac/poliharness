@@ -224,6 +224,7 @@ func (m *model) submitChat(line string, turn interaction.Turn) tea.Cmd {
 	}
 	c.assessing = turn.Kind == interaction.Assessment
 	c.reassessing = c.assessing && c.report != nil
+	c.reading = false
 	c.pending = true
 	c.streaming = nil
 	c.scroll = 0
@@ -266,7 +267,10 @@ func (m *model) chatResult(e chatEvent) tea.Cmd {
 		c.streaming = nil
 		c.ask = nil
 		c.notice = ""
-		c.scroll = 0
+		if !c.reading || e.err != nil || c.live.ctx.Err() != nil || e.result.Report != nil {
+			c.scroll = 0
+			c.reading = false
+		}
 		m.syncSpinner()
 		if e.err != nil || c.live.ctx.Err() != nil {
 			if c.live.ctx.Err() != nil {
