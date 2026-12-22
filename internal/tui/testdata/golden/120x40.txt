@@ -5,7 +5,7 @@
     ██║     ╚██████╔╝███████╗██║
     ╚═╝      ╚═════╝ ╚══════╝╚═╝
 
-    PoliHarness                                                                                      dev
+    PoliHarness                                                                                                  dev
     Tus materias, tus archivos y tu IA en una sola terminal.
 
     Bienvenido a Poli.
