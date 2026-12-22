@@ -178,6 +178,10 @@ func (m model) panelPage() page {
 			p.body = "Mi semana\n" + s.Week.Start.Format("02/01/2006") + " al " + s.Week.End.AddDate(0, 0, -1).Format("02/01/2006")
 		}
 		for i, t := range m.rows() {
+			if m.inline {
+				add(m.taskLabel(t), detailView)
+				continue
+			}
 			label := safeLabel(t.Title) + "    " + date(t.Due, s.Now)
 			label += "\n" + m.status(t)
 			if m.screen != courseView {
@@ -212,7 +216,11 @@ func (m model) panelPage() page {
 			if s.Coverage.Partial() {
 				p.body += "\nNo encontramos actividades en las materias consultadas para esta vista."
 			} else {
-				p.body += "\nNo hay actividades en esta vista."
+				if m.inline && m.screen == tasksView && (m.course != "" || m.category != 0) {
+					p.body += "\nNo hay actividades con estos filtros. Pulsa F para cambiarlos."
+				} else {
+					p.body += "\nNo hay actividades en esta vista."
+				}
 			}
 		}
 		if m.screen == tasksView {

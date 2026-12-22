@@ -189,7 +189,12 @@ func (m model) panelView(p page, l layout) tea.View {
 	body := m.bodyLines()
 	var rows []string
 	start, end := 0, 0
+	var headings []int
 	for i, c := range p.choices {
+		if heading := m.groupHeading(i); heading != "" {
+			headings = append(headings, len(rows))
+			rows = append(rows, heading)
+		}
 		if i == m.focus {
 			start = len(rows)
 		}
@@ -239,6 +244,19 @@ func (m model) panelView(p page, l layout) tea.View {
 		limit := max(1, space-len(body))
 		if len(rows) > limit {
 			off := min(start, max(0, end-limit))
+			for j := len(headings) - 1; j >= 0; j-- {
+				h := headings[j]
+				if h >= start {
+					continue
+				}
+				if h >= off {
+					break
+				}
+				if limit > end-start {
+					rows[off] = rows[h]
+					break
+				}
+			}
 			rows = rows[off:min(len(rows), off+limit)]
 		}
 	}

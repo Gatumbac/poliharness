@@ -69,6 +69,13 @@ func TestPanel(t *testing.T) {
 	m.syncAction(previous)
 	m.syncAction(weekView)
 	gold("week")
+	m.height = 12
+	m.focus = 4
+	if got := m.View().Content; !strings.Contains(got, "Esta semana (3)") || !strings.Contains(got, "› Propuesta") {
+		t.Fatal(got)
+	}
+	m.height = 24
+	m.focus = 0
 	m.syncAction(previous)
 	m.syncAction(coursesView)
 	gold("courses")

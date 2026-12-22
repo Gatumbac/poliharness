@@ -356,3 +356,7 @@ Hide the suggestion while drafting. Academic lists show relevant navigation, ref
 ### Managing connections
 
 After onboarding, the inline connections menu separates verified campus access from credential storage. Pending academic source changes use an explicit save action. The catalog marks the configured provider and model with a check and the word “Actual”. The arrow follows keyboard focus independently. Filtering is local. With no matches, Enter does nothing, Backspace edits the query and Esc leaves the catalog. A model change confirms the selected identifier without repeating key storage details. The linear interface retains its numbered choices.
+
+### Academic list navigation
+
+Weekly headings count loaded activities and do not take keyboard focus. Deadlines move below titles on small terminals. Today and overdue labels use the existing academic clock. Press F to change activity filters.
