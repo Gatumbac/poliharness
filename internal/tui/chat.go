@@ -16,6 +16,7 @@ const openChat screen = 28
 const askActivity screen = 29
 
 type conversation struct {
+	reassessing                           bool
 	assessing                             bool
 	intent                                string
 	report                                *review.Report

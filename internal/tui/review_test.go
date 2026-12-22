@@ -326,3 +326,25 @@ func TestCriterionReferences(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestReviewSummaryAndDraft(t *testing.T) {
+	m := chatModel(t, new(chatProvider))
+	c := &m.chat
+	c.draft = "Pregunta pendiente"
+	c.report = &review.Report{Targeted: true, Findings: []review.Finding{{Criterion: "R1", Status: review.Partial}}, Estimate: &review.Estimate{Points: 1, Maximum: 2}}
+	c.reassessing = true
+	if got := c.reviewSummary(); !strings.Contains(got, "Reevaluación") || !strings.Contains(got, "específica") {
+		t.Fatal(got)
+	}
+	m.openReport("/report")
+	text, _ := m.reportIndex(80)
+	if strings.Contains(text, "Puntuación") || strings.Contains(text, "Requisitos evaluados") {
+		t.Fatal(text)
+	}
+	m.reportKey("enter")
+	m.reportKey("esc")
+	m.reportKey("esc")
+	if c.draft != "Pregunta pendiente" || c.browsing || c.live != nil {
+		t.Fatal("local report changed conversation")
+	}
+}

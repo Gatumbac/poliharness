@@ -209,10 +209,13 @@ Captured after completing 6H before the owner's hands-on session and Phase 7 dis
 - [x] Preserve missing and inaccessible rubric states in explicit section reads without granting criterion coverage (offline regression).
 
 ### Pre-distribution conversation review
-- [x] 4D. Criterion details separate sources, evaluation, citations and next steps. Escape returns to the selection.
-- [x] 4C. The interactive report lists statuses and counts with local navigation to each criterion.
-- [x] 4B. Review progress groups repeated operations while preserving partial results, errors and retries.
+
 - [x] 4A. Review consent groups activity, file scope and provider details. Cancel remains the default.
+- [x] 4B. Review progress groups repeated operations while preserving partial results, errors and retries.
+- [x] 4C. The interactive report lists statuses and counts with local navigation to each criterion.
+- [x] 4D. Criterion details separate sources, evaluation, citations and next steps. Escape returns to the selection.
+- [x] 4E. Interactive assessments show a compact summary. Use `/report` for details and `/review` to reassess.
+- [ ] Review permission, progress and report screens manually with the owner.
 
 - [x] 3A. Separate weekly groups from selectable rows and align task deadlines.
 - [x] 3B. Group filter choices, mark active filters and simplify course counts.

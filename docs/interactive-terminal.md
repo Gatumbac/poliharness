@@ -365,6 +365,8 @@ Tab switches between course and status filters. Check marks indicate applied fil
 
 Activity details separate status and deadlines from instructions. Rubric scores align when space permits. Use PgUp and PgDn for long text and Esc to return to the previous selection.
 
+### Reviewing work with Poli
+
 Review consent groups activity, file scope and provider details. Cancel remains the default.
 
 Review progress groups repeated operations while preserving partial results, errors and retries.
@@ -372,3 +374,5 @@ Review progress groups repeated operations while preserving partial results, err
 The interactive report lists statuses and counts with local navigation to each criterion.
 
 Criterion details separate sources, evaluation, citations and next steps. Escape returns to the selection.
+
+Interactive assessments show a compact summary. Use `/report` for details and `/review` to reassess.

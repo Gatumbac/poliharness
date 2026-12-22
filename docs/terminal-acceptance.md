@@ -141,3 +141,7 @@ The native matrix repeats lifecycle and stale-result tests ten times. Manual dev
 ## Internal acceptance checks
 
 Run `go test -race -tags acceptance -run '^TestPersonal' ./cmd/poli ./internal/lms/canvas`. Compile the tagged command tests with `go test -tags acceptance -c -o "$out/acceptance.test" ./cmd/poli` and run `python3 -B scripts/check-academic.py "$out/acceptance.test" campus-check`. The helper uses synthetic authentication for hidden input, rejection, cancellation, selection, logout and terminal restoration. Never enable live acceptance in CI. The ordinary and CGO-free public binaries must reject the command and omit its command string.
+
+## Interactive assessment review
+
+With synthetic data, compare activity-only and folder grants, cancellation and retries. Check each status, a long criterion list and multiple citations. Resize from 120x40 to 32x12. Open /report and /report 2 locally, return to the conversation and reevaluate. Check that failed assessments invalidate the current report. Compare monochrome and both color themes with the full linear output.

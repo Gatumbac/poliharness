@@ -21,6 +21,7 @@ type decision struct {
 	approval bool
 }
 type chatEvent struct {
+	linear   bool
 	owner    *dialog
 	ask      *decision
 	activity string
@@ -222,6 +223,7 @@ func (m *model) submitChat(line string, turn interaction.Turn) tea.Cmd {
 		m.workers.Go(func() { d.run(co, q) })
 	}
 	c.assessing = turn.Kind == interaction.Assessment
+	c.reassessing = c.assessing && c.report != nil
 	c.pending = true
 	c.streaming = nil
 	c.scroll = 0
@@ -287,8 +289,13 @@ func (m *model) chatResult(e chatEvent) tea.Cmd {
 		c.info = e.info
 		if r := e.result.Report; r != nil {
 			c.report = r
-			c.record(messageAssistant, c.renderReport(0))
-			c.notice = "/report  Ver criterios"
+			if e.linear {
+				c.record(messageAssistant, c.renderReport(0))
+				c.notice = "/report  Ver criterios"
+			} else {
+				c.record(messageAssistant, c.reviewSummary())
+				c.notice = "/report  Ver informe    /review  Volver a evaluar"
+			}
 		} else {
 			c.record(messageAssistant, e.result.Reply)
 		}

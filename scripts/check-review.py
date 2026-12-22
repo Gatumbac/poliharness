@@ -38,12 +38,15 @@ for mode, proposal, campus in itertools.product(("plain", "inline"), (True, Fals
             ("Consulta general", b"/review" + send),
             ("evaluar", choose),
             ("Actividad y carpeta", b"Actividad y carpeta\n" if plain else third),
-            ("Sin determinar: " + ("Plantilla" if proposal else "Cumplimiento"), b"/report 2" + send),
+            (("Sin determinar: " + ("Plantilla" if proposal else "Cumplimiento")) if plain else "Ver informe", b"/report 2" + send),
             ("Criterio 2", b"Explica" + send if plain else b"\x1b"),
         ] + ([] if plain else [("Criterio 2", b"\x1b"), ("Pregúntale", b"Explica" + send)]) + [
             ("Respuesta sintética", update),
-            # Inline repaint can reuse the previous line prefix. Match the unique changed suffix.
-            ("Corrección comprobada" if plain else "comprobada", b"/new" + send),
+        ] + ([("Corrección comprobada", b"/new" + send)] if plain else [
+            ("Reevaluación completada", b"/report 3" + send),
+            ("comprobada", b"\x1b"), ("Criterio 3", b"\x1b"),
+            ("Pregúntale", b"/new" + send),
+        ]) + [
             ("Nueva", b"/review" + send),
             ("evaluar", enter),
             ("Consulta general", b"/exit" + send),

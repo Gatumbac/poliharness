@@ -96,6 +96,7 @@ func (m *model) runPlainChat(cmd tea.Cmd, out io.Writer) error {
 		cmd = nil
 		switch v := next.(type) {
 		case chatEvent:
+			v.linear = true
 			if v.activity != "" {
 				if _, err := fmt.Fprintln(out, v.activity); err != nil {
 					return err

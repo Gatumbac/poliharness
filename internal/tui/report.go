@@ -187,3 +187,24 @@ func (m model) criterionDetail() string {
 	section("Qué puedes mejorar", interaction.ReportText(f.Next))
 	return b.String()
 }
+
+func (c conversation) reviewSummary() string {
+	title := "Revisión completada"
+	if c.reassessing {
+		title = "Reevaluación completada"
+	}
+	r := c.report
+	if r.Targeted {
+		return title + "\nRevisión específica de tu pregunta."
+	}
+	if len(r.Findings) == 0 {
+		return title + "\nConsulta las observaciones del informe."
+	}
+	var parts []string
+	for _, s := range []review.Status{review.Satisfied, review.Partial, review.Missing, review.Unverified, review.Unknown} {
+		if n := r.Counts[s]; n > 0 {
+			parts = append(parts, fmt.Sprintf("%s: %d", interaction.FindingStatus(s), n))
+		}
+	}
+	return title + "\n" + strings.Join(parts, " · ")
+}
