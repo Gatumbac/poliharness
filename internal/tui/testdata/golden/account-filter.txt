@@ -1,11 +1,13 @@
     PoliHarness                                                          dev
 
-    fake4: Elige un modelo
+    Modelos de fake4
     Los precios y límites dependen del proveedor.
-    Buscar (/buscar en modo lineal) EPS
     1 resultado
 
+    ╭──────────────────────────────────────────────────────────────────────╮
+    │ ❯ EPS▏                                                               │
+    ╰──────────────────────────────────────────────────────────────────────╯
     › epsilon
 
-    ↑ ↓ navegar    Enter continuar    Esc volver
+    ↑ ↓ navegar    Enter elegir    Esc volver
 

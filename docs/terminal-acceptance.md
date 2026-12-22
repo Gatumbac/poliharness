@@ -44,6 +44,10 @@ The first two suites use production dispatch. The other three use synthetic prov
 
 Offline fixtures cover editor sizing, Unicode drafts, cursor visibility, role separation, grouped activity, color fallbacks and reference contrast. Manual acceptance remains pending. Compare empty and multiline drafts, Tab round trips, submission, cancellation, tool activity, streaming, final replies and several turns on light and dark terminals. Resize from 120x40 through 80x24 and 40x16 to 32x12. Verify the insertion point stays visible, inactive screens show no editable prompt, and speaker labels remain distinct with NO_COLOR and plain output.
 
+## Context and navigation checks
+
+Verify the model and scope remain below the editor when paging through long conversations. Compare pending permission, activity only, activity with files and local folder sessions. Check the full consent text remains reachable after resizing. Confirm the main menu retains scope, academic lists expose refresh, filters expose group navigation, and search shows an empty-result recovery hint. Verify fixed credential masking with synthetic input only. Compare light, dark, limited color and linear output.
+
 ## Manual release checks
 
 Record each result in the [Phase 7 checklist](roadmap.md#phase-7--p1--distribution) before publishing the first binary. Use synthetic data and the offline harness for consent prompts.

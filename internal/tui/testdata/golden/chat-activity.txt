@@ -1,6 +1,4 @@
     PoliHarness
-    Contexto: Consulta general
-
     Actividad consultada
     Reintentando la consulta…
 
@@ -8,5 +6,6 @@
     ╭──────────────────────────────────────────────────────────────────────╮
     │ ❯ ▏Pregúntale a Poli                                                 │
     ╰──────────────────────────────────────────────────────────────────────╯
+    Fake / alpha                                            Consulta general
     Tab para abrir el menú    /context cambiar contexto    /help ver ayuda
 

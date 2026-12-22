@@ -9,11 +9,11 @@
     Tus materias, tus archivos y tu IA en una sola terminal.
 
     No pudimos consultar las actividades de demostración.
-    IA: Sin configurar
 
     › Volver a intentar
       Ver materias
       Configurar conexiones
       Probar una revisión de ejemplo
-    ↑ ↓ navegar    Enter abrir    Ctrl+C salir
+    IA sin configurar
+    ↑ ↓ navegar    Enter abrir    Ctrl+C salir    R actualizar
 

@@ -346,3 +346,9 @@ Inline shortcuts pair bold keys with secondary text when the terminal palette is
 Home, follow-ups and manual instructions share one focused editor. At 40 columns and 12 rows or larger, a cyan frame encloses one to six content rows. Smaller usable terminals keep the prompt and cursor without a frame. The editor follows the insertion point when a draft overflows. Processing, decisions, report navigation and menus replace the editor while typing is unavailable.
 
 Store sanitized text and roles separately in the display history. Render student messages with an inset and a full-width contrasting background on known 256-color or true-color themes. Keep assistant replies on the native background with a cyan speaker label. Group adjacent tool events without discarding them. Apply the same assistant label to filtered streaming text and final replies. Only the inline renderer adds styles. Linear mode retains plain labels and spacing.
+
+### Context and input fields
+
+In the inline home, main menu and conversation, reserve one or two rows above the shortcut hints for the model and conversation scope. Keep these rows outside the transcript scroll region. The editor precedes the status. Narrow layouts drop provider and model before shortening the activity name. Use the opened session's approval for file access, never the selected folder or requested scope. Consent replaces the status with the full decision. Use `/status` for details.
+
+Hide the suggestion while drafting. Academic lists show relevant navigation, refresh and filter keys without a model footer. Model search accepts typing directly and shows the end of long filters. Credential fields render only a fixed mask after input. Linear mode keeps its existing prompts and `/buscar`.

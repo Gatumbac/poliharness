@@ -2,9 +2,11 @@
 
     Configura tus conexiones
 
-    Aula Virtual Espol: Sin conectar
-    Proveedor de IA: Sin conectar
+    Aula Virtual Espol
+    Sin conectar
 
+    Proveedor de IA
+    Sin conectar
     Ambas conexiones son opcionales.
 
     › Aula Virtual Espol

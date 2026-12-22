@@ -68,9 +68,13 @@ func (m model) campusHome() string {
 	if m.saved != a.ESPOL && !m.connected() && m.message == "" {
 		return ""
 	}
-	s := "Aula Virtual Espol: " + m.campusHomeLabel()
+	s := "Aula Virtual Espol: " + m.connectionState(m.campusHomeLabel())
 	if m.campusPanel() && m.stale == "" && !m.snap.FetchedAt.IsZero() {
-		s += "    Actualizado: " + m.snap.FetchedAt.Format("15:04")
+		stamp := "    Actualizado: " + m.snap.FetchedAt.Format("15:04")
+		if m.inline {
+			stamp = m.theme.tint(m.theme.colors.secondary, stamp)
+		}
+		s += stamp
 	}
 	if m.message != "" {
 		s += "\n" + m.message
@@ -80,7 +84,11 @@ func (m model) campusHome() string {
 			s += "\n" + m.notice
 		}
 		if m.stale != "" {
-			s += "\n" + m.freshness()
+			fresh := m.freshness()
+			if m.inline {
+				fresh = m.theme.tint(m.theme.colors.warning, fresh)
+			}
+			s += "\n" + fresh
 		}
 	}
 	return s + "\n"
@@ -98,7 +106,11 @@ func (m model) campusPage() page {
 		if m.connected() || m.campusStatus.Stored {
 			title = "Actualizar token de Aula Virtual Espol\nUsa un token de la misma cuenta. Tu conexión se conservará hasta confirmar el cambio."
 		}
-		return page{body: title + "\n\nPara uso individual, busca el token personal en la configuración de tu cuenta en https://aulavirtual.espol.edu.ec. Poli lo comprobará en ese sitio. Nunca introduzcas tu contraseña institucional.\n\nToken (oculto) " + m.secret.mask()}
+		mask := ""
+		if !m.inline {
+			mask = " " + m.secret.mask()
+		}
+		return page{body: title + "\n\nPara uso individual, busca el token personal en la configuración de tu cuenta en https://aulavirtual.espol.edu.ec. Poli lo comprobará en ese sitio. Nunca introduzcas tu contraseña institucional.\n\nToken (oculto)" + mask}
 	case tokenStorage:
 		body := "Cuenta verificada. ¿Cómo quieres conservar la conexión?"
 		if m.campusStatus.Stored {
@@ -324,4 +336,20 @@ func (m model) messageLine() string {
 		return ""
 	}
 	return "\n" + m.message
+}
+
+func (m model) connectionState(label string) string {
+	if !m.inline {
+		return label
+	}
+	color := m.theme.colors.secondary
+	switch {
+	case m.connected():
+		color = m.theme.colors.success
+	case m.campusStatus.State == interaction.Expired:
+		color = m.theme.colors.failure
+	case m.campusStatus.Stored:
+		color = m.theme.colors.warning
+	}
+	return m.theme.tint(color, label)
 }

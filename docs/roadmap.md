@@ -211,6 +211,8 @@ Captured after completing 6H before the owner's hands-on session and Phase 7 dis
 ### Pre-distribution conversation review
 
 - [x] Differentiate the active editor, student turns, assistant replies and tool activity in the inline interface.
+- [x] Pin conversation scope and unify inline fields, connection states and contextual navigation hints.
+- [ ] Verify [context and navigation](terminal-acceptance.md#context-and-navigation-checks) manually.
 - [ ] Complete the manual conversation checks in [terminal acceptance](terminal-acceptance.md#pre-distribution-conversation-checks).
 
 Require offline race tests, PTY acceptance, cross-compilation and green CI before advancing to release work.

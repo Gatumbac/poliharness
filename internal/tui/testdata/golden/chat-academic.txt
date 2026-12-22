@@ -14,13 +14,12 @@
     │ Hoy 23:59                                                            │
     ╰──────────────────────────────────────────────────────────────────────╯
     Datos de demostración.
-    Contexto: Consulta general (demostración)
-    Archivos: Sin acceso
-    Proveedor: Fake    Modelo: alpha
 
     ↑  ¿Qué me pide esta actividad?
     ╭──────────────────────────────────────────────────────────────────────╮
     │ ❯ ▏Pregúntale a Poli                                                 │
     ╰──────────────────────────────────────────────────────────────────────╯
+    Fake / alpha                                               Sin autorizar
+    Demo
     Tab para abrir el menú    /context cambiar contexto    /help ver ayuda
 

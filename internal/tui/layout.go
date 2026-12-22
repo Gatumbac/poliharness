@@ -16,3 +16,7 @@ func fit(w, h int) layout {
 	right := max(1, margin)
 	return layout{margin, max(0, w-margin-right), w >= 60 && h >= 12, h >= 16}
 }
+
+func (m model) panelSpace() int {
+	return max(1, m.height-2-m.bottomMargin()-len(m.statusBar(fit(m.width, m.height).width)))
+}

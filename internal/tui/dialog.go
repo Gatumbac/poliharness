@@ -25,6 +25,7 @@ type chatEvent struct {
 	ask      *decision
 	activity string
 	failed   bool
+	opened   bool
 	delta    string
 	result   interaction.Result
 	done     bool
@@ -172,6 +173,7 @@ func (d *dialog) run(co *interaction.Coordinator, q interaction.Request) {
 		return
 	}
 	defer session.Close()
+	d.emit(chatEvent{opened: true, info: session.Info()})
 	for {
 		select {
 		case <-d.ctx.Done():
@@ -246,6 +248,10 @@ func (m *model) chatResult(e chatEvent) tea.Cmd {
 		return nil
 	}
 	if c.live.ctx.Err() != nil && !e.done {
+		return c.live.wait
+	}
+	if e.opened {
+		c.info = e.info
 		return c.live.wait
 	}
 	if e.done {

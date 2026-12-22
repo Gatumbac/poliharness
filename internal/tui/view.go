@@ -14,19 +14,50 @@ func (m model) bottomMargin() int {
 }
 func (m model) pageSize() int {
 	if m.onPanel() {
-		space := max(1, m.height-2-m.bottomMargin())
+		space := m.panelSpace()
 		return max(1, space-min(len(m.page().choices), max(1, space/2)))
 	}
-	return max(1, m.height-len(m.page().choices)-3)
+	return max(1, m.height-len(m.page().choices)-3-len(m.inputRows()))
 }
 func (m model) bodyLines() []string {
-	return strings.Split(ansi.Hardwrap(ansi.Wordwrap(m.page().body, max(1, fit(m.width, m.height).width), ""), max(1, fit(m.width, m.height).width), false), "\n")
+	m.inline = true
+	w := max(1, fit(m.width, m.height).width)
+	body := m.page().body
+	if strings.HasPrefix(body, "╭") {
+		return strings.Split(ansi.Hardwrap(body, w, false), "\n")
+	}
+	if !m.loading && !m.busy {
+		title, rest, found := strings.Cut(body, "\n")
+		if m.onPanel() && m.active() && title == m.data.Identity.Label() && found {
+			sub, more, _ := strings.Cut(rest, "\n")
+			body = title + "\n" + m.theme.emphasis(sub)
+			if more != "" {
+				body += "\n" + more
+			}
+		} else if title != "" {
+			body = m.theme.emphasis(title)
+			if m.screen == warning || m.screen == tokenConsent || m.screen == disconnect || m.screen == campusLogout {
+				body = m.theme.tint(m.theme.colors.warning, body)
+			}
+			if m.screen == success {
+				body = m.theme.tint(m.theme.colors.success, body)
+			}
+			if m.panelError {
+				body = m.theme.tint(m.theme.colors.failure, body)
+			}
+			if found {
+				body += "\n" + rest
+			}
+		}
+	}
+	return strings.Split(ansi.Hardwrap(ansi.Wordwrap(body, w, ""), w, false), "\n")
 }
 func (m model) maxScroll() int { return max(0, len(m.bodyLines())-m.pageSize()) }
 func (m model) View() tea.View {
 	if m.exiting || m.width < 3 || m.height < 1 {
 		return tea.NewView("")
 	}
+	m.inline = true
 	if m.writing() {
 		return m.chatView()
 	}
@@ -93,6 +124,17 @@ func (m model) View() tea.View {
 		}
 	}
 	lines = append(lines, body...)
+	if m.screen == catalog && !m.busy {
+		actions := []shortcut{{"↑ ↓", "navegar"}, {"Enter", "elegir"}}
+		if len(m.matches()) > 4 {
+			actions = append(actions, shortcut{"PgUp PgDn", "página"})
+		}
+		if len(m.matches()) == 0 {
+			actions = []shortcut{{"Retroceso", "borrar"}}
+		}
+		hint = m.theme.hints(l.width, append(actions, shortcut{"Esc", "volver"})...)
+	}
+	lines = append(lines, m.inputRows()...)
 	lines = append(lines, options...)
 	lines = append(lines, hint)
 	if m.bottomMargin() > 0 && len(lines) < m.height {
@@ -122,6 +164,15 @@ func (m model) panelView(p page, l layout) tea.View {
 		}
 		actions = append(actions, shortcut{"Esc", "volver"})
 	}
+	if m.screen == filtersView {
+		actions = append(actions, shortcut{"Tab", "grupo"})
+	}
+	if m.active() {
+		if m.screen == local && m.canChat() && width < 80 {
+			actions[2].action = "chat"
+		}
+		actions = append(actions, shortcut{"R", "actualizar"})
+	}
 	hint := m.theme.hints(width, actions...)
 	if m.loading {
 		hint = m.theme.cancelHint(width)
@@ -131,12 +182,6 @@ func (m model) panelView(p page, l layout) tea.View {
 		title = m.title(width)
 	}
 	body := m.bodyLines()
-	if strings.HasPrefix(p.body, "╭") {
-		body = nil
-		for _, line := range strings.Split(p.body, "\n") {
-			body = append(body, strings.Split(ansi.Hardwrap(line, width, false), "\n")...)
-		}
-	}
 	var rows []string
 	start, end := 0, 0
 	for i, c := range p.choices {
@@ -155,7 +200,7 @@ func (m model) panelView(p page, l layout) tea.View {
 		}
 	}
 	bottom := m.bottomMargin()
-	space := max(1, m.height-2-bottom)
+	space := m.panelSpace()
 	lines := []string{title}
 	extra := space - len(body) - len(rows)
 	if m.screen == local && l.artwork && extra >= 8 {
@@ -194,6 +239,7 @@ func (m model) panelView(p page, l layout) tea.View {
 	}
 	lines = append(lines, body...)
 	lines = append(lines, rows...)
+	lines = append(lines, m.statusBar(width)...)
 	lines = append(lines, hint)
 	if bottom > 0 && len(lines) < m.height {
 		lines = append(lines, "")

@@ -140,6 +140,11 @@ func TestChatCancellation(t *testing.T) {
 	}
 	m.plainTurn("retry", io.Discard)
 	wait := m.decide(1)
+	opened := wait().(chatEvent)
+	if !opened.opened {
+		t.Fatal("missing scope confirmation")
+	}
+	wait = m.chatResult(opened)
 	select {
 	case <-p.started:
 	case <-time.After(time.Second):

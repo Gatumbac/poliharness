@@ -15,5 +15,5 @@
       Estado: Entregadas
       Estado: Sin fecha
       Volver
-    ↑ ↓ navegar    Enter abrir    Esc volver
+    ↑ ↓ navegar    Enter abrir    Esc volver    Tab grupo    R actualizar
 

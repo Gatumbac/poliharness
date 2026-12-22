@@ -45,15 +45,22 @@ func (m model) panelPage() page {
 			} else {
 				p.body = m.summaryCard() + "\n" + m.data.Identity.Label() + ". Actualizados a las " + s.Now.Format("15:04") + "."
 				if m.campusPanel() {
-					line := "Aula Virtual Espol: " + m.campusHomeLabel()
+					line := "Aula Virtual Espol: " + m.connectionState(m.campusHomeLabel())
 					if m.stale == "" && !s.FetchedAt.IsZero() {
-						line += "    Actualizado: " + s.FetchedAt.Format("15:04")
+						stamp := "    Actualizado: " + s.FetchedAt.Format("15:04")
+						if m.inline {
+							stamp = m.theme.tint(m.theme.colors.secondary, stamp)
+						}
+						line += stamp
 					} else if f := m.freshness(); f != "" {
+						if m.inline {
+							f = m.theme.tint(m.theme.colors.warning, f)
+						}
 						line += "\n" + f
 					}
 					p.body = m.summaryCard() + "\n" + line
 				}
-				if m.canChat() {
+				if m.canChat() && !m.inline {
 					p.body += "\n" + m.contextLabel()
 				}
 				if s.LinkError {
@@ -97,7 +104,9 @@ func (m model) panelPage() page {
 				add("Actualizar datos", refresh)
 			}
 		}
-		p.body += "\n" + m.accountLine()
+		if !m.inline || m.temporary {
+			p.body += "\n" + m.accountLine()
+		}
 		if m.notice != "" {
 			p.body += "\n" + m.notice
 		}
@@ -262,7 +271,11 @@ func (m model) panelPage() page {
 	}
 	if m.screen != local {
 		if s.Coverage.Partial() && m.screen != detailView && m.screen != rubricView {
-			p.body += "\n" + m.coverageMessage()
+			coverage := m.coverageMessage()
+			if m.inline {
+				coverage = m.theme.tint(m.theme.colors.warning, coverage)
+			}
+			p.body += "\n" + coverage
 		}
 		if m.campusPanel() {
 			p.body = m.freshness() + "\n" + p.body

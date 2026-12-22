@@ -10,11 +10,11 @@
 
     Tu espacio de estudio
     Consulta materias simuladas o prueba una revisión de ejemplo.
-    Proveedor: Sample    Modelo: alpha
 
     › Explorar el panel de demostración
       Probar una revisión de ejemplo
       Configurar conexiones
       Ver comandos disponibles
+    Selecciona un modelo
     ↑ ↓ navegar    Enter abrir    Ctrl+C salir
 

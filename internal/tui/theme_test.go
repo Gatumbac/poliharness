@@ -37,7 +37,7 @@ func TestReferenceContrast(t *testing.T) {
 		if (max(a, b)+0.05)/(min(a, b)+0.05) < 4.5 {
 			t.Fatal("user contrast")
 		}
-		for _, fg := range []string{tc.p.blue, tc.p.cyan, tc.p.secondary, tc.p.failure} {
+		for _, fg := range []string{tc.p.blue, tc.p.cyan, tc.p.secondary, tc.p.failure, tc.p.success, tc.p.warning} {
 			a, b := luminance(fg), luminance(tc.bg)
 			if (max(a, b)+0.05)/(min(a, b)+0.05) < 4.5 {
 				t.Fatal(fg)

@@ -391,15 +391,37 @@ func (m model) chatText() string { return m.chatBody(0) }
 func (m model) chatBody(w int) string {
 	c := m.chat
 	if c.ask != nil {
-		if m.width < 40 || len(c.ask.options) > m.height-9 || ansi.StringWidth(c.ask.options[c.index])+2 > fit(m.width, m.height).width {
-			return c.ask.text + "\nSelección: " + c.ask.options[c.index]
+		text := c.ask.text
+		if w > 0 {
+			lines := strings.Split(text, "\n")
+			lines[0] = m.theme.emphasis(lines[0])
+			if c.ask.approval {
+				for i, line := range lines[1:] {
+					label, value, ok := strings.Cut(line, ": ")
+					if ok && !strings.HasPrefix(label, " ") {
+						lines[i+1] = m.theme.emphasis(label+":") + " " + value
+					}
+				}
+			}
+			text = strings.Join(lines, "\n")
 		}
-		return c.ask.text
+		if m.width < 40 || len(c.ask.options) > m.height-9 || ansi.StringWidth(c.ask.options[c.index])+2 > fit(m.width, m.height).width {
+			return text + "\nSelección: " + c.ask.options[c.index]
+		}
+		return text
 	}
 	if c.browsing {
 		return c.reportText()
 	}
-	s := m.campusHome() + m.contextLabel()
+	s := m.campusHome()
+	if w == 0 {
+		s += m.contextLabel()
+	} else {
+		s = strings.TrimSuffix(s, "\n")
+		if len(c.history) > 0 && m.message == "" && m.notice == "" && m.stale == "" {
+			s = ""
+		}
+	}
 	if len(c.history) == 0 {
 		if m.active() && m.snap.Error != nil {
 			s = m.academicFailure() + "\n" + s
@@ -414,7 +436,14 @@ func (m model) chatBody(w int) string {
 				s = m.summaryCard() + "\n" + m.data.Identity.Label() + ".\n" + s
 			}
 		}
-		s += "\n" + m.accountLine() + "\n\n↑  " + m.suggestion()
+		if w == 0 {
+			s += "\n" + m.accountLine() + "\n\n↑  " + m.suggestion()
+		} else if c.draft == "" && !c.manual {
+			s = strings.TrimSuffix(s, "\n")
+			s += "\n\n" + m.theme.tint(m.theme.colors.secondary, "↑  "+m.suggestion())
+		} else if m.height >= 24 {
+			s = strings.TrimSuffix(s, "\n") + "\n\n"
+		}
 	}
 	if c.trimmed {
 		s += "\nSe ocultaron mensajes anteriores."
@@ -445,6 +474,9 @@ func (m model) chatBody(w int) string {
 			s += "\nInstrucciones del trabajo (opcional)"
 		}
 	}
+	if w > 0 {
+		return strings.TrimLeft(s, "\n")
+	}
 	return s
 }
 func (m model) chatLines() ([]string, []string) {
@@ -452,6 +484,7 @@ func (m model) chatLines() ([]string, []string) {
 	w := max(1, fit(m.width, m.height).width)
 	wrap := func(s string) []string { return strings.Split(ansi.Hardwrap(s, w, false), "\n") }
 	var footer []string
+	bar := m.statusBar(w)
 	if c.ask != nil {
 		hint := m.theme.hints(w, shortcut{"↑ ↓", "elegir"}, shortcut{"Enter", "confirmar"}, shortcut{"Esc", "cancelar"})
 		count := strconv.Itoa(c.index+1) + "/" + strconv.Itoa(len(c.ask.options)) + "    "
@@ -472,9 +505,9 @@ func (m model) chatLines() ([]string, []string) {
 			footer = []string{m.theme.hints(w, shortcut{"← →", "cambiar criterio"}, shortcut{"Esc", "volver"})}
 		}
 	} else if c.pending {
-		footer = []string{m.theme.cancelHint(w)}
+		footer = append(bar, m.theme.cancelHint(w))
 	} else {
-		footer = m.composer(w)
+		footer = append(m.composeRows(w, len(bar)), bar...)
 		footer = append(footer, m.theme.hints(w, shortcut{"Tab", "para abrir el menú"}, shortcut{"/context", "cambiar contexto"}, shortcut{"/help", "ver ayuda"}))
 	}
 	text := m.chatBody(w)
@@ -493,7 +526,7 @@ func (m model) chatLimit() int {
 func (m model) menuFitsArtwork(width int) bool {
 	p := m.page()
 	lines := strings.Count(ansi.Hardwrap(p.body, width, false), "\n") + 1
-	return m.height-2-m.bottomMargin()-lines-len(p.choices) >= 8
+	return m.height-2-m.bottomMargin()-len(m.statusBar(width))-lines-len(p.choices) >= 8
 }
 
 func (m model) chatView() tea.View {

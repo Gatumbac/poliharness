@@ -7,8 +7,11 @@
     Poli enviará la clave a fake4 para comprobar el acceso y consultar los
     modelos.
 
-    Clave API (oculta) ••••••
+    Clave API (oculta)
 
+    ╭──────────────────────────────────────────────────────────────────────╮
+    │ ❯ ••••••▏                                                            │
+    ╰──────────────────────────────────────────────────────────────────────╯
 
     Enter comprobar    Esc cancelar
 

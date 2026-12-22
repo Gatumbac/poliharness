@@ -7,10 +7,13 @@ import (
 )
 
 func (m model) composer(width int) []string {
+	return m.composeRows(width, len(m.statusBar(width)))
+}
+func (m model) composeRows(width, reserved int) []string {
 	c, t := m.chat, m.theme
 	framed := m.width >= 40 && m.height >= 12
 	inner := width - 2
-	rows := m.height - 4 - m.bottomMargin()
+	rows := m.height - 3 - m.bottomMargin() - reserved
 	if framed {
 		inner -= 4
 		rows -= 2
@@ -40,28 +43,5 @@ func (m model) composer(width int) []string {
 		start := min(max(0, cursor-rows+1), len(lines)-rows)
 		lines = lines[start : start+rows]
 	}
-	accent := func(s string) string { return t.paint(lipgloss.Color(t.colors.cyan), s) }
-	out := make([]string, 0, len(lines)+2)
-	var edge, side string
-	if framed {
-		edge = strings.Repeat("─", width-2)
-		side = accent("│")
-		out = append(out, accent("╭"+edge+"╮"))
-	}
-	for i, line := range lines {
-		prefix := "  "
-		if i == 0 {
-			prefix = accent("❯") + " "
-		}
-		if framed {
-			line = side + " " + prefix + line + strings.Repeat(" ", max(0, inner-ansi.StringWidth(line))) + " " + side
-		} else {
-			line = prefix + line
-		}
-		out = append(out, line)
-	}
-	if framed {
-		out = append(out, accent("╰"+edge+"╯"))
-	}
-	return out
+	return t.field(lines, width, framed)
 }

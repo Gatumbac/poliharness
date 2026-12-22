@@ -1,15 +1,17 @@
     PoliHarness                                                          dev
 
-    fake4: Elige un modelo
+    Modelos de fake4
     Los precios y límites dependen del proveedor.
-    Buscar (/buscar en modo lineal)
     5 resultados
 
+    ╭──────────────────────────────────────────────────────────────────────╮
+    │ ❯ ▏Buscar modelo                                                     │
+    ╰──────────────────────────────────────────────────────────────────────╯
     › alpha
       beta
       gamma
       delta
       Siguiente página
 
-    ↑ ↓ navegar    Enter continuar    Esc volver
+    ↑ ↓ navegar    Enter elegir    PgUp PgDn página    Esc volver
 

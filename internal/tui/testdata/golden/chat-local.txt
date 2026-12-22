@@ -7,13 +7,11 @@
 
     PoliHarness                                                          dev
     Tus materias, tus archivos y tu IA en una sola terminal.
-    Contexto: Carpeta local
-    Proveedor: Fake    Modelo: alpha
-
-    ↑  ¿Cómo está organizado mi trabajo?
     Instrucciones del trabajo (opcional)
     ╭──────────────────────────────────────────────────────────────────────╮
     │ ❯ ▏Escribe las instrucciones o pulsa Enter                           │
     ╰──────────────────────────────────────────────────────────────────────╯
+    Fake / alpha                                               Sin autorizar
+    Carpeta local
     Tab para abrir el menú    /context cambiar contexto    /help ver ayuda
 

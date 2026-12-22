@@ -8,7 +8,6 @@
     ╰──────────────────────────────────────────────────────────────────────╯
     Datos de demostración. Actualizados a las 10:00.
     Carpeta vinculada: sample
-    IA: Sin configurar
 
     › Ver detalles de la actividad
       Elegir actividad vinculada
@@ -18,5 +17,6 @@
       Configurar conexiones
       Probar una revisión de ejemplo
       Actualizar datos
-    ↑ ↓ navegar    Enter abrir    Ctrl+C salir
+    IA sin configurar
+    ↑ ↓ navegar    Enter abrir    Ctrl+C salir    R actualizar
 

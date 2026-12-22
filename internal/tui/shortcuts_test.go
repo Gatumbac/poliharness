@@ -52,7 +52,7 @@ func TestHomeFocusKeepsCard(t *testing.T) {
 		m.chatKey(tab)
 		menu := m.View().Content
 		prefix, _, ok := strings.Cut(before, "Tu semana")
-		if !ok || !strings.HasPrefix(menu, prefix+"Tu semana") || !strings.Contains(menu, "Tab volver al chat") || !strings.Contains(menu, "Contexto: Consulta general") {
+		if !ok || !strings.HasPrefix(menu, prefix+"Tu semana") || !strings.Contains(menu, "Tab volver al chat") || !strings.Contains(menu, "Consulta general") {
 			t.Fatalf("height %d\n%s\n%s", h, before, menu)
 		}
 		m.chatKey(tab)

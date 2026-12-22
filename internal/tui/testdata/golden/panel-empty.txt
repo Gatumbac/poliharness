@@ -7,5 +7,5 @@
 
     › Filtrar actividades
       Volver
-    ↑ ↓ navegar    Enter abrir    F filtrar    Esc volver
+    ↑ ↓ navegar    Enter abrir    F filtrar    Esc volver    R actualizar
 

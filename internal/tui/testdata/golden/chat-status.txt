@@ -1,7 +1,4 @@
     PoliHarness
-    Contexto: Consulta general (demostración)
-    Archivos: Sin acceso
-
      Tú
      ¿Qué piden?
 
@@ -19,5 +16,7 @@
     ╭──────────────────────────────────────────────────────────────────────╮
     │ ❯ ▏Pregúntale a Poli                                                 │
     ╰──────────────────────────────────────────────────────────────────────╯
+    Fake / alpha                                              Solo actividad
+    Demo: Propuesta de investigación
     Tab para abrir el menú    /context cambiar contexto    /help ver ayuda
 

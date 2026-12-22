@@ -15,5 +15,5 @@
       Ver materias
       Salir del panel de demostración
       Actualizar datos
-    ↑ ↓ navegar    Enter abrir    Esc volver
+    ↑ ↓ navegar    Enter abrir    Esc volver    R actualizar
 

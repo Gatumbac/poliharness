@@ -13,6 +13,7 @@ import (
 
 type model struct {
 	firstDecision bool
+	inline        bool // Set only on a view copy, never on the linear model.
 	campusUI
 	terminal  *os.File
 	base      interaction.Coursework

@@ -15,5 +15,5 @@
 
     › Consultar rúbrica (5 criterios)
       Volver
-    ↑ ↓ navegar    Enter abrir    Esc volver
+    ↑ ↓ navegar    Enter abrir    Esc volver    R actualizar
 

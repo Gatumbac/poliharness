@@ -17,5 +17,5 @@
       Sin fecha    Análisis de procesos    Sin fecha de entrega
         Estado sin confirmar    Sistemas de Información
       Volver
-    ↑ ↓ navegar    Enter abrir    Esc volver
+    ↑ ↓ navegar    Enter abrir    Esc volver    R actualizar
 

@@ -8,7 +8,6 @@
     ╰──────────────────────────────────────────────────────────────────────╯
     Datos de demostración. Actualizados a las 10:00.
     Carpeta actual sin vínculos.
-    IA: Sin configurar
 
     › Ver próxima entrega
       Consultar mi semana
@@ -17,5 +16,6 @@
       Configurar conexiones
       Probar una revisión de ejemplo
       Actualizar datos
-    ↑ ↓ navegar    Enter abrir    Ctrl+C salir
+    IA sin configurar
+    ↑ ↓ navegar    Enter abrir    Ctrl+C salir    R actualizar
 
