@@ -157,14 +157,14 @@ func (d *dialog) run(co *interaction.Coordinator, q interaction.Request) {
 		Retry:  func() { note("Reintentando la consulta…") },
 		OnText: func(s string) { d.emit(chatEvent{delta: s}) },
 		Activity: func(v tools.Activity) {
-		s := map[string]string{"get_assignment": "Actividad consultada", "read_file": "Archivo leído: " + safeLabel(v.Path), "search_files": "Búsqueda realizada", "list_files": "Archivos enumerados"}[v.Operation]
-		if v.Failed {
-			s = "No se pudo completar la consulta."
-		} else if v.Partial {
-			s += " (resultado parcial)"
-		}
-		note(s)
-	}}
+			s := map[string]string{"get_assignment": "Actividad consultada", "read_file": "Archivo leído: " + safeLabel(v.Path), "search_files": "Búsqueda realizada", "list_files": "Archivos enumerados"}[v.Operation]
+			if v.Failed {
+				s = "No se pudo completar la consulta."
+			} else if v.Partial {
+				s += " (resultado parcial)"
+			}
+			note(s)
+		}}
 	session, e := co.Open(d.ctx, q, d, h)
 	if e != nil {
 		d.emit(chatEvent{done: true, err: e})
