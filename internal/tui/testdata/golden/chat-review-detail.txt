@@ -13,5 +13,5 @@
     Mencionas 30 estudiantes sin explicar su selección.
       proposal.md, líneas 4 a 8
     Explica el reclutamiento.
-    ← →  Cambiar criterio    Esc  Volver
+    ← → cambiar criterio    Esc volver
 

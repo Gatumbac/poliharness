@@ -10,5 +10,5 @@
       Pruebas    22/12/2026 23:59
         Pendiente
       Volver
-    ↑ ↓  Navegar    Enter  Abrir    Esc  Volver
+    ↑ ↓ navegar    Enter abrir    Esc volver
 

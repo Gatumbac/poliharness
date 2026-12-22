@@ -44,5 +44,5 @@ func (t theme) option(label string, selected bool) string {
 	if t.colored() {
 		marker = t.paint(lipgloss.Color(t.colors.blue), marker)
 	}
-	return marker + " " + label
+	return marker + " " + t.emphasis(label)
 }

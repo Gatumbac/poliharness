@@ -15,5 +15,5 @@
     cobrar por el uso.
     › Cancelar
       Autorizar esta sesión
-    ↑ ↓  Elegir    Enter  Confirmar    Esc  Cancelar
+    ↑ ↓ elegir    Enter confirmar    Esc cancelar
 

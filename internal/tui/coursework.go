@@ -53,6 +53,9 @@ func (m model) panelPage() page {
 					}
 					p.body = m.summaryCard() + "\n" + line
 				}
+				if m.canChat() {
+					p.body += "\n" + m.contextLabel()
+				}
 				if s.LinkError {
 					p.body += "\nNo pudimos consultar los vínculos de esta carpeta."
 				} else if len(s.Links) > 0 {
@@ -68,7 +71,7 @@ func (m model) panelPage() page {
 					if len(s.Links) > 1 {
 						add("Elegir actividad vinculada", linksView)
 					}
-				} else if !m.temporary {
+				} else if !m.temporary && !m.canChat() {
 					p.body += "\nCarpeta actual sin vínculos."
 				}
 				if m.linked == nil && s.Next != nil {

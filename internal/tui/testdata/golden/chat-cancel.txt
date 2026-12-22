@@ -14,5 +14,5 @@
 
     Consulta cancelada. Los datos ya enviados no se pueden retirar.
     › Pregúntale a Poli
-    Tab  Menú    /context  Contexto    /help  Ayuda
+    Tab para abrir el menú    /context cambiar contexto    /help ver ayuda
 

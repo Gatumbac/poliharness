@@ -8,5 +8,5 @@
     › Solo durante esta sesión
       Guardarla en este equipo
 
-    ↑ ↓  Navegar    Enter  Continuar    Esc  Volver
+    ↑ ↓ navegar    Enter continuar    Esc volver
 

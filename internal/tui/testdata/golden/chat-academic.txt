@@ -20,5 +20,5 @@
 
     ↑  ¿Qué me pide esta actividad?
     › Pregúntale a Poli
-    Tab  Menú    /context  Contexto    /help  Ayuda
+    Tab para abrir el menú    /context cambiar contexto    /help ver ayuda
 

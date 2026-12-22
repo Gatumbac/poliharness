@@ -11,5 +11,5 @@
       Proveedor de IA
       Continuar
 
-    ↑ ↓  Navegar    Enter  Continuar    Esc  Volver
+    ↑ ↓ navegar    Enter continuar    Esc volver
 

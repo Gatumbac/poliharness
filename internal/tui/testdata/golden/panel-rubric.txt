@@ -20,5 +20,5 @@
     4. Verificación de estadísticas
       Completo    2.5 puntos
     › Volver
-    PgUp PgDn   Enter   Esc
+    PgUp PgDn desplazar    Enter abrir    Esc volver
 

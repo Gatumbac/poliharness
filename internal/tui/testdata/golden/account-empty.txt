@@ -10,5 +10,5 @@
     Clave API (oculta)
 
 
-    Enter  Comprobar    Esc  Cancelar
+    Enter comprobar    Esc cancelar
 

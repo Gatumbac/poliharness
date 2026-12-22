@@ -21,5 +21,5 @@
     ↑  ¿Qué me pide esta actividad?
     › Hola
     ¿Qué piden?▏
-    Tab  Menú    /context  Contexto    /help  Ayuda
+    Tab para abrir el menú    /context cambiar contexto    /help ver ayuda
 

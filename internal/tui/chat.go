@@ -363,21 +363,11 @@ func (m model) suggestion() string {
 	}
 	return "¿Cómo puedo organizar una investigación?"
 }
-func (m model) chatText() string {
+func (m model) contextLabel() string {
 	c := m.chat
-	if c.ask != nil {
-		if m.width < 40 || len(c.ask.options) > m.height-9 || ansi.StringWidth(c.ask.options[c.index])+2 > fit(m.width, m.height).width {
-			return c.ask.text + "\nSelección: " + c.ask.options[c.index]
-		}
-		return c.ask.text
-	}
-	if c.browsing {
-		return c.reportText()
-	}
 	title := c.title
 	if title == "" {
 		title = "Consulta general"
-
 	}
 	q := c.request()
 	if q.Review.Mode == review.Academic {
@@ -392,7 +382,21 @@ func (m model) chatText() string {
 			title += "\nCon carpeta"
 		}
 	}
-	s := m.campusHome() + "Contexto: " + title
+	return "Contexto: " + title
+}
+
+func (m model) chatText() string {
+	c := m.chat
+	if c.ask != nil {
+		if m.width < 40 || len(c.ask.options) > m.height-9 || ansi.StringWidth(c.ask.options[c.index])+2 > fit(m.width, m.height).width {
+			return c.ask.text + "\nSelección: " + c.ask.options[c.index]
+		}
+		return c.ask.text
+	}
+	if c.browsing {
+		return c.reportText()
+	}
+	s := m.campusHome() + m.contextLabel()
 	if len(c.history) == 0 {
 		if m.active() && m.snap.Error != nil {
 			s = m.academicFailure() + "\n" + s
@@ -440,31 +444,26 @@ func (m model) chatLines() ([]string, []string) {
 	wrap := func(s string) []string { return strings.Split(ansi.Hardwrap(s, w, false), "\n") }
 	var footer []string
 	if c.ask != nil {
-		footer = []string{m.theme.option(c.ask.options[c.index], true), strconv.Itoa(c.index+1) + "/" + strconv.Itoa(len(c.ask.options)) + "    ↑ ↓  Elegir    Enter  Confirmar    Esc  Cancelar"}
-		if w < 46 {
-			footer[1] = "↑ ↓   Enter   Esc"
+		hint := m.theme.hints(w, shortcut{"↑ ↓", "elegir"}, shortcut{"Enter", "confirmar"}, shortcut{"Esc", "cancelar"})
+		count := strconv.Itoa(c.index+1) + "/" + strconv.Itoa(len(c.ask.options)) + "    "
+		if ansi.StringWidth(count+hint) > w {
+			count = ""
 		}
+		footer = []string{m.theme.option(c.ask.options[c.index], true), count + hint}
 		if m.height >= 14 && len(c.ask.options) <= m.height-9 {
 			footer = nil
 			for i, opt := range c.ask.options {
 				footer = append(footer, m.theme.option(opt, i == c.index))
 			}
-			hint := "↑ ↓  Elegir    Enter  Confirmar    Esc  Cancelar"
-			if w < 46 {
-				hint = "↑ ↓   Enter   Esc"
-			}
 			footer = append(footer, hint)
 		}
 	} else if c.browsing {
-		footer = []string{"↑ ↓  Criterio    Enter  Detalle    Esc  Volver"}
+		footer = []string{m.theme.hints(w, shortcut{"↑ ↓", "elegir criterio"}, shortcut{"Enter", "ver detalle"}, shortcut{"Esc", "volver"})}
 		if c.detail {
-			footer = []string{"← →  Cambiar criterio    Esc  Volver"}
-		}
-		if w < 46 {
-			footer = []string{"↑ ↓   Enter   Esc"}
+			footer = []string{m.theme.hints(w, shortcut{"← →", "cambiar criterio"}, shortcut{"Esc", "volver"})}
 		}
 	} else if c.pending {
-		footer = []string{"Esc  Cancelar"}
+		footer = []string{m.theme.cancelHint(w)}
 	} else {
 		s := "› " + c.draft[:c.cursor] + "▏" + c.draft[c.cursor:]
 		if c.draft == "" {
@@ -482,7 +481,7 @@ func (m model) chatLines() ([]string, []string) {
 			start := max(0, len(wrap("› "+c.draft[:c.cursor]+"▏"))-n)
 			footer = footer[start:min(len(footer), start+n)]
 		}
-		footer = append(footer, "Tab  Menú    /context  Contexto    /help  Ayuda")
+		footer = append(footer, m.theme.hints(w, shortcut{"Tab", "para abrir el menú"}, shortcut{"/context", "cambiar contexto"}, shortcut{"/help", "ver ayuda"}))
 	}
 	text := m.chatText()
 	if !strings.HasPrefix(text, "╭") {
@@ -494,6 +493,15 @@ func (m model) chatLimit() int {
 	body, footer := m.chatLines()
 	return max(0, len(body)+len(footer)+1+m.bottomMargin()-m.height)
 }
+
+// Reserve space for the longer menu so Tab keeps the home card in place.
+// At artwork widths the fixed home choices each occupy one row.
+func (m model) menuFitsArtwork(width int) bool {
+	p := m.page()
+	lines := strings.Count(ansi.Hardwrap(p.body, width, false), "\n") + 1
+	return m.height-2-m.bottomMargin()-lines-len(p.choices) >= 8
+}
+
 func (m model) chatView() tea.View {
 	if m.width < 20 || m.height < 6 {
 		return tea.NewView(ansi.Truncate("Amplía la terminal o pulsa Esc", m.width, ""))
@@ -508,11 +516,14 @@ func (m model) chatView() tea.View {
 		off = limit - off
 	}
 	title := "PoliHarness"
+	if limit == 0 && len(m.chat.history) == 0 && m.chat.ask == nil && m.width >= 40 {
+		title = m.title(l.width)
+	}
 	if limit > 0 {
 		title += "    PgUp PgDn"
 	}
 	lines := []string{title}
-	if m.chat.ask == nil && len(m.chat.history) == 0 && l.artwork && n >= len(body)+8 {
+	if m.chat.ask == nil && len(m.chat.history) == 0 && l.artwork && n >= len(body)+8 && m.menuFitsArtwork(l.width) {
 		logo := m.logo
 		if logo == "" {
 			logo = mark

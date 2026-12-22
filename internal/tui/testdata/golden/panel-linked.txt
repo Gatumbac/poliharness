@@ -18,5 +18,5 @@
       Configurar conexiones
       Probar una revisión de ejemplo
       Actualizar datos
-    ↑ ↓  Navegar    Enter  Abrir    Ctrl+C  Salir
+    ↑ ↓ navegar    Enter abrir    Ctrl+C salir
 

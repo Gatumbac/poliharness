@@ -8,5 +8,5 @@
     Explorar la demostración
     Continuar sin configurar
 
-  ↑ ↓   Enter   Esc
+  ↑ ↓  Enter  Esc
 

@@ -20,5 +20,5 @@
         Estado sin confirmar    Sistemas de Información
       Filtrar actividades
       Volver
-    ↑ ↓  Navegar   Enter  Abrir   F  Filtrar   Esc  Volver
+    ↑ ↓ navegar    Enter abrir    F filtrar    Esc volver
 

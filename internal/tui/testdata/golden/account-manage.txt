@@ -9,5 +9,5 @@
       Desconectar
       Volver
 
-    ↑ ↓  Navegar    Enter  Continuar    Esc  Volver
+    ↑ ↓ navegar    Enter continuar    Esc volver
 

@@ -16,5 +16,5 @@
       Explorar la demostración
       Continuar sin configurar
 
-    ↑ ↓  Navegar    Enter  Continuar    Esc  Salir
+    ↑ ↓ navegar    Enter continuar    Esc salir
 

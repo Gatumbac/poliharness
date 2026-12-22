@@ -11,5 +11,5 @@
       Propuesta de investigación    Metodología de la Investigación
       Pruebas    Programación
       Análisis de procesos    Sistemas de Información
-    ↑ ↓  Elegir    Enter  Confirmar    Esc  Cancelar
+    ↑ ↓ elegir    Enter confirmar    Esc cancelar
 

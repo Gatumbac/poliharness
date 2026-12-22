@@ -15,5 +15,5 @@
     contenido que tengas permiso de enviar.
     › Cancelar
       Solo actividad
-    ↑ ↓  Elegir    Enter  Confirmar    Esc  Cancelar
+    ↑ ↓ elegir    Enter confirmar    Esc cancelar
 

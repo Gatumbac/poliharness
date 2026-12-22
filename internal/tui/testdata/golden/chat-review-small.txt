@@ -1,9 +1,9 @@
-  PoliHarness
+  PoliHarness                      dev
   Criterio 3 de 5
   ✗ Pendiente: R3
   Fuente: Rúbrica R3
   Falta el cronograma.
     proposal.md, líneas 1 a 12
   Añade fechas.
-  ↑ ↓   Enter   Esc
+  ← → cambiar criterio    Esc volver
 

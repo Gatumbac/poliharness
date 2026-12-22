@@ -15,5 +15,5 @@
       Ver materias
       Configurar conexiones
       Probar una revisión de ejemplo
-    ↑ ↓  Navegar    Enter  Abrir    Ctrl+C  Salir
+    ↑ ↓ navegar    Enter abrir    Ctrl+C salir
 

@@ -13,5 +13,5 @@
     ↑  ¿Cómo está organizado mi trabajo?
     Instrucciones del trabajo (opcional)
     › Escribe las instrucciones o pulsa Enter
-    Tab  Menú    /context  Contexto    /help  Ayuda
+    Tab para abrir el menú    /context cambiar contexto    /help ver ayuda
 

@@ -8,5 +8,5 @@ Bienvenido a Poli.
   Explorar la demostración
   Continuar sin configurar
 
-↑ ↓   Enter   Esc
+↑ ↓  Enter  Esc
 

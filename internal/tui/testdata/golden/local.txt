@@ -9,5 +9,5 @@
       Ver comandos disponibles
       Configurar Poli
 
-    ↑ ↓  Navegar    Enter  Continuar    Esc  Volver
+    ↑ ↓ navegar    Enter continuar    Esc volver
 

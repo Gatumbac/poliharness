@@ -39,5 +39,5 @@
     Solicita el apéndice.
 
     Puntuación estimada: No disponible
-    ↑ ↓  Criterio    Enter  Detalle    Esc  Volver
+    ↑ ↓ elegir criterio    Enter ver detalle    Esc volver
 

@@ -17,5 +17,5 @@
     Destino: https://example.invalid/chat/completions
     Autorización vigente para esta sesión.
     › Pregúntale a Poli
-    Tab  Menú    /context  Contexto    /help  Ayuda
+    Tab para abrir el menú    /context cambiar contexto    /help ver ayuda
 

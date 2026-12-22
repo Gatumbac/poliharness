@@ -14,5 +14,5 @@
 
     Alcanzaste el límite de solicitudes. Revisa tu cuota.
     › Pregúntale a Poli
-    Tab  Menú    /context  Contexto    /help  Ayuda
+    Tab para abrir el menú    /context cambiar contexto    /help ver ayuda
 

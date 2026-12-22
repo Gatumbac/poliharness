@@ -333,3 +333,10 @@ Entering home after verified login or restoration loads courses and assignments.
 With a configured model the editor keeps focus. A linked assignment can appear on the dashboard while the conversation remains general. Students can explicitly select an activity from the task detail or `/context` in both demo and individual ESPOL sessions. Activity-only sessions remain conversational, while formal `/review` assessments require authorized workspace files. Plain mode requires the displayed phrase for the single conversation decision.
 
 Inline and plain controllers check the observed credential revision at interaction boundaries and before restoring a suspended campus panel. Checks are local and do not refresh coursework. There is no idle polling. Existing output can remain visible until the next interaction and in terminal scrollback. If verification fails, reconnect from Connections. The AI configuration and workspace links survive disconnection.
+
+
+### Home keyboard hints
+
+With a configured chat, Tab switches between the editor and the home menu. Both reserve room for the menu before showing the large wordmark. The menu keeps the conversation context visible alongside available coursework and identifies linked folders separately. Switching focus does not grant access.
+
+Inline shortcuts pair bold keys with secondary text when the terminal palette is known. The selection marker remains visible without color. Narrow footers show compact keys when descriptions do not fit. Linear mode retains plain text.

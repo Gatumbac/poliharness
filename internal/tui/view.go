@@ -54,23 +54,23 @@ func (m model) View() tea.View {
 		lines[0] = m.title(l.width)
 	}
 	body := m.bodyLines()
-	hint := "↑ ↓  Navegar    Enter  Continuar    Esc  Volver"
+	backAction := "volver"
 	if m.screen == welcome {
-		hint = "↑ ↓  Navegar    Enter  Continuar    Esc  Salir"
+		backAction = "salir"
 	}
-	if l.width < 46 {
-		hint = "↑ ↓   Enter   Esc"
-	}
+	hint := m.theme.hints(l.width, shortcut{"↑ ↓", "navegar"}, shortcut{"Enter", "continuar"}, shortcut{"Esc", backAction})
 	if m.cancel != nil {
-		hint = "Esc  Cancelar"
+		hint = m.theme.cancelHint(l.width)
 	}
 	if m.secretScreen() && !m.busy {
-		hint = "Enter  Comprobar    Esc  Cancelar"
+		hint = m.theme.hints(l.width, shortcut{"Enter", "comprobar"}, shortcut{"Esc", "cancelar"})
 	}
 	if len(body) > m.pageSize() {
 		start := min(m.scroll, m.maxScroll())
 		body = body[start : start+m.pageSize()]
-		hint = "PgUp PgDn   Enter   Esc"
+		if m.cancel == nil {
+			hint = m.theme.hints(l.width, shortcut{"PgUp PgDn", "desplazar"}, shortcut{"Enter", "continuar"}, shortcut{"Esc", "volver"})
+		}
 	} else {
 		extra := m.pageSize() - len(body)
 		if (m.screen == welcome || m.screen == local && m.startup && m.busy) && l.artwork && extra >= 8 {
@@ -110,18 +110,21 @@ func (m model) View() tea.View {
 // Keep the focused row visible even if the menu itself exceeds the terminal.
 func (m model) panelView(p page, l layout) tea.View {
 	width := max(1, l.width)
-	hint := "↑ ↓  Navegar    Enter  Abrir    Esc  Volver"
+	actions := []shortcut{{"↑ ↓", "navegar"}, {"Enter", "abrir"}}
 	if m.screen == local && !m.temporary {
-		hint = "↑ ↓  Navegar    Enter  Abrir    Ctrl+C  Salir"
+		if m.canChat() {
+			actions = append(actions, shortcut{"Tab", "volver al chat"})
+		}
+		actions = append(actions, shortcut{"Ctrl+C", "salir"})
+	} else {
+		if m.screen == tasksView {
+			actions = append(actions, shortcut{"F", "filtrar"})
+		}
+		actions = append(actions, shortcut{"Esc", "volver"})
 	}
-	if m.screen == tasksView {
-		hint = "↑ ↓  Navegar   Enter  Abrir   F  Filtrar   Esc  Volver"
-	}
+	hint := m.theme.hints(width, actions...)
 	if m.loading {
-		hint = "Esc  Cancelar"
-	}
-	if width < 46 {
-		hint = "↑ ↓   Enter   Esc"
+		hint = m.theme.cancelHint(width)
 	}
 	title := "PoliHarness"
 	if m.width >= 40 {
@@ -163,21 +166,25 @@ func (m model) panelView(p page, l layout) tea.View {
 		lines = append(strings.Split(logo, "\n"), "", title, headline)
 		extra -= 8
 	}
-	if extra >= 1 {
+	sharedHome := m.screen == local && m.canChat()
+	if extra >= 1 && !sharedHome {
 		lines = append(lines, "")
 	}
-	if extra >= 2 {
+	if extra >= 2 || extra == 1 && sharedHome {
 		body = append(body, "")
 	}
 	if extra < 0 {
-		if m.active() {
+		if m.active() && !m.campusPanel() {
 			lines[0] = "Demo    PoliHarness"
 		}
 		n := min(len(body), max(1, space-min(len(rows), max(1, space/2))))
 		if n < len(body) {
 			off := min(m.scroll, len(body)-n)
 			body = body[off : off+n]
-			hint = "PgUp PgDn   Enter   Esc"
+			if !m.loading {
+				actions[0] = shortcut{"PgUp PgDn", "desplazar"}
+				hint = m.theme.hints(width, actions...)
+			}
 		}
 		limit := max(1, space-len(body))
 		if len(rows) > limit {

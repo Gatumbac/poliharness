@@ -15,5 +15,5 @@
       Ver materias
       Salir del panel de demostración
       Actualizar datos
-    ↑ ↓  Navegar    Enter  Abrir    Esc  Volver
+    ↑ ↓ navegar    Enter abrir    Esc volver
 

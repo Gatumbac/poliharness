@@ -15,5 +15,5 @@
 
     › Consultar rúbrica (5 criterios)
       Volver
-    ↑ ↓  Navegar    Enter  Abrir    Esc  Volver
+    ↑ ↓ navegar    Enter abrir    Esc volver
 

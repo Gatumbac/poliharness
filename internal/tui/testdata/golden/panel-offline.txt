@@ -16,5 +16,5 @@
       Probar una revisión de ejemplo
       Configurar conexiones
       Ver comandos disponibles
-    ↑ ↓  Navegar    Enter  Abrir    Ctrl+C  Salir
+    ↑ ↓ navegar    Enter abrir    Ctrl+C salir
 
