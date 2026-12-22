@@ -126,3 +126,22 @@ func TestCompleteStreamJSONFallback(t *testing.T) {
 		t.Fatalf("unexpected fallback result: res=%+v got=%q err=%v", res, got, err)
 	}
 }
+
+func TestMixedDelta(t *testing.T) {
+	const data = `data: {"choices":[{"delta":{"content":"draft","tool_calls":[{"index":1,"id":"b","function":{"name":"second","arguments":"{}","opaque":{"sig":1}}},{"index":0,"id":"a","function":{"name":"first","arguments":"{}"}}]},"finish_reason":"tool_calls"}]}
+`
+	r, err := decodeStream(t.Context(), strings.NewReader(data), func(string) { t.Fatal("draft") })
+	if err != nil || len(r.Message.Calls) != 2 || r.Message.Calls[0].ID != "a" || !strings.Contains(string(r.Message.Calls[1].Raw), `"opaque":{"sig":1}`) {
+		t.Fatal("lost tool fields", err)
+	}
+	for _, bad := range []string{"data: {", data + data, strings.Replace(data, `"finish_reason":"tool_calls"`, `"finish_reason":null`, 1), strings.Repeat("x", maxResponse+1)} {
+		if _, err := decodeStream(t.Context(), strings.NewReader(bad), nil); err == nil {
+			t.Fatal("accepted invalid stream")
+		}
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, err := decodeStream(ctx, strings.NewReader(data), nil); err != context.Canceled {
+		t.Fatal(err)
+	}
+}

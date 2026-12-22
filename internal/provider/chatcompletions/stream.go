@@ -106,6 +106,7 @@ type streamChunk struct {
 type toolAccum struct {
 	id, typ, name string
 	args          strings.Builder
+	nested        object
 	extra         map[string]json.RawMessage
 }
 
@@ -157,6 +158,9 @@ func decodeStream(ctx context.Context, body io.Reader, onText func(string)) (age
 						return zero, errProtocol
 					}
 					if len(chunk.Choices) == 1 {
+						if finish != "" {
+							return zero, errProtocol
+						}
 						ch := chunk.Choices[0]
 						if ch.Finish != nil && *ch.Finish != "" {
 							finish = *ch.Finish
@@ -202,13 +206,16 @@ func decodeStream(ctx context.Context, body io.Reader, onText func(string)) (age
 				return zero, errProtocol
 			}
 			ids[t.id] = true
+			fn := t.nested
+			if fn == nil {
+				fn = object{}
+			}
+			fn["name"] = t.name
+			fn["arguments"] = args
 			rawObj := object{
-				"id":   t.id,
-				"type": t.typ,
-				"function": object{
-					"name":      t.name,
-					"arguments": args,
-				},
+				"id":       t.id,
+				"type":     t.typ,
+				"function": fn,
 			}
 			for k, v := range t.extra {
 				rawObj[k] = v
@@ -268,6 +275,9 @@ func mergeDelta(
 	metaRaw map[string]json.RawMessage,
 	onText func(string),
 ) error {
+	if !isNullRaw(delta["tool_calls"]) && len(delta["tool_calls"]) > 0 {
+		onText = nil
+	}
 	for k, raw := range delta {
 		if isNullRaw(raw) {
 			continue
@@ -324,6 +334,9 @@ func mergeDelta(
 							return errProtocol
 						}
 						if s != "" {
+							if acc.id != "" && acc.id != s {
+								return errProtocol
+							}
 							acc.id = s
 						}
 					case "type":
@@ -332,9 +345,24 @@ func mergeDelta(
 							return errProtocol
 						}
 						if s != "" {
+							if acc.typ != "" && acc.typ != s {
+								return errProtocol
+							}
 							acc.typ = s
 						}
 					case "function":
+						var fields map[string]json.RawMessage
+						if json.Unmarshal(fv, &fields) != nil {
+							return errProtocol
+						}
+						if acc.nested == nil {
+							acc.nested = object{}
+						}
+						for key, value := range fields {
+							if key != "name" && key != "arguments" {
+								acc.nested[key] = value
+							}
+						}
 						var fn struct {
 							Name      *string `json:"name"`
 							Arguments *string `json:"arguments"`
