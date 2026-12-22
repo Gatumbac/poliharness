@@ -8,6 +8,20 @@ Commit `7c9ba4c` passed build, vet, race tests, five offline PTY suites, four cr
 
 Microsoft TUI Test compared the menu, activities, filters, context picker and draft editor at six sizes from 120x40 to 32x12. The 60 temporary screenshots used monochrome synthetic fixtures. Model tests checked both palettes. Earlier Fedora/Herdr checks confirmed wheel movement, Shift selection and streaming. Live Canvas navigation and a separate general DeepSeek CLI query preceded the 4.3 fixes.
 
+## Acceptance run on 2026-12-22
+
+Linux amd64, clean binary at `7c9ba4c`, test fixtures built at `1098677` ([CI passed 8/8](https://github.com/Gatumbac/poliharness/actions/runs/51186840198)).
+
+- A, medium, emulator-specific so far. Microsoft TUI Test 0.1.2 drove synthetic onboarding, menu, activities, filters and context selection at 120x40, 100x30, 80x24, 60x20, 40x16 and 32x12. The compact picker kept search, cancellation and navigation visible. Expand to 120x40 and press Esc. Five smaller starting sizes showed stale rows above Home. The unchanged 120x40 control looked clean. A separate tmux 120x40 to 32x12 to 120x40 check returned to the editor without stale picker labels. Repeat in both Herdr themes before changing redraw behavior. Captures were monochrome.
+- B, partial. One authorized Canvas task listing returned exit 0. No academic content was used in the folder test. Listing success does not establish rubric access or navigation continuity.
+- E, partial. Offline onboarding and conversation PTYs passed. A focused Go run passed 39 top-level tests including expired and late reads, access loss, transport retries and revocation. Separate workspace, consent, review, tools and TUI checks passed for selected scope and evidence cases. Still verify recovery in a connected student journey with simulated outages.
+
+### Standalone folder
+
+Use a fresh directory with only `proposal.md`. Put an objective on line one and omit sample size. Run `poli review --local` from that directory. Check provider, project and scope before consent. Expect an objective supported by line one and no credit for numeric sample size. For a separately authorized reassessment, add a sample size on line two, run `/review` and check updated citations. Separately test refusing access and switching to an academic task without inheriting the previous grant.
+
+Two individually authorized DeepSeek sessions used only this synthetic project. The first check established topic and file mentions only. The second verified one of two requirements satisfied, the objective satisfied, sample size pending and line one cited for both. The CLI returned to the conversation prompt. This does not establish reassessment or real coursework quality.
+
 ## Remaining checks
 
 Start with A and E offline. Follow [terminal acceptance](../terminal-acceptance.md) and record the tested revision, environment, result and sanitized evidence for each row. Recheck any affected rows after fixes.
