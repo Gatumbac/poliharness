@@ -152,6 +152,7 @@ func (s *Session) Run(ctx context.Context, t Turn) (out Result, err error) {
 	}
 	if !d.truncated {
 		if d.pending.Len() == 0 && d.shown.Len() == 0 {
+			d.emit = nil // Complete replies are rendered once by the caller.
 			d.write(r.Reply)
 		}
 		if !d.truncated {

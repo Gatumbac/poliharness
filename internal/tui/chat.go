@@ -16,20 +16,21 @@ const openChat screen = 28
 const askActivity screen = 29
 
 type conversation struct {
-	intent                                 string
-	report                                 *review.Report
-	browsing                               bool
-	criterion                              int
-	detail                                 bool
-	menu, pending, trimmed, multi, manual  bool
-	draft, notice, instructions, streaming string
-	cursor, index, scroll, bytes           int
-	history                                []string
-	live                                   *dialog
-	ask                                    *decision
-	info                                   interaction.SessionInfo
-	scope                                  interaction.Request
-	title                                  string
+	intent                                string
+	report                                *review.Report
+	browsing                              bool
+	criterion                             int
+	detail                                bool
+	menu, pending, trimmed, multi, manual bool
+	draft, notice, instructions           string
+	streaming                             *strings.Builder
+	cursor, index, scroll, bytes          int
+	history                               []string
+	live                                  *dialog
+	ask                                   *decision
+	info                                  interaction.SessionInfo
+	scope                                 interaction.Request
+	title                                 string
 }
 
 func (m model) canChat() bool {
@@ -414,8 +415,8 @@ func (m model) chatText() string {
 	if len(c.history) > 0 {
 		s += "\n\n" + strings.Join(c.history, "\n\n")
 	}
-	if c.streaming != "" {
-		s += "\n\nPoli\n" + c.streaming
+	if c.streaming != nil {
+		s += "\n\nPoli\n" + c.streaming.String()
 	}
 	if c.notice != "" {
 		notice := c.notice

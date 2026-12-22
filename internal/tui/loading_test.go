@@ -108,7 +108,11 @@ func TestChatSpinnerStopsOnAskAndStreamDelta(t *testing.T) {
 	}
 
 	// Reset and test authorization prompt pausing the spinner.
-	m.chat.streaming = ""
+	m.chatResult(chatEvent{owner: d, delta: " mundo"})
+	if m.chat.streaming.String() != "Hola mundo" {
+		t.Fatal("lost stream content")
+	}
+	m.chat.streaming = nil
 	m.chat.notice = "Consultando…"
 	m.startSpinner()
 	m.chatResult(chatEvent{owner: d, ask: &decision{text: "Autorizar", options: []string{"Cancelar", "OK"}}})

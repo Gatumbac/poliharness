@@ -219,7 +219,7 @@ func (m *model) submitChat(line string, turn interaction.Turn) tea.Cmd {
 		m.workers.Go(func() { d.run(co, q) })
 	}
 	c.pending = true
-	c.streaming = ""
+	c.streaming = nil
 	c.scroll = 0
 	c.notice = "Consultando…"
 	if turn.Kind == interaction.Assessment && c.request().Review.Mode == review.Academic {
@@ -253,7 +253,7 @@ func (m *model) chatResult(e chatEvent) tea.Cmd {
 			return nil
 		}
 		c.pending = false
-		c.streaming = ""
+		c.streaming = nil
 		c.ask = nil
 		c.notice = ""
 		c.scroll = 0
@@ -291,7 +291,10 @@ func (m *model) chatResult(e chatEvent) tea.Cmd {
 	}
 	if e.delta != "" {
 		c.notice = ""
-		c.streaming += cleanStream(e.delta)
+		if c.streaming == nil {
+			c.streaming = new(strings.Builder)
+		}
+		c.streaming.WriteString(cleanStream(e.delta))
 		m.syncSpinner()
 		return c.live.wait
 	}

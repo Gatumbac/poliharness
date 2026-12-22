@@ -185,6 +185,9 @@ func (p *streamingScriptProvider) CompleteStream(_ context.Context, req agent.Co
 			p.retained = true
 		}
 	}
+	if len(req.Tools) > 0 {
+		onText("provisional\n")
+	}
 	onText("Hola ")
 	onText("desde streaming")
 	return agent.CompletionResponse{
@@ -220,6 +223,9 @@ func TestCLIStreamingAndFilesUpgradeDecline(t *testing.T) {
 	code := Run(t.Context(), []string{"review", "--source", "demo", "--course", "research", "--id", "proposal-01", "hola"}, &out, &diag, d)
 	if code != 0 {
 		t.Fatalf("expected exit 0, got %d; diag=%s", code, diag.String())
+	}
+	if strings.Contains(out.String(), "provisional") {
+		t.Fatal("published provisional text")
 	}
 	if !prov.retained || prov.calls != 2 {
 		t.Fatal("lost history or unexpected call")
