@@ -54,6 +54,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, cmd
 	case tea.WindowSizeMsg:
 		m.width, m.height = v.Width, v.Height
+		if m.chat.browsing && !m.chat.detail {
+			m.focusCriterion()
+		}
 		if m.chat.ask != nil {
 			m.chat.scroll = 0
 		}

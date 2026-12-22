@@ -1,43 +1,20 @@
     PoliHarness
-    Criterio 1 de 5
-    › 1. Rechazo de cantidades negativas R1
-      2. Persistencia y recuperación R2
-      3. Instalación en el README R3
-      4. Pruebas aprobadas R4
-      5. Cumplimiento del apéndice R5
-
     Revisión de Gestor de inventario
-    Requisitos cumplidos: 1 de 5
-
-    ✓ Cumplido: Rechazo de cantidades negativas
-    Fuente: Rúbrica R1
-    Rechazas cantidades negativas.
-      inventory.go, líneas 10 a 14
-    Conserva la validación.
-
-    ◐ Parcial: Persistencia y recuperación
-    Fuente: Rúbrica R2
-    Guardas los registros, pero inicias sin datos.
-      inventory.go, líneas 15 a 23
-    Recupera los registros al iniciar.
-
-    ✗ Pendiente: Instalación en el README
-    Fuente: Rúbrica R3
-    El README no explica la instalación.
-      README.md, líneas 1 a 2
-    Documenta la instalación.
-
-    Sin verificar: Pruebas aprobadas
-    Fuente: Rúbrica R4
-    Hay una prueba sin resultado de ejecución.
-      inventory_test.go, líneas 1 a 12
-    Comparte el resultado.
-
-    Sin determinar: Cumplimiento del apéndice
-    Fuente: Rúbrica R5
-    Falta el apéndice.
-    Solicita el apéndice.
 
     Puntuación estimada: No disponible
+
+    Requisitos evaluados: 5
+    ✓ Cumplido: 1
+    ◐ Parcial: 1
+    ✗ Pendiente: 1
+    ? Sin verificar: 1
+    Sin determinar: 1
+
+    Criterio 1 de 5
+    › 1. Rechazo de cantidades negativas                                                                  ✓ Cumplido
+      2. Persistencia y recuperación                                                                       ◐ Parcial
+      3. Instalación en el README                                                                        ✗ Pendiente
+      4. Pruebas aprobadas                                                                           ? Sin verificar
+      5. Cumplimiento del apéndice                                                                    Sin determinar
     ↑ ↓ elegir criterio    Enter ver detalle    Esc volver
 

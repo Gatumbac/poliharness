@@ -64,13 +64,8 @@ func WriteReport(w io.Writer, r review.Report, assignment string, detailed bool)
 
 // WriteFinding formats a single consolidated criterion without a report summary.
 func WriteFinding(w io.Writer, f review.Finding, detailed bool) {
-	labels := map[review.Status]string{review.Satisfied: "✓ Cumplido", review.Partial: "◐ Parcial", review.Missing: "✗ Pendiente", review.Unverified: "Sin verificar", review.Unknown: "Sin determinar"}
-
-	title := f.Criterion
-	if f.Description != "" {
-		title = f.Description
-	}
-	fmt.Fprintf(w, "\n%s: %s\n", labels[f.Status], safeText(title))
+	title := FindingTitle(f)
+	fmt.Fprintf(w, "\n%s: %s\n", FindingStatus(f.Status), title)
 	if source := map[string]string{"rubric": "Rúbrica", "assignment": "Instrucciones de la actividad", "user": "Tus instrucciones", "reference": "Documento de referencia"}[f.Source]; source != "" {
 		if detailed && f.Source == "rubric" {
 			source += " " + safeText(f.Criterion)
@@ -103,4 +98,18 @@ func RubricNotice(r *academic.Rubric) string {
 		return "Puedes revisar los criterios, pero esta escala no permite estimar una nota."
 	}
 	return ""
+}
+
+func FindingStatus(status review.Status) string {
+	labels := map[review.Status]string{review.Satisfied: "✓ Cumplido", review.Partial: "◐ Parcial", review.Missing: "✗ Pendiente", review.Unverified: "Sin verificar", review.Unknown: "Sin determinar"}
+
+	return labels[status]
+}
+
+func FindingTitle(f review.Finding) string {
+	title := f.Criterion
+	if f.Description != "" {
+		title = f.Description
+	}
+	return safeText(title)
 }

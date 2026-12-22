@@ -1,43 +1,20 @@
     PoliHarness
-    Criterio 1 de 5
-    › 1. Pregunta de investigación R1
-      2. Muestra y reclutamiento R2
-      3. Cronograma R3
-      4. Verificación de estadísticas R4
-      5. Plantilla departamental R5
-
     Revisión de Propuesta de investigación
-    Requisitos cumplidos: 1 de 5
-
-    ✓ Cumplido: Pregunta de investigación
-    Fuente: Rúbrica R1
-    Relacionas el viaje con la asistencia.
-      proposal.md, líneas 1 a 3
-    Conserva la pregunta.
-
-    ◐ Parcial: Muestra y reclutamiento
-    Fuente: Rúbrica R2
-    Mencionas 30 estudiantes sin explicar su selección.
-      proposal.md, líneas 4 a 8
-    Explica el reclutamiento.
-
-    ✗ Pendiente: Cronograma
-    Fuente: Rúbrica R3
-    Falta el cronograma.
-      proposal.md, líneas 1 a 12
-    Añade fechas.
-
-    Sin verificar: Verificación de estadísticas
-    Fuente: Rúbrica R4
-    La encuesta original no está disponible.
-      proposal.md, líneas 9 a 12
-    Comparte la encuesta.
-
-    Sin determinar: Plantilla departamental
-    Fuente: Rúbrica R5
-    Se desconoce la versión de la plantilla.
-    Consulta la versión con tu docente.
 
     Puntuación estimada: No disponible
+
+    Requisitos evaluados: 5
+    ✓ Cumplido: 1
+    ◐ Parcial: 1
+    ✗ Pendiente: 1
+    ? Sin verificar: 1
+    Sin determinar: 1
+
+    Criterio 1 de 5
+    › 1. Pregunta de investigación                                                                        ✓ Cumplido
+      2. Muestra y reclutamiento                                                                           ◐ Parcial
+      3. Cronograma                                                                                      ✗ Pendiente
+      4. Verificación de estadísticas                                                                ? Sin verificar
+      5. Plantilla departamental                                                                      Sin determinar
     ↑ ↓ elegir criterio    Enter ver detalle    Esc volver
 

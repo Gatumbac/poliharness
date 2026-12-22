@@ -297,3 +297,22 @@ func TestReviewProgress(t *testing.T) {
 		t.Fatal("linear activity lost")
 	}
 }
+
+func TestLongReviewIndex(t *testing.T) {
+	m := chatModel(t, new(chatProvider))
+	m.width, m.height = 32, 12
+	m.chat.report = &review.Report{}
+	m.openReport("/report")
+	if strings.Contains(m.View().Content, "ver detalle") {
+		t.Fatal("empty index")
+	}
+	for i := 0; i < 25; i++ {
+		m.chat.report.Findings = append(m.chat.report.Findings, review.Finding{Description: "Criterio extenso de investigación", Status: review.Partial, Explanation: "detail only"})
+	}
+	for i := 1; i < 25; i++ {
+		m.reportKey("down")
+	}
+	if got := m.View().Content; !strings.Contains(got, "› 25.") || strings.Contains(got, "detail only") {
+		t.Fatal(got)
+	}
+}

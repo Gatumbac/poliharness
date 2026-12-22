@@ -368,3 +368,5 @@ Activity details separate status and deadlines from instructions. Rubric scores 
 Review consent groups activity, file scope and provider details. Cancel remains the default.
 
 Review progress groups repeated operations while preserving partial results, errors and retries.
+
+The interactive report lists statuses and counts with local navigation to each criterion.

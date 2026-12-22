@@ -415,6 +415,10 @@ func (m model) chatBody(w int) string {
 		return text
 	}
 	if c.browsing {
+		if w > 0 && !c.detail {
+			text, _ := m.reportIndex(w)
+			return text
+		}
 		return c.reportText()
 	}
 	s := m.campusHome()
@@ -505,7 +509,9 @@ func (m model) chatLines() ([]string, []string) {
 		}
 	} else if c.browsing {
 		footer = []string{m.theme.hints(w, shortcut{"↑ ↓", "elegir criterio"}, shortcut{"Enter", "ver detalle"}, shortcut{"Esc", "volver"})}
-		if c.detail {
+		if len(c.report.Findings) == 0 {
+			footer = []string{m.theme.hints(w, shortcut{"Esc", "volver"})}
+		} else if c.detail {
 			footer = []string{m.theme.hints(w, shortcut{"← →", "cambiar criterio"}, shortcut{"Esc", "volver"})}
 		}
 	} else if c.pending {

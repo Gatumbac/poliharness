@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"github.com/Gatumbac/poliharness/internal/interaction"
 
+	"github.com/Gatumbac/poliharness/internal/review"
+	"github.com/charmbracelet/x/ansi"
 	"strconv"
 	"strings"
 )
@@ -34,6 +36,7 @@ func (m *model) openReport(line string) tea.Cmd {
 		}
 		n = v
 	}
+	c.scroll = 0
 	c.browsing = true
 	c.detail = n > 0
 	c.criterion = max(1, n)
@@ -90,4 +93,65 @@ func (m *model) reportKey(key string) {
 		return
 	}
 	c.scroll = 0
+	if c.browsing && !c.detail && key != "home" {
+		m.focusCriterion()
+	}
+}
+
+// The linear report remains complete. The interactive index opens evidence on demand.
+func (m model) reportIndex(w int) (string, int) {
+	c := m.chat
+	r := *c.report
+	findings := r.Findings
+	r.Findings = nil
+	if r.Targeted {
+		r.Estimate = nil
+	}
+	var b strings.Builder
+	interaction.WriteReport(&b, r, c.info.Assignment, true)
+	if len(findings) == 0 {
+		return b.String(), 0
+	}
+	if !r.Targeted {
+		fmt.Fprintf(&b, "\nRequisitos evaluados: %d\n", len(findings))
+		for _, status := range []review.Status{review.Satisfied, review.Partial, review.Missing, review.Unverified, review.Unknown} {
+			if count := r.Counts[status]; count > 0 {
+				fmt.Fprintf(&b, "%s: %d\n", m.findingBadge(status), count)
+			}
+		}
+	}
+	fmt.Fprintf(&b, "\nCriterio %d de %d\n", c.criterion, len(findings))
+	selected := 0
+	for i, f := range findings {
+		active := i+1 == c.criterion
+		if active {
+			selected = strings.Count(ansi.Hardwrap(ansi.Wordwrap(b.String(), w, ""), w, false), "\n")
+		}
+		title := fmt.Sprintf("%d. %s", i+1, interaction.FindingTitle(f))
+		row := columns(title, m.findingBadge(f.Status), w-2)
+		b.WriteString(m.theme.option(row, active) + "\n")
+	}
+	return strings.TrimSpace(b.String()), selected
+}
+
+func (m model) findingBadge(s review.Status) string {
+	color := m.theme.colors.secondary
+	switch s {
+	case review.Satisfied:
+		color = m.theme.colors.success
+	case review.Partial, review.Unverified:
+		color = m.theme.colors.warning
+	case review.Missing:
+		color = m.theme.colors.failure
+	}
+	text := interaction.FindingStatus(s)
+	if s == review.Unverified {
+		text = "? " + text
+	}
+	return m.theme.tint(color, text)
+}
+
+func (m *model) focusCriterion() {
+	_, row := m.reportIndex(max(1, fit(m.width, m.height).width))
+	m.chat.scroll = min(m.chatLimit(), max(0, row-max(1, m.height/2)))
 }
