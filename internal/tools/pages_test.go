@@ -134,3 +134,68 @@ func TestPageSnapshot(t *testing.T) {
 		}
 	}
 }
+
+func TestRubricStatusThroughEngine(t *testing.T) {
+	for _, status := range []string{"absent", "unsupported", "forbidden", "unavailable"} {
+		t.Run(status, func(t *testing.T) {
+			step := 0
+			provider := script(func(req agent.CompletionRequest) agent.Message {
+				step++
+				switch step {
+				case 1:
+					return reply(call("get_assignment", "{}"))
+				case 2:
+					return reply(call("get_assignment", `{"section":"rubric"}`))
+				case 3, 4:
+					var page struct {
+						Section  string
+						Status   string `json:"rubric_status"`
+						Criteria []academic.Criterion
+						Error    string
+					}
+					out := req.Messages[len(req.Messages)-1].Content
+					if json.Unmarshal([]byte(out), &page) != nil || page.Section != "rubric" || page.Status != status || page.Error != "" || page.Criteria == nil || len(page.Criteria) != 0 {
+						t.Fatal(out)
+					}
+					if step == 3 {
+						return reply(call("get_assignment", `{"section":"rubric","offset":0}`))
+					}
+				}
+				return reply()
+			})
+			s, err := NewSession(agent.Config{Provider: provider}, selected{status}, workspace.Key{Course: "a", Assignment: "b"}, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer s.Close()
+			events := 0
+			s.Activity = func(v Activity) {
+				events++
+				if v.Failed || v.Partial || v.Operation != "get_assignment" {
+					t.Fatal(v)
+				}
+			}
+			if _, err := s.Assess(t.Context(), "Synthetic assessment"); err != nil {
+				t.Fatal(err)
+			}
+			cov := s.AssignmentCoverage()
+			if events != 3 || step != 4 || !cov.Summary || len(cov.Criteria) != 0 {
+				t.Fatal(events, step, cov)
+			}
+		})
+	}
+}
+
+func TestMissingRubricRejectsInvalidPages(t *testing.T) {
+	d := academic.Detail{RubricStatus: "absent"}
+	for _, raw := range []string{`{"offset":1}`, `{"offset":-1}`, `{"fragment":1}`, `{"fragment":-1}`, `{"fragment":"0"}`, `{"offset":false}`} {
+		var args map[string]json.RawMessage
+		if err := json.Unmarshal([]byte(raw), &args); err != nil {
+			t.Fatal(err)
+		}
+		args["section"] = json.RawMessage(`"rubric"`)
+		if out := assignmentPage(pageMap{}, d, args, outputLimit); out != invalid {
+			t.Fatal(raw, out)
+		}
+	}
+}

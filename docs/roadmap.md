@@ -206,6 +206,7 @@ Captured after completing 6H before the owner's hands-on session and Phase 7 dis
 - [x] Preserve nested tool metadata and reject conflicting stream identifiers.
 - [x] Retain activity-only history when folder access is declined and verify Canvas cancellation during backoff.
 - [x] Integrate bounded display output with the terminal and document release gates.
+- [x] Preserve missing and inaccessible rubric states in explicit section reads without granting criterion coverage (offline regression).
 
 Require offline race tests, PTY acceptance, cross-compilation and green CI before advancing to release work.
 

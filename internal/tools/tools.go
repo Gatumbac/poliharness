@@ -157,7 +157,7 @@ func NewSession(cfg agent.Config, tasks TaskReader, key workspace.Key, r *worksp
 	}
 	cfg.OutputBytes = limit
 	b := binding{s, r, limit}
-	assignment := tool{"get_assignment", "Read selected task with {}. For partial results request listed sections from offset 0 and follow next_offset or next_fragment. Join criterion_json pieces in order.", assignmentSchema, func(ctx context.Context, args map[string]json.RawMessage) (string, error) {
+	assignment := tool{"get_assignment", "Start with {} for the selected task. Reuse complete results. Only request listed sections of a partial summary, starting at offset 0. Skip rubric unless rubric_status is available. Do not retry missing or inaccessible rubrics. Follow next_offset or next_fragment and join criterion_json pieces in order.", assignmentSchema, func(ctx context.Context, args map[string]json.RawMessage) (string, error) {
 		var d academic.Detail
 		var e error
 		if s.snapshot != nil {

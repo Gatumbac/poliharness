@@ -56,13 +56,33 @@ func assignmentPage(fields pageMap, d academic.Detail, args map[string]json.RawM
 		}
 		return textPage(p, *d.Instructions, offset, limit, false, false)
 	}
-	if section != "rubric" || d.Rubric == nil || offset >= len(d.Rubric.Criteria) {
+	if section != "rubric" {
 		return invalid
 	}
 	if raw, ok := args["fragment"]; ok && (json.Unmarshal(raw, &fragment) != nil || fragment < 0) {
 		return invalid
 	}
+	if d.Rubric == nil {
+		if offset != 0 || fragment != 0 {
+			return invalid
+		}
+		switch d.RubricStatus {
+		case "absent", "unsupported", "forbidden", "unavailable":
+			p["rubric_status"] = d.RubricStatus
+			p["criteria"] = []academic.Criterion{}
+			out := encodePage(p)
+			if len(out) > limit {
+				return tooLarge
+			}
+			return out
+		default:
+			return invalid
+		}
+	}
 	criteria := d.Rubric.Criteria
+	if offset >= len(criteria) {
+		return invalid
+	}
 	if fragment == 0 {
 		var best string
 		for i := offset + 1; i <= len(criteria); i++ {
@@ -164,6 +184,10 @@ func (c *AssignmentCoverage) record(raw string, d *academic.Detail) {
 			}
 		}
 	case "rubric":
+		// A status-only page delivers no criterion or fragment.
+		if d.Rubric == nil || p.Offset < 0 || p.Offset >= len(d.Rubric.Criteria) {
+			return
+		}
 		if c.Criteria == nil {
 			c.Criteria = map[string]bool{}
 			c.fragments = map[int]int{}
