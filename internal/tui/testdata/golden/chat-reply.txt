@@ -2,11 +2,13 @@
     Contexto: Consulta general (demostración)
     Archivos: Sin acceso
 
-    Tú
-    ¿Qué piden?
+     Tú
+     ¿Qué piden?
 
     Poli
     Respuesta sintética
-    › Pregúntale a Poli
+    ╭──────────────────────────────────────────────────────────────────────╮
+    │ ❯ ▏Pregúntale a Poli                                                 │
+    ╰──────────────────────────────────────────────────────────────────────╯
     Tab para abrir el menú    /context cambiar contexto    /help ver ayuda
 

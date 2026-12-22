@@ -2,8 +2,8 @@
     Contexto: Consulta general (demostración)
     Archivos: Sin acceso
 
-    Tú
-    ¿Qué piden?
+     Tú
+     ¿Qué piden?
 
     Poli
     Respuesta sintética
@@ -16,6 +16,8 @@
     Modelo: alpha
     Destino: https://example.invalid/chat/completions
     Autorización vigente para esta sesión.
-    › Pregúntale a Poli
+    ╭──────────────────────────────────────────────────────────────────────╮
+    │ ❯ ▏Pregúntale a Poli                                                 │
+    ╰──────────────────────────────────────────────────────────────────────╯
     Tab para abrir el menú    /context cambiar contexto    /help ver ayuda
 

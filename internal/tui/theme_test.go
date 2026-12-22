@@ -33,7 +33,11 @@ func TestReferenceContrast(t *testing.T) {
 		p  palette
 		bg string
 	}{{dark, "#101820"}, {light, "#FFFFFF"}} {
-		for _, fg := range []string{tc.p.blue, tc.p.cyan, tc.p.secondary} {
+		a, b := luminance(tc.p.userFG), luminance(tc.p.userBG)
+		if (max(a, b)+0.05)/(min(a, b)+0.05) < 4.5 {
+			t.Fatal("user contrast")
+		}
+		for _, fg := range []string{tc.p.blue, tc.p.cyan, tc.p.secondary, tc.p.failure} {
 			a, b := luminance(fg), luminance(tc.bg)
 			if (max(a, b)+0.05)/(min(a, b)+0.05) < 4.5 {
 				t.Fatal(fg)

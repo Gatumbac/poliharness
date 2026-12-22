@@ -24,6 +24,7 @@ type chatEvent struct {
 	owner    *dialog
 	ask      *decision
 	activity string
+	failed   bool
 	delta    string
 	result   interaction.Result
 	done     bool
@@ -163,7 +164,7 @@ func (d *dialog) run(co *interaction.Coordinator, q interaction.Request) {
 			} else if v.Partial {
 				s += " (resultado parcial)"
 			}
-			note(s)
+			d.emit(chatEvent{activity: s, failed: v.Failed})
 		}}
 	session, e := co.Open(d.ctx, q, d, h)
 	if e != nil {
@@ -228,7 +229,7 @@ func (m *model) submitChat(line string, turn interaction.Turn) tea.Cmd {
 		c.bytes = 0
 		c.trimmed = false
 	}
-	c.record("Tú\n" + line)
+	c.record(messageUser, line)
 	if turn.Kind == interaction.Assessment {
 		c.report = nil
 		c.notice = "Revisando el trabajo…"
@@ -265,20 +266,24 @@ func (m *model) chatResult(e chatEvent) tea.Cmd {
 			msg := chatError(e.err)
 			if errors.Is(e.err, interaction.ErrFilesRequired) {
 				c.info = e.info
+				c.noticeKind = messageError
 				c.notice = msg
 				return nil
 			}
 			m.endChat()
+			if !errors.Is(e.err, context.Canceled) {
+				m.chat.noticeKind = messageError
+			}
 			m.chat.notice = msg
 			return nil
 		}
 		c.info = e.info
 		if r := e.result.Report; r != nil {
 			c.report = r
-			c.record("Poli\n" + c.renderReport(0))
+			c.record(messageAssistant, c.renderReport(0))
 			c.notice = "/report  Ver criterios"
 		} else {
-			c.record("Poli\n" + e.result.Reply)
+			c.record(messageAssistant, e.result.Reply)
 		}
 		return nil
 	}
@@ -298,7 +303,11 @@ func (m *model) chatResult(e chatEvent) tea.Cmd {
 		m.syncSpinner()
 		return c.live.wait
 	}
-	c.record(e.activity)
+	kind := messageActivity
+	if e.failed {
+		kind = messageError
+	}
+	c.record(kind, e.activity)
 	return c.live.wait
 }
 
@@ -345,17 +354,17 @@ func (m *model) endChat() {
 	m.chat = conversation{}
 	m.syncSpinner()
 }
-func (c *conversation) record(s string) {
+func (c *conversation) record(kind messageKind, s string) {
 	s = strings.Join(cleanLines(s), "\n")
 	if len(s) > 512<<10 {
 		s = "El mensaje supera el límite de visualización."
 		c.trimmed = true
 	}
-	c.history = append(c.history, s)
+	c.history = append(c.history, message{kind, s})
 	c.bytes += len(s)
 	for len(c.history) > 100 || c.bytes > 512<<10 {
-		c.bytes -= len(c.history[0])
-		c.history[0] = ""
+		c.bytes -= len(c.history[0].content)
+		c.history[0] = message{}
 		c.history = c.history[1:]
 		c.trimmed = true
 	}

@@ -188,7 +188,7 @@ func TestChatScreens(t *testing.T) {
 func BenchmarkConversation(b *testing.B) {
 	m := chatModel(b, new(chatProvider))
 	for range 100 {
-		m.chat.record(strings.Repeat("texto ", 90))
+		m.chat.record(messageActivity, strings.Repeat("texto ", 90))
 	}
 	b.ResetTimer()
 	for b.Loop() {
@@ -233,7 +233,7 @@ func TestChatBounds(t *testing.T) {
 		t.Fatal("oversized paste")
 	}
 	for range 110 {
-		m2.chat.record("hello")
+		m2.chat.record(messageActivity, "hello")
 	}
 	if len(m2.chat.history) != 100 || !m2.chat.trimmed {
 		t.Fatal("unbounded history")
@@ -295,8 +295,8 @@ func TestChatAdditionalViews(t *testing.T) {
 	chatGolden(t, m, "cancel")
 	m.chat.notice = chatError(agent.RateLimited)
 	chatGolden(t, m, "error")
-	m.chat.record("Actividad consultada")
-	m.chat.record("Reintentando la consulta…")
+	m.chat.record(messageActivity, "Actividad consultada")
+	m.chat.record(messageActivity, "Reintentando la consulta…")
 	chatGolden(t, m, "activity")
 }
 

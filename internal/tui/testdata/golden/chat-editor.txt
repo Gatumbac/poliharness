@@ -19,7 +19,9 @@
     Proveedor: Fake    Modelo: alpha
 
     ↑  ¿Qué me pide esta actividad?
-    › Hola
-    ¿Qué piden?▏
+    ╭──────────────────────────────────────────────────────────────────────╮
+    │ ❯ Hola                                                               │
+    │   ¿Qué piden?▏                                                       │
+    ╰──────────────────────────────────────────────────────────────────────╯
     Tab para abrir el menú    /context cambiar contexto    /help ver ayuda
 

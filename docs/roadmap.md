@@ -208,6 +208,11 @@ Captured after completing 6H before the owner's hands-on session and Phase 7 dis
 - [x] Integrate bounded display output with the terminal and document release gates.
 - [x] Preserve missing and inaccessible rubric states in explicit section reads without granting criterion coverage (offline regression).
 
+### Pre-distribution conversation review
+
+- [x] Differentiate the active editor, student turns, assistant replies and tool activity in the inline interface.
+- [ ] Complete the manual conversation checks in [terminal acceptance](terminal-acceptance.md#pre-distribution-conversation-checks).
+
 Require offline race tests, PTY acceptance, cross-compilation and green CI before advancing to release work.
 
 ### Phase 7 · P1 · Distribution

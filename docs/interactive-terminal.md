@@ -340,3 +340,9 @@ Inline and plain controllers check the observed credential revision at interacti
 With a configured chat, Tab switches between the editor and the home menu. Both reserve room for the menu before showing the large wordmark. The menu keeps the conversation context visible alongside available coursework and identifies linked folders separately. Switching focus does not grant access.
 
 Inline shortcuts pair bold keys with secondary text when the terminal palette is known. The selection marker remains visible without color. Narrow footers show compact keys when descriptions do not fit. Linear mode retains plain text.
+
+### Conversation editor and transcript
+
+Home, follow-ups and manual instructions share one focused editor. At 40 columns and 12 rows or larger, a cyan frame encloses one to six content rows. Smaller usable terminals keep the prompt and cursor without a frame. The editor follows the insertion point when a draft overflows. Processing, decisions, report navigation and menus replace the editor while typing is unavailable.
+
+Store sanitized text and roles separately in the display history. Render student messages with an inset and a full-width contrasting background on known 256-color or true-color themes. Keep assistant replies on the native background with a cyan speaker label. Group adjacent tool events without discarding them. Apply the same assistant label to filtered streaming text and final replies. Only the inline renderer adds styles. Linear mode retains plain labels and spacing.

@@ -25,7 +25,8 @@ type conversation struct {
 	draft, notice, instructions           string
 	streaming                             *strings.Builder
 	cursor, index, scroll, bytes          int
-	history                               []string
+	history                               []message
+	noticeKind                            messageKind
 	live                                  *dialog
 	ask                                   *decision
 	info                                  interaction.SessionInfo
@@ -128,6 +129,7 @@ func (m *model) chatLine(line string) tea.Cmd {
 	}
 	c := &m.chat
 	line = strings.TrimSpace(line)
+	c.noticeKind = messageNotice
 	c.notice = ""
 	c.scroll = 0
 	if c.manual && !strings.HasPrefix(line, "/") {
@@ -385,7 +387,8 @@ func (m model) contextLabel() string {
 	return "Contexto: " + title
 }
 
-func (m model) chatText() string {
+func (m model) chatText() string { return m.chatBody(0) }
+func (m model) chatBody(w int) string {
 	c := m.chat
 	if c.ask != nil {
 		if m.width < 40 || len(c.ask.options) > m.height-9 || ansi.StringWidth(c.ask.options[c.index])+2 > fit(m.width, m.height).width {
@@ -417,15 +420,21 @@ func (m model) chatText() string {
 		s += "\nSe ocultaron mensajes anteriores."
 	}
 	if len(c.history) > 0 {
-		s += "\n\n" + strings.Join(c.history, "\n\n")
+		s += "\n\n" + m.theme.transcript(c.history, w)
 	}
 	if c.streaming != nil {
-		s += "\n\nPoli\n" + c.streaming.String()
+		s += "\n\n" + m.theme.transcript([]message{{messageAssistant, c.streaming.String()}}, w)
 	}
 	if c.notice != "" {
 		notice := c.notice
 		if c.pending && c.ask == nil {
 			notice = m.statusLine(notice)
+		} else if w > 0 {
+			kind := messageNotice
+			if c.noticeKind == messageError {
+				kind = messageError
+			}
+			notice = m.theme.transcript([]message{{kind, notice}}, w)
 		}
 		s += "\n\n" + notice
 	}
@@ -465,25 +474,10 @@ func (m model) chatLines() ([]string, []string) {
 	} else if c.pending {
 		footer = []string{m.theme.cancelHint(w)}
 	} else {
-		s := "› " + c.draft[:c.cursor] + "▏" + c.draft[c.cursor:]
-		if c.draft == "" {
-			s = "› Pregúntale a Poli"
-			if c.manual {
-				s = "› Escribe las instrucciones o pulsa Enter"
-				if c.intent != "" {
-					s = "› Escribe los requisitos"
-				}
-			}
-		}
-		footer = wrap(s)
-		n := min(6, max(1, m.height-4))
-		if len(footer) > n {
-			start := max(0, len(wrap("› "+c.draft[:c.cursor]+"▏"))-n)
-			footer = footer[start:min(len(footer), start+n)]
-		}
+		footer = m.composer(w)
 		footer = append(footer, m.theme.hints(w, shortcut{"Tab", "para abrir el menú"}, shortcut{"/context", "cambiar contexto"}, shortcut{"/help", "ver ayuda"}))
 	}
-	text := m.chatText()
+	text := m.chatBody(w)
 	if !strings.HasPrefix(text, "╭") {
 		text = ansi.Wordwrap(text, w, "")
 	}
@@ -531,13 +525,23 @@ func (m model) chatView() tea.View {
 		lines = append(strings.Split(logo, "\n"), "", m.title(l.width), headline)
 	}
 	lines = append(lines, body[off:min(len(body), off+n)]...)
+	// Composer rows already fit the available cells, including both borders.
+	composerStart := len(lines)
+	composerEnd := composerStart
+	if m.chat.ask == nil && !m.chat.browsing && !m.chat.pending {
+		composerEnd += len(footer) - 1
+	}
 	lines = append(lines, footer...)
 	if bottom > 0 && len(lines) < m.height {
 		lines = append(lines, "")
 	}
+	indent := strings.Repeat(" ", l.margin)
 	for i, s := range lines {
 		if s != "" {
-			lines[i] = strings.Repeat(" ", l.margin) + ansi.Truncate(s, l.width, "")
+			if i < composerStart || i >= composerEnd {
+				s = ansi.Truncate(s, l.width, "")
+			}
+			lines[i] = indent + s
 		}
 	}
 	return tea.NewView(strings.Join(lines, "\n"))

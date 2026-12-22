@@ -13,6 +13,8 @@
     ↑  ¿Cómo puedo organizar una investigación?
 
     Alcanzaste el límite de solicitudes. Revisa tu cuota.
-    › Pregúntale a Poli
+    ╭──────────────────────────────────────────────────────────────────────╮
+    │ ❯ ▏Pregúntale a Poli                                                 │
+    ╰──────────────────────────────────────────────────────────────────────╯
     Tab para abrir el menú    /context cambiar contexto    /help ver ayuda
 

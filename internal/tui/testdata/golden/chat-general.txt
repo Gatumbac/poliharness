@@ -11,6 +11,8 @@
     Proveedor: Fake    Modelo: alpha
 
     ↑  ¿Cómo puedo organizar una investigación?
-    › Pregúntale a Poli
+    ╭──────────────────────────────────────────────────────────────────────╮
+    │ ❯ ▏Pregúntale a Poli                                                 │
+    ╰──────────────────────────────────────────────────────────────────────╯
     Tab para abrir el menú    /context cambiar contexto    /help ver ayuda
 

@@ -40,6 +40,10 @@ done
 
 The first two suites use production dispatch. The other three use synthetic providers in the test executable. Check both modes, rejected authorization, session reset, proposal-01 and inventory-01, report navigation and reassessment. Authentication signal probes stop before submitting any key. SIGINT and SIGTERM must restore visible and hidden prompts and exit with 130 and 143. A typed control key follows the active screen's binding.
 
+## Pre-distribution conversation checks
+
+Offline fixtures cover editor sizing, Unicode drafts, cursor visibility, role separation, grouped activity, color fallbacks and reference contrast. Manual acceptance remains pending. Compare empty and multiline drafts, Tab round trips, submission, cancellation, tool activity, streaming, final replies and several turns on light and dark terminals. Resize from 120x40 through 80x24 and 40x16 to 32x12. Verify the insertion point stays visible, inactive screens show no editable prompt, and speaker labels remain distinct with NO_COLOR and plain output.
+
 ## Manual release checks
 
 Record each result in the [Phase 7 checklist](roadmap.md#phase-7--p1--distribution) before publishing the first binary. Use synthetic data and the offline harness for consent prompts.

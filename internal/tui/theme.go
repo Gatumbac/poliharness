@@ -7,11 +7,11 @@ import (
 	"image/color"
 )
 
-type palette struct{ blue, cyan, shadow, secondary string }
+type palette struct{ blue, cyan, shadow, secondary, userBG, userFG, failure string }
 
 var (
-	dark  = palette{"#60A5FA", "#22D3EE", "#1E3A5F", "#94A3B8"}
-	light = palette{"#1D4ED8", "#0E7490", "#94A3B8", "#475569"}
+	dark  = palette{"#60A5FA", "#22D3EE", "#1E3A5F", "#94A3B8", "#1E293B", "#F1F5F9", "#F87171"}
+	light = palette{"#1D4ED8", "#0E7490", "#94A3B8", "#475569", "#E2E8F0", "#0F172A", "#B91C1C"}
 )
 
 type theme struct {

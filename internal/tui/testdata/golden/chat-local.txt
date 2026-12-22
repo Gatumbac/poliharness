@@ -12,6 +12,8 @@
 
     ↑  ¿Cómo está organizado mi trabajo?
     Instrucciones del trabajo (opcional)
-    › Escribe las instrucciones o pulsa Enter
+    ╭──────────────────────────────────────────────────────────────────────╮
+    │ ❯ ▏Escribe las instrucciones o pulsa Enter                           │
+    ╰──────────────────────────────────────────────────────────────────────╯
     Tab para abrir el menú    /context cambiar contexto    /help ver ayuda
 
