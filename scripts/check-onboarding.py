@@ -10,6 +10,7 @@ import termios
 import time
 
 marker = b"sample-token"
+home_ready = "Actualizado: "
 
 
 def walk(home, mode, steps, campus="0"):
@@ -64,35 +65,35 @@ if __name__ == "__main__":
             setup = [("Bienvenido", enter), ("Ambas", enter), ("Conectar Aula", enter)]
             walk(home, mode, setup + [("oculto", b"wait\r"), ("Comprobando", b"\x1b"),
                                       ("cancelada", quit_keys)], "1")
-            refresh = [("Última consulta", b"/refresh\n" if plain else b"r"),
+            refresh = [(home_ready, b"/refresh\n" if plain else b"r"),
                        ("Datos actualizados.", quit_keys)]
             walk(home, mode, setup + [("oculto", marker + b"\r"), ("verificada", second),
                                       ("sin cifrar", second), ("Conectada", third)] + refresh, "1")
             walk(home, mode, refresh, "1")
             down = b"\x1b[B"
-            walk(home, mode, [("Última consulta", b"/courses\n" if plain else down * 3 + enter),
+            walk(home, mode, [(home_ready, b"/courses\n" if plain else down * 3 + enter),
                               ("Mis materias", enter), ("Propuesta", second),
                               ("Instrucciones", enter), ("Muestra y reclutamiento", quit_keys)], "1")
-            walk(home, mode, [("Última consulta", b"/week\n" if plain else second),
+            walk(home, mode, [(home_ready, b"/week\n" if plain else second),
                               ("Mi semana", quit_keys)], "1")
-            walk(home, mode, [("Última consulta", b"/tasks\n" if plain else third),
+            walk(home, mode, [(home_ready, b"/tasks\n" if plain else third),
                               ("Mis actividades", b"8\n" if plain else b"f"),
                               ("Filtrar actividades", second), ("Mis actividades", quit_keys)], "1")
             settings = b"/connections\n" if plain else down * 4 + enter
-            walk(home, mode, [("Última consulta", settings), ("Ambas", enter),
+            walk(home, mode, [(home_ready, settings), ("Ambas", enter),
                               ("Actualizar token", second), ("Salir del panel", b"/home\n" if plain else b"\x1b"),
-                              ("Última consulta", quit_keys)], "1")
+                              (home_ready, quit_keys)], "1")
             retry = b"/refresh\n" if plain else b"r"
-            walk(home, mode, [("Última consulta", retry), ("No pudimos actualizar", retry),
+            walk(home, mode, [(home_ready, retry), ("No pudimos actualizar", retry),
                               ("Actualizada ", quit_keys)], "outage")
             walk(home, mode, [("Consultando Aula", b"\x1b"),
                               ("Consulta cancelada", quit_keys)], "blocked")
             files = [p for p in pathlib.Path(home).rglob("*") if p.is_file()]
             assert [p.name for p in files if marker in p.read_bytes()] == ["academic-credentials.json"]
-            walk(home, mode, [("Última consulta", retry), ("expiró", quit_keys)], "expire")
+            walk(home, mode, [(home_ready, retry), ("expiró", quit_keys)], "expire")
             assert not any(pathlib.Path(home).rglob("academic-credentials.json"))
             walk(home, mode, [("Empieza con un ejemplo",
                                b"/connections\n" if plain else third),
                               ("Ambas", enter), ("Conectar Aula", enter),
                               ("oculto", marker + b"\r"), ("verificada", enter),
-                              ("Solo esta sesión", third), ("Última consulta", quit_keys)], "1")
+                              ("Conectada (solo esta sesión)", third), (home_ready, quit_keys)], "1")
