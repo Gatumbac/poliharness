@@ -316,3 +316,13 @@ func TestLongReviewIndex(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestCriterionReferences(t *testing.T) {
+	m := chatModel(t, new(chatProvider))
+	m.chat.report = &review.Report{Findings: []review.Finding{{Criterion: "R1", Reference: &review.Citation{Path: "guide.md", Start: 1, End: 2}, Evidence: []review.Citation{{Path: "work.md", Start: 5, End: 7}, {Path: "notes.md", Start: 2, End: 3}}}}}
+	m.openReport("/report 1")
+	got := m.criterionDetail()
+	if strings.Count(got, "líneas") != 3 || strings.Contains(got, "Qué puedes mejorar") {
+		t.Fatal(got)
+	}
+}

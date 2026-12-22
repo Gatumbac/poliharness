@@ -1,9 +1,18 @@
     PoliHarness                                                          dev
     Criterio 2 de 5
-    ◐ Parcial: R2
-    Fuente: Rúbrica R2
+    R2
+    ◐ Parcial
+
+    Fuente
+    Rúbrica R2
+
+    Evaluación
     Mencionas 30 estudiantes sin explicar su selección.
-      proposal.md, líneas 4 a 8
+
+    Evidencia
+    proposal.md · líneas 4 a 8
+
+    Qué puedes mejorar
     Explica el reclutamiento.
     ← → cambiar criterio    Esc volver
 

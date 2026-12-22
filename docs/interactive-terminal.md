@@ -370,3 +370,5 @@ Review consent groups activity, file scope and provider details. Cancel remains 
 Review progress groups repeated operations while preserving partial results, errors and retries.
 
 The interactive report lists statuses and counts with local navigation to each criterion.
+
+Criterion details separate sources, evaluation, citations and next steps. Escape returns to the selection.

@@ -1,9 +1,12 @@
-  PoliHarness                      dev
+  PoliHarness    PgUp PgDn
   Criterio 3 de 5
-  ✗ Pendiente: R3
-  Fuente: Rúbrica R3
+  R3
+  ✗ Pendiente
+
+  Fuente
+  Rúbrica R3
+
+  Evaluación
   Falta el cronograma.
-    proposal.md, líneas 1 a 12
-  Añade fechas.
   ← → cambiar criterio    Esc volver
 

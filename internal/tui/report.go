@@ -155,3 +155,35 @@ func (m *model) focusCriterion() {
 	_, row := m.reportIndex(max(1, fit(m.width, m.height).width))
 	m.chat.scroll = min(m.chatLimit(), max(0, row-max(1, m.height/2)))
 }
+
+func (m model) criterionDetail() string {
+	c := m.chat
+	f := c.report.Findings[c.criterion-1]
+	var b strings.Builder
+	fmt.Fprintf(&b, "Criterio %d de %d\n%s\n%s", c.criterion, len(c.report.Findings), m.theme.emphasis(interaction.FindingTitle(f)), m.findingBadge(f.Status))
+	section := func(title, value string) {
+		if strings.TrimSpace(value) != "" {
+			fmt.Fprintf(&b, "\n\n%s\n%s", m.theme.emphasis(title), value)
+		}
+	}
+	source := interaction.FindingSource(f, true)
+	if f.Passage != "" {
+		source += "\n" + interaction.ReportText(f.Passage)
+	}
+	section("Fuente", source)
+	section("Evaluación", interaction.ReportText(f.Explanation))
+	var citations []string
+	add := func(v review.Citation) {
+		text := fmt.Sprintf("%s · líneas %d a %d", interaction.ReportText(v.Path), v.Start, v.End)
+		citations = append(citations, m.theme.tint(m.theme.colors.secondary, text))
+	}
+	if f.Reference != nil {
+		add(*f.Reference)
+	}
+	for _, v := range f.Evidence {
+		add(v)
+	}
+	section("Evidencia", strings.Join(citations, "\n"))
+	section("Qué puedes mejorar", interaction.ReportText(f.Next))
+	return b.String()
+}

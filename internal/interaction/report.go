@@ -11,7 +11,7 @@ import (
 	"unicode"
 )
 
-func safeText(s string) string {
+func ReportText(s string) string {
 	if workspace.Sensitive(s) {
 		return "Se omitió contenido que podría incluir credenciales."
 	}
@@ -31,7 +31,7 @@ func number(v float64) string {
 func WriteReport(w io.Writer, r review.Report, assignment string, detailed bool) {
 	title := "Revisión del proyecto"
 	if r.Mode == review.Academic {
-		title = "Revisión de " + safeText(assignment)
+		title = "Revisión de " + ReportText(assignment)
 	}
 	fmt.Fprintln(w, title)
 	if detailed && r.Targeted {
@@ -53,7 +53,7 @@ func WriteReport(w io.Writer, r review.Report, assignment string, detailed bool)
 		}
 	}
 	for _, l := range r.Limitations {
-		fmt.Fprintln(w, safeText(l))
+		fmt.Fprintln(w, ReportText(l))
 	}
 	if e := r.Estimate; e != nil {
 		fmt.Fprintf(w, "\nPuntuación estimada: %s/%s\nLa calificación definitiva corresponde al docente.\n", number(e.Points), number(e.Maximum))
@@ -66,24 +66,21 @@ func WriteReport(w io.Writer, r review.Report, assignment string, detailed bool)
 func WriteFinding(w io.Writer, f review.Finding, detailed bool) {
 	title := FindingTitle(f)
 	fmt.Fprintf(w, "\n%s: %s\n", FindingStatus(f.Status), title)
-	if source := map[string]string{"rubric": "Rúbrica", "assignment": "Instrucciones de la actividad", "user": "Tus instrucciones", "reference": "Documento de referencia"}[f.Source]; source != "" {
-		if detailed && f.Source == "rubric" {
-			source += " " + safeText(f.Criterion)
-		}
+	if source := FindingSource(f, detailed); source != "" {
 		fmt.Fprintln(w, "Fuente:", source)
 		if detailed && f.Passage != "" {
-			fmt.Fprintln(w, safeText(f.Passage))
+			fmt.Fprintln(w, ReportText(f.Passage))
 		}
 	}
-	fmt.Fprintln(w, safeText(f.Explanation))
-	cite := func(c review.Citation) { fmt.Fprintf(w, "  %s, líneas %d a %d\n", safeText(c.Path), c.Start, c.End) }
+	fmt.Fprintln(w, ReportText(f.Explanation))
+	cite := func(c review.Citation) { fmt.Fprintf(w, "  %s, líneas %d a %d\n", ReportText(c.Path), c.Start, c.End) }
 	if f.Reference != nil {
 		cite(*f.Reference)
 	}
 	for _, c := range f.Evidence {
 		cite(c)
 	}
-	fmt.Fprintln(w, safeText(f.Next))
+	fmt.Fprintln(w, ReportText(f.Next))
 }
 
 func RubricNotice(r *academic.Rubric) string {
@@ -111,5 +108,13 @@ func FindingTitle(f review.Finding) string {
 	if f.Description != "" {
 		title = f.Description
 	}
-	return safeText(title)
+	return ReportText(title)
+}
+
+func FindingSource(f review.Finding, detailed bool) string {
+	source := map[string]string{"rubric": "Rúbrica", "assignment": "Instrucciones de la actividad", "user": "Tus instrucciones", "reference": "Documento de referencia"}[f.Source]
+	if detailed && f.Source == "rubric" {
+		source += " " + ReportText(f.Criterion)
+	}
+	return source
 }
