@@ -38,6 +38,11 @@ Medium, open. One previously satisfied criterion became undetermined even though
 
 The documentation checkpoint [2ce9b8d](https://github.com/Gatumbac/poliharness/actions/runs/51197237821) failed native terminal acceptance on Darwin arm64. The linked cancellation PTY timed out waiting for process exit. The previous scope badge can appear before input is accepted. A model test reproduced that timing window. The PTY now waits for the editor before sending the exit command. The failed run did not capture the exact frame.
 
+### Academic navigation and conversation at `76a8761`
+
+- B. Live Canvas in Microsoft TUI Test at 145x46 showed upcoming and overdue work. Applied and reset the pending filter in a course, opened instructions and a rubric and returned to the same selected task. Full terminal frames differed. A separate synthetic long-list check restored identical focus, scroll and rendered content. Exact live viewport restoration and the nearest deadline remain unconfirmed.
+- C. A general DeepSeek conversation recalled a synthetic code on turn two. A third response streamed before Page Up and cancellation. The editor returned. Switching between two academic contexts and back left access unauthorized. No coursework or files were included in the provider session. Independent drafts and streaming scroll position passed offline.
+
 ## Remaining checks
 
 Start with A and E offline. Follow [terminal acceptance](../terminal-acceptance.md) and record the tested revision, environment, result and sanitized evidence for each row. Recheck any affected rows after fixes.
