@@ -50,6 +50,8 @@ func Run(ctx context.Context, in, out *os.File, noColor bool, version string, fa
 	defer root.secret.clear()
 	defer workers.Wait()
 	defer cancel()
+	// Leave one blank line between the shell prompt and the inline TUI header.
+	_, _ = io.WriteString(out, "\n")
 	_, err := tea.NewProgram(root, opts...).Run()
 	if errors.Is(err, errInputClosed) {
 		return nil
