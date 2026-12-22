@@ -1,0 +1,15 @@
+    PoliHarness                                                          dev
+
+    Modelos de fake4
+    Los precios y límites dependen del proveedor.
+
+    ╭──────────────────────────────────────────────────────────────────────╮
+    │ ❯ ▏Buscar modelo                                                     │
+    ╰──────────────────────────────────────────────────────────────────────╯
+
+    5 resultados
+    › epsilon  ✓ Actual
+      Página anterior
+
+    ↑ ↓ navegar    Enter elegir    PgUp PgDn página    Esc volver
+

@@ -2,12 +2,10 @@
 
     Conexión actualizada
 
-    fake4    epsilon
+    fake4 / epsilon
     Clave guardada en este equipo
 
     El proveedor puede cobrar por el uso del modelo.
 
-    › Continuar
-
-    ↑ ↓ navegar    Enter continuar    Esc volver
+    Enter continuar
 

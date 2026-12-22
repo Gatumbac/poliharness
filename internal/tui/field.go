@@ -42,7 +42,10 @@ func (m model) inputRows() []string {
 	if w < 6 {
 		return nil
 	}
-	framed := w >= 36 && m.height >= 12+len(m.page().choices)
+	framed := w >= 36 && m.height >= 12
+	if m.screen == catalog {
+		framed = w >= 36 && m.height >= 16
+	}
 	inner := w - 2
 	if framed {
 		inner -= 4

@@ -212,6 +212,7 @@ Captured after completing 6H before the owner's hands-on session and Phase 7 dis
 
 - [x] Differentiate the active editor, student turns, assistant replies and tool activity in the inline interface.
 - [x] Pin conversation scope and unify inline fields, connection states and contextual navigation hints.
+- [x] Distinguish model focus from the configured model and stabilize empty search results in the inline connections flow.
 - [ ] Verify [context and navigation](terminal-acceptance.md#context-and-navigation-checks) manually.
 - [ ] Complete the manual conversation checks in [terminal acceptance](terminal-acceptance.md#pre-distribution-conversation-checks).
 

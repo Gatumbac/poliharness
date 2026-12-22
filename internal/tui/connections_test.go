@@ -131,11 +131,13 @@ func TestConnections(t *testing.T) {
 	pick(1)
 	check("manage")
 	pick(0)
+	check("current")
 	pick(1)
 	pick(2)
 	if m.account.Model != "gamma" {
 		t.Fatal("model selection")
 	}
+	check("changed")
 	pick(0)
 	pick(1)
 	pick(2)
@@ -214,5 +216,42 @@ func TestSkippedOnboarding(t *testing.T) {
 	reopened.startSettings(fakeConnections())
 	if reopened.screen != local || reopened.saved != "" || reopened.account.Present {
 		t.Fatal("skip was not remembered")
+	}
+}
+
+func TestCatalogFocusAndEmptyFilter(t *testing.T) {
+	m := chatModel(t, new(chatProvider))
+	m.screen = catalog
+	m.selected = m.account.Active
+	m.models = []string{"alpha", "beta", "gamma", "delta", "eta", "theta", "zeta", "kappa", "omega"}
+	m.focus = 1
+	for _, size := range [][2]int{{120, 40}, {80, 24}, {40, 16}, {32, 12}, {20, 10}} {
+		m.width, m.height = size[0], size[1]
+		m.filter = ""
+		view := m.View().Content
+		if !strings.Contains(view, "alpha  ✓ Actual") || !strings.Contains(view, "› beta") {
+			t.Fatal(view)
+		}
+		pos := func(s string) int { head, _, _ := strings.Cut(s, "▏"); return strings.Count(head, "\n") }
+		m.filter = "xyz"
+		m.focus = 0
+		empty := m.View().Content
+		if strings.Contains(empty, "› Volver") || strings.Contains(empty, "✓ Actual") || pos(view) != pos(empty) || strings.Count(empty, "\n") >= m.height {
+			t.Fatal(size, view, empty)
+		}
+		updated, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+		if cmd != nil || updated.(model).screen != catalog || updated.(model).filter != "xyz" {
+			t.Fatal("Enter left empty filter")
+		}
+		m.filter = "beta"
+		if strings.Contains(m.View().Content, "✓ Actual") {
+			t.Fatal("wrong current model")
+		}
+		m.focus = 1
+	}
+	m.filter = ""
+	m.selected.ID = "other"
+	if strings.Contains(m.View().Content, "✓ Actual") {
+		t.Fatal("wrong provider")
 	}
 }

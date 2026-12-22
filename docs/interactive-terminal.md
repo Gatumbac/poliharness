@@ -352,3 +352,7 @@ Store sanitized text and roles separately in the display history. Render student
 In the inline home, main menu and conversation, reserve one or two rows above the shortcut hints for the model and conversation scope. Keep these rows outside the transcript scroll region. The editor precedes the status. Narrow layouts drop provider and model before shortening the activity name. Use the opened session's approval for file access, never the selected folder or requested scope. Consent replaces the status with the full decision. Use `/status` for details.
 
 Hide the suggestion while drafting. Academic lists show relevant navigation, refresh and filter keys without a model footer. Model search accepts typing directly and shows the end of long filters. Credential fields render only a fixed mask after input. Linear mode keeps its existing prompts and `/buscar`.
+
+### Managing connections
+
+After onboarding, the inline connections menu separates verified campus access from credential storage. Pending academic source changes use an explicit save action. The catalog marks the configured provider and model with a check and the word “Actual”. The arrow follows keyboard focus independently. Filtering is local. With no matches, Enter does nothing, Backspace edits the query and Esc leaves the catalog. A model change confirms the selected identifier without repeating key storage details. The linear interface retains its numbered choices.

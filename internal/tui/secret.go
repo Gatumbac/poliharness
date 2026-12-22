@@ -55,6 +55,8 @@ func (m *model) edit(k tea.KeyPressMsg) (bool, tea.Cmd) {
 	}
 	if m.screen == catalog {
 		switch {
+		case k.Code == tea.KeyEnter && len(m.matches()) == 0:
+			return true, nil
 		case k.Code == tea.KeyPgDown:
 			if m.offset+4 < len(m.matches()) {
 				m.offset += 4

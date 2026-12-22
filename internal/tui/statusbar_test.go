@@ -85,7 +85,7 @@ func TestInlineFields(t *testing.T) {
 	m.screen = catalog
 	m.filter = strings.Repeat("界", 41)
 	view := m.View().Content
-	if strings.Contains(view, "/buscar") || !strings.Contains(view, "Sin coincidencias") || !strings.Contains(view, "▏") {
+	if strings.Contains(view, "/buscar") || !strings.Contains(view, "No se encontraron modelos") || !strings.Contains(view, "▏") {
 		t.Fatal(view)
 	}
 	if !strings.Contains(m.page().body, "/buscar") {

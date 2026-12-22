@@ -2,11 +2,12 @@
 
     Modelos de fake4
     Los precios y límites dependen del proveedor.
-    5 resultados
 
     ╭──────────────────────────────────────────────────────────────────────╮
     │ ❯ ▏Buscar modelo                                                     │
     ╰──────────────────────────────────────────────────────────────────────╯
+
+    5 resultados
     › alpha
       beta
       gamma

@@ -66,9 +66,16 @@ func (m model) View() tea.View {
 	if m.onPanel() && !m.busy {
 		return m.panelView(p, l)
 	}
+	if m.screen == catalog && !m.busy {
+		return m.catalogView(p, l)
+	}
 	options := []string{}
 	for i, c := range p.choices {
-		options = append(options, m.theme.option(c.label, m.focus == i))
+		row := m.theme.option(c.label, m.focus == i)
+		if m.focus == i && (c.target == disconnect || c.target == remove) {
+			row = m.theme.tint(m.theme.colors.failure, m.theme.emphasis("› "+c.label))
+		}
+		options = append(options, row)
 	}
 	if m.height < 4+len(options) || m.width < 12 {
 		if m.screen >= academic {
@@ -89,7 +96,11 @@ func (m model) View() tea.View {
 	if m.screen == welcome {
 		backAction = "salir"
 	}
-	hint := m.theme.hints(l.width, shortcut{"↑ ↓", "navegar"}, shortcut{"Enter", "continuar"}, shortcut{"Esc", backAction})
+	action := "continuar"
+	if m.screen == manage || m.screen == setup && m.completed {
+		action = "abrir"
+	}
+	hint := m.theme.hints(l.width, shortcut{"↑ ↓", "navegar"}, shortcut{"Enter", action}, shortcut{"Esc", backAction})
 	if m.cancel != nil {
 		hint = m.theme.cancelHint(l.width)
 	}
@@ -124,15 +135,9 @@ func (m model) View() tea.View {
 		}
 	}
 	lines = append(lines, body...)
-	if m.screen == catalog && !m.busy {
-		actions := []shortcut{{"↑ ↓", "navegar"}, {"Enter", "elegir"}}
-		if len(m.matches()) > 4 {
-			actions = append(actions, shortcut{"PgUp PgDn", "página"})
-		}
-		if len(m.matches()) == 0 {
-			actions = []shortcut{{"Retroceso", "borrar"}}
-		}
-		hint = m.theme.hints(l.width, append(actions, shortcut{"Esc", "volver"})...)
+	if m.screen == success && !m.busy {
+		options = nil
+		hint = m.theme.hints(l.width, shortcut{"Enter", "continuar"})
 	}
 	lines = append(lines, m.inputRows()...)
 	lines = append(lines, options...)
@@ -239,7 +244,11 @@ func (m model) panelView(p page, l layout) tea.View {
 	}
 	lines = append(lines, body...)
 	lines = append(lines, rows...)
-	lines = append(lines, m.statusBar(width)...)
+	bar := m.statusBar(width)
+	if len(bar) > 0 && len(lines)+len(bar)+1+bottom < m.height {
+		lines = append(lines, "")
+	}
+	lines = append(lines, bar...)
 	lines = append(lines, hint)
 	if bottom > 0 && len(lines) < m.height {
 		lines = append(lines, "")

@@ -46,6 +46,7 @@ type settings struct {
 	filter, modelID, notice string
 	offset                  int
 	changing                bool
+	lastAction              screen
 	secret                  *secretInput
 	busy, aborted           bool
 	release                 context.CancelFunc
@@ -119,15 +120,15 @@ func (m model) accountPage() page {
 			src = "Demostración"
 		}
 		if m.inline {
-			body := "Configura tus conexiones\n\n" + m.theme.emphasis("Aula Virtual Espol") + "\n" + m.connectionState(src) + "\n\n" + m.theme.emphasis("Proveedor de IA") + "\n" + s.summary() + "\n"
-			if s.notice != "" {
-				body += m.theme.tint(m.theme.colors.warning, s.notice) + "\n"
-			}
-			return page{body + "Ambas conexiones son opcionales." + m.messageLine(), []choice{{"Aula Virtual Espol", academic}, {"Proveedor de IA", manage}, {"Continuar", finish}}}
+			return m.connectionOverview(src)
 		}
 		return page{"Configura tus conexiones\n\nAula Virtual Espol: " + src + "\nProveedor de IA: " + s.summary() + "\n" + s.notice + "\nAmbas conexiones son opcionales." + m.messageLine(), []choice{{"Aula Virtual Espol", academic}, {"Proveedor de IA", manage}, {"Continuar", finish}}}
 	case manage:
-		return page{s.summary(), []choice{{"Cambiar modelo", changeModel}, {"Cambiar proveedor", providers}, {"Actualizar clave API", updateKey}, {"Desconectar", disconnect}, goBack}}
+		summary := s.summary()
+		if m.inline {
+			summary = "Proveedor de IA\n\n" + m.providerSummary()
+		}
+		return page{summary, []choice{{"Cambiar modelo", changeModel}, {"Cambiar proveedor", providers}, {"Actualizar clave API", updateKey}, {"Desconectar", disconnect}, goBack}}
 	case providers:
 		p := page{body: "Elige un proveedor de IA\n\nNecesitarás una clave API. El uso del modelo puede generar cargos."}
 		for _, a := range s.account.Providers {
@@ -144,12 +145,6 @@ func (m model) accountPage() page {
 	case catalog:
 		ids := s.matches()
 		p := page{body: fmt.Sprintf("%s: Elige un modelo\nLos precios y límites dependen del proveedor.\nBuscar (/buscar en modo lineal)%s\n%d resultados", s.selected.DisplayName, strings.TrimRight(" "+s.filter, " "), len(ids))}
-		if m.inline {
-			p.body = fmt.Sprintf("Modelos de %s\nLos precios y límites dependen del proveedor.\n%d resultados", s.selected.DisplayName, len(ids))
-			if len(ids) == 0 {
-				p.body += "\nSin coincidencias. Borra parte de la búsqueda."
-			}
-		}
 		if len(ids) == 1 {
 			p.body = strings.TrimSuffix(p.body, "resultados") + "resultado"
 		}
@@ -180,6 +175,9 @@ func (m model) accountPage() page {
 		}
 		return page{body, []choice{{"Cancelar", previous}, {"Desconectar", remove}}}
 	case success:
+		if m.inline {
+			return page{m.connectionConfirmation(), []choice{{"Continuar", setup}}}
+		}
 		return page{"Conexión actualizada\n\n" + s.summary() + "\n\nEl proveedor puede cobrar por el uso del modelo.", []choice{{"Continuar", setup}}}
 	case failed:
 		return page{s.notice, []choice{{"Volver a conexiones", setup}, {"Continuar sin guardar", home}}}
@@ -275,6 +273,7 @@ func (m *model) accountAction(action screen) tea.Cmd {
 	done := make(chan accountResult, 1)
 	m.workers.Go(func() {
 		r := accountResult{settings: s, target: action}
+		r.lastAction = action
 		r.release = nil
 		r.service = nil
 		r.secret = nil

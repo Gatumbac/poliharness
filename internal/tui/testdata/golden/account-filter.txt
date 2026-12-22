@@ -2,12 +2,13 @@
 
     Modelos de fake4
     Los precios y límites dependen del proveedor.
-    1 resultado
 
     ╭──────────────────────────────────────────────────────────────────────╮
     │ ❯ EPS▏                                                               │
     ╰──────────────────────────────────────────────────────────────────────╯
+
+    1 resultado
     › epsilon
 
-    ↑ ↓ navegar    Enter elegir    Esc volver
+    Enter elegir    Esc volver
 

@@ -15,6 +15,7 @@
       Probar una revisión de ejemplo
       Configurar conexiones
       Ver comandos disponibles
+
     IA sin configurar
     ↑ ↓ navegar    Enter abrir    Ctrl+C salir
 

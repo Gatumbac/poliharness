@@ -1,6 +1,8 @@
     PoliHarness                                                          dev
 
-    fake4    epsilon
+    Proveedor de IA
+
+    fake4 / epsilon
     Clave guardada en este equipo
 
     › Cambiar modelo
@@ -9,5 +11,5 @@
       Desconectar
       Volver
 
-    ↑ ↓ navegar    Enter continuar    Esc volver
+    ↑ ↓ navegar    Enter abrir    Esc volver
 
