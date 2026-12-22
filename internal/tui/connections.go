@@ -420,12 +420,17 @@ func (m *model) route(target screen) tea.Cmd {
 		return nil
 	}
 	if target == askActivity || target == reviewActivity {
+		origin := m.navigation
 		if target == reviewActivity {
 			m.chat.intent = "/review"
 		}
 		m.navigation = navigation{position: position{screen: local}}
 		m.chat.menu = false
-		return m.pickActivity(m.detail.Assignment)
+		cmd := m.pickActivity(m.detail.Assignment)
+		if target == reviewActivity && m.chat.live != nil && origin.screen == detailView {
+			m.chat.live.origin = &origin
+		}
+		return cmd
 	}
 	if target == setup || target == example || target == selectLink || target == skipLink || target == preview || target == refresh {
 		m.endChat()

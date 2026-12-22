@@ -408,3 +408,7 @@ Inline views request mouse tracking only for overflowing text. A vertical wheel 
 ### 4.3A
 
 Keep unsent text and cursor positions in memory per account, mode, course and activity. Verify switching and returning, including Unicode drafts. Reset the current draft on /new and discard stored drafts on account changes.
+
+### 4.3B
+
+Cancel review consent from a task and verify the detail, selection and scroll position return. Cancel from chat and verify the scope remains selected without an active grant.

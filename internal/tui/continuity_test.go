@@ -34,3 +34,21 @@ func TestContextDrafts(t *testing.T) {
 		t.Fatal("reset draft returned")
 	}
 }
+func TestCanceledReviewOrigin(t *testing.T) {
+	m := chatModel(t, new(chatProvider))
+	m.snap = m.data.Load(t.Context(), true)
+	task := m.snap.Tasks[0]
+	m.detail.Assignment = task
+	m.pickActivity(task)
+	closed := make(chan struct{})
+	close(closed)
+	m.chat.live = &dialog{cancel: func() {}, closed: closed, origin: &navigation{position: position{screen: detailView, focus: 1, scroll: 3}, history: []position{{screen: weekView, focus: 2}}}}
+	m.restoreCanceled()
+	if m.chat.live != nil || m.screen != detailView || m.focus != 1 || m.scroll != 3 || m.chat.request().Review.Assignment != task.ID {
+		t.Fatal("lost review context")
+	}
+	m.visit(previous)
+	if m.screen != weekView || m.focus != 2 {
+		t.Fatal("lost list position")
+	}
+}

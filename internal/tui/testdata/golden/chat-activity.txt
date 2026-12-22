@@ -6,6 +6,7 @@
     ╭──────────────────────────────────────────────────────────────────────╮
     │ ❯ ▏Pregúntale a Poli                                                 │
     ╰──────────────────────────────────────────────────────────────────────╯
-    Fake / alpha                                            Consulta general
+    Fake / alpha                                               Sin autorizar
+    Carpeta local
     Tab para abrir el menú    /context cambiar contexto    /help ver ayuda
 

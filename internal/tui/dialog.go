@@ -38,6 +38,7 @@ type chatEvent struct {
 // One worker owns Open, every turn, and Close. Channel identity separates
 // sessions. Only one receive command is outstanding during a turn.
 type dialog struct {
+	origin       *navigation
 	deferred     *chatEvent
 	ctx          context.Context
 	cancel       context.CancelFunc
@@ -319,7 +320,12 @@ func (m *model) chatResult(e chatEvent) tea.Cmd {
 				c.notice = msg
 				return nil
 			}
-			m.endChat()
+			if errors.Is(e.err, context.Canceled) || errors.Is(e.err, interaction.ErrDismissed) {
+				m.restoreCanceled()
+			} else {
+				m.endChat()
+				m.restoreDraft()
+			}
 			if !errors.Is(e.err, context.Canceled) {
 				m.chat.noticeKind = messageError
 			}
@@ -327,6 +333,7 @@ func (m *model) chatResult(e chatEvent) tea.Cmd {
 			return nil
 		}
 		c.info = e.info
+		c.live.origin = nil
 		if r := e.result.Report; r != nil {
 			c.report = r
 			if e.linear {
@@ -431,4 +438,28 @@ func (c *conversation) record(kind messageKind, s string) {
 		c.history = c.history[1:]
 		c.trimmed = true
 	}
+}
+
+// Recover navigation only. The canceled dialog and its authorization are gone.
+func (m *model) restoreCanceled() {
+	c := &m.chat
+	origin := c.live.origin
+	scope, title := c.scope, c.title
+	m.saveDraft()
+	m.endChat()
+	m.chat.scope, m.chat.title = scope, title
+	m.restoreDraft()
+	if origin == nil {
+		return
+	}
+	m.navigation = *origin
+	m.chat.menu = true
+	for _, task := range m.snap.Tasks {
+		if task.ID == scope.Review.Assignment && task.CourseID == scope.Review.Course && m.detail.ID == task.ID && m.detail.CourseID == task.CourseID {
+			return
+		}
+	}
+	m.visit(previous)
+	m.focus, m.scroll = 0, 0
+	m.notice = "La actividad ya no está disponible."
 }

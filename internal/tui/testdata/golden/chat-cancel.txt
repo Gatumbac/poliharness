@@ -7,12 +7,13 @@
 
     PoliHarness                                                          dev
     Tus materias, tus archivos y tu IA en una sola terminal.
-    ↑  ¿Cómo puedo organizar una investigación?
+    ↑  ¿Cómo está organizado mi trabajo?
 
     Consulta cancelada. Los datos ya enviados no se pueden retirar.
     ╭──────────────────────────────────────────────────────────────────────╮
     │ ❯ ▏Pregúntale a Poli                                                 │
     ╰──────────────────────────────────────────────────────────────────────╯
-    Fake / alpha                                            Consulta general
+    Fake / alpha                                               Sin autorizar
+    Carpeta local
     Tab para abrir el menú    /context cambiar contexto    /help ver ayuda
 
