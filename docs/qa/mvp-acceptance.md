@@ -28,7 +28,7 @@ D, partial. One authorized CLI assessment used a real Canvas rubric and DeepSeek
 
 ### Linked review navigation
 
-High severity. Home showed a current task while `/review` opened the full catalog. Choosing the folder requested manual instructions. A regression test with over 200 activities failed before the fix and now opens consent without generation. Synthetic plain and inline PTYs verify a scoped link and cancellation. Microsoft TUI Test 0.1.2 showed the combined option at all six baseline sizes. Repeat the linked Home journey in Herdr with separate live authorization before closing D. The earlier CLI report does not verify the interactive shortcut.
+High severity. Home showed a current task while `/review` opened the full catalog. Choosing the folder requested manual instructions. A regression test with over 200 activities failed before the fix and now opens consent without generation. Synthetic plain and inline PTYs verify a scoped link and cancellation. Microsoft TUI Test 0.1.2 showed the combined option at all six baseline sizes. The owner reported checking the shortcut. A separately authorized live run at `8259daf` ([CI 8/8](https://github.com/Gatumbac/poliharness/actions/runs/51195542794)) used Microsoft TUI Test at 150x55 on Linux with Canvas and DeepSeek. Home opened evaluation consent directly through `/review`. The displayed scope contained only the synthetic draft. Combined consent produced a report. Opening `/report`, inspecting all four rubric details and returning to chat with Esc succeeded. Six displayed citation ranges were within the file. This checks navigation and range bounds. It does not establish grading accuracy, follow-up or reassessment.
 
 ## Remaining checks
 
@@ -39,7 +39,7 @@ Start with A and E offline. Follow [terminal acceptance](../terminal-acceptance.
 | A | Move between the editor, menu and tasks | Check both themes in Herdr. Shrink and expand during context selection. Residual rows appeared in Microsoft TUI Test but were unconfirmed in synthetic tmux. |
 | B | Find the next deadline and read the rubric | Verify real weekly and course lists, filters, instructions and a task with a rubric. Return to the same selection and scroll position. |
 | C | Ask a question and switch tasks | Verify independent drafts, several turns, cancellation, reading during streaming and return to the original context after 4.3. |
-| D | Review work against criteria | Verify canceling consent, scope limits, progress, report details, evidence, follow-up and reassessment with /report and /review. A real end-to-end report remains unverified. |
+| D | Review work against criteria | Verify canceling consent, scope limits, progress, report details, evidence, follow-up and reassessment with /report and /review. The linked live report and detail navigation passed. Live follow-up and reassessment remain open. |
 | E | Recover from failures | Simulate expiry, network loss, rejected access and late replies. Check that canceled sessions cannot reuse grants and that private data stays isolated. |
 | F | Complete a typical week without guidance | Record the owner's usability verdict and any remaining blockers. |
 
