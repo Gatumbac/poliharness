@@ -221,6 +221,7 @@ func (m *model) submitChat(line string, turn interaction.Turn) tea.Cmd {
 		}
 		m.workers.Go(func() { d.run(co, q) })
 	}
+	c.assessing = turn.Kind == interaction.Assessment
 	c.pending = true
 	c.streaming = nil
 	c.scroll = 0
@@ -310,6 +311,12 @@ func (m *model) chatResult(e chatEvent) tea.Cmd {
 		return c.live.wait
 	}
 	kind := messageActivity
+	if c.assessing && !e.failed && e.activity != "Reintentando la consulta…" {
+		kind = messageReviewStep
+		if c.streaming == nil {
+			c.notice = "Preparando la evaluación…"
+		}
+	}
 	if e.failed {
 		kind = messageError
 	}

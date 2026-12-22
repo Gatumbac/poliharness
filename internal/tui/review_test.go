@@ -285,3 +285,15 @@ func TestReportScorePresentation(t *testing.T) {
 		}
 	}
 }
+
+func TestReviewProgress(t *testing.T) {
+	step := message{messageReviewStep, "Actividad consultada"}
+	events := []message{step, step, {messageActivity, "Reintentando la consulta…"}, {messageError, "Error"}}
+	got := (theme{}).transcript(events, 80)
+	if !strings.Contains(got, "✓ Actividad consultada (×2)") || strings.Contains(got, "✓ Error") || strings.Contains(got, "✓ Reintentando") {
+		t.Fatal(got)
+	}
+	if strings.Count((theme{}).transcript(events, 0), step.content) != 2 {
+		t.Fatal("linear activity lost")
+	}
+}

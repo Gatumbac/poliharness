@@ -366,3 +366,5 @@ Tab switches between course and status filters. Check marks indicate applied fil
 Activity details separate status and deadlines from instructions. Rubric scores align when space permits. Use PgUp and PgDn for long text and Esc to return to the previous selection.
 
 Review consent groups activity, file scope and provider details. Cancel remains the default.
+
+Review progress groups repeated operations while preserving partial results, errors and retries.

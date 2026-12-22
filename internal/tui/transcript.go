@@ -2,6 +2,7 @@ package tui
 
 import (
 	"charm.land/lipgloss/v2"
+	"fmt"
 	"github.com/charmbracelet/colorprofile"
 	"github.com/charmbracelet/x/ansi"
 	"strings"
@@ -15,6 +16,7 @@ const (
 	messageActivity
 	messageNotice
 	messageError
+	messageReviewStep
 )
 
 type message struct {
@@ -47,10 +49,11 @@ func (t theme) userBlock(text string, w int) string {
 // Zero width selects the linear transcript, independent of terminal capabilities.
 func (t theme) transcript(history []message, w int) string {
 	var b strings.Builder
-	for i, msg := range history {
+	for i := 0; i < len(history); i++ {
+		msg := history[i]
 		if i > 0 {
 			b.WriteByte('\n')
-			if w == 0 || msg.kind != messageActivity || history[i-1].kind != messageActivity {
+			if w == 0 || (msg.kind != messageActivity && msg.kind != messageReviewStep) || history[i-1].kind != msg.kind {
 				b.WriteByte('\n')
 			}
 		}
@@ -68,6 +71,23 @@ func (t theme) transcript(history []message, w int) string {
 				text = t.userBlock(text, w)
 			case messageAssistant:
 				text = t.paint(lipgloss.Color(t.colors.cyan), t.emphasis("Poli")) + "\n" + text
+			case messageReviewStep:
+				if i == 0 || history[i-1].kind != messageReviewStep {
+					b.WriteString(t.emphasis("Actividad de la revisión") + "\n")
+				}
+				count := 1
+				for i+1 < len(history) && history[i+1] == msg {
+					count++
+					i++
+				}
+				if count > 1 {
+					text += fmt.Sprintf(" (×%d)", count)
+				}
+				marker := t.tint(t.colors.success, "✓")
+				if strings.HasSuffix(msg.content, "(resultado parcial)") {
+					marker = t.tint(t.colors.warning, "◐")
+				}
+				text = marker + " " + text
 			case messageActivity, messageNotice:
 				text = t.paint(lipgloss.Color(t.colors.secondary), text)
 			case messageError:

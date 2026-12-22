@@ -209,6 +209,7 @@ Captured after completing 6H before the owner's hands-on session and Phase 7 dis
 - [x] Preserve missing and inaccessible rubric states in explicit section reads without granting criterion coverage (offline regression).
 
 ### Pre-distribution conversation review
+- [x] 4B. Review progress groups repeated operations while preserving partial results, errors and retries.
 - [x] 4A. Review consent groups activity, file scope and provider details. Cancel remains the default.
 
 - [x] 3A. Separate weekly groups from selectable rows and align task deadlines.
