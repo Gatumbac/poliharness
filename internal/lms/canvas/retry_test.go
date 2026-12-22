@@ -59,3 +59,14 @@ func TestPageBudget(t *testing.T) {
 		t.Fatal("retry budget")
 	}
 }
+
+func TestCancelRetryWait(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	var hits atomic.Int32
+	c := fixture(t, func(w http.ResponseWriter, r *http.Request) { hits.Add(1); w.WriteHeader(503) })
+	c.wait = func(ctx context.Context, d time.Duration) error { cancel(); return sleep(ctx, time.Hour) }
+	if _, err := c.get(ctx, route, nil); err != context.Canceled || hits.Load() != 1 {
+		t.Fatal(err, hits.Load())
+	}
+}
