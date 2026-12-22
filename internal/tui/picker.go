@@ -125,7 +125,7 @@ func (m model) pickerView() tea.View {
 	}
 	lines := []string{title, "❯ " + query}
 	if m.height >= 10 {
-		lines = append(lines, "Cambiar cerrará la sesión actual.")
+		lines = append(lines, "Cambiar cierra el chat.")
 	}
 	if m.snap.Coverage.Partial() && m.height >= 12 {
 		lines = append(lines, m.coverageMessage())

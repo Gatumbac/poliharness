@@ -1,6 +1,6 @@
     Contexto de la conversación
     ❯ Buscar actividad o materia
-    Cambiar cerrará la sesión actual.
+    Cambiar cierra el chat.
     › Cancelar
       Consulta general
       Carpeta actual

@@ -161,3 +161,7 @@ Search /context and /review by title or course without accents. Verify grouping,
 ### 4.3D acceptance
 
 Use Esc or Tab to return from the main menu to the available editor. Ctrl+C exits at idle. Check F for filters and 0 inside filters to reset applied choices, preserving the selected course in its own list.
+
+### 4.3E visual comparison
+
+Use Microsoft TUI Test locally with the synthetic inline terminal fixture. Start a fresh session per size and compare the home menu, tasks, filters, context picker and a draft after reselecting its task. Cover 120x40, 100x30, 80x24, 60x20, 40x16 and 32x12. Keep captures outside the repository. Test resizing separately from fixed-size comparisons. Check residual rows in another emulator before attributing them to the application. The fixture is monochrome. Test both palettes directly in the model.

@@ -222,6 +222,7 @@ Captured after completing 6H before the owner's hands-on session and Phase 7 dis
 - [x] 4.3B. Cancel review consent from a task and verify the detail, selection and scroll position return. Cancel from chat and verify the scope remains selected without an active grant.
 - [x] 4.3C. Search /context and /review by title or course without accents. Verify grouping, paging, wheel movement, empty results and selection after resizing. Plain mode retains numbered choices.
 - [x] 4.3D. Use Esc or Tab to return from the main menu to the available editor. Ctrl+C exits at idle. Check F for filters and 0 inside filters to reset applied choices, preserving the selected course in its own list.
+- [x] 4.3E. Compare synthetic navigation screens at six sizes and test picker resizing and palette geometry.
 - [ ] Review permission, progress and report screens manually with the owner.
 
 - [x] 3A. Separate weekly groups from selectable rows and align task deadlines.

@@ -405,18 +405,12 @@ Up and Down move one line in documents, rubrics, finding details and scrolling c
 
 Inline views request mouse tracking only for overflowing text. A vertical wheel event moves three lines. Clicks do not activate controls. Terminal emulators and multiplexers may intercept these events or require Shift for native selection. Keyboard paging remains available. Linear mode does not request mouse tracking.
 
-### 4.3A
+### Conversation continuity
 
-Keep unsent text and cursor positions in memory per account, mode, course and activity. Verify switching and returning, including Unicode drafts. Reset the current draft on /new and discard stored drafts on account changes.
+The inline editor keeps unsent text and its cursor in process memory, keyed by academic identity, mode, course and assignment. The process has one working directory. Returning to a task restores its draft. Sending clears the editor and `/new` discards the current draft. Disconnecting the account discards saved drafts. Draft storage contains no grants, history or evidence.
 
-### 4.3B
+Canceling review consent from a task restores the detail and its navigation stack when available. Canceling from chat retains the selected scope. Both paths close the pending external session. A subsequent request needs fresh permission.
 
-Cancel review consent from a task and verify the detail, selection and scroll position return. Cancel from chat and verify the scope remains selected without an active grant.
+Type in `/context` or the general `/review` selector to filter loaded tasks by title or course, ignoring case and accents. Arrow keys move selection, the wheel moves three entries, and Home, End and paging navigate the list. Enter selects and Esc cancels. Plain mode retains numbered choices.
 
-### 4.3C
-
-Search /context and /review by title or course without accents. Verify grouping, paging, wheel movement, empty results and selection after resizing. Plain mode retains numbered choices.
-
-### 4.3D
-
-Use Esc or Tab to return from the main menu to the available editor. Ctrl+C exits at idle. Check F for filters and 0 inside filters to reset applied choices, preserving the selected course in its own list.
+Esc opens the main menu from an idle editor. Esc or Tab returns to the editor when available. Ctrl+C exits at idle. Press F in the activity or course list to open filters. Press 0 inside filters to reset applied choices while keeping the current course in a course-specific view.
