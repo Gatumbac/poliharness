@@ -12,10 +12,26 @@ func (m model) bottomMargin() int {
 	}
 	return 0
 }
+func choiceLines(c choice, width int) []string {
+	return strings.Split(ansi.Hardwrap(ansi.Wordwrap(c.label, max(1, width-4), ""), max(1, width-4), false), "\n")
+}
+
 func (m model) pageSize() int {
 	if m.onPanel() {
 		space := m.panelSpace()
-		return max(1, space-min(len(m.page().choices), max(1, space/2)))
+		m.inline = true
+		width := fit(m.width, m.height).width
+		rows := 0
+		for i, c := range m.page().choices {
+			rows += len(choiceLines(c, width))
+			if m.groupHeading(i) != "" {
+				rows++
+			}
+			if rows >= space/2 {
+				break
+			}
+		}
+		return max(1, space-min(rows, max(1, space/2)))
 	}
 	return max(1, m.height-len(m.page().choices)-3-len(m.inputRows()))
 }
@@ -158,6 +174,10 @@ func (m model) View() tea.View {
 func (m model) panelView(p page, l layout) tea.View {
 	width := max(1, l.width)
 	actions := []shortcut{{"↑ ↓", "navegar"}, {"Enter", "abrir"}}
+	singleBack := len(p.choices) == 1 && p.choices[0].target == previous && m.screen != local
+	if singleBack {
+		actions = nil
+	}
 	if m.screen == local && !m.temporary {
 		if m.canChat() {
 			actions = append(actions, shortcut{"Tab", "volver al chat"})
@@ -198,7 +218,7 @@ func (m model) panelView(p page, l layout) tea.View {
 		if i == m.focus {
 			start = len(rows)
 		}
-		parts := strings.Split(ansi.Hardwrap(ansi.Wordwrap(c.label, max(1, width-4), ""), max(1, width-4), false), "\n")
+		parts := choiceLines(c, width)
 		for j, line := range parts {
 			if j > 0 && width > 6 {
 				line = "  " + line
@@ -237,7 +257,12 @@ func (m model) panelView(p page, l layout) tea.View {
 			off := min(m.scroll, len(body)-n)
 			body = body[off : off+n]
 			if !m.loading {
-				actions[0] = shortcut{"PgUp PgDn", "desplazar"}
+				scrollHint := shortcut{"PgUp PgDn", "desplazar"}
+				if singleBack || len(p.choices) > 1 {
+					actions = append([]shortcut{scrollHint}, actions...)
+				} else {
+					actions[0] = scrollHint
+				}
 				hint = m.theme.hints(width, actions...)
 			}
 		}

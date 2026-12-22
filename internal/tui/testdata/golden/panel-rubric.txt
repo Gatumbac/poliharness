@@ -4,21 +4,21 @@
     Propuesta de investigación
 
     1. Pregunta de investigación
-      Completo    2.5 puntos
-      Parcial    1.25 puntos
-      Sin evidencia    0 puntos
+      Completo                                                    2.5 puntos
+      Parcial                                                    1.25 puntos
+      Sin evidencia                                                 0 puntos
 
     2. Muestra y reclutamiento
-      Completo    2.5 puntos
-      Sin evidencia    0 puntos
+      Completo                                                    2.5 puntos
+      Sin evidencia                                                 0 puntos
 
     3. Cronograma
-      Completo    2.5 puntos
-      Parcial    1.25 puntos
-      Sin evidencia    0 puntos
+      Completo                                                    2.5 puntos
+      Parcial                                                    1.25 puntos
+      Sin evidencia                                                 0 puntos
 
     4. Verificación de estadísticas
-      Completo    2.5 puntos
+      Completo                                                    2.5 puntos
     › Volver
-    PgUp PgDn desplazar    Enter abrir    Esc volver    R actualizar
+    PgUp PgDn desplazar    Esc volver    R actualizar
 

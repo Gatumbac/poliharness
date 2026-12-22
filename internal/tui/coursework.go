@@ -267,6 +267,9 @@ func (m model) panelPage() page {
 		}
 		d := m.detail
 		p.body = safeLabel(d.Title) + "\n" + m.courseName(d.CourseID) + "\nEstado: " + m.status(d.Assignment) + "\nEntrega: " + date(d.Due, s.Now)
+		if m.inline {
+			p.body = m.theme.emphasis(safeLabel(d.Title)) + "\n" + m.theme.tint(m.theme.colors.secondary, m.courseName(d.CourseID)) + "\n\nEstado:    " + m.academicStatus(d.Assignment) + "\nEntrega:   " + date(d.Due, s.Now)
+		}
 		if d.Unlock != nil {
 			p.body += "\nDisponible desde: " + date(d.Unlock, s.Now)
 		}
@@ -274,7 +277,11 @@ func (m model) panelPage() page {
 			p.body += "\nCierre: " + date(d.Lock, s.Now)
 		}
 		if d.Instructions != nil {
-			p.body += "\n\nInstrucciones\n" + strings.Join(cleanLines(*d.Instructions), "\n")
+			heading := "Instrucciones"
+			if m.inline {
+				heading = m.theme.emphasis(heading)
+			}
+			p.body += "\n\n" + heading + "\n" + strings.Join(cleanLines(*d.Instructions), "\n")
 		} else {
 			p.body += "\nInstrucciones no disponibles."
 		}
@@ -292,7 +299,11 @@ func (m model) panelPage() page {
 			p.body += "\n" + note
 		}
 		for i, c := range m.detail.Rubric.Criteria {
-			p.body += fmt.Sprintf("\n\n%d. %s", i+1, safeLabel(c.Description))
+			criterion := fmt.Sprintf("%d. %s", i+1, safeLabel(c.Description))
+			if m.inline {
+				criterion = m.theme.emphasis(criterion)
+			}
+			p.body += "\n\n" + criterion
 			if c.LongDescription != "" {
 				p.body += "\n" + safeLabel(c.LongDescription)
 			}
@@ -300,7 +311,15 @@ func (m model) panelPage() page {
 				if r.Points == nil {
 					p.body += "\n  " + safeLabel(r.Description)
 				} else {
-					p.body += fmt.Sprintf("\n  %s    %g puntos", safeLabel(r.Description), *r.Points)
+					if m.inline {
+						points := fmt.Sprintf("%g puntos", *r.Points)
+						if *r.Points == 1 {
+							points = "1 punto"
+						}
+						p.body += "\n" + columns("  "+safeLabel(r.Description), m.theme.tint(m.theme.colors.secondary, points), fit(m.width, m.height).width)
+					} else {
+						p.body += fmt.Sprintf("\n  %s    %g puntos", safeLabel(r.Description), *r.Points)
+					}
 				}
 				if r.LongDescription != "" {
 					p.body += "\n    " + safeLabel(r.LongDescription)

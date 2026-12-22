@@ -504,3 +504,31 @@ func TestCampusCachedRevision(t *testing.T) {
 		}
 	}
 }
+
+func TestAcademicNavigationAndUnicode(t *testing.T) {
+	m := model{ctx: t.Context(), workers: new(sync.WaitGroup), width: 60, height: 18, version: "dev"}
+	m.data = panelData()
+	m.screen = local
+	m.saved = "demo"
+	m.completed = true
+	m.acceptPanel(m.ensurePanel()().(panelResult))
+	m.syncAction(tasksView)
+	m.focus = 2
+	want := m.rows()[2]
+	m.syncAction(detailView)
+	if m.detail.ID != want.ID || m.detail.CourseID != want.CourseID {
+		t.Fatal("wrong assignment")
+	}
+	m.syncAction(previous)
+	if m.focus != 2 || m.screen != tasksView {
+		t.Fatal("lost focus")
+	}
+	want.Title = strings.Repeat("Árbol 界 ", 40)
+	for _, width := range []int{32, 40, 59, 60, 100} {
+		m.width = width
+		label := m.taskLabel(want)
+		if !strings.Contains(label, "…") || !strings.Contains(label, date(want.Due, m.snap.Now)) || !strings.Contains(label, m.status(want)) {
+			t.Fatal(label)
+		}
+	}
+}
