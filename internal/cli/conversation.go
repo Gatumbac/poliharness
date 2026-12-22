@@ -201,7 +201,7 @@ func (u *reviewUI) start(ctx context.Context) error {
 			req := review.Request{Mode: review.Academic, Course: u.info.CourseID, Assignment: u.info.AssignmentID}
 			next, err := co.Open(ctx, interaction.Request{Files: true, Review: req, Model: u.model, Question: q}, u, h)
 			if err != nil {
-				if ctx.Err() != nil || errors.Is(err, context.Canceled) {
+				if ctx.Err() != nil || errors.Is(err, context.Canceled) || errors.Is(err, academic.ErrExpired) || errors.Is(err, academic.ErrAccessInvalid) || errors.Is(err, academic.ErrForbidden) {
 					return err
 				}
 				if err == io.EOF || err == interaction.ErrDismissed || errors.Is(err, consent.ErrDenied) {
@@ -211,6 +211,12 @@ func (u *reviewUI) start(ctx context.Context) error {
 				fmt.Fprintln(u.diag, reviewError(err))
 				continue
 			}
+			if !next.Info().Files {
+				next.Close()
+				fmt.Fprintln(u.diag, "La carpeta no está disponible o no la autorizaste. Se mantiene la sesión actual solo con la actividad.")
+				continue
+			}
+			fmt.Fprintln(u.diag, "Se inicia una nueva sesión con la carpeta autorizada y sin el historial anterior.")
 			s.Close()
 			s = next
 			u.info = s.Info()

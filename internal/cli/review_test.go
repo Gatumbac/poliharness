@@ -166,7 +166,8 @@ func TestReviewActivityOnlyConversationalCLI(t *testing.T) {
 }
 
 type streamingScriptProvider struct {
-	calls int
+	calls    int
+	retained bool
 }
 
 func (p *streamingScriptProvider) Target() consent.Target {
@@ -177,8 +178,13 @@ func (p *streamingScriptProvider) Complete(context.Context, agent.CompletionRequ
 	return agent.CompletionResponse{}, errors.New("unexpected non-streaming call")
 }
 
-func (p *streamingScriptProvider) CompleteStream(_ context.Context, _ agent.CompletionRequest, onText func(string)) (agent.CompletionResponse, error) {
+func (p *streamingScriptProvider) CompleteStream(_ context.Context, req agent.CompletionRequest, onText func(string)) (agent.CompletionResponse, error) {
 	p.calls++
+	for _, m := range req.Messages {
+		if m.Role == agent.Assistant && m.Content == "Hola desde streaming" {
+			p.retained = true
+		}
+	}
 	onText("Hola ")
 	onText("desde streaming")
 	return agent.CompletionResponse{
@@ -190,7 +196,7 @@ func TestCLIStreamingAndFilesUpgradeDecline(t *testing.T) {
 	now := time.Date(2026, 12, 18, 10, 0, 0, 0, time.UTC)
 	prov := &streamingScriptProvider{}
 	// s = authorize activity only; /files -> "" cancels folder consent (keeps activity-only session); "otra" -> streams; /exit
-	inputs := []string{"s", "/files", "", "otra", "/exit"}
+	inputs := []string{"s", "/files", "", "/files", "1", "otra", "/exit"}
 	idx := 0
 	var out, diag strings.Builder
 	d := Dependencies{
@@ -214,6 +220,9 @@ func TestCLIStreamingAndFilesUpgradeDecline(t *testing.T) {
 	code := Run(t.Context(), []string{"review", "--source", "demo", "--course", "research", "--id", "proposal-01", "hola"}, &out, &diag, d)
 	if code != 0 {
 		t.Fatalf("expected exit 0, got %d; diag=%s", code, diag.String())
+	}
+	if !prov.retained || prov.calls != 2 {
+		t.Fatal("lost history or unexpected call")
 	}
 	if strings.Count(out.String(), "Hola desde streaming") != 2 {
 		t.Fatalf("expected 2 streamed replies without duplication, got out=%q", out.String())
