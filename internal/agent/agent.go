@@ -78,6 +78,10 @@ func (s *Session) Send(ctx context.Context, prompt string) (r Result, err error)
 		var e error
 		if onText, ok := ctx.Value(streamKey{}).(func(string)); ok && onText != nil {
 			if sp, ok := a.cfg.Provider.(StreamingProvider); ok {
+				// Tool turns can contain provisional text before a call.
+				if len(req.Tools) > 0 {
+					onText = func(string) {}
+				}
 				resp, e = sp.CompleteStream(ctx, req, onText)
 			} else {
 				resp, e = a.cfg.Provider.Complete(ctx, req)

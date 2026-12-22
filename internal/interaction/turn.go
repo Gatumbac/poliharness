@@ -142,12 +142,21 @@ func (s *Session) Run(ctx context.Context, t Turn) (out Result, err error) {
 		return Result{Report: &r}, nil
 	}
 	sendCtx := ctx
+	d := display{emit: s.h.OnText}
 	if s.h.OnText != nil {
-		sendCtx = agent.WithStream(ctx, s.h.OnText)
+		sendCtx = agent.WithStream(ctx, d.write)
 	}
 	r, e := s.inner.Send(sendCtx, t.Question)
 	if e != nil {
 		return out, e
 	}
-	return Result{Reply: r.Reply}, nil
+	if !d.truncated {
+		if d.pending.Len() == 0 && d.shown.Len() == 0 {
+			d.write(r.Reply)
+		}
+		if !d.truncated {
+			d.flush("")
+		}
+	}
+	return Result{Reply: d.shown.String()}, nil
 }
