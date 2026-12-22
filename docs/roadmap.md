@@ -224,7 +224,7 @@ Implementation through 4.3 is complete. [MVP acceptance](qa/mvp-acceptance.md) r
 - [x] 4.3B. Cancel review consent from a task and verify the detail, selection and scroll position return. Cancel from chat and verify the scope remains selected without an active grant.
 - [x] 4.3C. Search /context and /review by title or course without accents. Verify grouping, paging, wheel movement, empty results and selection after resizing. Plain mode retains numbered choices.
 - [x] 4.3D. Use Esc or Tab to return from the main menu to the available editor. Ctrl+C exits at idle. Check F for filters and 0 inside filters to reset applied choices, preserving the selected course in its own list.
-- [x] Linked review navigation. Route idle general assessments through the current Home link to explicit consent. Offline regression and live linked consent, report navigation and citation bounds passed at `8259daf`. Follow-up and reassessment remain open.
+- [x] Linked review navigation. Route idle general assessments through the current Home link to explicit consent. Offline regression and live linked consent, report navigation and citation bounds passed at `8259daf`. Live follow-up and reassessment detected new evidence. One criterion changed unexpectedly and needs investigation before acceptance.
 - [x] 4.3E. Compare synthetic navigation screens at six sizes and test picker resizing and palette geometry.
 - [ ] Review permission, progress and report screens manually with the owner.
 
