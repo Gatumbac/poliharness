@@ -1,0 +1,21 @@
+    PoliHarness                                                          dev
+
+    Datos de demostración
+    Filtrar actividades
+
+    Materia
+    › Todas las materias
+      Metodología de la Investigación
+      Programación
+      Sistemas de Información  ✓ Actual
+    Estado
+      Todas
+      Pendientes  ✓ Actual
+      Vencidas
+      Para hoy
+      Entregadas
+      Sin fecha
+      Restablecer filtros
+      Volver
+    ↑ ↓ navegar    Enter abrir    Esc volver    Tab grupo    R actualizar
+

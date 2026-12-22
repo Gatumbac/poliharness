@@ -242,6 +242,9 @@ func (m *model) panelAction(target screen) (tea.Cmd, bool) {
 		id := m.snap.Courses[m.focus].ID
 		m.visit(courseView)
 		m.course = id
+	case resetFilters:
+		m.visit(previous)
+		m.focus, m.scroll, m.course, m.category = 0, 0, "", 0
 	case pickCourse, pickCategory:
 		i := m.focus
 		m.visit(previous)

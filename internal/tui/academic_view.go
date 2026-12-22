@@ -45,6 +45,14 @@ func (m model) taskLabel(t a.Assignment) string {
 
 // Headings occupy display rows only. Selection indices still address assignments.
 func (m model) groupHeading(i int) string {
+	if m.screen == filtersView {
+		if i == 0 {
+			return m.theme.emphasis("Materia")
+		}
+		if i == len(m.snap.Courses)+1 {
+			return m.theme.emphasis("Estado")
+		}
+	}
 	if m.screen == weekView {
 		w := m.snap.Week
 		for _, g := range []struct {

@@ -97,6 +97,12 @@ func TestPanel(t *testing.T) {
 		t.Fatal(m.rows())
 	}
 	gold("empty")
+	m.syncAction(filtersView)
+	gold("filtered")
+	m.syncAction(resetFilters)
+	if m.course != "" || m.category != 0 || m.screen != tasksView {
+		t.Fatal("filters not reset")
+	}
 	m.syncAction(previous)
 	m.snap.Links = []*a.Assignment{&m.snap.Tasks[0], nil}
 	m.snap.Folder = "sample"

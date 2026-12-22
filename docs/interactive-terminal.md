@@ -360,3 +360,5 @@ After onboarding, the inline connections menu separates verified campus access f
 ### Academic list navigation
 
 Weekly headings count loaded activities and do not take keyboard focus. Deadlines move below titles on small terminals. Today and overdue labels use the existing academic clock. Press F to change activity filters.
+
+Tab switches between course and status filters. Check marks indicate applied filters independently of focus. Reset clears both selections. Course counts omit zero secondary totals.

@@ -211,6 +211,7 @@ Captured after completing 6H before the owner's hands-on session and Phase 7 dis
 ### Pre-distribution conversation review
 
 - [x] 3A. Separate weekly groups from selectable rows and align task deadlines.
+- [x] 3B. Group filter choices, mark active filters and simplify course counts.
 
 - [x] Differentiate the active editor, student turns, assistant replies and tool activity in the inline interface.
 - [x] Pin conversation scope and unify inline fields, connection states and contextual navigation hints.

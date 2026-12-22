@@ -14,6 +14,7 @@ const (
 	previous
 	follow
 	reviewActivity
+	resetFilters
 )
 
 type choice struct {

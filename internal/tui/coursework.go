@@ -139,6 +139,24 @@ func (m model) panelPage() page {
 			if reason := s.Coverage.Reason(c.ID); reason != "" {
 				label += "\n" + interaction.CourseReason(reason)
 			} else if s.Tasks != nil {
+				if m.inline {
+					count := fmt.Sprintf("%d actividades", n)
+					if n == 1 {
+						count = "1 actividad"
+					}
+					if pending > 0 {
+						v := fmt.Sprintf("%d pendientes", pending)
+						if pending == 1 {
+							v = "1 pendiente"
+						}
+						count += " · " + m.theme.tint(m.theme.colors.warning, v)
+					}
+					if unknown > 0 {
+						count += fmt.Sprintf(" · %d sin confirmar", unknown)
+					}
+					add(label+"\n"+count, courseView)
+					continue
+				}
 				label += fmt.Sprintf("\nActividades: %d    Pendientes: %d", n, pending)
 				if unknown > 0 {
 					label += fmt.Sprintf("    Sin confirmar: %d", unknown)
@@ -162,6 +180,22 @@ func (m model) panelPage() page {
 		}
 		for _, label := range categories {
 			add("Estado: "+label, pickCategory)
+		}
+		if m.inline {
+			p.body = "Filtrar actividades"
+			for i := range p.choices {
+				c := &p.choices[i]
+				if c.target == pickCategory {
+					c.label = strings.TrimPrefix(c.label, "Estado: ")
+				}
+				current := i == 0 && prior.course == "" || i > 0 && i <= len(s.Courses) && s.Courses[i-1].ID == prior.course || i == len(s.Courses)+1+prior.category
+				if current {
+					c.label += "  " + m.theme.tint(m.theme.colors.success, "✓ Actual")
+				}
+			}
+		}
+		if prior.course != "" || prior.category != 0 {
+			add("Restablecer filtros", resetFilters)
 		}
 	case courseView, tasksView, weekView:
 		switch m.screen {

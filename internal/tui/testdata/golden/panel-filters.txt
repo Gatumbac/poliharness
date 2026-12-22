@@ -2,18 +2,19 @@
 
     Datos de demostración
     Filtrar actividades
-    Materia: Todas    Estado: Todas
 
-    › Todas las materias
+    Materia
+    › Todas las materias  ✓ Actual
       Metodología de la Investigación
       Programación
       Sistemas de Información
-      Estado: Todas
-      Estado: Pendientes
-      Estado: Vencidas
-      Estado: Para hoy
-      Estado: Entregadas
-      Estado: Sin fecha
+    Estado
+      Todas  ✓ Actual
+      Pendientes
+      Vencidas
+      Para hoy
+      Entregadas
+      Sin fecha
       Volver
     ↑ ↓ navegar    Enter abrir    Esc volver    Tab grupo    R actualizar
 
