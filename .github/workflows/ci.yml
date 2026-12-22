@@ -19,7 +19,7 @@ env:
 jobs:
   quality:
     name: Code quality
-    if: github.event.repository.visibility == 'public'
+    if: github.event.repository.visibility == 'public' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -42,7 +42,7 @@ jobs:
 
   security:
     name: Security
-    if: github.event.repository.visibility == 'public'
+    if: github.event.repository.visibility == 'public' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -67,7 +67,7 @@ jobs:
           - {runner: ubuntu-24.04-arm, os: linux, arch: arm64}
           - {runner: macos-15-intel, os: darwin, arch: amd64}
           - {runner: macos-15, os: darwin, arch: arm64}
-    if: github.event.repository.visibility == 'public'
+    if: github.event.repository.visibility == 'public' || github.event_name == 'workflow_dispatch'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     steps:
@@ -122,7 +122,7 @@ jobs:
 
   cross:
     name: Cross compilation
-    if: github.event.repository.visibility == 'public'
+    if: github.event.repository.visibility == 'public' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -144,7 +144,7 @@ jobs:
 
   result:
     name: CI result
-    if: always() && github.event.repository.visibility == 'public'
+    if: always() && (github.event.repository.visibility == 'public' || github.event_name == 'workflow_dispatch')
     needs: [quality, security, native, cross]
     runs-on: ubuntu-24.04
     timeout-minutes: 2

@@ -263,7 +263,7 @@ func (m *model) applyCampus(r campusResult) {
 		case errors.Is(r.err, credentials.ErrConflict):
 			m.message = "La credencial cambió en otro proceso. Revisa el estado antes de continuar."
 		case errors.Is(r.err, a.ErrExpired) && task == restoreCampus:
-			m.message = "Tu sesión expiró. Vuelve a conectarte con un nuevo token."
+			m.message = "Tu sesión expiró. Genera un nuevo token en https://aulavirtual.espol.edu.ec/profile/settings y vuelve a conectarte."
 		case errors.Is(r.err, a.ErrExpired):
 			m.message = "Aula Virtual Espol rechazó el token. Comprueba que sigue vigente."
 		case errors.Is(r.err, a.ErrForbidden):

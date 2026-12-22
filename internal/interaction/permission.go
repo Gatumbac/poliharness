@@ -14,6 +14,7 @@ type Approval struct {
 	Mode                        review.Mode
 	Target                      consent.Target
 	Course, Assignment, Project string
+	CourseID, AssignmentID      string
 	Paths                       []string
 	Files                       bool
 }
@@ -50,6 +51,7 @@ func (p *permission) prepare(c review.Context) (*workspace.Link, error) {
 			return nil, review.ErrSelection
 		}
 		a.Course, a.Assignment = c.Course.Name, c.Task.Title
+		a.CourseID, a.AssignmentID = c.Course.ID, c.Task.ID
 	}
 	if c.Mode == review.Local || c.Mode == review.Academic && p.offer {
 		key := u.link

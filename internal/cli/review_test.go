@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/agent"
 	"github.com/Gatumbac/poliharness/internal/consent"
@@ -161,5 +162,63 @@ func TestReviewActivityOnlyConversationalCLI(t *testing.T) {
 	}
 	if calls != 3 {
 		t.Fatalf("expected 3 provider calls (tool + initial reply + follow-up), got %d", calls)
+	}
+}
+
+type streamingScriptProvider struct {
+	calls int
+}
+
+func (p *streamingScriptProvider) Target() consent.Target {
+	return consent.Target{Provider: "demo", Model: "flash", Endpoint: "https://example.invalid"}
+}
+
+func (p *streamingScriptProvider) Complete(context.Context, agent.CompletionRequest) (agent.CompletionResponse, error) {
+	return agent.CompletionResponse{}, errors.New("unexpected non-streaming call")
+}
+
+func (p *streamingScriptProvider) CompleteStream(_ context.Context, _ agent.CompletionRequest, onText func(string)) (agent.CompletionResponse, error) {
+	p.calls++
+	onText("Hola ")
+	onText("desde streaming")
+	return agent.CompletionResponse{
+		Message: agent.Message{Role: agent.Assistant, Content: "Hola desde streaming"},
+	}, nil
+}
+
+func TestCLIStreamingAndFilesUpgradeDecline(t *testing.T) {
+	now := time.Date(2026, 12, 18, 10, 0, 0, 0, time.UTC)
+	prov := &streamingScriptProvider{}
+	// s = authorize activity only; /files -> "" cancels folder consent (keeps activity-only session); "otra" -> streams; /exit
+	inputs := []string{"s", "/files", "", "otra", "/exit"}
+	idx := 0
+	var out, diag strings.Builder
+	d := Dependencies{
+		Now:         func() time.Time { return now },
+		Source:      func(t time.Time) academic.Source { return demo.NewCoursework(t) },
+		Identity:    academic.DemoIdentity(),
+		Interactive: func() bool { return true },
+		Read: func(bool) (string, error) {
+			if idx >= len(inputs) {
+				return "", io.EOF
+			}
+			v := inputs[idx]
+			idx++
+			return v, nil
+		},
+		Workspace: func() (*workspace.Service, error) {
+			return workspace.New(emptyLinkStore{}, t.TempDir(), "demo", "demo")
+		},
+		ReviewClient: func(context.Context, string) (agent.Provider, error) { return prov, nil },
+	}
+	code := Run(t.Context(), []string{"review", "--source", "demo", "--course", "research", "--id", "proposal-01", "hola"}, &out, &diag, d)
+	if code != 0 {
+		t.Fatalf("expected exit 0, got %d; diag=%s", code, diag.String())
+	}
+	if strings.Count(out.String(), "Hola desde streaming") != 2 {
+		t.Fatalf("expected 2 streamed replies without duplication, got out=%q", out.String())
+	}
+	if !strings.Contains(diag.String(), "Se mantiene la sesión actual") {
+		t.Fatalf("expected decline notice keeping session open, got diag=%q", diag.String())
 	}
 }

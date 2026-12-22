@@ -28,7 +28,7 @@ type reviewUI struct {
 	req                     review.Request
 	info                    interaction.SessionInfo
 	model, question, source string
-	files                   bool
+	files, streamed         bool
 }
 
 func (u *reviewUI) parse(args []string) error {

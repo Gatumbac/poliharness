@@ -60,7 +60,7 @@ func reviewError(e error) string {
 		return "Cambió la conexión de Aula Virtual Espol. Vuelve a conectarte."
 	}
 	if errors.Is(e, academic.ErrExpired) {
-		return "La sesión de Aula Virtual Espol expiró. Vuelve a conectarte."
+		return campusExpiredCLI
 	}
 	if errors.Is(e, academic.ErrForbidden) {
 		return "No tienes acceso a esta actividad."
@@ -72,7 +72,7 @@ func reviewError(e error) string {
 	case interaction.ErrCampusReview:
 		return "Vuelve a conectar Aula Virtual Espol para revisar la actividad con IA."
 	case interaction.ErrFilesRequired:
-		return "Para una evaluación formal, inicia poli review --files y autoriza la carpeta."
+		return "Para una evaluación formal, usa /files para autorizar la carpeta (o inicia poli review --files)."
 	case interaction.ErrChoice:
 		return "Esa opción no está disponible."
 	case agent.AccessRejected, provider.CatalogStatus(400), provider.CatalogStatus(401), provider.CatalogStatus(403):
@@ -131,6 +131,13 @@ func (u *reviewUI) start(ctx context.Context) error {
 	})
 	h := interaction.Hooks{Activity: u.activity, Failure: d.ReviewFailure,
 		Retry: func() { fmt.Fprintln(u.diag, "El proveedor está ocupado. Se reintentará la consulta.") },
+		OnText: func(delta string) {
+			if delta == "" {
+				return
+			}
+			u.streamed = true
+			fmt.Fprint(u.out, safeStream(delta))
+		},
 
 		Progress: func(stage string) {
 			switch stage {
@@ -146,7 +153,7 @@ func (u *reviewUI) start(ctx context.Context) error {
 	if e != nil {
 		return e
 	}
-	defer s.Close()
+	defer func() { s.Close() }()
 	u.info = s.Info()
 	if initial, ok := s.Initial(); ok {
 		if e = u.turn(ctx, s, initial); e != nil {
@@ -170,7 +177,7 @@ func (u *reviewUI) start(ctx context.Context) error {
 		case "/exit", "/quit":
 			return nil
 		case "/help":
-			fmt.Fprintln(u.out, "/review [pregunta]  Volver a evaluar\n/status  Ver la sesión\n/exit o /quit  Salir")
+			fmt.Fprintln(u.out, "/review [pregunta]  Volver a evaluar\n/files [pregunta]   Incluir la carpeta y evaluar\n/status             Ver la sesión\n/exit o /quit       Salir")
 			continue
 		case "/status":
 			u.summary(u.out, u.info)
@@ -178,6 +185,39 @@ func (u *reviewUI) start(ctx context.Context) error {
 				fmt.Fprintln(u.out, "Sin acceso local.")
 			} else {
 				fmt.Fprintln(u.out, "Lectura autorizada:", clean(strings.Join(u.info.Paths, ", ")))
+			}
+			continue
+		}
+		if line == "/files" || strings.HasPrefix(line, "/files ") {
+			if u.info.Mode != review.Academic {
+				fmt.Fprintln(u.diag, "Para revisar archivos, inicia poli review --local.")
+				continue
+			}
+			if u.info.Files {
+				fmt.Fprintln(u.diag, "Esta sesión ya tiene acceso a la carpeta. Usa /review para volver a evaluar.")
+				continue
+			}
+			q := strings.TrimSpace(strings.TrimPrefix(line, "/files"))
+			req := review.Request{Mode: review.Academic, Course: u.info.CourseID, Assignment: u.info.AssignmentID}
+			next, err := co.Open(ctx, interaction.Request{Files: true, Review: req, Model: u.model, Question: q}, u, h)
+			if err != nil {
+				if ctx.Err() != nil || errors.Is(err, context.Canceled) {
+					return err
+				}
+				if err == io.EOF || err == interaction.ErrDismissed || errors.Is(err, consent.ErrDenied) {
+					fmt.Fprintln(u.diag, "Se mantiene la sesión actual solo con la actividad.")
+					continue
+				}
+				fmt.Fprintln(u.diag, reviewError(err))
+				continue
+			}
+			s.Close()
+			s = next
+			u.info = s.Info()
+			if initial, ok := s.Initial(); ok {
+				if e = u.turn(ctx, s, initial); e != nil {
+					return e
+				}
 			}
 			continue
 		}
@@ -192,7 +232,7 @@ func (u *reviewUI) start(ctx context.Context) error {
 			continue
 		}
 		if repeat && u.info.Mode == review.Academic && !u.info.Files {
-			fmt.Fprintln(u.diag, "Para una evaluación formal, inicia poli review --files y autoriza la carpeta.")
+			fmt.Fprintln(u.diag, "Para una evaluación formal, usa /files para autorizar la carpeta (o inicia poli review --files).")
 			continue
 		}
 		if e = u.turn(ctx, s, turn); e != nil {
@@ -203,7 +243,11 @@ func (u *reviewUI) start(ctx context.Context) error {
 }
 
 func (u *reviewUI) turn(ctx context.Context, s *interaction.Session, turn interaction.Turn) error {
+	u.streamed = false
 	result, e := s.Run(ctx, turn)
+	if u.streamed {
+		fmt.Fprintln(u.out)
+	}
 	if e != nil {
 		return e
 	}
@@ -211,10 +255,21 @@ func (u *reviewUI) turn(ctx context.Context, s *interaction.Session, turn intera
 		u.report(*result.Report)
 		return nil
 	}
+	if u.streamed {
+		return nil
+	}
 	for _, l := range strings.Split(result.Reply, "\n") {
 		fmt.Fprintln(u.out, safeText(l))
 	}
 	return nil
+}
+
+func safeStream(s string) string {
+	parts := strings.Split(s, "\n")
+	for i, p := range parts {
+		parts[i] = safeText(p)
+	}
+	return strings.Join(parts, "\n")
 }
 
 func (u *reviewUI) activity(a tools.Activity) {

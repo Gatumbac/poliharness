@@ -66,6 +66,21 @@ type Provider interface {
 	Complete(context.Context, CompletionRequest) (CompletionResponse, error)
 }
 
+// StreamingProvider is an optional Provider capability that emits text deltas as they arrive.
+type StreamingProvider interface {
+	CompleteStream(context.Context, CompletionRequest, func(string)) (CompletionResponse, error)
+}
+
+type streamKey struct{}
+
+// WithStream attaches an optional text delta callback to ctx for conversational turns.
+func WithStream(ctx context.Context, onText func(string)) context.Context {
+	if onText == nil {
+		return ctx
+	}
+	return context.WithValue(ctx, streamKey{}, onText)
+}
+
 type Permission string
 
 const (

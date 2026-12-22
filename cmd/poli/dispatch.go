@@ -101,7 +101,7 @@ func dispatch(args []string, auth interaction.AcademicAuthenticator) int {
 	if selected == modePlain {
 		err = tui.RunPlainPanel(ctx, os.Stdin, os.Stdout, demo.New, c, data)
 	} else {
-		err = tui.Run(ctx, os.Stdin, os.Stdout, os.Getenv("NO_COLOR") != "", version, demo.New, c, data)
+		err = tui.Run(ctx, os.Stdin, os.Stdout, os.Getenv("NO_COLOR") != "", buildVersion(), demo.New, c, data)
 	}
 	cancel()
 	if code := <-done; code != 0 {

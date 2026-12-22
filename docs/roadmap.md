@@ -196,9 +196,9 @@ Later candidates include published grades, instructor feedback, announcements, m
 Captured after completing 6H before the owner's hands-on session and Phase 7 distribution:
 
 - [x] Canvas performance and resilience: switched `cmd/poli` to `canvas.Authenticate` (keep-alive with `MaxIdleConnsPerHost: 4`, bounded transient retries on 429/503, `per_page=100`, and 4-worker bounded per-course concurrency via `academic.ConcurrentReader`). Live read-only checks dropped 10-course / 221-task loads from ~15–26s to ~3.25–3.57s (`courses` 0.44s).
-- [ ] Conversation UX: evaluate streaming responses for `internal/provider/chatcompletions`, smoother folder inclusion from activity-only CLI review without restarting, and actionable token-renewal instructions (`aulavirtual.espol.edu.ec/profile/settings`) on 401 expiry.
+- [x] Conversation UX: added SSE streaming in `internal/provider/chatcompletions` (wired through `agent.StreamingProvider`, `tools.recorder`, `interaction.Hooks.OnText`, CLI, and TUI for conversational turns while keeping `/review` JSON assessments non-streaming), added `/files` in CLI activity-only review to upgrade to folder-backed assessment via fresh consent without restarting, and updated 401 expiry messages with direct token-renewal URL (`https://aulavirtual.espol.edu.ec/profile/settings`).
 - [x] Documentation sync: updated stale pre-6H statements in `README.md`, `docs/product.md`, `docs/architecture.md` and `docs/interactive-terminal.md` (removed prototype/demo-only/planned-`poli` wording and reflected `6H.8`–`6H.10.1` individual ESPOL and conversational activity-only behavior).
-- [ ] Release hygiene: wire version/commit metadata via `-ldflags` for `poli version`, keep an eye on large TUI files (`chat.go`, `panel.go`, `connections.go`), and review the public-repo-only guard in `.github/workflows/ci.yml`.
+- [x] Release hygiene: wired version/commit metadata via `-ldflags` (`main.version`, `main.commit`, `main.date`) with `runtime/debug.ReadBuildInfo` fallback, fixed `Tu semana` card word-wrapping and duplicate ESPOL home subtitle, and allowed manual `workflow_dispatch` CI runs in `.github/workflows/ci.yml`.
 
 ### Phase 7 · P1 · Distribution
 

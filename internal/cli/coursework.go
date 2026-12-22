@@ -156,7 +156,7 @@ func coursework(ctx context.Context, args []string, out, diag io.Writer, deps De
 			return campusError(diag, err)
 		}
 		if errors.Is(err, a.ErrExpired) {
-			fmt.Fprintln(diag, "La sesión de Aula Virtual Espol expiró. Vuelve a conectarte.")
+			fmt.Fprintln(diag, campusExpiredCLI)
 		} else if errors.Is(err, a.ErrForbidden) {
 			fmt.Fprintln(diag, "Acceso restringido. Revisa tus permisos en Aula Virtual Espol.")
 		} else if errors.Is(err, a.ErrNotFound) {

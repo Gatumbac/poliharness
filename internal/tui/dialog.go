@@ -24,6 +24,7 @@ type chatEvent struct {
 	owner    *dialog
 	ask      *decision
 	activity string
+	delta    string
 	result   interaction.Result
 	done     bool
 	err      error
@@ -152,7 +153,10 @@ func (d *dialog) Authorize(ctx context.Context, s interaction.Approval) (interac
 func (d *dialog) run(co *interaction.Coordinator, q interaction.Request) {
 	defer close(d.closed)
 	note := func(s string) { d.emit(chatEvent{activity: s}) }
-	h := interaction.Hooks{Retry: func() { note("Reintentando la consulta…") }, Activity: func(v tools.Activity) {
+	h := interaction.Hooks{
+		Retry:  func() { note("Reintentando la consulta…") },
+		OnText: func(s string) { d.emit(chatEvent{delta: s}) },
+		Activity: func(v tools.Activity) {
 		s := map[string]string{"get_assignment": "Actividad consultada", "read_file": "Archivo leído: " + safeLabel(v.Path), "search_files": "Búsqueda realizada", "list_files": "Archivos enumerados"}[v.Operation]
 		if v.Failed {
 			s = "No se pudo completar la consulta."
@@ -215,6 +219,7 @@ func (m *model) submitChat(line string, turn interaction.Turn) tea.Cmd {
 		m.workers.Go(func() { d.run(co, q) })
 	}
 	c.pending = true
+	c.streaming = ""
 	c.scroll = 0
 	c.notice = "Consultando…"
 	if turn.Kind == interaction.Assessment && c.request().Review.Mode == review.Academic {
@@ -248,6 +253,7 @@ func (m *model) chatResult(e chatEvent) tea.Cmd {
 			return nil
 		}
 		c.pending = false
+		c.streaming = ""
 		c.ask = nil
 		c.notice = ""
 		c.scroll = 0
@@ -281,8 +287,21 @@ func (m *model) chatResult(e chatEvent) tea.Cmd {
 		c.scroll = 0
 		return nil
 	}
+	if e.delta != "" {
+		c.notice = ""
+		c.streaming += cleanStream(e.delta)
+		return c.live.wait
+	}
 	c.record(e.activity)
 	return c.live.wait
+}
+
+func cleanStream(s string) string {
+	parts := strings.Split(strings.ReplaceAll(s, "\r\n", "\n"), "\n")
+	for i, p := range parts {
+		parts[i] = safeLabel(p)
+	}
+	return strings.Join(parts, "\n")
 }
 func chatError(err error) string {
 	switch {

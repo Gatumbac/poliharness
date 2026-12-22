@@ -33,6 +33,14 @@ type recorder struct {
 }
 
 func (r recorder) Complete(ctx context.Context, req agent.CompletionRequest) (agent.CompletionResponse, error) {
+	return r.complete(ctx, req, nil)
+}
+
+func (r recorder) CompleteStream(ctx context.Context, req agent.CompletionRequest, onText func(string)) (agent.CompletionResponse, error) {
+	return r.complete(ctx, req, onText)
+}
+
+func (r recorder) complete(ctx context.Context, req agent.CompletionRequest, onText func(string)) (agent.CompletionResponse, error) {
 	s := r.session
 	if ctx.Err() != nil {
 		return agent.CompletionResponse{}, ctx.Err()
@@ -53,7 +61,17 @@ func (r recorder) Complete(ctx context.Context, req agent.CompletionRequest) (ag
 			}
 		}
 	}
-	result, err := r.provider.Complete(ctx, req)
+	var result agent.CompletionResponse
+	var err error
+	if onText != nil {
+		if sp, ok := r.provider.(agent.StreamingProvider); ok {
+			result, err = sp.CompleteStream(ctx, req, onText)
+		} else {
+			result, err = r.provider.Complete(ctx, req)
+		}
+	} else {
+		result, err = r.provider.Complete(ctx, req)
+	}
 	if err != nil {
 		return result, err
 	}

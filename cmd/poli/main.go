@@ -10,6 +10,8 @@ import (
 	"golang.org/x/term"
 	"io"
 	"os"
+	"runtime/debug"
+	"strings"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -23,7 +25,55 @@ import (
 	"github.com/Gatumbac/poliharness/internal/workspace"
 )
 
-var version = cli.DefaultVersion
+var (
+	version = cli.DefaultVersion
+	commit  = ""
+	date    = ""
+)
+
+func buildVersion() string {
+	v := strings.TrimSpace(version)
+	if v == "" {
+		v = cli.DefaultVersion
+	}
+	c := strings.TrimSpace(commit)
+	if v != cli.DefaultVersion {
+		if c != "" {
+			if len(c) > 7 {
+				c = c[:7]
+			}
+			return v + " (" + c + ")"
+		}
+		return v
+	}
+	if c == "" {
+		if info, ok := debug.ReadBuildInfo(); ok {
+			var rev string
+			var dirty bool
+			for _, s := range info.Settings {
+				switch s.Key {
+				case "vcs.revision":
+					rev = s.Value
+				case "vcs.modified":
+					dirty = s.Value == "true"
+				}
+			}
+			if rev != "" {
+				if len(rev) > 7 {
+					rev = rev[:7]
+				}
+				c = rev
+				if dirty {
+					c += "-dirty"
+				}
+			}
+		}
+	}
+	if c != "" {
+		return v + " (" + c + ")"
+	}
+	return v
+}
 
 func main() {
 	os.Exit(dispatch(os.Args[1:], authenticateCampus))
@@ -53,7 +103,7 @@ func campusFactory(auth interaction.AcademicAuthenticator) func() (*interaction.
 func runWithCampus(ctx context.Context, args []string, auth interaction.AcademicAuthenticator) int {
 	data := demoCoursework()
 	return cli.Run(ctx, args, os.Stdout, os.Stderr, cli.Dependencies{
-		Accepted: interaction.Accepted, Version: version, Campus: campusFactory(auth),
+		Accepted: interaction.Accepted, Version: buildVersion(), Campus: campusFactory(auth),
 		Preferred: func(ctx context.Context) (string, error) {
 			dir, err := private.New()
 			if err != nil {

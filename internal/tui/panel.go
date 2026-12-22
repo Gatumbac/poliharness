@@ -346,7 +346,8 @@ func (m model) summaryCard() string {
 	}
 	out := "╭─ " + title + " " + strings.Repeat("─", 51-ansi.StringWidth(title)) + "╮"
 	for _, line := range lines {
-		for _, part := range strings.Split(ansi.Hardwrap(line, 52, false), "\n") {
+		wrapped := ansi.Hardwrap(ansi.Wordwrap(line, 52, ""), 52, false)
+		for _, part := range strings.Split(wrapped, "\n") {
 			out += "\n│ " + part + strings.Repeat(" ", max(0, 52-ansi.StringWidth(part))) + " │"
 		}
 	}
@@ -422,7 +423,7 @@ func (m *model) disconnectCampus(expired bool) {
 	if expired && m.campusStatus.State != interaction.Expired {
 		m.notice = "La conexión cambió en otra terminal. Revisa tu cuenta en Conexiones."
 	} else if expired {
-		m.notice = "La sesión de Aula Virtual Espol expiró. Vuelve a conectarte."
+		m.notice = "La sesión de Aula Virtual Espol expiró. Genera un nuevo token en https://aulavirtual.espol.edu.ec/profile/settings y vuelve a conectarte."
 	}
 	m.suspended = nil
 	m.dashboard = dashboard{data: m.base}

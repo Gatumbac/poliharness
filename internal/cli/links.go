@@ -56,7 +56,7 @@ func links(ctx context.Context, args []string, out, diag io.Writer, deps Depende
 			return 130
 		}
 		if errors.Is(e, academic.ErrExpired) {
-			fmt.Fprintln(diag, "La sesión de Aula Virtual Espol expiró. Vuelve a conectarte.")
+			fmt.Fprintln(diag, campusExpiredCLI)
 			return 1
 		}
 		message := map[error]string{w.ErrConflict: "Cambió la carpeta o el permiso de lectura. Usa --replace para actualizar el vínculo.", w.ErrMissing: "No hay un vínculo para esa tarea en esta carpeta.", academic.ErrNotFound: "No encontramos la tarea. Revisa los identificadores de la materia y la tarea."}[e]

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"github.com/Gatumbac/poliharness/internal/academic"
+	"github.com/Gatumbac/poliharness/internal/agent"
 	"github.com/Gatumbac/poliharness/internal/review"
 	"github.com/Gatumbac/poliharness/internal/workspace"
 	"strings"
@@ -140,7 +141,11 @@ func (s *Session) Run(ctx context.Context, t Turn) (out Result, err error) {
 		}
 		return Result{Report: &r}, nil
 	}
-	r, e := s.inner.Send(ctx, t.Question)
+	sendCtx := ctx
+	if s.h.OnText != nil {
+		sendCtx = agent.WithStream(ctx, s.h.OnText)
+	}
+	r, e := s.inner.Send(sendCtx, t.Question)
 	if e != nil {
 		return out, e
 	}

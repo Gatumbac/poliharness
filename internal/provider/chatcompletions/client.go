@@ -32,7 +32,10 @@ type Client struct {
 	disableRetries       bool
 }
 
-var _ agent.Provider = (*Client)(nil)
+var (
+	_ agent.Provider          = (*Client)(nil)
+	_ agent.StreamingProvider = (*Client)(nil)
+)
 
 type StatusError struct{ Code int }
 

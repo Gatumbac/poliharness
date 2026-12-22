@@ -16,6 +16,7 @@ import (
 )
 
 const campusUnavailable = "Aula Virtual Espol aún no está disponible en esta versión. Para administrar tu proveedor de IA, usa poli ai."
+const campusExpiredCLI = "La sesión de Aula Virtual Espol expiró. Genera un nuevo token en https://aulavirtual.espol.edu.ec/profile/settings y vuelve a conectarte con poli auth login."
 
 func unavailable(diag io.Writer) int { fmt.Fprintln(diag, campusUnavailable); return 1 }
 
@@ -34,7 +35,7 @@ func campusError(diag io.Writer, err error) int {
 	case errors.Is(err, os.ErrNotExist):
 		msg = "Conecta Aula Virtual Espol con poli auth login."
 	case errors.Is(err, a.ErrExpired):
-		msg = "La sesión de Aula Virtual Espol expiró. Vuelve a conectarte con poli auth login."
+		msg = campusExpiredCLI
 	case errors.Is(err, a.ErrForbidden):
 		msg = "Acceso restringido. Revisa tus permisos en Aula Virtual Espol."
 	}

@@ -192,6 +192,48 @@ func TestCampusLatePanel(t *testing.T) {
 	}
 }
 
+func TestSummaryCardWordWrapAndCampusHeader(t *testing.T) {
+	now := time.Date(2026, 12, 21, 17, 27, 0, 0, time.UTC)
+	due := time.Date(2026, 12, 23, 7, 0, 0, 0, time.UTC)
+	task := a.Assignment{
+		ID:       "1",
+		CourseID: "c1",
+		Title:    "Vídeo: Paxos vs Raft: Have we reached consensus on distributed consensus?",
+		Due:      &due,
+	}
+	m := model{
+		width:  80,
+		height: 30,
+	}
+	m.campusStatus = interaction.AcademicStatus{State: interaction.Connected, Stored: true}
+	m.data = interaction.Coursework{
+		Identity: a.Identity{Source: a.ESPOL, Account: "42"},
+		Origin:   a.ESPOLOrigin,
+	}
+	m.snap = interaction.Snapshot{
+		Overview: a.Overview{
+			Now:     now,
+			Courses: []a.Course{{ID: "c1", Name: "SISTEMAS DISTRIBUIDOS Y COMPUTACIÓN EN LA NUBE - II PAO 2026"}},
+			Tasks:   []a.Assignment{task},
+			Pending: 1,
+			Next:    &task,
+		},
+	}
+	card := m.summaryCard()
+	if strings.Contains(card, "on d │") || strings.Contains(card, "│ istributed") {
+		t.Fatalf("summaryCard split word across lines:\n%s", card)
+	}
+	if !strings.Contains(card, "distributed") {
+		t.Fatalf("summaryCard lost word:\n%s", card)
+	}
+	m.loaded = true
+	m.data.Source = func(time.Time) a.Source { return demo.NewCoursework(now) }
+	text := m.chatText()
+	if strings.Contains(text, "Aula Virtual Espol.\n") {
+		t.Fatalf("duplicate campus label in chatText:\n%s", text)
+	}
+}
+
 type campusAccess struct {
 	a.Source
 	restricted bool

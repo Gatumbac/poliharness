@@ -73,7 +73,18 @@ func (s *Session) Send(ctx context.Context, prompt string) (r Result, err error)
 		if a.cfg.SystemPrompt != "" {
 			messages = append([]Message{{Role: System, Content: a.cfg.SystemPrompt}}, messages...)
 		}
-		resp, e := a.cfg.Provider.Complete(ctx, CompletionRequest{messages, a.cfg.Registry.definitions()})
+		req := CompletionRequest{messages, a.cfg.Registry.definitions()}
+		var resp CompletionResponse
+		var e error
+		if onText, ok := ctx.Value(streamKey{}).(func(string)); ok && onText != nil {
+			if sp, ok := a.cfg.Provider.(StreamingProvider); ok {
+				resp, e = sp.CompleteStream(ctx, req, onText)
+			} else {
+				resp, e = a.cfg.Provider.Complete(ctx, req)
+			}
+		} else {
+			resp, e = a.cfg.Provider.Complete(ctx, req)
+		}
 		r.Stats.add(resp.Usage, a.cfg.Pricing)
 		s.stats.add(resp.Usage, a.cfg.Pricing)
 		a.emit("end", n)

@@ -14,6 +14,10 @@ var errProtocol = errors.New("invalid chat completion")
 type object map[string]any
 
 func encode(model string, in agent.CompletionRequest) ([]byte, error) {
+	return encodeStream(model, in, false)
+}
+
+func encodeStream(model string, in agent.CompletionRequest, stream bool) ([]byte, error) {
 	messages := make([]object, 0, len(in.Messages))
 	for _, m := range in.Messages {
 		msg := object{"role": m.Role, "content": m.Content}
@@ -52,7 +56,7 @@ func encode(model string, in agent.CompletionRequest) ([]byte, error) {
 		}
 		messages = append(messages, msg)
 	}
-	body := object{"model": model, "messages": messages, "stream": false}
+	body := object{"model": model, "messages": messages, "stream": stream}
 	if len(in.Tools) > 0 {
 		tools := make([]object, 0, len(in.Tools))
 		for _, d := range in.Tools {

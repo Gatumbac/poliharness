@@ -22,7 +22,7 @@ type conversation struct {
 	criterion                             int
 	detail                                bool
 	menu, pending, trimmed, multi, manual bool
-	draft, notice, instructions           string
+	draft, notice, instructions, streaming string
 	cursor, index, scroll, bytes          int
 	history                               []string
 	live                                  *dialog
@@ -397,10 +397,14 @@ func (m model) chatText() string {
 			s = m.academicFailure() + "\n" + s
 		}
 		if m.campusStatus.State == interaction.Expired {
-			s = "La sesión de Aula Virtual Espol expiró. Vuelve a conectarte.\n" + s
+			s = "La sesión de Aula Virtual Espol expiró. Genera un nuevo token en https://aulavirtual.espol.edu.ec/profile/settings y vuelve a conectarte.\n" + s
 		}
 		if m.active() && m.snap.Tasks != nil {
-			s = m.summaryCard() + "\n" + m.data.Identity.Label() + ".\n" + s
+			if m.campusPanel() {
+				s = m.summaryCard() + "\n" + s
+			} else {
+				s = m.summaryCard() + "\n" + m.data.Identity.Label() + ".\n" + s
+			}
 		}
 		s += "\n" + m.accountLine() + "\n\n↑  " + m.suggestion()
 	}
@@ -409,6 +413,9 @@ func (m model) chatText() string {
 	}
 	if len(c.history) > 0 {
 		s += "\n\n" + strings.Join(c.history, "\n\n")
+	}
+	if c.streaming != "" {
+		s += "\n\nPoli\n" + c.streaming
 	}
 	if c.notice != "" {
 		s += "\n\n" + c.notice

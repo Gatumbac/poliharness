@@ -31,6 +31,7 @@ type Hooks struct {
 	Retry    func()
 	Progress func(string)
 	Failure  func(string, string)
+	OnText   func(string)
 }
 type Coordinator struct{ d Dependencies }
 
