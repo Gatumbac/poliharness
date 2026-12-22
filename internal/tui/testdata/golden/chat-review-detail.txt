@@ -1,12 +1,4 @@
-    ██████╗  ██████╗ ██╗     ██╗
-    ██╔══██╗██╔═══██╗██║     ██║
-    ██████╔╝██║   ██║██║     ██║
-    ██╔═══╝ ██║   ██║██║     ██║
-    ██║     ╚██████╔╝███████╗██║
-    ╚═╝      ╚═════╝ ╚══════╝╚═╝
-
     PoliHarness                                                          dev
-    Tus materias, tus archivos y tu IA en una sola terminal.
     Criterio 2 de 5
     ◐ Parcial: R2
     Fuente: Rúbrica R2

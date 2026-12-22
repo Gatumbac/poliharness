@@ -2,9 +2,11 @@
     Autorizar conversación
 
     Consulta local
+
     Carpeta: ensayo
     Alcance de lectura:
       Toda la carpeta permitida (.)
+
     Proveedor: fake4
     Modelo: alpha
     Destino: https://example.invalid/chat/completions

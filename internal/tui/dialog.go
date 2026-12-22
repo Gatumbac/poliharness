@@ -333,7 +333,7 @@ func chatError(err error) string {
 	case errors.Is(err, review.ErrAssessment):
 		return "No pude validar el informe. Vuelve a intentarlo con /review."
 	case errors.Is(err, interaction.ErrFilesRequired):
-		return "Para una evaluación formal, inicia una nueva conversación (/new) y autoriza la carpeta."
+		return "Puedes seguir preguntando aquí. Para una evaluación formal, inicia una nueva conversación (/new) y autoriza la carpeta."
 	case errors.Is(err, interaction.ErrDismissed), errors.Is(err, context.Canceled):
 		return "Consulta cancelada. Los datos ya enviados no se pueden retirar."
 	case errors.Is(err, agent.AccessRejected), errors.Is(err, review.ErrModel):

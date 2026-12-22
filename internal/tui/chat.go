@@ -400,6 +400,9 @@ func (m model) chatBody(w int) string {
 					label, value, ok := strings.Cut(line, ": ")
 					if ok && !strings.HasPrefix(label, " ") {
 						lines[i+1] = m.theme.emphasis(label+":") + " " + value
+						if label == "Proveedor" || label == "Carpeta" || label == "Archivos" {
+							lines[i+1] = "\n" + lines[i+1]
+						}
 					}
 				}
 			}
@@ -550,7 +553,7 @@ func (m model) chatView() tea.View {
 		title += "    PgUp PgDn"
 	}
 	lines := []string{title}
-	if m.chat.ask == nil && len(m.chat.history) == 0 && l.artwork && n >= len(body)+8 && m.menuFitsArtwork(l.width) {
+	if !m.chat.browsing && m.chat.ask == nil && len(m.chat.history) == 0 && l.artwork && n >= len(body)+8 && m.menuFitsArtwork(l.width) {
 		logo := m.logo
 		if logo == "" {
 			logo = mark
