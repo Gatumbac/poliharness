@@ -16,9 +16,9 @@ func (m model) panelPage() page {
 	add := func(label string, target screen) { p.choices = append(p.choices, choice{label, target}) }
 	if m.loading {
 		if m.data.Identity.Source == a.ESPOL {
-			return page{body: "Consultando Aula Virtual Espol…"}
+			return page{body: m.statusLine("Consultando Aula Virtual Espol…")}
 		}
-		return page{body: "Consultando datos de demostración…"}
+		return page{body: m.statusLine("Consultando datos de demostración…")}
 	}
 	switch m.screen {
 	case local:

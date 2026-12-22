@@ -234,7 +234,7 @@ func (m *model) submitChat(line string, turn interaction.Turn) tea.Cmd {
 		c.notice = "Revisando el trabajo…"
 	}
 	c.live.questions <- turn
-	return c.live.wait
+	return m.withSpinner(c.live.wait)
 }
 func (m *model) chatResult(e chatEvent) tea.Cmd {
 	c := &m.chat
@@ -257,6 +257,7 @@ func (m *model) chatResult(e chatEvent) tea.Cmd {
 		c.ask = nil
 		c.notice = ""
 		c.scroll = 0
+		m.syncSpinner()
 		if e.err != nil || c.live.ctx.Err() != nil {
 			if c.live.ctx.Err() != nil {
 				e.err = context.Canceled
@@ -285,11 +286,13 @@ func (m *model) chatResult(e chatEvent) tea.Cmd {
 		c.ask = e.ask
 		c.index = 0
 		c.scroll = 0
+		m.syncSpinner()
 		return nil
 	}
 	if e.delta != "" {
 		c.notice = ""
 		c.streaming += cleanStream(e.delta)
+		m.syncSpinner()
 		return c.live.wait
 	}
 	c.record(e.activity)
@@ -337,6 +340,7 @@ func (m *model) endChat() {
 	}
 
 	m.chat = conversation{}
+	m.syncSpinner()
 }
 func (c *conversation) record(s string) {
 	s = strings.Join(cleanLines(s), "\n")

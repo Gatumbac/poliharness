@@ -104,7 +104,7 @@ func (m *model) fetch(task *a.Assignment) tea.Cmd {
 		}
 		done <- r
 	})
-	return func() tea.Msg { return <-done }
+	return m.withSpinner(func() tea.Msg { return <-done })
 }
 func (m *model) acceptPanel(r panelResult) {
 	if !m.loading || r.id != m.id {
@@ -114,16 +114,16 @@ func (m *model) acceptPanel(r panelResult) {
 		return
 	}
 	if errors.Is(r.err, context.Canceled) || errors.Is(r.snapshot.Error, context.Canceled) {
-		m.discard()
 		m.loading = false
+		m.discard()
 		return
 	}
 	if errors.Is(r.err, a.ErrExpired) || errors.Is(r.snapshot.Error, a.ErrExpired) {
 		m.disconnectCampus(true)
 		return
 	}
-	m.discard()
 	m.loading = false
+	m.discard()
 	if !r.task {
 		m.focus = 0
 		m.scroll = 0
@@ -445,8 +445,8 @@ func (m *model) leaveDemo() {
 	}
 }
 func (m *model) cancelPanel() {
-	m.discard()
 	m.loading = false
+	m.discard()
 	if m.campusPanel() && m.screen == local {
 		if m.lifetime != nil && m.lifetime.Err() != nil {
 			m.disconnectCampus(true)

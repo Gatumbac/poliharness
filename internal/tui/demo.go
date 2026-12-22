@@ -29,6 +29,7 @@ func (m *model) discard() {
 	}
 	m.id++
 	m.result = outcome{}
+	m.syncSpinner()
 }
 func (m *model) choose(target screen) tea.Cmd {
 	session := m.result.session
@@ -58,7 +59,7 @@ func (m *model) choose(target screen) tea.Cmd {
 	// A buffered delivery lets shutdown join work even when Tea stops receiving.
 	done := make(chan outcome, 1)
 	m.workers.Go(func() { done <- turn(ctx, factory, r) })
-	return func() tea.Msg { return <-done }
+	return m.withSpinner(func() tea.Msg { return <-done })
 }
 func (m *model) receive(r outcome) {
 	if m.cancel == nil || m.id != r.id {
@@ -67,13 +68,14 @@ func (m *model) receive(r outcome) {
 	m.cancel()
 	m.cancel = nil
 	m.result = r
+	m.syncSpinner()
 }
 func (m model) page() page {
 	if m.screen >= policies {
 		return documents(m.screen, m.firstDecision, m.notice)
 	}
 	p := m.standardPage()
-	if m.service != nil && !m.busy && (m.screen == welcome || m.screen == local) {
+	if m.service != nil && !m.busy && !m.loading && (m.screen == welcome || m.screen == local) {
 		p.choices = append(p.choices, choice{"Términos y privacidad", policies})
 	}
 	return p
@@ -106,7 +108,7 @@ func (m model) standardPage() page {
 	}
 	heading := demoHeading()
 	if m.cancel != nil {
-		return page{body: heading + "Revisando el ejemplo…"}
+		return page{body: heading + m.statusLine("Revisando el ejemplo…")}
 	}
 	if m.result.err != nil {
 		return page{heading + "No se pudo completar la demostración.", []choice{{"Reintentar", example}, goHome}}

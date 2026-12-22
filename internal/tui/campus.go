@@ -77,9 +77,9 @@ func (m model) campusHome() string {
 func (m model) campusPage() page {
 	if m.task != 0 {
 		if m.task == verifyToken || m.task == restoreCampus {
-			return page{body: "Comprobando tu cuenta de Aula Virtual Espol…"}
+			return page{body: m.statusLine("Comprobando tu cuenta de Aula Virtual Espol…")}
 		}
-		return page{body: "Actualizando la conexión académica…"}
+		return page{body: m.statusLine("Actualizando la conexión académica…")}
 	}
 	switch m.screen {
 	case tokenEntry:
@@ -212,7 +212,7 @@ func (m *model) campusAction(target screen) tea.Cmd {
 		r.campusStatus, r.read = session.Status(localCtx)
 		done <- r
 	})
-	return func() tea.Msg { return <-done }
+	return m.withSpinner(func() tea.Msg { return <-done })
 }
 
 func (m *model) applyCampus(r campusResult) {
@@ -226,6 +226,7 @@ func (m *model) applyCampus(r campusResult) {
 	m.cancel()
 	m.cancel = nil
 	m.busy, m.startup, m.task = false, false, 0
+	m.syncSpinner()
 	if m.aborted && task == verifyToken {
 		r.err = context.Canceled
 		if r.g != 0 {

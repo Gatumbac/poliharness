@@ -73,7 +73,7 @@ func (m *model) decide(i int) tea.Cmd {
 	c.scroll = 0
 	if p.answer != nil {
 		p.answer <- i
-		return c.live.wait
+		return m.withSpinner(c.live.wait)
 	}
 	intent := c.intent
 	if i == 0 {
@@ -418,7 +418,11 @@ func (m model) chatText() string {
 		s += "\n\nPoli\n" + c.streaming
 	}
 	if c.notice != "" {
-		s += "\n\n" + c.notice
+		notice := c.notice
+		if c.pending && c.ask == nil {
+			notice = m.statusLine(notice)
+		}
+		s += "\n\n" + notice
 	}
 	if c.manual {
 		if c.intent != "" {

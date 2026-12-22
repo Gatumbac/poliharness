@@ -67,7 +67,7 @@ func (m model) View() tea.View {
 		hint = "PgUp PgDn   Enter   Esc"
 	} else {
 		extra := m.pageSize() - len(body)
-		if m.screen == welcome && l.artwork && extra >= 8 {
+		if (m.screen == welcome || m.screen == local && m.startup && m.busy) && l.artwork && extra >= 8 {
 			logo := m.logo
 			if logo == "" {
 				logo = mark
@@ -145,7 +145,7 @@ func (m model) panelView(p page, l layout) tea.View {
 	space := max(1, m.height-2)
 	lines := []string{title}
 	extra := space - len(body) - len(rows)
-	if m.screen == local && l.artwork && extra >= 8 && !m.loading {
+	if m.screen == local && l.artwork && extra >= 8 {
 		logo := m.logo
 		if logo == "" {
 			logo = mark

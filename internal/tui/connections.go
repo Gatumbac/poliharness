@@ -108,9 +108,9 @@ func (m model) accountPage() page {
 	}
 	if s.busy {
 		if m.screen == keyEntry || m.screen == manage {
-			return page{body: "Consultando el proveedor…"}
+			return page{body: m.statusLine("Consultando el proveedor…")}
 		}
-		return page{body: "Actualizando la conexión…"}
+		return page{body: m.statusLine("Actualizando la conexión…")}
 	}
 	switch m.screen {
 	case setup:
@@ -293,7 +293,7 @@ func (m *model) accountAction(action screen) tea.Cmd {
 			}
 		}
 	})
-	return func() tea.Msg { return <-done }
+	return m.withSpinner(func() tea.Msg { return <-done })
 }
 func (m *model) applyAccount(r accountResult) {
 	if !m.busy || r.operation != m.operation {
@@ -302,6 +302,7 @@ func (m *model) applyAccount(r accountResult) {
 	aborted := m.aborted
 	m.busy = false
 	m.aborted = false
+	m.syncSpinner()
 	if r.target != catalog || r.err != nil || aborted {
 		m.cancel()
 		if m.release != nil {

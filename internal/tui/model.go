@@ -2,6 +2,7 @@ package tui
 
 import (
 	"charm.land/bubbles/v2/key"
+	"charm.land/bubbles/v2/spinner"
 	tea "charm.land/bubbletea/v2"
 	"context"
 	"github.com/Gatumbac/poliharness/internal/demo"
@@ -23,6 +24,7 @@ type model struct {
 
 	chatCoordinator *interaction.Coordinator
 	dashboard
+	loader
 	initial tea.Cmd
 	settings
 	navigation
@@ -54,6 +56,14 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.chat.ask != nil {
 			m.chat.scroll = 0
 		}
+	case spinner.TickMsg:
+		if !m.activeWork() {
+			m.syncSpinner()
+			return m, nil
+		}
+		var cmd tea.Cmd
+		m.spin, cmd = m.spin.Update(v)
+		return m, cmd
 	case panelResult:
 		m.acceptPanel(v)
 	case campusResult:

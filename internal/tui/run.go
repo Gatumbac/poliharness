@@ -34,7 +34,7 @@ func Run(ctx context.Context, in, out *os.File, noColor bool, version string, fa
 	if noColor {
 		opts = append(opts, tea.WithColorProfile(colorprofile.ASCII))
 	}
-	root := model{ctx: ctx, workers: &workers, factory: factory, version: version, theme: theme{noColor: noColor}}
+	root := model{ctx: ctx, workers: &workers, factory: factory, version: version, theme: theme{noColor: noColor}, loader: loader{animated: true}}
 	root.startSettings(c)
 	if len(data) > 0 {
 		root.useCoursework(data[0])
