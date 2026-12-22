@@ -210,6 +210,8 @@ Captured after completing 6H before the owner's hands-on session and Phase 7 dis
 
 ### Pre-distribution conversation review
 
+Implementation through 4.3 is complete. [MVP acceptance](qa/mvp-acceptance.md) remains open. Resume with the offline visual and recovery checks before live verification.
+
 - [x] 4A. Review consent groups activity, file scope and provider details. Cancel remains the default.
 - [x] 4B. Review progress groups repeated operations while preserving partial results, errors and retries.
 - [x] 4C. The interactive report lists statuses and counts with local navigation to each criterion.
