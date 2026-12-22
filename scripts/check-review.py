@@ -71,5 +71,6 @@ for mode in ("inline", "plain"):
             ("alpha", second), ("conservar", enter), ("actualizada", enter),
             ("Ambas", third), ("Tu trabajo actual", b"/review" + send),
             ("Actividad y carpeta", b"Cancelar\n" if plain else b"\x1b"),
-            ("Sin autorizar" if not plain else "cancelada", b"/exit" + send),
+            # The scope badge can return while cancellation still blocks typing.
+            ("Pregúntale a Poli" if not plain else "cancelada", b"/exit" + send),
         ])

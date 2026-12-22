@@ -34,9 +34,9 @@ High severity. Home showed a current task while `/review` opened the full catalo
 
 A separate authorized run at `8259daf` used real Canvas criteria and DeepSeek with a synthetic file. Initial review, follow-up, append-only editing and reassessment completed in one interactive session. The second report cited added lines and recognized partial progress. The draft table separators were normalized after the assessment without another provider call.
 
-Medium, open. One previously satisfied criterion became undetermined even though the original text remained intact. This observation alone does not establish which judgment was correct. Compare both decisions against a fixed synthetic rubric, inspect evidence selection and distinguish model variability from validation rejection. Do not assume that additional text must improve every result.
+Medium, open. One previously satisfied criterion became undetermined even though the original text remained intact. This observation alone does not establish which judgment was correct. A fixed synthetic rubric preserved a satisfied finding after an append. An explicit unknown finding retained its two valid citations, while an invalid range produced a fallback with no citations. The changed live criterion retained citations, ruling out the rejection fallback for that criterion. The specific reason for the provider decision and its correctness remain unverified. Do not assume that additional text must improve every result.
 
-The documentation checkpoint [2ce9b8d](https://github.com/Gatumbac/poliharness/actions/runs/51197237821) failed native terminal acceptance on Darwin arm64. The cause remains unconfirmed.
+The documentation checkpoint [2ce9b8d](https://github.com/Gatumbac/poliharness/actions/runs/51197237821) failed native terminal acceptance on Darwin arm64. The linked cancellation PTY timed out waiting for process exit. The previous scope badge can appear before input is accepted. A model test reproduced that timing window. The PTY now waits for the editor before sending the exit command. The failed run did not capture the exact frame.
 
 ## Remaining checks
 

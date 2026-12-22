@@ -3,6 +3,7 @@ package review
 import (
 	"context"
 	"errors"
+	"github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/agent"
 	"strings"
 	"testing"
@@ -115,4 +116,26 @@ func TestProposalFence(t *testing.T) {
 			t.Error("invalid proposal accepted")
 		}
 	}
+}
+
+func TestReassessmentUnknownProvenance(t *testing.T) {
+	var r requirements
+	r.task.Rubric = &academic.Rubric{Criteria: []academic.Criterion{{ID: "A", Description: "Describe the goal"}}}
+	f := Finding{Criterion: "A", Source: "rubric", Status: Satisfied, Explanation: "The goal is stated.", Next: "Confirm the scope.", Evidence: []Citation{{Path: "draft.md", Start: 1, End: 1}}}
+	check := func(c coverage, want Status, citations int, rejection string) {
+		t.Helper()
+		out := consolidate(r, proposal{Findings: []Finding{f}}, c)
+		if len(out.Findings) != 1 || out.Findings[0].Status != want || len(out.Findings[0].Evidence) != citations || strings.Join(out.Rejections, ",") != rejection {
+			t.Fatalf("unexpected consolidation: %+v", out)
+		}
+	}
+	check(coverage{"draft.md": {total: 1, lines: map[int]string{1: "Goal"}}}, Satisfied, 1, "")
+	expanded := coverage{"draft.md": {total: 2, lines: map[int]string{1: "Goal", 2: "Additional context"}}}
+	check(expanded, Satisfied, 1, "")
+	f.Status = Unknown
+	f.Explanation = "The scope is ambiguous."
+	f.Evidence = append(f.Evidence, Citation{Path: "draft.md", Start: 2, End: 2})
+	check(expanded, Unknown, 2, "")
+	f.Evidence[1].End = 3
+	check(expanded, Unknown, 0, "invalid_range")
 }
