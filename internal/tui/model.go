@@ -21,7 +21,8 @@ type model struct {
 	lifetime  context.Context
 	access    interaction.AcademicAccess
 
-	chat conversation
+	chat   conversation
+	drafts map[draftKey]editorDraft
 
 	chatCoordinator *interaction.Coordinator
 	dashboard

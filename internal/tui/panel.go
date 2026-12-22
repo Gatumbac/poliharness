@@ -442,6 +442,7 @@ func (m *model) disconnectCampus(expired bool) {
 		m.campusStatus, _ = m.session.Status(m.ctx)
 	}
 	m.discard()
+	m.drafts = nil
 	m.endChat()
 	m.access = interaction.AcademicAccess{}
 	m.lifetime = nil

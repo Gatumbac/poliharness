@@ -265,6 +265,7 @@ func (m *model) applyCampus(r campusResult) {
 		m.lifetime = nil
 		m.suspended = nil
 		m.dashboard = dashboard{data: m.base}
+		m.drafts = nil
 		m.endChat()
 		m.history = []position{{screen: local}}
 		if !m.completed {
@@ -323,6 +324,7 @@ func (m *model) applyCampus(r campusResult) {
 			m.message = "Desconectaste Aula Virtual Espol de este equipo."
 		}
 		if m.connected() {
+			m.drafts = nil
 			m.endChat()
 			m.dashboard = dashboard{data: m.base}
 		}

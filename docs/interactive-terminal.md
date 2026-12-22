@@ -404,3 +404,7 @@ When inline text overflows, the percentage measures the current offset from the 
 Up and Down move one line in documents, rubrics, finding details and scrolling conversations with an empty editor, including during generation. In mixed views such as assignment details, permission prompts and the report index, arrows select actions or criteria. Paging and the wheel move the text independently. The provider catalog retains its own pagination.
 
 Inline views request mouse tracking only for overflowing text. A vertical wheel event moves three lines. Clicks do not activate controls. Terminal emulators and multiplexers may intercept these events or require Shift for native selection. Keyboard paging remains available. Linear mode does not request mouse tracking.
+
+### 4.3A
+
+Keep unsent text and cursor positions in memory per account, mode, course and activity. Verify switching and returning, including Unicode drafts. Reset the current draft on /new and discard stored drafts on account changes.

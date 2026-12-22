@@ -107,6 +107,10 @@ func (m *model) pickActivity(t a.Assignment) tea.Cmd {
 		return nil
 	}
 	intent := m.chat.intent
+	if intent == "" && m.draftKey(m.chat.request()) == m.draftKey(activityRequest(t, true)) {
+		m.chat.menu = false
+		return nil
+	}
 	m.setScope(activityRequest(t, true), safeLabel(t.Title))
 	if intent != "" {
 		return m.chatLine(intent)
@@ -114,10 +118,12 @@ func (m *model) pickActivity(t a.Assignment) tea.Cmd {
 	return nil
 }
 func (m *model) setScope(q interaction.Request, title string) {
+	m.saveDraft()
 	m.endChat()
 	m.navigation = navigation{position: position{screen: local}}
 	m.chat.scope = q
 	m.chat.title = title
+	m.restoreDraft()
 }
 func (c *conversation) insert(s string) {
 	s = strings.ReplaceAll(s, "\r\n", "\n")
@@ -171,7 +177,9 @@ func (m *model) chatLine(line string) tea.Cmd {
 		c.manual = false
 		m.contextMenu()
 	case "/new":
+		delete(m.drafts, m.draftKey(c.request()))
 		m.endChat()
+		m.restoreDraft()
 		m.chat.notice = "Nueva conversación."
 	case "/help":
 		c.notice = "/review [pregunta]  Evaluar    /report [n]  Ver informe\n/context  /status  /new  /home  /courses  /tasks  /week  /refresh\n/connections  /models  /demo  /back  /exit  /quit\nUsa // para enviar un mensaje que empiece con /."

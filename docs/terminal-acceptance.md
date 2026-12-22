@@ -145,3 +145,7 @@ Run `go test -race -tags acceptance -run '^TestPersonal' ./cmd/poli ./internal/l
 ## Interactive assessment review
 
 With synthetic data, compare activity-only and folder grants, cancellation and retries. Check each status, a long criterion list and multiple citations. Resize from 120x40 to 32x12. Open /report and /report 2 locally, return to the conversation and reevaluate. Check that failed assessments invalidate the current report. Compare monochrome and both color themes with the full linear output.
+
+### 4.3A acceptance
+
+Keep unsent text and cursor positions in memory per account, mode, course and activity. Verify switching and returning, including Unicode drafts. Reset the current draft on /new and discard stored drafts on account changes.

@@ -218,6 +218,7 @@ Captured after completing 6H before the owner's hands-on session and Phase 7 dis
 - [x] Keep the latest question visible when a long conversational reply arrives and preserve manual paging during streaming.
 - [x] Render conversational Markdown locally with bounded caching, progressive previews and narrow table layouts. See [terminal behavior](interactive-terminal.md#conversational-markdown).
 - [x] Share line, page and wheel scrolling across long text views while preserving selection and editor focus.
+- [x] 4.3A. Keep unsent text and cursor positions in memory per account, mode, course and activity. Verify switching and returning, including Unicode drafts. Reset the current draft on /new and discard stored drafts on account changes.
 - [ ] Review permission, progress and report screens manually with the owner.
 
 - [x] 3A. Separate weekly groups from selectable rows and align task deadlines.
