@@ -13,6 +13,8 @@ type messageKind uint8
 const (
 	messageUser messageKind = iota
 	messageAssistant
+	messageReply
+	messageStream
 	messageActivity
 	messageNotice
 	messageError
@@ -48,6 +50,9 @@ func (t theme) userBlock(text string, w int) string {
 
 // Zero width selects the linear transcript, independent of terminal capabilities.
 func (t theme) transcript(history []message, w int) string {
+	return t.renderTranscript(history, w, nil)
+}
+func (t theme) renderTranscript(history []message, w int, cache *replyCache) string {
 	var b strings.Builder
 	for i := 0; i < len(history); i++ {
 		msg := history[i]
@@ -62,14 +67,17 @@ func (t theme) transcript(history []message, w int) string {
 			switch msg.kind {
 			case messageUser:
 				b.WriteString("Tú\n")
-			case messageAssistant:
+			case messageAssistant, messageReply, messageStream:
 				b.WriteString("Poli\n")
 			}
 		} else {
 			switch msg.kind {
 			case messageUser:
 				text = t.userBlock(text, w)
-			case messageAssistant:
+			case messageAssistant, messageReply, messageStream:
+				if msg.kind != messageAssistant {
+					text = cache.render(t, w, msg)
+				}
 				text = t.paint(lipgloss.Color(t.colors.cyan), t.emphasis("Poli")) + "\n" + text
 			case messageReviewStep:
 				if i == 0 || history[i-1].kind != messageReviewStep {
@@ -93,6 +101,9 @@ func (t theme) transcript(history []message, w int) string {
 			case messageError:
 				text = t.paint(lipgloss.Color(t.colors.failure), text)
 			}
+		}
+		if w > 0 && msg.kind != messageReply && msg.kind != messageStream && msg.kind != messageUser {
+			text = ansi.Wordwrap(text, w, "")
 		}
 		b.WriteString(text)
 	}

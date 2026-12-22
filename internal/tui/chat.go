@@ -17,6 +17,7 @@ const openChat screen = 28
 const askActivity screen = 29
 
 type conversation struct {
+	markdown                              *replyCache
 	reading                               bool
 	reassessing                           bool
 	assessing                             bool
@@ -469,10 +470,10 @@ func (m model) chatBody(w int) string {
 		s += "\nSe ocultaron mensajes anteriores."
 	}
 	if len(c.history) > 0 {
-		s += "\n\n" + m.theme.transcript(c.history, w)
+		s += "\n\n" + m.theme.renderTranscript(c.history, w, c.markdown)
 	}
 	if c.streaming != nil {
-		s += "\n\n" + m.theme.transcript([]message{{messageAssistant, c.streaming.String()}}, w)
+		s += "\n\n" + m.theme.renderTranscript([]message{{messageStream, c.streaming.String()}}, w, c.markdown)
 	}
 	if c.notice != "" {
 		notice := c.notice
@@ -535,7 +536,7 @@ func (m model) chatLines() ([]string, []string) {
 		footer = append(footer, m.theme.hints(w, shortcut{"Tab", "para abrir el menú"}, shortcut{"/context", "cambiar contexto"}, shortcut{"/help", "ver ayuda"}))
 	}
 	text := m.chatBody(w)
-	if !strings.HasPrefix(text, "╭") {
+	if (c.ask != nil || c.browsing || len(c.history) == 0 && c.streaming == nil) && !strings.HasPrefix(text, "╭") {
 		text = ansi.Wordwrap(text, w, "")
 	}
 	return wrap(text), footer
@@ -560,7 +561,7 @@ func (m model) chatOffset(limit int) int {
 	if limit == 0 || c.ask != nil || c.browsing || c.reading {
 		return min(c.scroll, limit)
 	}
-	if c.notice != "" || len(c.history) == 0 || (c.streaming == nil && c.history[len(c.history)-1].kind != messageAssistant) {
+	if c.notice != "" || len(c.history) == 0 || (c.streaming == nil && c.history[len(c.history)-1].kind != messageAssistant && c.history[len(c.history)-1].kind != messageReply) {
 		return limit
 	}
 	for i := len(c.history) - 1; i >= 0; i-- {

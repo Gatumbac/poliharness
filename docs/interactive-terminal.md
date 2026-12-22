@@ -386,3 +386,13 @@ The interactive report lists statuses and counts with local navigation to each c
 Criterion details separate sources, evaluation, citations and next steps. Escape returns to the selection.
 
 Interactive assessments show a compact summary. Use `/report` for details and `/review` to reassess.
+
+### Conversational Markdown
+
+Only model replies in the inline transcript use Markdown. Prose wraps at up to 90 columns. Fenced code and tables use the available width. Wide tables repeat column names vertically. Go, Python, JavaScript and SQL fences use syntax colors when available. The renderer removes hyperlink controls and leaves URLs visible. It does not enable graphics or remote image loading. Linear output keeps the sanitized source.
+
+The UI batches adjacent deltas for up to 50 ms. It formats completed blocks and shows the unfinished tail literally until the validated final reply arrives. The conversation caches formatted replies by source, width and theme, including the color profile. History and paging use the same display text. Large inputs (over 64 KiB or 2,000 newlines), complex nesting, display math and some ambiguous markup use sanitized text to preserve content.
+
+Dependency review for increment 4.1 (Linux amd64, December 2026). Glamour v2.1.0 (MIT, published December 1) supplies the Markdown parser and terminal layout. Chroma v2.14.0 (MIT, already required by Glamour) formats selected code fences directly so padding cannot change indentation. The module file adds 12 requirements and upgrades x/sync from v0.22.0 to v0.25.0. Module verification and govulncheck passed. Recheck these dependencies during release preparation.
+
+The local development binary grew from 14,828,094 bytes at 0190e28 to 26,479,805 bytes. BenchmarkReplyHistory measured 100 short synthetic messages at 1.62 ms and 67 KB for literal rendering, 22.73 ms and 6.35 MB for cold formatting, and 1.16 ms and 40 KB for cached formatting per operation. These figures measure transcript construction only. They exclude terminal painting and provider latency.

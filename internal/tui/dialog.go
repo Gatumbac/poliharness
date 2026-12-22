@@ -12,6 +12,7 @@ import (
 	"github.com/Gatumbac/poliharness/internal/tools"
 	"github.com/Gatumbac/poliharness/internal/workspace"
 	"strings"
+	"time"
 )
 
 type decision struct {
@@ -37,6 +38,7 @@ type chatEvent struct {
 // One worker owns Open, every turn, and Close. Channel identity separates
 // sessions. Only one receive command is outstanding during a turn.
 type dialog struct {
+	deferred     *chatEvent
 	ctx          context.Context
 	cancel       context.CancelFunc
 	events       chan chatEvent
@@ -47,8 +49,37 @@ type dialog struct {
 }
 
 func (d *dialog) wait() tea.Msg {
+	if d.deferred != nil {
+		e := *d.deferred
+		d.deferred = nil
+		return e
+	}
 	select {
 	case e := <-d.events:
+		// Coalesce adjacent deltas without moving a decision or result ahead of text.
+		if e.delta != "" {
+			timer := time.NewTimer(50 * time.Millisecond)
+			defer timer.Stop()
+			var b strings.Builder
+			b.WriteString(e.delta)
+			for b.Len() < 512<<10 {
+				select {
+				case next := <-d.events:
+					if next.delta == "" {
+						d.deferred = &next
+						e.delta = b.String()
+						return e
+					}
+					b.WriteString(next.delta)
+				case <-timer.C:
+					e.delta = b.String()
+					return e
+				case <-d.ctx.Done():
+					return e
+				}
+			}
+			e.delta = b.String()
+		}
 		return e
 	case <-d.ctx.Done():
 		<-d.closed
@@ -232,6 +263,7 @@ func (m *model) submitChat(line string, turn interaction.Turn) tea.Cmd {
 	if turn.Kind == interaction.Assessment && c.request().Review.Mode == review.Academic {
 		// A fresh assessment replaces the academic evidence and transcript.
 		c.history = nil
+		c.markdown = nil
 		c.bytes = 0
 		c.trimmed = false
 	}
@@ -265,6 +297,10 @@ func (m *model) chatResult(e chatEvent) tea.Cmd {
 		}
 		c.pending = false
 		c.streaming = nil
+		if c.markdown != nil {
+			c.markdown.partial = message{}
+			c.markdown.preview = ""
+		}
 		c.ask = nil
 		c.notice = ""
 		if !c.reading || e.err != nil || c.live.ctx.Err() != nil || e.result.Report != nil {
@@ -301,7 +337,7 @@ func (m *model) chatResult(e chatEvent) tea.Cmd {
 				c.notice = "/report  Ver informe    /review  Volver a evaluar"
 			}
 		} else {
-			c.record(messageAssistant, e.result.Reply)
+			c.record(messageReply, e.result.Reply)
 		}
 		return nil
 	}
@@ -383,6 +419,9 @@ func (c *conversation) record(kind messageKind, s string) {
 	if len(s) > 512<<10 {
 		s = "El mensaje supera el límite de visualización."
 		c.trimmed = true
+	}
+	if c.markdown == nil {
+		c.markdown = &replyCache{}
 	}
 	c.history = append(c.history, message{kind, s})
 	c.bytes += len(s)

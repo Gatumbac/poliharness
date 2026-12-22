@@ -216,6 +216,7 @@ Captured after completing 6H before the owner's hands-on session and Phase 7 dis
 - [x] 4D. Criterion details separate sources, evaluation, citations and next steps. Escape returns to the selection.
 - [x] 4E. Interactive assessments show a compact summary. Use `/report` for details and `/review` to reassess.
 - [x] Keep the latest question visible when a long conversational reply arrives and preserve manual paging during streaming.
+- [x] Render conversational Markdown locally with bounded caching, progressive previews and narrow table layouts. See [terminal behavior](interactive-terminal.md#conversational-markdown).
 - [ ] Review permission, progress and report screens manually with the owner.
 
 - [x] 3A. Separate weekly groups from selectable rows and align task deadlines.
