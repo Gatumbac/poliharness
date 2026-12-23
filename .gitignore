@@ -23,6 +23,9 @@ credentials.json
 !**/fixtures/*.jsonl
 
 # Local tools
+/.agents/
+/.codex/
+/.impeccable/
 .idea/
 .vscode/
 .DS_Store
