@@ -415,7 +415,7 @@ func chatError(err error) string {
 	case errors.Is(err, agent.ErrHistoryLimit):
 		return "La conversación alcanzó su límite. Usa /new para comenzar otra."
 	case errors.Is(err, agent.ErrMaxTurns):
-		return "Se alcanzó el límite de pasos. Prueba una pregunta más específica."
+		return "Se alcanzó el límite de pasos. Formula una pregunta más específica."
 	case errors.Is(err, agent.Unavailable):
 		return "El proveedor no está disponible. Inténtalo más tarde."
 	}

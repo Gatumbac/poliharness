@@ -28,8 +28,15 @@ func injectCampus(c *interaction.Connections) {
 		d.Identity = access.Identity
 		root := os.Getenv("XDG_CONFIG_HOME") + "/work"
 		if _, err := os.Stat(root); err == nil {
+			links := new(fixtureLinks)
 			d.Workspace = func() (*workspace.Service, error) {
-				return workspace.New(fakeLinks{}, root, access.Identity.Source, access.Identity.Account)
+				w, err := workspace.New(links, root, access.Identity.Source, access.Identity.Account)
+				if err == nil {
+					if _, e := os.Stat(root + "/linked.md"); e == nil {
+						err = w.Link(context.Background(), "research", "proposal-01", []string{"linked.md"}, false)
+					}
+				}
+				return w, err
 			}
 		}
 		d.Origin = a.ESPOLOrigin
@@ -163,13 +170,10 @@ func TestCampusRecovery(t *testing.T) {
 				t.Fatal("expiry")
 			}
 			m.syncAction(academic)
-			m.syncAction(campusDemo)
-			if !m.temporary || !m.active() || !m.loaded {
-				t.Fatal("preview")
-			}
-			m.syncAction(leavePreview)
-			if m.active() || m.saved != a.ESPOL || m.connected() != (token == "sample-token") {
-				t.Fatal("preview changed session")
+			for _, item := range m.page().choices {
+				if strings.Contains(item.label, "demostración") {
+					t.Fatal("unexpected preview")
+				}
 			}
 		})
 	}

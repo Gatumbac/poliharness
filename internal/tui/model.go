@@ -5,7 +5,6 @@ import (
 	"charm.land/bubbles/v2/spinner"
 	tea "charm.land/bubbletea/v2"
 	"context"
-	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/Gatumbac/poliharness/internal/interaction"
 	"os"
 	"sync"
@@ -16,11 +15,10 @@ type model struct {
 	firstDecision bool
 	inline        bool // Set only on a view copy, never on the linear model.
 	campusUI
-	terminal  *os.File
-	base      interaction.Coursework
-	suspended *dashboard
-	lifetime  context.Context
-	access    interaction.AcademicAccess
+	terminal *os.File
+	base     interaction.Coursework
+	lifetime context.Context
+	access   interaction.AcademicAccess
 
 	chat   conversation
 	drafts map[draftKey]editorDraft
@@ -33,10 +31,8 @@ type model struct {
 	navigation
 	ctx           context.Context
 	workers       *sync.WaitGroup
-	factory       demo.Factory
 	cancel        context.CancelFunc
 	id            uint64
-	result        outcome
 	version       string
 	logo          string
 	theme         theme
@@ -92,8 +88,6 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.secretScreen() && !m.busy {
 			m.secret.add(v.Content)
 		}
-	case outcome:
-		m.receive(v)
 	case chatEvent:
 		cmd := m.chatResult(v)
 		return m, cmd
@@ -133,7 +127,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.chat.menu = false
 			return m, nil
 		}
-		if key.Matches(v, back) && m.screen == local && !m.temporary && len(m.history) == 0 {
+		if key.Matches(v, back) && m.screen == local && len(m.history) == 0 {
 			m.exiting = true
 			return m, tea.Quit
 		}

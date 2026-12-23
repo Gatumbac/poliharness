@@ -26,13 +26,7 @@ func (m model) panelPage() page {
 	switch m.screen {
 	case local:
 		if !m.active() {
-			p.body = "Empieza con un ejemplo"
-			if m.account.Active.ID != "" {
-				p.body = "Tu espacio de estudio"
-			}
-			p.body = m.campusHome() + p.body + "\nConsulta materias simuladas o prueba una revisión de ejemplo."
-			add("Explorar el panel de demostración", preview)
-			add("Probar una revisión de ejemplo", example)
+			p.body = m.campusHome() + "Tu espacio de estudio\nConecta Aula Virtual Espol para consultar tus materias y actividades."
 			add("Configurar conexiones", setup)
 			add("Ver comandos disponibles", commands)
 		} else {
@@ -81,7 +75,7 @@ func (m model) panelPage() page {
 					if len(s.Links) > 1 {
 						add("Elegir actividad vinculada", linksView)
 					}
-				} else if !m.temporary && !m.canChat() {
+				} else if !m.canChat() {
 					p.body += "\nCarpeta actual sin vínculos."
 				}
 				if m.linked == nil && s.Next != nil {
@@ -97,12 +91,7 @@ func (m model) panelPage() page {
 			if s.Courses != nil {
 				add("Ver materias", coursesView)
 			}
-			if m.temporary {
-				add("Salir del panel de demostración", leavePreview)
-			} else {
-				add("Configurar conexiones", setup)
-				add("Probar una revisión de ejemplo", example)
-			}
+			add("Configurar conexiones", setup)
 			if s.Tasks != nil {
 				add("Actualizar datos", refresh)
 			}
@@ -110,7 +99,7 @@ func (m model) panelPage() page {
 		if m.linkShortcut() {
 			p.body += "\n/link vincular    /links consultar    /unlink desvincular"
 		}
-		if !m.inline || m.temporary {
+		if !m.inline {
 			p.body += "\n" + m.accountLine()
 		}
 		if m.notice != "" {

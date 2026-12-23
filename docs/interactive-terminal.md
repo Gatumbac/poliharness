@@ -34,7 +34,7 @@ Use the shadowed block POLI wordmark, build version, localized headline, optiona
     │   Bases de Datos                                     │
     │   Taller 3                                Hoy 23:59  │
     ╰──────────────────────────────────────────────────────╯
-    Datos de demostración actualizados al iniciar.
+    Aula Virtual Espol conectada.
 
     Prueba preguntando
 
@@ -49,20 +49,19 @@ Use the shadowed block POLI wordmark, build version, localized headline, optiona
 
 - Use a greeting only with an authorized profile or a voluntary preference. Never infer identity from a path. Hide grades. Use a safe folder label. Git branch display is optional pending a safe local design. Never invoke a shell from the agent.
 - Use one clock snapshot and the academic service for local dates. Show freshness and distinguish unknown, unavailable and empty data. Only claim completion when the source establishes it.
-- Prefer “Tu trabajo actual” for a selected linked task. Resolve ambiguous links explicitly. Use “Tu espacio de estudio” with AI alone. Without AI, focus available academic actions or the scripted demo instead of a composer that cannot send.
+- Prefer “Tu trabajo actual” for a selected linked task. Resolve ambiguous links explicitly. Use “Tu espacio de estudio” with AI alone. Without AI, focus available academic actions or connection settings instead of a composer that cannot send.
 - Derive suggestions from available capabilities and local metadata. Never spend tokens, validate a key remotely or open a review merely to render home. A saved credential only establishes local presence.
 
 ### First run
 
-Keep the wordmark above this shorter flow when space permits. Start with setup selected and keep the demo one selection away.
+Keep the wordmark above this shorter flow when space permits. Start with setup selected.
 
 ```text
     Bienvenido a Poli.
 
-    ¿Cómo quieres empezar?
+    Configura tus conexiones para empezar.
 
     › Configurar Poli
-      Explorar la demostración
       Continuar sin configurar
 
     ↑ ↓  Navegar      Enter  Continuar      Esc  Salir
@@ -78,7 +77,7 @@ Keep the wordmark above this shorter flow when space permits. Start with setup s
     Ambas conexiones son opcionales.
 ```
 
-Either choice can come first. Offer only available academic sources. For now show labeled demo data or skip. The scripted demo needs no network, files, key or setup. Keep it isolated from any saved external account. Support changing choices later without repeating onboarding on every launch.
+Either choice can come first. Offer only available academic sources. Offer Aula Virtual Espol or skip. The scripted demo needs no network, files, key or setup. Keep it isolated from any saved external account. Support changing choices later without repeating onboarding on every launch.
 
 For AI, select a registered provider, explain where the key goes, accept hidden input, validate through its catalog and filter the returned models by keyboard. Explain possible charges and unknown pricing. Handle invalid keys, empty catalogs and unavailable selections without automatic fallback. Default to session memory. Require explicit confirmation after explaining the risks of unencrypted private storage.
 
@@ -89,7 +88,7 @@ Replace the large header with task context once work starts. Keep permissions di
 ```text
     Autorizar revisión académica
 
-    Cuenta: Demostración
+    Cuenta: Aula Virtual Espol
     Actividad: Propuesta de investigación
     Lectura local: propuesta
       proposal.md
@@ -243,7 +242,7 @@ On Linux amd64 under the same CGO-disabled settings the executable grew from 13,
 
 ### Phase 5E connection management
 
-The welcome screen now opens independent academic and AI choices. Academic options are demo or skip. Completing or skipping setup saves version 1 onboarding.json and opens the contextual home on future launches. The demo alone does not persist a choice. A missing or unsafe configuration can never silently authorize a provider request. Local key presence does not establish remote availability.
+The welcome screen opens independent academic and AI choices. Connect Aula Virtual Espol or skip. Completing or skipping setup saves version 1 onboarding.json and opens the contextual home on future launches. The demo alone does not persist a choice. A missing or unsafe configuration can never silently authorize a provider request. Local key presence does not establish remote availability.
 
 Inline input supports typing and bracketed paste. The plain flow uses a dedicated hidden prompt with Esc cancellation. Both modes filter the returned catalog locally, four models per page. The current model is focused if listed. Changing a model preserves the current storage policy. New keys default to process memory. File storage and removal require explicit confirmation. A temporary connection can be ended without deleting a saved account.
 
@@ -324,7 +323,7 @@ Offline panel tests exercise both renderers with independent synthetic data. Det
 
 ### Academic onboarding
 
-Standard builds offer individual Aula Virtual Espol login (using a personal Canvas token), demo coursework or skip. Both inline and plain modes support hidden entry, cancelable verification, same-account replacement and confirmed local logout. Plain suspends line input during verification and restores terminal settings before resuming the menu.
+Standard builds offer individual Aula Virtual Espol login (using a personal Canvas token) or skip. Both inline and plain modes support hidden entry, cancelable verification, same-account replacement and confirmed local logout. Plain suspends line input during verification and restores terminal settings before resuming the menu.
 
 On launch, check a saved campus preference and credential once. Return to welcome if setup is incomplete. Otherwise show home with the observed status and keep a configured conversation editor focused. An unreachable service leaves the credential unverified. Expiration requires manual reconnection. Neither condition switches to demo.
 
@@ -332,7 +331,7 @@ On launch, check a saved campus preference and credential once. Return to welcom
 
 Entering home after verified login or restoration loads courses and assignments. Open a task for instructions and available rubric details. Press R in panel navigation, choose the refresh action or enter `/refresh` in chat or plain mode. Escape cancels a pending read. Date changes and passing deadlines recalculate on interaction without background requests. The last query timestamp stays visible when refresh fails. A restricted or expired session cannot reuse the previous overview as an offline fallback.
 
-With a configured model the editor keeps focus. A linked assignment can appear on the dashboard while the conversation remains general. Students can explicitly select an activity from the task detail or `/context` in both demo and individual ESPOL sessions. Activity-only sessions remain conversational, while formal `/review` assessments require authorized workspace files. Plain mode requires the displayed phrase for the single conversation decision.
+With a configured model the editor keeps focus. A linked assignment can appear on the dashboard while the conversation remains general. Students can explicitly select an activity from the task detail or `/context` in individual ESPOL sessions. Activity-only sessions remain conversational, while formal `/review` assessments require authorized workspace files. Plain mode requires the displayed phrase for the single conversation decision.
 
 Inline and plain controllers check the observed credential revision at interaction boundaries and before restoring a suspended campus panel. Checks are local and do not refresh coursework. There is no idle polling. Existing output can remain visible until the next interaction and in terminal scrollback. If verification fails, reconnect from Connections. The AI configuration and workspace links survive disconnection.
 

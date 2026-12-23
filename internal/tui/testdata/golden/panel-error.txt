@@ -17,7 +17,7 @@
     › Volver a intentar
       Ver materias
       Configurar conexiones
-      Probar una revisión de ejemplo
+
 
     IA sin configurar
     ↑ ↓ navegar    Enter abrir    Ctrl+C salir    R actualizar

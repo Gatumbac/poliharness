@@ -8,10 +8,7 @@
     poli courses   Consultar materias
     poli tasks     Consultar actividades
     poli week      Consultar la semana
-    poli demo      Ver la demostración
     poli --help    Ver todos los comandos
-
-    Los datos académicos son simulados.
 
     › Volver
 

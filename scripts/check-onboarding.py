@@ -82,19 +82,29 @@ if __name__ == "__main__":
             settings = b"/connections\n" if plain else down * 4 + enter
             manage_campus = "Ambas" if plain else "Administrar Aula Virtual Espol"
             walk(home, mode, [(home_ready, settings), (manage_campus, enter),
-                              ("Actualizar token", second), ("Salir del panel", b"/home\n" if plain else b"\x1b"),
-                              (home_ready, quit_keys)], "1")
+                              ("Desconectar cuenta", third),
+                              (manage_campus, quit_keys)], "1")
+            pathlib.Path(home, "work").mkdir()
+            send = b"\n" if plain else enter
+            walk(home, mode, [(home_ready, b"/link" + send),
+                              ("Vincular una actividad", second),
+                              ("pedirá permiso", second),
+                              ("Actividad vinculada.", b"/links" + send),
+                              ("Actividades vinculadas", enter if plain else b"\x1b"),
+                              ("Consulta general" if plain else "IA sin configurar", b"/unlink" + send),
+                              ("conservarán", second),
+                              ("Actividad desvinculada.", quit_keys)], "1")
             retry = b"/refresh\n" if plain else b"r"
             walk(home, mode, [(home_ready, retry), ("No pudimos actualizar", retry),
                               ("Actualizada ", quit_keys)], "outage")
-            walk(home, mode, [("Consultando Aula", b"\x1b"),
+            walk(home, mode, [("Consultando", b"\x1b"),
                               ("Consulta cancelada", quit_keys)], "blocked")
             files = [p for p in pathlib.Path(home).rglob("*") if p.is_file()]
             assert [p.name for p in files if marker in p.read_bytes()] == ["academic-credentials.json"]
             walk(home, mode, [(home_ready, retry), ("expiró", quit_keys)], "expire")
             assert not any(pathlib.Path(home).rglob("academic-credentials.json"))
-            walk(home, mode, [("Empieza con un ejemplo",
-                               b"/connections\n" if plain else third),
-                              (manage_campus, enter), ("Conectar Aula", enter),
+            walk(home, mode, [("Tu espacio de estudio",
+                               b"/connections\n" if plain else enter),
+                              (manage_campus, enter), ("Conectar Aula" if plain else "Sin conectar", enter),
                               ("oculto", marker + b"\r"), ("verificada", enter),
                               ("Conectada (solo esta sesión)" if plain else "Token temporal para esta sesión", third), (home_ready, quit_keys)], "1")

@@ -210,7 +210,7 @@ Captured after completing 6H before the owner's hands-on session and Phase 7 dis
 
 ### Pre-distribution conversation review
 
-Implementation through 4.6 is on main. [MVP acceptance](qa/mvp-acceptance.md) remains open. Both palettes passed synthetic tmux checks for stale picker text across six sizes. Physical Herdr confirmation remains open. Simulated outage recovery, cancellation and isolation passed focused checks. A linked CLI review produced a report with a live rubric and a synthetic file. Live weekly navigation, course filters, rubric return, general conversation recall and streaming cancellation were exercised. Verify the remaining manual checks in the acceptance record before sign-off.
+Implementation through 4.6 is on main. The owner recorded [MVP acceptance](qa/mvp-acceptance.md) on 2026-12-23 and froze new features for the stable release. Both palettes passed synthetic tmux checks for stale picker text across six sizes. Physical Herdr confirmation remains open. Simulated outage recovery, cancellation and isolation passed focused checks. A linked CLI review produced a report with a live rubric and a synthetic file. Live weekly navigation, course filters, rubric return, general conversation recall and streaming cancellation were exercised. Verify the remaining manual checks in the acceptance record before stable distribution.
 
 - [x] 4A. Review consent groups activity, file scope and provider details. Cancel remains the default.
 - [x] 4B. Review progress groups repeated operations while preserving partial results, errors and retries.
@@ -271,7 +271,7 @@ Verify installation without Go or elevated privileges, tamper rejection, atomic 
 - [x] Rehearse Distribution on GitHub and verify real signing for RC1.
 - [x] Stage the signed RC1 installer in the Azure workflow for first installations.
 - [ ] Replace the temporary RC1 pin with automatic verified stable selection.
-- [ ] Complete clean-machine checks, including Gatekeeper on both Mac architectures, and obtain manual MVP, integration, privacy and terms approval before publication.
+- [ ] Complete clean-machine checks, including Gatekeeper on both Mac architectures, and obtain integration, privacy and terms approval before publication.
 
 ### Phase 8 · P2 · Student beta
 

@@ -2,6 +2,7 @@
     PoliHarness                                                          dev
 
 
+
                           ██████╗  ██████╗ ██╗     ██╗
                           ██╔══██╗██╔═══██╗██║     ██║
                           ██████╔╝██║   ██║██║     ██║
@@ -11,13 +12,12 @@
 
                             ¿En qué trabajamos hoy?
 
-    Empieza con un ejemplo
-    Consulta materias simuladas o prueba una revisión de ejemplo.
+    Tu espacio de estudio
+    Conecta Aula Virtual Espol para consultar tus materias y actividades.
 
-    › Explorar el panel de demostración
-      Probar una revisión de ejemplo
-      Configurar conexiones
+    › Configurar conexiones
       Ver comandos disponibles
+
 
     IA sin configurar
     ↑ ↓ navegar    Enter abrir    Ctrl+C salir

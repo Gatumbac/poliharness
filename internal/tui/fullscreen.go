@@ -25,7 +25,7 @@ func folderLabel(dir string, err error) string {
 }
 
 func (m model) loadingHome() bool {
-	return m.screen == local && m.onPanel() && !m.temporary &&
+	return m.screen == local && m.onPanel() &&
 		(m.startup && m.task == restoreCampus || m.loading && !m.loaded && m.campusPanel())
 }
 

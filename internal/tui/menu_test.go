@@ -4,8 +4,8 @@ import "testing"
 
 func TestGuides(t *testing.T) {
 	var n navigation
-	if guide(welcome).choices[1] != explore {
-		t.Fatal("demo unreachable")
+	if guide(welcome).choices[1] != skip {
+		t.Fatal("skip missing")
 	}
 	n.focus = 2
 	n.visit(local)

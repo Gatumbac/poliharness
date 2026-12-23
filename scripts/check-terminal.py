@@ -45,10 +45,8 @@ def check(action, args=(), term="xterm-256color", background=None, walk=False):
                             assert time.monotonic() - start < 4 and select.select([master], [], [], 2)[0], data
                             data += os.read(master, 8192)
                 if walk:
-                    steps = [(b"2\n", b"cronograma"), (b"1\n", b"contactar"),
-                             (b"3\n", b"Bienvenido")] if plain else [
-                        (b"\x1b[B\r", b"cronograma"), (b"\r", b"contactar"),
-                        (b"\x1b[A\r", b"Bienvenido")]
+                    steps = [(b"1\n", b"Ambas"), (b"2\n", b"Gemini")] if plain else [
+                        (b"\r", b"Ambas"), (b"\x1b[B\r", b"Gemini")]
                     for keys, expected in steps:
                         os.write(master, keys)
                         frame = b""

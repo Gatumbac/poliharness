@@ -1,7 +1,5 @@
 package tui
 
-import "github.com/Gatumbac/poliharness/internal/demo"
-
 type screen uint8
 
 const (
@@ -9,10 +7,8 @@ const (
 	setup
 	local
 	commands
-	example
 	home
 	previous
-	follow
 	reviewActivity
 	resetFilters
 )
@@ -64,24 +60,19 @@ type page struct {
 
 var (
 	configure = choice{"Configurar Poli", setup}
-	explore   = choice{"Explorar la demostración", example}
 	skip      = choice{"Continuar sin configurar", local}
 	goBack    = choice{"Volver", previous}
-	goHome    = choice{"Volver al inicio", home}
 )
 
 func guide(s screen) page {
 	switch s {
 	case setup:
-		return page{"Configura tus conexiones\n\nProveedor de IA\nPara conectar tu cuenta, sal de Poli y ejecuta en tu terminal\n\npoli ai login\n\nPlataforma académica\nPor ahora puedes explorar materias y actividades simuladas.\n\nAmbas conexiones son opcionales.", []choice{explore, skip, goBack}}
+		return page{"Configura tus conexiones\n\nProveedor de IA\nPara conectar tu cuenta, sal de Poli y ejecuta en tu terminal\n\npoli ai login\n\nAmbas conexiones son opcionales.", []choice{skip, goBack}}
 	case local:
-		return page{"Puedes empezar sin conectar ninguna cuenta.\n\nExplora una revisión de ejemplo o consulta los comandos para ver materias y actividades simuladas.", []choice{explore, {"Ver comandos disponibles", commands}, configure}}
+		return page{"Puedes empezar sin conectar ninguna cuenta.", []choice{{"Ver comandos disponibles", commands}, configure}}
 	case commands:
-		return page{"Comandos disponibles\n\nEjecuta estos comandos desde tu terminal.\n\npoli courses   Consultar materias\npoli tasks     Consultar actividades\npoli week      Consultar la semana\npoli demo      Ver la demostración\npoli --help    Ver todos los comandos\n\nLos datos académicos son simulados.", []choice{goBack}}
+		return page{"Comandos disponibles\n\nEjecuta estos comandos desde tu terminal.\n\npoli courses   Consultar materias\npoli tasks     Consultar actividades\npoli week      Consultar la semana\npoli --help    Ver todos los comandos", []choice{goBack}}
 	default:
-		return page{"Bienvenido a Poli.\n\n¿Cómo quieres empezar?", []choice{configure, explore, skip}}
+		return page{"Bienvenido a Poli.\n\nConfigura tus conexiones para empezar.", []choice{configure, skip}}
 	}
-}
-func demoHeading() string {
-	return "Demostración\n" + demo.Course + "\n" + demo.Task + "\n\n" + demo.Notice + "\n\n"
 }

@@ -9,7 +9,7 @@ import (
 )
 
 func TestCommandSearch(t *testing.T) {
-	if len(commandMatches("", false)) != 18 || len(commandMatches("", true)) != 19 {
+	if len(commandMatches("", false)) != 17 || len(commandMatches("", true)) != 18 {
 		t.Fatal("catalog size")
 	}
 	for q, want := range map[string]string{"rvw": "/review", "re": "/review", "SEMANA": "/week", "tareas": "/tasks", "materias": "/courses", "modelo": "/models", "evaluar": "/review", "informe": "/report", "permisos": "/status", "salir": "/exit", "quit": "/quit", "back": "/back", "revision": "/review", "autorización": "/status"} {
@@ -113,6 +113,22 @@ func TestCommandPasteAndGuards(t *testing.T) {
 		block(&v)
 		if v.commandPopup() != nil {
 			t.Fatal("selector outside chat editor")
+		}
+	}
+}
+
+func TestRetiredInteractiveDemo(t *testing.T) {
+	m := chatModel(t, new(chatProvider))
+	if cmd := m.chatLine("/demo"); cmd != nil || !strings.Contains(m.chat.notice, "Comando desconocido") || m.chat.pending {
+		t.Fatal("retired command must stay local")
+	}
+	for _, s := range []screen{welcome, local, commands, setup, academic} {
+		m.screen = s
+		text := strings.ToLower(m.linear())
+		for _, word := range []string{"demo", "borrador", "pruebas", "rc1", "simulad"} {
+			if strings.Contains(text, word) {
+				t.Errorf("unexpected %q on screen %d", word, s)
+			}
 		}
 	}
 }

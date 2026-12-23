@@ -5,7 +5,6 @@ import (
 	"context"
 	a "github.com/Gatumbac/poliharness/internal/academic"
 	at "github.com/Gatumbac/poliharness/internal/academictest"
-	"github.com/Gatumbac/poliharness/internal/agent"
 	"github.com/Gatumbac/poliharness/internal/credentials"
 	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/Gatumbac/poliharness/internal/interaction"
@@ -120,12 +119,6 @@ func TestPanel(t *testing.T) {
 	m.account.Model = "alpha"
 	m.account.Present = true
 	gold("ai")
-	m.syncAction(preview)
-	gold("preview")
-	m.syncAction(leavePreview)
-	if m.active() {
-		t.Fatal("preview persisted")
-	}
 	if strings.ContainsAny(safeLabel("a\x1b\r\n"), "\x1b\r\n") {
 		t.Fatal("controls")
 	}
@@ -317,7 +310,6 @@ func TestPartialPanelRecovery(t *testing.T) {
 func TestIndependentPanel(t *testing.T) {
 	m := model{ctx: t.Context(), workers: new(sync.WaitGroup), width: 100, height: 35}
 	m.completed = true
-	m.factory = func() (*agent.Agent, error) { panic("unexpected agent construction") }
 	m.screen = local
 	d := panelData()
 	d.Identity = a.Identity{Source: a.ESPOL, Account: "private-account"}
@@ -435,11 +427,6 @@ func TestCampusFreshness(t *testing.T) {
 	if m.chat.request().Review.Mode != "general" {
 		t.Fatal("implicit academic context")
 	}
-	m.syncAction(preview)
-	m.syncAction(leavePreview)
-	if m.snap.FetchedAt != at || !m.active() || src.calls != 1 {
-		t.Fatal("preview")
-	}
 	src.failure = a.ErrUnavailable
 	m.syncAction(refresh)
 	if m.snap.FetchedAt != at || m.stale == "" || m.snap.Tasks == nil {
@@ -465,44 +452,35 @@ func TestCampusFreshness(t *testing.T) {
 }
 
 func TestCampusCachedRevision(t *testing.T) {
-	for _, previewing := range []bool{false, true} {
-		m := model{ctx: t.Context(), workers: new(sync.WaitGroup)}
-		m.screen = local
-		d := panelData()
-		m.useCoursework(d)
-		d.Identity = a.Identity{Source: a.ESPOL, Account: "41"}
-		d.Origin = a.ESPOLOrigin
-		store := new(credentials.AcademicMemoryStore)
-		m.session = interaction.NewAcademicSession(store, func(context.Context, string) (interaction.AcademicClient, a.Identity, error) {
-			return &panelClient{Source: d.Source(d.Now())}, d.Identity, nil
-		})
-		t.Cleanup(m.session.Close)
-		g, err := m.session.BeginLogin(m.ctx, []byte("fixture"))
-		if err != nil || m.session.CommitLogin(m.ctx, g, true) != nil {
-			t.Fatal("login")
-		}
-		m.useCoursework(d)
-		m.acceptPanel(m.ensurePanel()().(panelResult))
-		if m.snap.Next == nil {
-			t.Fatal("empty fixture")
-		}
-		if previewing {
-			m.syncAction(preview)
-		}
-		m.chat.draft = "private"
-		old, _ := store.Load(m.ctx)
-		if err := store.Delete(m.ctx, old.Revision); err != nil {
-			t.Fatal(err)
-		}
-		if previewing {
-			m.leaveDemo()
-		} else {
-			updated, _ := m.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
-			m = updated.(model)
-		}
-		if m.snap.Service != nil || m.suspended != nil || m.lifetime != nil || m.chat.draft != "" {
-			t.Fatal("stale academic state")
-		}
+	m := model{ctx: t.Context(), workers: new(sync.WaitGroup)}
+	m.screen = local
+	d := panelData()
+	m.useCoursework(d)
+	d.Identity = a.Identity{Source: a.ESPOL, Account: "41"}
+	d.Origin = a.ESPOLOrigin
+	store := new(credentials.AcademicMemoryStore)
+	m.session = interaction.NewAcademicSession(store, func(context.Context, string) (interaction.AcademicClient, a.Identity, error) {
+		return &panelClient{Source: d.Source(d.Now())}, d.Identity, nil
+	})
+	t.Cleanup(m.session.Close)
+	g, err := m.session.BeginLogin(m.ctx, []byte("fixture"))
+	if err != nil || m.session.CommitLogin(m.ctx, g, true) != nil {
+		t.Fatal("login")
+	}
+	m.useCoursework(d)
+	m.acceptPanel(m.ensurePanel()().(panelResult))
+	if m.snap.Next == nil {
+		t.Fatal("empty fixture")
+	}
+	m.chat.draft = "private"
+	old, _ := store.Load(m.ctx)
+	if err := store.Delete(m.ctx, old.Revision); err != nil {
+		t.Fatal(err)
+	}
+	updated, _ := m.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
+	m = updated.(model)
+	if m.snap.Service != nil || m.lifetime != nil || m.chat.draft != "" {
+		t.Fatal("stale academic state")
 	}
 }
 

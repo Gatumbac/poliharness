@@ -208,7 +208,7 @@ func (m model) panelView(p page, l layout) tea.View {
 	if singleBack {
 		actions = nil
 	}
-	if m.screen == local && !m.temporary {
+	if m.screen == local {
 		if m.canChat() {
 			actions = append(actions, shortcut{"Esc/Tab", "volver al chat"})
 		}

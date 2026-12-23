@@ -27,9 +27,6 @@ func (m model) activeWork() bool {
 	if m.loading || m.busy {
 		return true
 	}
-	if m.cancel != nil && m.screen == example {
-		return true
-	}
 	return m.chat.pending && m.chat.ask == nil && m.chat.notice != ""
 }
 

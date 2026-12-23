@@ -8,7 +8,7 @@ import (
 )
 
 func (m model) statusBar(w int) []string {
-	if m.screen != local || m.temporary || (m.loading && !m.loadingHome()) || m.chat.ask != nil || m.chat.browsing || m.height < 6 || w < 12 {
+	if m.screen != local || (m.loading && !m.loadingHome()) || m.chat.ask != nil || m.chat.browsing || m.height < 6 || w < 12 {
 		return nil
 	}
 	t, c, a := m.theme, m.chat, m.account

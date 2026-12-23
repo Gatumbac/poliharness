@@ -45,7 +45,7 @@ func (m model) canChat() bool {
 }
 
 func (m model) chatConfigured() bool {
-	return m.service != nil && m.account.Present && m.account.Model != "" && !m.temporary && m.onPanel()
+	return m.service != nil && m.account.Present && m.account.Model != "" && m.onPanel()
 }
 func (m model) writing() bool {
 	return (m.canChat() || m.chat.linksOnly) && m.screen == local && !m.chat.menu
@@ -217,12 +217,13 @@ func (m *model) chatLine(line string) tea.Cmd {
 		m.visit(setup)
 		return m.accountAction(changeModel)
 	case "/demo":
-		return m.route(example)
+		c.notice = "Comando desconocido. Escribe /help para consultar los comandos."
+		return nil
 	case "/refresh":
 		if m.active() {
 			return m.route(refresh)
 		}
-		c.notice = "Selecciona una fuente académica en /connections."
+		c.notice = "Conecta Aula Virtual Espol desde /connections."
 		return nil
 	case "/courses", "/tasks", "/week":
 		if m.snap.Tasks == nil && !(line == "/courses" && m.snap.Courses != nil) {
@@ -230,7 +231,7 @@ func (m *model) chatLine(line string) tea.Cmd {
 				c.notice = m.academicFailure()
 				return nil
 			}
-			c.notice = "Selecciona una fuente académica en /connections."
+			c.notice = "Conecta Aula Virtual Espol desde /connections."
 			return nil
 		}
 		return m.route(map[string]screen{"/courses": coursesView, "/tasks": tasksView, "/week": weekView}[line])

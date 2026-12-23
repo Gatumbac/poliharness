@@ -1,5 +1,6 @@
 
     PoliHarness                                                          dev
+
                           ██████╗  ██████╗ ██╗     ██╗
                           ██╔══██╗██╔═══██╗██║     ██║
                           ██████╔╝██║   ██║██║     ██║
@@ -17,7 +18,6 @@
     Datos de demostración.
 
     ↑  ¿Qué me pide esta actividad?
-
 
 
 

@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	a "github.com/Gatumbac/poliharness/internal/academic"
-	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/Gatumbac/poliharness/internal/distribution"
 	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/Gatumbac/poliharness/internal/private"
@@ -100,7 +99,7 @@ func dispatch(args []string, auth interaction.AcademicAuthenticator, openSetting
 		return 0
 	}
 	c := &interaction.Connections{OpenCampusSettings: openSettings, Directory: private.New, New: newProvider}
-	data := demoCoursework()
+	data := interaction.Coursework{Now: time.Now, LocalWorkspace: newLocalWorkspace}
 	var err error
 	if factory := campusFactory(auth); factory != nil {
 		c.CampusPanel = func(access interaction.AcademicAccess) interaction.Coursework {
@@ -113,9 +112,9 @@ func dispatch(args []string, auth interaction.AcademicAuthenticator, openSetting
 		}
 	}
 	if selected == modePlain {
-		err = tui.RunPlainPanel(ctx, os.Stdin, os.Stdout, demo.New, c, data)
+		err = tui.RunPlainPanel(ctx, os.Stdin, os.Stdout, c, data)
 	} else {
-		err = tui.Run(ctx, os.Stdin, os.Stdout, os.Getenv("NO_COLOR") != "", buildVersion(), demo.New, c, data)
+		err = tui.Run(ctx, os.Stdin, os.Stdout, os.Getenv("NO_COLOR") != "", buildVersion(), c, data)
 	}
 	cancel()
 	if code := <-done; code != 0 {

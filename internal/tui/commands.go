@@ -26,7 +26,6 @@ var commandsList = []slashCommand{
 	{"/connections", "Administrar tus conexiones", "configurar aula", "", ""},
 	{"/models", "Cambiar el modelo de IA", "modelos", "", ""},
 	{"/home", "Abrir el menú principal", "inicio volver", "/back", ""},
-	{"/demo", "Explorar una demostración", "ejemplo", "", ""},
 	{"/help", "Consultar los comandos disponibles", "ayuda", "", ""},
 	{"/exit", "Salir de Poli", "cerrar", "/quit", ""},
 	{"/link", "Vincular esta carpeta con una actividad", "asociar proyecto", "", ""},

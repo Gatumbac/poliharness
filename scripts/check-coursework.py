@@ -69,36 +69,15 @@ with private_home() as root:
     walk(False, [("Antes de empezar", b"\r"), ("Borrador 0.3", b"\r"),
                  ("Antes de empezar", b"\x1b[B\x1b[B\r"), ("Bienvenido", b"\x03")])
     assert json.loads(record.read_text()) == dict(version=1, termsVersion="0.3", privacyVersion="0.4")
-    walk(True, [("Bienvenido", b"4\n"), ("Ver política", b"2\n"), ("Borrador", b"/quit\n")])
+    walk(True, [("Bienvenido", b"3\n"), ("Ver política", b"2\n"), ("Borrador", b"/quit\n")])
     record.write_text(record.read_text().replace("0.3", "0.1", 1))
     walk(True, [("Antes de empezar", b"3\n"), ("Bienvenido", b"/quit\n")])
     prefs = config / "onboarding.json"
     prefs.write_text(json.dumps(dict(version=1, completed=True, academicSource="demo")))
     prefs.chmod(0o600)
-    walk(True, [("Tu semana", b"/courses\n"), ("Mis materias", b"1\n"),
-                ("Propuesta", b"/week\n"), ("Mi semana", b"/tasks\n"),
-                ("Mis actividades", b"8\n"), ("Filtrar actividades", b"2\n"),
-                ("Mis actividades", b"1\n"), ("Instrucciones", b"1\n"),
-                ("Muestra y reclutamiento", b"/quit\n")])
-    walk(False, [("Tu semana", b"\x1b[B\r"), ("Mi semana", b"\r"),
-                 ("Instrucciones", b"\x03")])
     for plain in (True, False):
-        send = b"\n" if plain else b"\r"
-        choose = b"2\n" if plain else b"\x1b[B\r"
-        walk(plain, [("Tu semana", b"/link" + send),
-                     ("Vincular una actividad", choose),
-                     ("pedirá permiso", choose),
-                     ("Actividad vinculada.", b"/links" + send),
-                     ("Actividades vinculadas", b"1\n" if plain else b"\x1b"),
-                     ("Consulta general" if plain else "IA sin configurar", b"/unlink" + send),
-                     ("conservarán", choose),
-                     ("Actividad desvinculada.", b"/exit" + send)])
-    for task in ("inventory-01", "tests"):
-        subprocess.run([exe, "link", "--course", "programming", "--id", task],
-                       cwd=project, env=env, check=True, stdout=subprocess.DEVNULL)
-    before = (config / "links.json").read_bytes()
-    for plain in (True, False):
-        walk(plain, [("Actividades vinculadas", b"1\n" if plain else b"\r"),
-                     ("Tu trabajo actual", b"/exit\n" if plain else b"\x03")])
-    assert before == (config / "links.json").read_bytes()
-    assert not list(project.iterdir())
+        walk(plain, [("Tu espacio de estudio", b"/demo\n" if plain else b"\x03")] +
+             ([("Comando desconocido", b"/exit\n")] if plain else []))
+    walk(True, [("Tu espacio de estudio", b"1\n"), ("Ambas", b"3\n"),
+                ("Tu espacio de estudio", b"/exit\n")])
+    assert json.loads(prefs.read_text())["academicSource"] == ""

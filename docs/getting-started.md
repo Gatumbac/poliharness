@@ -6,7 +6,7 @@ The interface is in Spanish. The screenshots below show a configured session wit
 
 ## 1. Try a sample proposal offline
 
-Run `poli demo` for a scripted exchange about a research proposal. To explore a sample week, open `poli`, read the [terms](terms-of-use.md) and [privacy policy](privacy.md), then choose demo coursework during setup. You can skip AI setup.
+Run `poli demo` for a scripted exchange about a research proposal. Open `poli` to read the [terms](terms-of-use.md) and [privacy policy](privacy.md), then connect Aula Virtual Espol or skip setup. You can skip AI setup.
 
 Use `poli --plain` for numbered menus. In the full-screen interface, press **Tab** to switch between the editor and menu, **Enter** to select and **Esc** to go back.
 

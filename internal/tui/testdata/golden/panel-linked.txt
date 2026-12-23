@@ -16,8 +16,8 @@
       Ver actividades
       Ver materias
       Configurar conexiones
-      Probar una revisión de ejemplo
       Actualizar datos
+
 
     IA sin configurar
     ↑ ↓ navegar    Enter abrir    Ctrl+C salir    R actualizar

@@ -7,7 +7,7 @@ from terminal_fixture import private_home
 helpers = runpy.run_path(str(pathlib.Path(__file__).with_name("check-onboarding.py")))
 walk, marker = helpers["walk"], helpers["marker"]
 
-for mode, proposal, campus in itertools.product(("plain", "inline"), (True, False), (True, False)):
+for mode, proposal in itertools.product(("plain", "inline"), (True, False)):
     with private_home() as home:
         plain = mode == "plain"
         enter = b"1\n" if plain else b"\r"
@@ -31,8 +31,7 @@ for mode, proposal, campus in itertools.product(("plain", "inline"), (True, Fals
             return b"Revisa los cambios" + send
 
         source = [("Conectar Aula", enter), ("oculto", marker + b"\r"),
-                  ("verificada", enter), ("Conectada", second)] if campus else [
-                      ("Usar datos", enter), ("Ambas", second)]
+                  ("verificada", enter), ("Conectada", second)]
         walk(home, mode, [("Bienvenido", enter), ("Ambas", enter)] + source + [
             ("fake4", enter),
             ("oculta", marker + b"\r"), ("alpha", second), ("conservar", enter),
@@ -55,7 +54,7 @@ for mode, proposal, campus in itertools.product(("plain", "inline"), (True, Fals
             ("Nueva", b"/review" + send),
             ("evaluar", enter),
             ("Consulta general", b"/exit" + send),
-        ], "1" if campus else "0")
+        ], "1")
         assert not any(marker in f.read_bytes() for f in pathlib.Path(home).rglob("*") if f.is_file())
 
 for mode in ("inline", "plain"):
@@ -69,11 +68,11 @@ for mode in ("inline", "plain"):
         second = b"2\n" if plain else b"\x1b[B\r"
         third = b"3\n" if plain else b"\x1b[B\x1b[B\r"
         walk(home, mode, [
-            ("Bienvenido", enter), ("Ambas", enter), ("Usar datos", enter),
-            ("Ambas", second), ("fake4", enter), ("oculta", marker + b"\r"),
+            ("Bienvenido", enter), ("Ambas", enter), ("Conectar Aula", enter), ("oculto", marker + b"\r"), ("verificada", enter),
+            ("Conectada", second), ("fake4", enter), ("oculta", marker + b"\r"),
             ("alpha", second), ("conservar", enter), ("actualizada", enter),
             ("Ambas", third), ("Tu trabajo actual", b"/review" + send),
             ("Actividad y carpeta", b"Cancelar\n" if plain else b"\x1b"),
             # The scope badge can return while cancellation still blocks typing.
             ("Escribe un mensaje…" if not plain else "cancelada", b"/exit" + send),
-        ])
+        ], "1")

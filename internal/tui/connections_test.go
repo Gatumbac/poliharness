@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"github.com/Gatumbac/poliharness/internal/config"
 	"github.com/Gatumbac/poliharness/internal/credentials"
-	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/Gatumbac/poliharness/internal/private"
 	"github.com/Gatumbac/poliharness/internal/provider"
@@ -68,9 +67,9 @@ func TestFakeTerminal(t *testing.T) {
 	}
 	var err error
 	if mode == "plain" {
-		err = RunPlainPanel(t.Context(), os.Stdin, os.Stdout, demo.New, terminalConnections(), reviewPanel())
+		err = RunPlainPanel(t.Context(), os.Stdin, os.Stdout, terminalConnections(), reviewPanel())
 	} else {
-		err = Run(t.Context(), os.Stdin, os.Stdout, true, "dev", demo.New, terminalConnections(), reviewPanel())
+		err = Run(t.Context(), os.Stdin, os.Stdout, true, "dev", terminalConnections(), reviewPanel())
 	}
 	if err != nil {
 		t.Fatal(err)
@@ -133,10 +132,10 @@ func TestConnections(t *testing.T) {
 	pick(0)
 	pick(2)
 	m = newModel()
-	if m.screen != local || !m.account.Present || m.account.Model != "epsilon" || m.saved != "demo" {
+	if m.screen != local || !m.account.Present || m.account.Model != "epsilon" || m.saved != "" {
 		t.Fatal("missing saved configuration")
 	}
-	pick(2)
+	pick(1)
 	pick(1)
 	check("manage")
 	pick(0)

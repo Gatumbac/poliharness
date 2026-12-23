@@ -1,6 +1,6 @@
 # MVP acceptance
 
-**Open as of 2026-12-22.** The planned functionality through 4.6 is implemented. Final student acceptance is pending. Distribution and the student beta remain separate [roadmap](../roadmap.md) milestones.
+**Accepted by the product owner on 2026-12-23.** Feature work is frozen through the first stable release. Outstanding manual checks below remain unverified. Distribution and the student beta remain separate [roadmap](../roadmap.md) milestones.
 
 ## Verified baseline
 

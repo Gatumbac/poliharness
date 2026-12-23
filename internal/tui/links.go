@@ -27,8 +27,8 @@ func (l linkMenu) label() string {
 
 func (m *model) openLinks(command string) {
 	c := &m.chat
-	if m.temporary || !m.active() || m.data.Workspace == nil {
-		c.notice = "Selecciona una fuente académica en /connections."
+	if !m.active() || m.data.Workspace == nil {
+		c.notice = "Conecta Aula Virtual Espol desde /connections."
 		return
 	}
 	w, err := m.data.Workspace()
@@ -101,7 +101,7 @@ func (m *model) chooseLink(p *decision, i int) {
 	if i == 0 || l.command == "/links" {
 		return
 	}
-	if !m.active() || m.temporary || l.identity != m.data.Identity || !m.checkCampus() {
+	if !m.active() || l.identity != m.data.Identity || !m.checkCampus() {
 		return
 	}
 	if !p.picker {
@@ -189,5 +189,5 @@ func (m *model) saveLink(l *linkMenu) {
 }
 
 func (m model) linkShortcut() bool {
-	return m.screen == local && !m.chatConfigured() && !m.busy && !m.loading && !m.temporary && m.active() && m.data.Workspace != nil
+	return m.screen == local && !m.chatConfigured() && !m.busy && !m.loading && m.active() && m.data.Workspace != nil
 }

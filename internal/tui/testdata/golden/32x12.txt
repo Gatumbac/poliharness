@@ -2,10 +2,10 @@ PoliHarness
 
 Bienvenido a Poli.
 
-¿Cómo quieres empezar?
+Configura tus conexiones para
+empezar.
 
 › Configurar Poli
-  Explorar la demostración
   Continuar sin configurar
 
 ↑ ↓  Enter  Esc

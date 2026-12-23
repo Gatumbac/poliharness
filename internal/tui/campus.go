@@ -21,7 +21,6 @@ const (
 	keepToken
 	saveToken
 	forgetToken
-	campusDemo
 )
 
 type campusUI struct {
@@ -53,8 +52,6 @@ func (m model) campusLabel() string {
 		return "Sesión expirada. Vuelve a conectarte"
 	case m.campusStatus.Stored:
 		return "Token guardado sin comprobar"
-	case m.source == a.Demo:
-		return "Demostración"
 	}
 	return "Sin conectar"
 }
@@ -132,7 +129,7 @@ func (m model) campusPage() page {
 	}
 	add := func(label string, t screen) { p.choices = append(p.choices, choice{label, t}) }
 	if m.session == nil {
-		p.body = "La conexión con Aula Virtual Espol todavía no está disponible en esta versión."
+		p.body = "Aula Virtual Espol no está disponible."
 	} else {
 		if m.campusStatus.Stored && !m.connected() {
 			add("Comprobar conexión", restoreCampus)
@@ -145,14 +142,11 @@ func (m model) campusPage() page {
 		}
 		add(label, tokenEntry)
 	}
-	p.body += "\nLa demostración usa materias y actividades simuladas."
 	if m.connected() || m.campusStatus.Stored || m.source == a.ESPOL {
-		add("Explorar la demostración", campusDemo)
 		if m.session != nil {
 			add("Desconectar cuenta", campusLogout)
 		}
 	} else {
-		add("Usar datos de demostración", useDemo)
 		add("Continuar sin conexión académica", omit)
 	}
 	add("Volver", previous)
@@ -202,9 +196,6 @@ func (m *model) campusAction(target screen) tea.Cmd {
 		}
 		m.screen = target
 		return nil
-	case campusDemo:
-		m.navigation = navigation{position: position{screen: local}}
-		return m.route(preview)
 	}
 	m.operation++
 	m.task, m.busy = target, true
@@ -266,7 +257,6 @@ func (m *model) applyCampus(r campusResult) {
 	if m.lifetime != nil && m.lifetime.Err() != nil {
 		m.access = interaction.AcademicAccess{}
 		m.lifetime = nil
-		m.suspended = nil
 		m.dashboard = dashboard{data: m.base}
 		m.drafts = nil
 		m.endChat()
@@ -315,6 +305,7 @@ func (m *model) applyCampus(r campusResult) {
 			if r.preference == nil {
 				if task == saveToken {
 					m.saved = a.ESPOL
+					m.legacySource = false
 				} else if m.saved == a.ESPOL {
 					m.saved = ""
 				}

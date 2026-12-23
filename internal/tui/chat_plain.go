@@ -106,8 +106,6 @@ func (m *model) runPlainChat(cmd tea.Cmd, out io.Writer) error {
 		case accountResult:
 			m.applyAccount(v)
 			cmd = m.ensurePanel()
-		case outcome:
-			m.receive(v)
 		case panelResult:
 			m.acceptPanel(v)
 		}

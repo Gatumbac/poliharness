@@ -4,7 +4,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"context"
 	"errors"
-	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/charmbracelet/colorprofile"
 	"io"
@@ -26,7 +25,7 @@ func (in terminalInput) Read(p []byte) (int, error) {
 	return n, err
 }
 
-func Run(ctx context.Context, in, out *os.File, noColor bool, version string, factory demo.Factory, c *interaction.Connections, data ...interaction.Coursework) error {
+func Run(ctx context.Context, in, out *os.File, noColor bool, version string, c *interaction.Connections, data ...interaction.Coursework) error {
 	ctx, cancel := context.WithCancel(ctx)
 	var workers sync.WaitGroup
 
@@ -34,7 +33,7 @@ func Run(ctx context.Context, in, out *os.File, noColor bool, version string, fa
 	if noColor {
 		opts = append(opts, tea.WithColorProfile(colorprofile.ASCII))
 	}
-	root := model{ctx: ctx, workers: &workers, factory: factory, version: version, theme: theme{noColor: noColor}, loader: loader{animated: true}}
+	root := model{ctx: ctx, workers: &workers, version: version, theme: theme{noColor: noColor}, loader: loader{animated: true}}
 	root.startSettings(c)
 	if len(data) > 0 {
 		root.useCoursework(data[0])

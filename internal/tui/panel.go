@@ -7,7 +7,6 @@ import (
 	"fmt"
 	a "github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/credentials"
-	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/charmbracelet/x/ansi"
 	"slices"
@@ -17,8 +16,7 @@ import (
 )
 
 const (
-	preview screen = 10 + iota
-	coursesView
+	coursesView screen = 10 + iota
 	courseView
 	tasksView
 	filtersView
@@ -33,18 +31,17 @@ const (
 	refresh
 	nextTask
 	linkedTask
-	leavePreview
 	retryDetail
 )
 
 type dashboard struct {
-	stale                                  string
-	data                                   interaction.Coursework
-	snap                                   interaction.Snapshot
-	temporary, loading, panelError, loaded bool
-	detailForbidden                        bool
-	linked                                 *a.Assignment
-	detail                                 a.Detail
+	stale                       string
+	data                        interaction.Coursework
+	snap                        interaction.Snapshot
+	loading, panelError, loaded bool
+	detailForbidden             bool
+	linked                      *a.Assignment
+	detail                      a.Detail
 }
 type panelResult struct {
 	id       uint64
@@ -61,7 +58,7 @@ func (m model) active() bool {
 	if m.data.Identity.Source == a.ESPOL {
 		return m.lifetime != nil && m.lifetime.Err() == nil
 	}
-	return m.temporary || m.saved == a.Demo && !m.connected()
+	return m.saved == a.Demo && !m.connected()
 }
 func (m model) onPanel() bool {
 	switch m.screen {
@@ -71,7 +68,7 @@ func (m model) onPanel() bool {
 	return false
 }
 func (m *model) ensurePanel() tea.Cmd {
-	if m.screen == local && !m.temporary && m.connected() && m.lifetime == nil && m.service != nil && m.service.CampusPanel != nil {
+	if m.screen == local && m.connected() && m.lifetime == nil && m.service != nil && m.service.CampusPanel != nil {
 		access, err := m.session.Access()
 		if err == nil {
 			m.dashboard = dashboard{data: m.service.CampusPanel(access)}
@@ -94,12 +91,12 @@ func (m *model) fetch(task *a.Assignment) tea.Cmd {
 	m.detailForbidden = false
 	ctx, cancel := context.WithCancel(m.academicContext())
 	m.cancel = cancel
-	data, tmp, service := m.data, m.temporary, m.snap.Service
+	data, service := m.data, m.snap.Service
 	r := panelResult{id: m.id, task: task != nil}
 	done := make(chan panelResult, 1)
 	m.workers.Go(func() {
 		if task == nil {
-			r.snapshot = data.Load(ctx, tmp)
+			r.snapshot = data.Load(ctx, false)
 		} else {
 			r.detail, r.err = service.Task(ctx, task.CourseID, task.ID)
 		}
@@ -199,17 +196,8 @@ func (m model) rows() []a.Assignment {
 	return rows
 }
 func (m *model) panelAction(target screen) (tea.Cmd, bool) {
-	if target == home || target == leavePreview || target == previous && m.temporary && m.screen == local {
-		if m.temporary {
-			m.leaveDemo()
-			m.navigation = navigation{position: position{screen: local}}
-			return nil, true
-		}
+	if target == home {
 		return nil, false
-	}
-	if target == setup && m.temporary {
-		m.leaveDemo()
-		m.navigation = navigation{position: position{screen: local}}
 	}
 	if !m.onPanel() {
 		return nil, false
@@ -220,19 +208,6 @@ func (m *model) panelAction(target screen) (tea.Cmd, bool) {
 		return nil, true
 	}
 	switch target {
-	case preview:
-		if m.campusPanel() {
-			previous := m.dashboard
-			m.suspended = &previous
-			m.dashboard = dashboard{data: m.base}
-		}
-		if m.data.Source == nil {
-			m.data.Identity = a.DemoIdentity()
-			m.data.Source = func(now time.Time) a.Source { return demo.NewCoursework(now) }
-		}
-		m.focus = 0
-		m.temporary = true
-		return m.fetch(nil), true
 	case refresh:
 		m.navigation = navigation{position: position{screen: local}}
 		return m.fetch(nil), true
@@ -412,14 +387,14 @@ func (m *model) rollover(force bool) tea.Cmd {
 }
 
 func (m model) academicContext() context.Context {
-	if !m.temporary && m.lifetime != nil {
+	if m.lifetime != nil {
 		return m.lifetime
 	}
 	return m.ctx
 }
 
 func (m *model) useCoursework(data interaction.Coursework) {
-	if data.Identity.Source == a.Demo {
+	if data.Identity.Source != a.ESPOL {
 		m.base = data
 	}
 	if m.lifetime != nil {
@@ -456,7 +431,6 @@ func (m *model) disconnectCampus(expired bool) {
 	} else if expired {
 		m.notice = "La sesión de Aula Virtual Espol expiró. Genera un nuevo token en https://aulavirtual.espol.edu.ec/profile/settings y vuelve a conectarte."
 	}
-	m.suspended = nil
 	m.dashboard = dashboard{data: m.base}
 	if m.data.Now == nil {
 		m.data.Now = time.Now
@@ -466,15 +440,6 @@ func (m *model) disconnectCampus(expired bool) {
 }
 
 func (m model) campusPanel() bool { return m.data.Identity.Source == a.ESPOL }
-func (m *model) leaveDemo() {
-	if m.suspended != nil {
-		m.dashboard = *m.suspended
-		m.suspended = nil
-		m.checkCampus()
-	} else {
-		m.dashboard = dashboard{data: m.data}
-	}
-}
 func (m *model) cancelPanel() {
 	m.loading = false
 	m.discard()

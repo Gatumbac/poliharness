@@ -6,7 +6,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"context"
 	"fmt"
-	"github.com/Gatumbac/poliharness/internal/demo"
 	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/muesli/cancelreader"
 	"golang.org/x/term"
@@ -17,14 +16,14 @@ import (
 	"sync"
 )
 
-func RunPlain(ctx context.Context, in *os.File, out io.Writer, factory demo.Factory, connections ...*interaction.Connections) error {
+func RunPlain(ctx context.Context, in *os.File, out io.Writer, connections ...*interaction.Connections) error {
 	var c *interaction.Connections
 	if len(connections) > 0 {
 		c = connections[0]
 	}
-	return RunPlainPanel(ctx, in, out, factory, c, interaction.Coursework{})
+	return RunPlainPanel(ctx, in, out, c, interaction.Coursework{})
 }
-func RunPlainPanel(ctx context.Context, in *os.File, out io.Writer, factory demo.Factory, c *interaction.Connections, data interaction.Coursework) error {
+func RunPlainPanel(ctx context.Context, in *os.File, out io.Writer, c *interaction.Connections, data interaction.Coursework) error {
 	reader, err := cancelreader.NewReader(in)
 	if err != nil {
 		return err
@@ -37,20 +36,20 @@ func RunPlainPanel(ctx context.Context, in *os.File, out io.Writer, factory demo
 			<-done
 		}
 	}()
-	return plainLoop(ctx, reader, out, factory, in, c, data)
+	return plainLoop(ctx, reader, out, in, c, data)
 }
 
-func plain(ctx context.Context, in io.Reader, out io.Writer, factory demo.Factory) error {
-	return plainLoop(ctx, in, out, factory, nil, nil, interaction.Coursework{})
+func plain(ctx context.Context, in io.Reader, out io.Writer) error {
+	return plainLoop(ctx, in, out, nil, nil, interaction.Coursework{})
 }
 
 type singleByte struct{ io.Reader }
 
 func (s singleByte) Read(p []byte) (int, error) { return s.Reader.Read(p[:min(len(p), 1)]) }
-func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Factory, file *os.File, c *interaction.Connections, data interaction.Coursework) error {
+func plainLoop(ctx context.Context, in io.Reader, out io.Writer, file *os.File, c *interaction.Connections, data interaction.Coursework) error {
 	const limit = 4096
 	r := bufio.NewReaderSize(singleByte{in}, limit+2)
-	m := model{terminal: file, ctx: ctx, workers: new(sync.WaitGroup), factory: factory}
+	m := model{terminal: file, ctx: ctx, workers: new(sync.WaitGroup)}
 	if c != nil {
 		m.startSettings(c)
 		defer c.Cancel()
@@ -164,7 +163,7 @@ func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Fa
 		case "/exit", "/quit":
 			return nil
 		case "/help":
-			msg = "Elige un número. /back Volver    /home Inicio    /demo Demostración    /courses Materias    /tasks Actividades    /week Semana    /refresh Actualizar    /connections Conexiones    /exit o /quit Salir\n" + m.linear()
+			msg = "Elige un número. /back Volver    /home Inicio    /courses Materias    /tasks Actividades    /week Semana    /refresh Actualizar    /connections Conexiones    /exit o /quit Salir\n" + m.linear()
 			continue
 		case "/refresh":
 			if !m.onPanel() || !m.active() {
@@ -174,7 +173,7 @@ func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Fa
 			target = refresh
 		case "/courses", "/week", "/tasks", "/connections":
 			if !m.onPanel() || (!m.active() && input != "/connections") || m.snap.Tasks == nil && input != "/connections" && !(input == "/courses" && m.snap.Courses != nil) {
-				msg = "Vuelve al inicio y elige una fuente académica.\n" + m.linear()
+				msg = "Conecta Aula Virtual Espol desde /connections.\n" + m.linear()
 				continue
 			}
 			target = map[string]screen{"/courses": coursesView, "/week": weekView, "/tasks": tasksView, "/connections": setup}[input]
@@ -184,7 +183,8 @@ func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Fa
 		case "/back":
 			target = previous
 		case "/demo":
-			target = example
+			msg = "Comando desconocido. Escribe /help para consultar los comandos.\n"
+			continue
 		case "":
 			msg = ""
 			continue
@@ -241,8 +241,6 @@ func (m *model) plainAction(file *os.File, out io.Writer, target screen) error {
 			return m.waitCampus(file, out, cmd)
 		}
 		switch v := cmd().(type) {
-		case outcome:
-			m.receive(v)
 		case panelResult:
 			m.acceptPanel(v)
 		case accountResult:

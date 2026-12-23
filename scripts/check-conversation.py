@@ -20,7 +20,7 @@ for mode in ("plain", "inline"):
             ("actualizada", enter), ("Ambas", third),
         ] + ([("Consulta general", b"Pregunta" + send)] if plain else [
             ("/context", b"/"),
-            ("1/18", b"permisos"),
+            ("1/17", b"permisos"),
             ("permisos▏", send),
             ("Sin autorización", b"Pregunta" + send),
         ]) + [

@@ -14,7 +14,6 @@ import (
 
 const (
 	academic screen = 30 + iota
-	useDemo
 	omit
 	finish
 	manage
@@ -40,6 +39,7 @@ type settings struct {
 	service                 *interaction.Connections
 	account                 interaction.Account
 	source, saved           string
+	legacySource            bool
 	completed               bool
 	selected                provider.Info
 	models                  []string
@@ -66,6 +66,10 @@ func (m *model) startSettings(c *interaction.Connections) {
 		return
 	}
 	m.source = p.AcademicSource
+	if m.source == "demo" {
+		m.legacySource = true
+		m.source = ""
+	}
 	m.saved = m.source
 	m.completed = p.Completed
 	if p.Completed {
@@ -116,9 +120,6 @@ func (m model) accountPage() page {
 	switch m.screen {
 	case setup:
 		src := m.campusLabel()
-		if s.source == "demo" && !m.connected() {
-			src = "Demostración"
-		}
 		if m.inline {
 			return m.connectionOverview(src)
 		}
@@ -217,9 +218,6 @@ func (m *model) accountAction(action screen) tea.Cmd {
 	m.focus = 0
 	m.scroll = 0
 	switch action {
-	case useDemo:
-		m.source = "demo"
-		action = setup
 	case omit:
 		m.source = ""
 		action = setup
@@ -280,7 +278,11 @@ func (m *model) accountAction(action screen) tea.Cmd {
 		defer func() { done <- r }()
 		switch action {
 		case finish:
-			r.err = s.service.Complete(ctx, s.source, s.saved)
+			observed := s.saved
+			if s.legacySource {
+				observed = "demo"
+			}
+			r.err = s.service.Complete(ctx, s.source, observed)
 			r.target = local
 		case catalog, changeModel:
 			r.changing = action == changeModel
@@ -362,6 +364,7 @@ func (m *model) applyAccount(r accountResult) {
 		}
 		m.completed = true
 		m.saved = m.source
+		m.legacySource = false
 		m.navigation = navigation{position: position{screen: local}}
 	}
 }
@@ -407,7 +410,7 @@ func (m *model) route(target screen) tea.Cmd {
 			target = tokenStorage
 		}
 	}
-	if target == home || target == example {
+	if target == home {
 		if m.session != nil {
 			m.abandonToken()
 		}
@@ -432,7 +435,7 @@ func (m *model) route(target screen) tea.Cmd {
 		}
 		return cmd
 	}
-	if target == setup || target == example || target == selectLink || target == skipLink || target == preview || target == refresh {
+	if target == setup || target == selectLink || target == skipLink || target == refresh {
 		m.endChat()
 	}
 	if m.data.Now != nil {
@@ -443,7 +446,7 @@ func (m *model) route(target screen) tea.Cmd {
 	if m.service == nil {
 		return m.choose(target)
 	}
-	if target == home || target == example {
+	if target == home {
 		m.source = m.saved
 		m.secret.clear()
 		m.releaseAttempt()
@@ -462,10 +465,6 @@ func (m *model) route(target screen) tea.Cmd {
 	if m.screen == welcome && target == local {
 		m.source = m.saved
 		target = finish
-	}
-	if target == setup && m.screen == example {
-		m.discard()
-		m.visit(previous)
 	}
 	if target == keyEntry {
 		m.selected = m.account.Providers[m.focus]

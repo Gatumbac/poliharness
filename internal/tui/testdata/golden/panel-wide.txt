@@ -29,8 +29,8 @@
       Ver actividades
       Ver materias
       Configurar conexiones
-      Probar una revisión de ejemplo
       Actualizar datos
+
 
 
 

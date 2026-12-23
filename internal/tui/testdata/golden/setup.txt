@@ -8,13 +8,9 @@
 
     poli ai login
 
-    Plataforma académica
-    Por ahora puedes explorar materias y actividades simuladas.
-
     Ambas conexiones son opcionales.
 
-    › Explorar la demostración
-      Continuar sin configurar
+    › Continuar sin configurar
       Volver
 
     ↑ ↓ navegar    Enter continuar    Esc volver

@@ -30,7 +30,7 @@ The demo runs two scripted questions about a sample research proposal. It uses n
 
 | Goal | Where to start | What you need |
 | --- | --- | --- |
-| Explore a sample course | Open `poli` and select demo coursework | No account |
+| Explore a sample course | Run `poli courses --source demo` | No account |
 | Check deadlines and rubrics | Connect Aula Virtual Espol, then run `poli week` | Your personal Canvas token |
 | Discuss a local draft | Run `poli review --local` in the project folder | An AI provider and permission to share files |
 | Review against an assignment | Use `/link` in the project folder, select the task and request `/review` | Coursework, an AI provider and permission to share the relevant material |
