@@ -38,6 +38,8 @@ existing installation endpoint. Validate the public HTTPS digest after deploymen
 
 ## Assets and dependencies
 
+The navigation uses a local copy of the [GitHub mark](https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png). The offline example runs as a standalone shell command after installation.
+
 The site imports the original PNGs from `../docs/screenshots/`. They show
 the installed v0.1.0 binary in xterm.js with approved coursework and a
 fictional file reviewed by DeepSeek. Preserve terminal colors and layout.

@@ -16,8 +16,8 @@ const repo = 'https://github.com/Gatumbac/poliharness';
 const version = websiteRelease(process.env);
 const docs = repo + '/blob/main/docs/';
 const title = t(
-  'PoliHarness | Tu semestre en la terminal',
-  'PoliHarness | Your semester in the terminal',
+  'Tu semestre en la terminal con PoliHarness',
+  'Your semester in the terminal with PoliHarness',
 );
 const description = t(
   'Consulta tus entregas, revisa tu trabajo con la rúbrica y pregunta sobre tus archivos desde la terminal.',
@@ -149,8 +149,7 @@ const scenes = [
         </p>
         <Command {en} />
         <div class="compat">
-          {version && <span>{t('Instala o actualiza Poli', 'Install or update Poli')}</span>}
-          Linux &nbsp; / &nbsp; macOS{' '}
+          <span>{t('Disponible para Linux y macOS', 'Available for Linux and macOS')}</span>
           <a href="#install">{t('Guía de instalación', 'Installation guide')}</a>
         </div>
         <Terminal
@@ -162,7 +161,7 @@ const scenes = [
           )}
         />
         <small>
-          {t('Las capturas utilizan datos de ejemplo.', 'Screenshots use sample data.')}
+          {t('Las capturas muestran PoliHarness en uso.', 'The screenshots show PoliHarness in use. The terminal interface is in Spanish.')}
         </small>
       </section>
       <section class="wrap section" id="product">
@@ -292,21 +291,39 @@ const scenes = [
       <section class="band" id="install">
         <div class="wrap section">
           <h2>{t('Instala PoliHarness.', 'Install PoliHarness.')}</h2>
-          <p>Linux {t('y', 'and')} macOS (amd64 / arm64)</p>
-          {version && <p>{t('Usa el mismo comando para instalar Poli o actualizar desde RC1.', 'Use the same command to install Poli or upgrade from RC1.')}</p>}
+          <p>{t('Disponible para Linux y macOS en equipos x86-64 y ARM64.', 'Available for Linux and macOS on x86-64 and ARM64.')}</p>
+          {version && (
+            <p>
+              <External {en} href={repo + '/releases/tag/' + version}>PoliHarness {version}</External>
+            </p>
+          )}
+          <p>
+            {t('Este comando descarga y ejecuta un script que instala o actualiza Poli en', 'This command downloads and runs a script that installs or updates Poli in')}
+            {' '}<code>~/.local/bin</code>.{' '}
+            {version && <External {en} href="/install.sh">{t('Consultar el script', 'View the script')}</External>}
+          </p>
+          <p>{t('Abre tu terminal, pega el comando y pulsa Enter.', 'Open your terminal, paste the command and press Enter.')}</p>
           <Command {en} />
-          <p>
-            {t(
-              'Abre tu terminal, pega el comando y pulsa Enter.',
-              'Open your terminal, paste the command and press Enter.',
-            )}
-          </p>
-          <p>
-            {t('Después, ejecuta', 'Then run')} <code>poli</code>.
-          </p>
-          <p>
-            {t('Sigue las instrucciones para conectar Aula Virtual Espol y tu proveedor de IA.', 'Follow the prompts to connect Aula Virtual Espol and your AI provider.')}
-          </p>
+          <p>{t('Para empezar, ejecuta', 'To get started, run')} <code>poli</code>.</p>
+          <p>{t(
+            'Conecta Aula Virtual Espol para consultar tus actividades. Si quieres revisar un trabajo con IA, configura también tu proveedor.',
+            'Connect Aula Virtual Espol to see your assignments. To review your work with AI, set up your provider too.',
+          )}</p>
+          <details>
+            <summary>{t('¿Tu terminal no reconoce el comando?', 'Command not found?')}</summary>
+            <p>{t('Abre Poli con', 'Start Poli with')} <code>~/.local/bin/poli</code>.</p>
+            <External {en} href={docs + 'distribution.md#install-or-update'}>
+              {t('Cómo configurar el PATH', 'How to set up your PATH')}
+            </External>
+          </details>
+          <details>
+            <summary>{t('Ver un ejemplo sin configurar cuentas', 'See an example without setting up accounts')}</summary>
+            <p>{t('En tu terminal, fuera de Poli, ejecuta', 'In your shell, outside Poli, run')} <code>poli demo</code>.</p>
+            <p>{t(
+              'Verás dos preguntas y respuestas preparadas sobre una propuesta de investigación. El ejemplo usa datos simulados y funciona sin conexión, sin IA y sin leer tus archivos.',
+              'See two scripted questions and answers about a research proposal. The example runs offline with sample data, without using AI or reading your files.',
+            )}</p>
+          </details>
           <div class="links">
             <External {en} href={repo + (version ? '/releases/tag/' + version : '/releases')}>
               {t('Descarga manual', 'Manual download')}

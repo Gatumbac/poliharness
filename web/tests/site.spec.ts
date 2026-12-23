@@ -13,18 +13,25 @@ for (const lang of ['es', 'en']) {
     const content = await page.locator('body').textContent();
     await expect(page.locator('main')).not.toContainText(/PoliHarness\s+dev\b/);
     expect(content).not.toMatch(
-      /\b(?:demo|demostración|fake\d*|beta|borrador|draft(?!\.md)|pruebas?)\b|example\.invalid/i,
+      /\b(?:demostración|fake\d*|beta|borrador|draft(?!\.md)|pruebas?)\b|example\.invalid/i,
     );
     await expect(page.locator('#privacy')).toContainText(lang === 'es' ? 'tu token' : 'your token');
-    await expect(page.locator('a[href^="https://github.com"][target="_blank"][rel~="noopener"]')).toHaveCount(9);
+    await expect(page.locator('a[href^="https://github.com"][target="_blank"][rel~="noopener"]')).toHaveCount(await page.locator("body[data-release]").count() ? 11 : 10);
     await expect(page.locator('a[href^="#"][target]')).toHaveCount(0);
+    await expect(page.locator(".hero")).not.toContainText("poli demo");
+    for (const detail of await page.locator("#install details").all()) {
+      await detail.locator("summary").click();
+      await expect(detail.locator("code")).toBeVisible();
+    }
+    await expect(page.locator("#install details code")).toHaveText(["~/.local/bin/poli", "poli demo"]);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     const screenshots = page.locator('.screen img');
     await expect(screenshots).toHaveCount(7);
     await screenshots.evaluateAll(images => Promise.all(images.map(image => (image as HTMLImageElement).decode())));
     await expect(page.locator('#privacy .screen img')).toHaveAttribute('src', /permission.*png/);
     await expect(page.locator('#report .screen img')).toHaveAttribute('src', /report.*png/);
     await expect(page.locator('footer a[href$="/privacy.md"]')).toHaveCount(1);
-    await expect(page.locator('#install code').last()).toHaveText('poli');
+    await expect(page.locator('#install > div > p code').last()).toHaveText('poli');
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });
       for (const width of [320, 390, 430, 768, 899, 900, 901, 1366, 1440, 1920]) {
