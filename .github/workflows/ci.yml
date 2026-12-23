@@ -11,14 +11,11 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ci-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
-
 env:
   POLI_LIVE_TESTS: '0'
 
 jobs:
+  # Decide scope before cancelling older jobs. Web pushes must not interrupt Go checks.
   scope:
     name: Select checks
     if: github.event.repository.visibility == 'public' || github.event_name == 'workflow_dispatch'
@@ -43,6 +40,9 @@ jobs:
     name: Code quality
     needs: scope
     if: needs.scope.outputs.mode != 'skip'
+    concurrency:
+      group: ci-${{ github.event_name }}-${{ github.ref }}-${{ needs.scope.outputs.mode }}-quality
+      cancel-in-progress: true
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -67,6 +67,9 @@ jobs:
     name: Security
     needs: scope
     if: needs.scope.outputs.mode != 'skip'
+    concurrency:
+      group: ci-${{ github.event_name }}-${{ github.ref }}-${{ needs.scope.outputs.mode }}-security
+      cancel-in-progress: true
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -88,6 +91,9 @@ jobs:
       matrix: ${{ fromJSON(needs.scope.outputs.matrix) }}
     needs: scope
     if: needs.scope.outputs.mode != 'skip'
+    concurrency:
+      group: ci-${{ github.event_name }}-${{ github.ref }}-${{ needs.scope.outputs.mode }}-native-${{ matrix.os }}-${{ matrix.arch }}
+      cancel-in-progress: true
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     steps:
@@ -163,6 +169,9 @@ jobs:
         arch: [amd64, arm64]
     needs: scope
     if: needs.scope.outputs.mode != 'skip'
+    concurrency:
+      group: ci-${{ github.event_name }}-${{ github.ref }}-${{ needs.scope.outputs.mode }}-cross-${{ matrix.os }}-${{ matrix.arch }}
+      cancel-in-progress: true
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

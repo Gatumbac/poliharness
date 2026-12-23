@@ -74,7 +74,7 @@ All five PTYs and existing golden fixtures passed. The race-enabled coverage run
 
 ## Continuous integration
 
-[CI](https://github.com/Gatumbac/poliharness/actions/workflows/ci.yml) runs on main pushes, pull requests targeting main, manual dispatch and a daily schedule at 08:17 UTC. The public repository guard applies to automatic runs. CI result checks the selection and requires every selected job to succeed. No branch policy is changed.
+[CI](https://github.com/Gatumbac/poliharness/actions/workflows/ci.yml) runs on main pushes, pull requests targeting main, manual dispatch and a daily schedule at 08:17 UTC. The public repository guard applies to automatic runs. CI result checks the selection and requires every selected job to succeed. Concurrency groups separate fast and full checks by event, ref, job and target. Documentation and web pushes leave earlier Go jobs running. No branch policy is changed.
 
 - Changes confined to docs/, root Markdown or web/ skip Go jobs. Azure deployment listens only to web/ changes.
 - Academic, agent, demo, LMS, provider, review and tool changes run quality, vulnerability scanning, cross-builds and native Linux amd64 race and terminal checks. The quality job covers Linux amd64 build and vet.
