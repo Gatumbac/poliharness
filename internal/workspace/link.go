@@ -156,6 +156,9 @@ func (s *Service) nearest(ctx context.Context) ([]Link, bool, error) {
 	if e != nil {
 		return nil, false, e
 	}
+	return s.nearestIn(all)
+}
+func (s *Service) nearestIn(all []Link) ([]Link, bool, error) {
 	for p := s.root; ; p = filepath.Dir(p) {
 		links := []Link{}
 		for _, v := range all {

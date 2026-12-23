@@ -112,3 +112,5 @@ During onboarding, successful login returns to connections. Students decide when
 ## Chat command discovery
 
 Type `/` at the start of the interactive editor to browse commands. Search by command name or Spanish terms, including unaccented text. Use arrows, page keys or the wheel to select, Enter to run, Tab to complete and Esc to dismiss without losing text. Completion adds a space for optional arguments. Use `//` for a literal leading slash. Plain mode keeps direct command entry.
+
+Use /link, /links and /unlink to manage [folder associations](workspace.md#interactive-links) without IDs or a configured model.

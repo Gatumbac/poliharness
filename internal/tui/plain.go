@@ -135,6 +135,10 @@ func plainLoop(ctx context.Context, in io.Reader, out io.Writer, factory demo.Fa
 			continue
 		}
 		input := string(bytes.TrimSpace(line))
+		if m.linkShortcut() && (input == "/link" || input == "/links" || input == "/unlink") {
+			m.chat.linksOnly = true
+			m.chat.menu = false
+		}
 		if m.writing() {
 			if err := m.plainTurn(string(line), out); err != nil {
 				return err

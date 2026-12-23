@@ -132,13 +132,13 @@ func (m model) pickerRows() []pickerRow {
 	c := m.chat
 	q := c.request().Review
 	rows := []pickerRow{{label: "Cancelar"}}
-	if c.intent == "" {
+	if c.ask.links == nil && c.intent == "" {
 		rows = append(rows, pickerRow{index: 1, label: "Consulta general", current: q.Mode == review.General})
 	}
-	if !c.ask.linkedOnly {
+	if c.ask.links == nil && !c.ask.linkedOnly {
 		rows = append(rows, pickerRow{index: len(rows), label: "Solo carpeta, sin actividad", current: q.Mode == review.Local})
 	}
-	if !m.canReviewTasks() {
+	if !m.canReviewTasks() && c.ask.links == nil {
 		return rows
 	}
 	base := len(rows)
@@ -151,7 +151,7 @@ func (m model) pickerRows() []pickerRow {
 		if !strings.Contains(foldSearch(title+" "+name), query) {
 			continue
 		}
-		if r.linked {
+		if r.linked && c.ask.links == nil {
 			rows = append(rows, pickerRow{i + base, "Vinculada: " + name, title, q.Mode == review.Academic && q.Course == r.course && q.Assignment == r.id})
 			continue
 		}
@@ -230,8 +230,13 @@ func (m model) pickerView() tea.View {
 	if c.intent != "" {
 		title = "¿Qué quieres evaluar?"
 	}
+	if c.ask.links != nil {
+		title = c.ask.text
+	}
 	lines := []string{title, "❯ " + query}
-	if m.contentHeight() >= 10 {
+	if c.ask.links != nil {
+		lines = append(lines, c.ask.links.label())
+	} else if m.contentHeight() >= 10 {
 		lines = append(lines, "Cambiar cierra el chat.")
 	}
 	if c.ask.warning != "" {

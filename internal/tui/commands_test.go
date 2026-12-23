@@ -9,7 +9,7 @@ import (
 )
 
 func TestCommandSearch(t *testing.T) {
-	if len(commandMatches("", false)) != 15 || len(commandMatches("", true)) != 16 {
+	if len(commandMatches("", false)) != 18 || len(commandMatches("", true)) != 19 {
 		t.Fatal("catalog size")
 	}
 	for q, want := range map[string]string{"rvw": "/review", "re": "/review", "SEMANA": "/week", "tareas": "/tasks", "materias": "/courses", "modelo": "/models", "evaluar": "/review", "informe": "/report", "permisos": "/status", "salir": "/exit", "quit": "/quit", "back": "/back", "revision": "/review", "autorización": "/status"} {

@@ -82,6 +82,17 @@ with private_home() as root:
                 ("Muestra y reclutamiento", b"/quit\n")])
     walk(False, [("Tu semana", b"\x1b[B\r"), ("Mi semana", b"\r"),
                  ("Instrucciones", b"\x03")])
+    for plain in (True, False):
+        send = b"\n" if plain else b"\r"
+        choose = b"2\n" if plain else b"\x1b[B\r"
+        walk(plain, [("Tu semana", b"/link" + send),
+                     ("Vincular una actividad", choose),
+                     ("pedirá permiso", choose),
+                     ("Actividad vinculada.", b"/links" + send),
+                     ("Actividades vinculadas", b"1\n" if plain else b"\x1b"),
+                     ("Consulta general" if plain else "IA sin configurar", b"/unlink" + send),
+                     ("conservarán", choose),
+                     ("Actividad desvinculada.", b"/exit" + send)])
     for task in ("inventory-01", "tests"):
         subprocess.run([exe, "link", "--course", "programming", "--id", task],
                        cwd=project, env=env, check=True, stdout=subprocess.DEVNULL)

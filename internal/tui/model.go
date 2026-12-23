@@ -100,6 +100,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.MouseWheelMsg:
 		m.wheel(v)
 	case tea.KeyPressMsg:
+		if v.Text == "/" && !m.writing() && m.linkShortcut() {
+			m.chat.linksOnly = true
+			m.chat.menu = false
+		}
 		if m.writing() || m.canChat() && m.screen == local && (v.String() == "tab" || v.String() == "shift+tab") {
 			cmd := m.chatKey(v)
 			return m, cmd

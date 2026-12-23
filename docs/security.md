@@ -135,3 +135,7 @@ The synthetic acceptance terminal helper accepts only `campus-check` on a termin
 ## Streaming output
 
 Filter complete lines before terminal output, including the final reply stored in the display history. Bound displayed content to 512 KiB per reply. Discard incomplete lines on failure. This presentation safeguard cannot replace disclosure checks or sanitize the provider's copy.
+
+## Interactive association changes
+
+Link commands use the loaded academic snapshot and local association metadata. They grant neither file access nor disclosure. A confirmed change checks the account, directory identity and effective records before replacing stored metadata. Inherited removal targets only the confirmed parent record. Successful mutations end file-enabled conversations.

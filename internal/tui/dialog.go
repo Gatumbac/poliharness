@@ -16,6 +16,7 @@ import (
 )
 
 type decision struct {
+	links      *linkMenu
 	picker     bool
 	targets    []reviewTarget
 	linkedOnly bool

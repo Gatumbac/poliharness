@@ -59,3 +59,11 @@ Interactive review can share authorized excerpts. Direct workspace commands rema
 Use temporary directories and isolated user configuration. Verify two tasks in one folder, one task in two folders, nearest-root resolution, scoped reads, selective unlink and persistence. Exercise corrupt stores, concurrent updates, denied paths, oversized files, incomplete search, refusal and cancellation. Confirm the project tree stays unchanged and no model is initialized.
 
 TestInheritedCollidingScopes verifies that identical course and assignment IDs in different accounts retain separate inherited file scopes. Changing academic access discards active readers and leaves stored links and personal files intact.
+
+## Interactive links
+
+From Home, use /link to select a loaded activity by course or title. With an academic source and no configured model, type / to open the link commands. Plain mode accepts the same commands and numbered choices. Temporary previews cannot change links.
+
+Confirming creates a metadata-only link in the launch directory. A nested link hides inherited links. Repeating /link preserves an existing association unless you explicitly remove its saved scopes. Existing scoped links keep their limits until then. In a new conversation, choose activity only or authorize the permitted folder tree for that session. The interactive editor has no individual path selection.
+
+/links lists the nearest associations for the current account. /unlink removes one confirmed association, including unavailable activities. For inherited records the confirmation identifies the parent and warns about other subfolders. Removing the last direct record restores nearest-parent resolution. Successful changes close conversations with file access. Other chats stay open.

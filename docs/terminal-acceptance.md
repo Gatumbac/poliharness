@@ -173,3 +173,7 @@ Use the same six sizes and a synthetic working directory. At 20 rows or more, ve
 ## Command selector
 
 At all six sizes, type a slash, page through results, resize, search in Spanish and dismiss. Check the editor position and history before and after. Verify wheel ownership, empty results, Tab completion with arguments, Enter dispatch, literal double slashes and normal menu access. Check that credentials, permission prompts and reports never display suggestions.
+
+## Interactive links
+
+Use an isolated demo account without a model. Select a task with /link, cancel once, confirm, inspect /links, restart and remove it with /unlink. Verify inherited warnings, preservation of existing restrictions and cancellation. Repeat with a scripted provider and check that only a successful change closes a file-enabled chat.

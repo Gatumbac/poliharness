@@ -26,5 +26,5 @@
     │ ❯ /▏                                                                 │
     ╰──────────────────────────────────────────────────────────────────────╯
     Fake / alpha                                            Consulta general
-    1/15  ↑↓ navegar    Enter ejecutar    Tab completar    Esc cerrar
+    1/18  ↑↓ navegar    Enter ejecutar    Tab completar    Esc cerrar
 

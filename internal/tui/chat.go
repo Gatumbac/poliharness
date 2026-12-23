@@ -16,6 +16,7 @@ const openChat screen = 28
 const askActivity screen = 29
 
 type conversation struct {
+	linksOnly                             bool
 	commands                              commandState
 	markdown                              *replyCache
 	reading                               bool
@@ -46,7 +47,9 @@ func (m model) canChat() bool {
 func (m model) chatConfigured() bool {
 	return m.service != nil && m.account.Present && m.account.Model != "" && !m.temporary && m.onPanel()
 }
-func (m model) writing() bool { return m.canChat() && m.screen == local && !m.chat.menu }
+func (m model) writing() bool {
+	return (m.canChat() || m.chat.linksOnly) && m.screen == local && !m.chat.menu
+}
 func (c conversation) request() interaction.Request {
 	if c.scope.Review.Mode != "" {
 		return c.scope
@@ -71,6 +74,10 @@ func (m *model) decide(i int) tea.Cmd {
 	if p.answer != nil {
 		p.answer <- i
 		return m.withSpinner(c.live.wait)
+	}
+	if p.links != nil {
+		m.chooseLink(p, i)
+		return nil
 	}
 	intent := c.intent
 	if i == 0 {
@@ -169,6 +176,11 @@ func (m *model) chatLine(line string) tea.Cmd {
 		c.intent = ""
 		c.manual = false
 	}
+	if c.linksOnly && line != "/link" && line != "/links" && line != "/unlink" && line != "/exit" && line != "/quit" {
+		m.endChat()
+		m.notice = "Usa /link, /links o /unlink para gestionar los vínculos."
+		return nil
+	}
 	switch line {
 	case "/exit", "/quit":
 		m.endChat()
@@ -177,6 +189,8 @@ func (m *model) chatLine(line string) tea.Cmd {
 	case "/cancel":
 		m.endChat()
 		m.chat.notice = "Consulta cancelada."
+	case "/link", "/links", "/unlink":
+		m.openLinks(line)
 	case "/context":
 		c.manual = false
 		m.contextMenu()
@@ -298,7 +312,7 @@ func (m *model) chatKey(k tea.KeyPressMsg) tea.Cmd {
 			m.exiting = true
 			return tea.Quit
 		}
-		if c.manual {
+		if c.manual || c.linksOnly {
 			m.endChat()
 			return nil
 		}
@@ -336,6 +350,10 @@ func (m *model) chatKey(k tea.KeyPressMsg) tea.Cmd {
 	}
 	switch key {
 	case "tab", "shift+tab":
+		if c.linksOnly {
+			m.endChat()
+			return nil
+		}
 		c.menu = !c.menu
 	case "enter":
 		line := c.draft

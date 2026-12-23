@@ -107,6 +107,9 @@ func (m model) panelPage() page {
 				add("Actualizar datos", refresh)
 			}
 		}
+		if m.linkShortcut() {
+			p.body += "\n/link vincular    /links consultar    /unlink desvincular"
+		}
 		if !m.inline || m.temporary {
 			p.body += "\n" + m.accountLine()
 		}

@@ -29,6 +29,9 @@ var commandsList = []slashCommand{
 	{"/demo", "Explorar una demostración", "ejemplo", "", ""},
 	{"/help", "Consultar los comandos disponibles", "ayuda", "", ""},
 	{"/exit", "Salir de Poli", "cerrar", "/quit", ""},
+	{"/link", "Vincular esta carpeta con una actividad", "asociar proyecto", "", ""},
+	{"/links", "Consultar actividades vinculadas", "vínculos asociaciones", "", ""},
+	{"/unlink", "Desvincular una actividad", "quitar vínculo", "", ""},
 	{"/cancel", "Cancelar la consulta", "cancelar", "", ""},
 }
 
@@ -113,6 +116,15 @@ func (m model) commandPopup() *commandPopup {
 		return nil
 	}
 	items := commandMatches(c.draft[1:], c.live != nil)
+	if c.linksOnly {
+		filtered := items[:0]
+		for _, item := range items {
+			if item.name == "/link" || item.name == "/links" || item.name == "/unlink" {
+				filtered = append(filtered, item)
+			}
+		}
+		items = filtered
+	}
 	return &commandPopup{items, max(0, min(c.commands.index, len(items)-1)), min(8, room, len(items))}
 }
 
