@@ -155,7 +155,12 @@ jobs:
           fi
 
   cross:
-    name: Cross compilation
+    name: Cross compilation (${{ matrix.os }}/${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [linux, darwin]
+        arch: [amd64, arm64]
     needs: scope
     if: needs.scope.outputs.mode != 'skip'
     runs-on: ubuntu-24.04
@@ -168,14 +173,15 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - run: |
-          for os in linux darwin; do
-            for arch in amd64 arm64; do
-              out="$RUNNER_TEMP/poli-$os-$arch"
-              CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath -buildvcs=false -o "$out" ./cmd/poli
-              echo "- $os/$arch $(wc -c < "$out") bytes" >> "$GITHUB_STEP_SUMMARY"
-            done
-          done
+      - name: Build target
+        env:
+          CGO_ENABLED: '0'
+          GOOS: ${{ matrix.os }}
+          GOARCH: ${{ matrix.arch }}
+        run: |
+          out="$RUNNER_TEMP/poli-$GOOS-$GOARCH"
+          go build -trimpath -buildvcs=false -o "$out" ./cmd/poli
+          echo "- $GOOS/$GOARCH $(wc -c < "$out") bytes" >> "$GITHUB_STEP_SUMMARY"
 
   result:
     name: CI result

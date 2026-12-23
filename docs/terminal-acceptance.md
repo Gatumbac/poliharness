@@ -82,7 +82,7 @@ All five PTYs and existing golden fixtures passed. The race-enabled coverage run
 
 Native jobs cache Go modules and build outputs using go.mod and go.sum. Run `python3 scripts/check-ci-scope.py` to check routing. Compare the separate race, repetition, fixture and terminal steps between cold and warm runs.
 
-Use the go.mod toolchain (Go 1.26.12) and Python 3.13 to reproduce CI. Each native job checks its host architecture, builds with the race detector for tests and runs the seven PTY suites. It separately smoke-tests version, help and the public campus boundary with CGO disabled. Cross builds use -trimpath and report binary sizes without uploading binaries. Benchmarks remain local.
+Use the go.mod toolchain (Go 1.26.12) and Python 3.13 to reproduce CI. Each native job checks its host architecture, builds with the race detector for tests and runs the seven PTY suites. It separately smoke-tests version, help and the public campus boundary with CGO disabled. Four parallel Linux jobs cross-build one target each. They use -trimpath and report binary sizes without uploading binaries. Benchmarks remain local.
 
 The first [run](https://github.com/Gatumbac/poliharness/actions/runs/50442020338) exposed vulnerable standard library calls with Go 1.26.0 and a Darwin terminal restoration discrepancy. Keep security checks enabled and use the patched toolchain.
 
