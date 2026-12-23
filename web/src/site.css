@@ -349,8 +349,6 @@ output:not(:empty) {
   font-size: 14px;
 }
 .compat a {
-  border-left: 1px solid var(--line);
-  padding-left: 18px;
   font-weight: 500;
 }
 .terminal {
@@ -512,6 +510,8 @@ details p {
   text-align: center;
 }
 #install p {
+  max-width: 62ch;
+  margin-inline: auto;
   margin-top: 16px;
 }
 #install .command {
@@ -532,6 +532,7 @@ footer {
   flex-wrap: wrap;
   gap: 22px;
 }
+footer .links { justify-content: flex-start; }
 footer .links,
 footer small {
   margin: 0;
@@ -668,9 +669,6 @@ dialog .bar button {
     gap: 10px;
     margin: 16px auto 35px;
   }
-  .compat a {
-    padding-left: 10px;
-  }
   .landscape {
     top: 340px;
     height: 260px;
@@ -736,4 +734,38 @@ nav img {
     max-height: calc(100dvh - var(--header));
     overflow: auto;
   }
+}
+.section p {
+  text-wrap: pretty;
+}
+#install details {
+  max-width: 62ch;
+  margin-inline: auto;
+  text-align: left;
+}
+#install details:first-of-type {
+  margin-top: 32px;
+}
+#install summary {
+  font-size: 1rem;
+}
+#install details a {
+  display: inline-flex;
+  margin-top: 12px;
+}
+@media (max-width: 430px) {
+  .compat {
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 14px;
+  }
+}
+a[target='_blank'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  max-width: 100%;
+}
+a[target='_blank'] svg {
+  flex-shrink: 0;
 }
