@@ -1,3 +1,4 @@
+<!-- impeccable:product-schema 1 -->
 # Product
 
 PoliHarness connects Aula Virtual Espol, local course materials and a student’s chosen AI provider in a Spanish-language terminal. See the [illustrated walkthrough](getting-started.md). Students should be able to return to an assignment without repeatedly uploading documents, sharing screenshots or explaining the course from scratch.
@@ -114,3 +115,35 @@ During onboarding, successful login returns to connections. Students decide when
 Type `/` at the start of the interactive editor to browse commands. Search by command name or Spanish terms, including unaccented text. Use arrows, page keys or the wheel to select, Enter to run, Tab to complete and Esc to dismiss without losing text. Completion adds a space for optional arguments. Use `//` for a literal leading slash. Plain mode keeps direct command entry.
 
 Use /link, /links and /unlink to manage [folder associations](workspace.md#interactive-links) without IDs or a configured model.
+
+## Platform
+
+web
+
+## Operating Context
+
+The public website supports the terminal application.
+
+Static Astro site with Spanish at / and English at /en/.
+
+### Website users
+
+Students exploring PoliHarness on desktop or mobile, including first-time terminal users.
+
+### Website purpose
+
+Help students install PoliHarness on Linux or macOS. Offer the offline demo as a secondary first step after installation.
+
+## Brand Commitments
+
+Use clear language and a restrained professional presentation. Avoid decorative emoji and generic marketing copy.
+
+## Evidence on Hand
+
+Use the approved terminal captures in `docs/screenshots/`. Distinguish real coursework from the fictional draft used in the review.
+
+## Product Principles
+
+- Keep installation easy to find and the command easy to copy.
+- Explain what students can try without accounts.
+- Keep the guide available when students open external resources in new tabs.
