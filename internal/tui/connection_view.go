@@ -65,16 +65,16 @@ func (m model) connectionConfirmation() string {
 // Reserve the same space above the filter regardless of the result count.
 func (m model) catalogView(p page, l layout) tea.View {
 	w := l.width
-	if w < 11 || m.height < 4+len(p.choices) {
+	if w < 11 || m.contentHeight() < 4+len(p.choices) {
 		return tea.NewView(ansi.Truncate("Amplía la terminal o pulsa Esc", m.width, ""))
 	}
 	ids := m.matches()
 	input := m.inputRows()
 	lines := []string{m.theme.emphasis("Modelos de " + m.selected.DisplayName)}
 	// Four model rows plus both pagination choices can appear together.
-	extra := m.height - len(input) - 3 - min(6, len(m.models))
+	extra := m.contentHeight() - len(input) - 3 - min(6, len(m.models))
 
-	if m.height >= 18 {
+	if m.contentHeight() >= 18 {
 		lines = append([]string{m.title(w), ""}, lines...)
 	}
 	if extra >= 1 {
@@ -87,17 +87,17 @@ func (m model) catalogView(p page, l layout) tea.View {
 	if m.notice != "" && extra >= 2 {
 		lines = append(lines, m.theme.tint(m.theme.colors.warning, m.notice))
 	}
-	if m.height >= 18 {
+	if m.contentHeight() >= 18 {
 		lines = append(lines, "")
 	}
 	lines = append(lines, input...)
-	if m.height >= 18 {
+	if m.contentHeight() >= 18 {
 		lines = append(lines, "")
 	}
 	actions := []shortcut{}
 	if len(ids) == 0 {
 		msg := "No se encontraron modelos con ese nombre."
-		if len(lines)+3 > m.height || w < 24 {
+		if len(lines)+3 > m.contentHeight() || w < 24 {
 			msg = "Sin coincidencias"
 		}
 		lines = append(lines, strings.Split(ansi.Wordwrap(msg, w, ""), "\n")...)
@@ -130,11 +130,11 @@ func (m model) catalogView(p page, l layout) tea.View {
 			actions = append(actions, shortcut{"PgUp PgDn", "página"})
 		}
 	}
-	if len(lines)+2 < m.height {
+	if len(lines)+2 < m.contentHeight() {
 		lines = append(lines, "")
 	}
 	lines = append(lines, m.theme.hints(w, append(actions, shortcut{"Esc", "volver"})...))
-	if len(lines) < m.height && m.bottomMargin() > 0 {
+	if len(lines) < m.contentHeight() && m.bottomMargin() > 0 {
 		lines = append(lines, "")
 	}
 	for i, line := range lines {

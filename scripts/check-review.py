@@ -37,7 +37,8 @@ for mode, proposal, campus in itertools.product(("plain", "inline"), (True, Fals
             ("fake4", enter),
             ("oculta", marker + b"\r"), ("alpha", second), ("conservar", enter),
             ("actualizada", enter), ("Ambas", third),
-            ("Consulta general", b"/review" + send),
+            # The scope appears during startup, before the editor accepts input.
+            ("Consulta general" if plain else "/context", b"/review" + send),
             ("evaluar", choose),
             ("Actividad y carpeta", b"Actividad y carpeta\n" if plain else third),
             (("Sin determinar: " + ("Plantilla" if proposal else "Cumplimiento")) if plain else "Ver informe", b"/report 2" + send),

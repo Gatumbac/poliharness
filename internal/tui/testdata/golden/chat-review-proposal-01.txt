@@ -1,3 +1,4 @@
+
     PoliHarness                                                                                                  dev
     Revisión de Propuesta de investigación
 
@@ -16,7 +17,6 @@
       3. Cronograma                                                                                      ✗ Pendiente
       4. Verificación de estadísticas                                                                ? Sin verificar
       5. Plantilla departamental                                                                      Sin determinar
-
 
 
 

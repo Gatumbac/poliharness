@@ -105,3 +105,23 @@ func TestCampusStartupKeepsHome(t *testing.T) {
 		}
 	}
 }
+
+func TestGlobalMarginOnResize(t *testing.T) {
+	m := chatModel(t, new(chatProvider))
+	defer m.endChat()
+	m.secret = new(secretInput)
+	for _, target := range []screen{local, setup, tokenEntry, keyEntry, catalog, policies, termsPage, privacyPage} {
+		m.screen = target
+		for _, height := range []int{36, 20, 19, 20, 36} {
+			m.height = height
+			s := ansi.Strip(m.View().Content)
+			rows := strings.Split(s, "\n")
+			if len(rows) > height || (rows[0] == "") != (height >= 20) || (height >= 20 && (len(rows) < 2 || rows[1] == "")) {
+				t.Fatalf("screen %v at %d rows: %q", target, height, s)
+			}
+			if target == tokenEntry && (!strings.Contains(s, "Esc") || !strings.Contains(s, "❯")) {
+				t.Fatalf("missing token controls: %q", s)
+			}
+		}
+	}
+}

@@ -38,15 +38,17 @@ func (m model) homeProgress() string {
 }
 
 func (m model) topMargin() int {
-	if m.height >= 20 && m.showFolder() {
+	if m.height >= 20 {
 		return 1
 	}
 	return 0
 }
 
-func (m model) headerExtra() int {
+func (m model) contentHeight() int { return m.height - m.topMargin() }
+
+func (m model) folderHeight() int {
 	if m.showFolder() {
-		return 1 + m.topMargin()
+		return 1
 	}
 	return 0
 }

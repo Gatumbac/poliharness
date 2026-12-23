@@ -8,7 +8,7 @@ import (
 )
 
 func (m model) bottomMargin() int {
-	if m.height >= 12 {
+	if m.contentHeight() >= 12 {
 		return 1
 	}
 	return 0
@@ -39,7 +39,7 @@ func (m model) pageSize() int {
 		}
 		return max(1, space-min(rows, max(1, space/2)))
 	}
-	return max(1, m.height-len(m.page().choices)-3-len(m.inputRows()))
+	return max(1, m.contentHeight()-len(m.page().choices)-3-len(m.inputRows()))
 }
 func (m model) bodyLines() []string {
 	m.inline = true
@@ -77,12 +77,15 @@ func (m model) bodyLines() []string {
 func (m model) maxScroll() int { return max(0, len(m.bodyLines())-m.pageSize()) }
 func (m model) View() tea.View {
 	v := m.render()
+	if v.Content != "" && m.topMargin() > 0 {
+		v.Content = "\n" + v.Content
+	}
 	v.AltScreen = true
 	return v
 }
 
 func (m model) render() tea.View {
-	if m.exiting || m.width < 3 || m.height < 1 {
+	if m.exiting || m.width < 3 || m.contentHeight() < 1 {
 		return tea.NewView("")
 	}
 	m.inline = true
@@ -112,7 +115,7 @@ func (m model) render() tea.View {
 		}
 		options = append(options, row)
 	}
-	if m.height < 4+len(options) || m.width < 12 {
+	if m.contentHeight() < 4+len(options) || m.width < 12 {
 		if m.screen >= academic {
 			return tea.NewView(ansi.Truncate("Amplía la terminal o pulsa Esc", m.width, ""))
 		}
@@ -178,7 +181,7 @@ func (m model) render() tea.View {
 	lines = append(lines, m.inputRows()...)
 	lines = append(lines, options...)
 	lines = append(lines, hint)
-	if m.bottomMargin() > 0 && len(lines) < m.height {
+	if m.bottomMargin() > 0 && len(lines) < m.contentHeight() {
 		lines = append(lines, "")
 	}
 	indent := strings.Repeat(" ", l.margin)
@@ -343,20 +346,17 @@ func (m model) panelView(p page, l layout) tea.View {
 		}
 	}
 
-	if m.topMargin() > 0 {
-		lines = append([]string{""}, lines...)
-	}
 	lines = append(lines, body...)
-	if m.screen == detailView && m.height >= 16 && len(rows) > 0 && len(body) > 0 && body[len(body)-1] != "" {
+	if m.screen == detailView && m.contentHeight() >= 16 && len(rows) > 0 && len(body) > 0 && body[len(body)-1] != "" {
 		lines = append(lines, "")
 	}
 	lines = append(lines, rows...)
 	bar := m.statusBar(width)
 	if m.screen == local {
-		lines = padTo(lines, m.height-len(bar)-1-bottom)
+		lines = padTo(lines, m.contentHeight()-len(bar)-1-bottom)
 	}
 	lines = append(lines, bar...)
-	if m.screen != local && bottom > 0 && len(lines)+1 < m.height {
+	if m.screen != local && bottom > 0 && len(lines)+1 < m.contentHeight() {
 		lines = append(lines, "")
 		bottom--
 	}
@@ -377,13 +377,13 @@ func (m model) panelView(p page, l layout) tea.View {
 		}
 	}
 	lines = append(lines, hint)
-	if bottom > 0 && len(lines) < m.height {
+	if bottom > 0 && len(lines) < m.contentHeight() {
 		lines = append(lines, "")
 	}
-	if m.height < 4 && len(rows) > 0 {
+	if m.contentHeight() < 4 && len(rows) > 0 {
 		lines = rows
 	}
-	lines = lines[:min(len(lines), m.height)]
+	lines = lines[:min(len(lines), m.contentHeight())]
 	for i, line := range lines {
 		if line != "" {
 			lines[i] = strings.Repeat(" ", l.margin) + ansi.Truncate(line, width, "")

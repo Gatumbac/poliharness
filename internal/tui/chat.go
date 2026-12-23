@@ -295,7 +295,7 @@ func (m *model) chatKey(k tea.KeyPressMsg) tea.Cmd {
 		c.menu = true
 		return nil
 	}
-	if m.width < 20 || m.height < 6 {
+	if m.width < 20 || m.contentHeight() < 6 {
 		return nil
 	}
 	if c.ask != nil && c.ask.picker {
@@ -314,7 +314,7 @@ func (m *model) chatKey(k tea.KeyPressMsg) tea.Cmd {
 			c.index = (c.index + 1) % len(p.options)
 		case "enter":
 			if c.index != 0 && c.scroll < m.chatLimit() {
-				c.scroll = min(m.chatLimit(), c.scroll+max(1, m.height-6))
+				c.scroll = min(m.chatLimit(), c.scroll+max(1, m.contentHeight()-6))
 				return nil
 			}
 			return m.decide(c.index)
@@ -423,7 +423,7 @@ func (m model) chatBody(w int) string {
 			}
 			text = strings.Join(lines, "\n")
 		}
-		if m.width < 40 || len(c.ask.options) > m.height-9 || ansi.StringWidth(c.ask.options[c.index])+2 > fit(m.width, m.height).width {
+		if m.width < 40 || len(c.ask.options) > m.contentHeight()-9 || ansi.StringWidth(c.ask.options[c.index])+2 > fit(m.width, m.height).width {
 			return text + "\nSelección: " + c.ask.options[c.index]
 		}
 		return text
@@ -474,7 +474,7 @@ func (m model) chatBody(w int) string {
 		} else if c.draft == "" && !c.manual {
 			s = strings.TrimSuffix(s, "\n")
 			s += "\n\n" + m.theme.tint(m.theme.colors.secondary, hint)
-		} else if m.height >= 24 {
+		} else if m.contentHeight() >= 24 {
 			s = strings.TrimSuffix(s, "\n") + "\n\n"
 		}
 	}
@@ -525,7 +525,7 @@ func (m model) chatLines() ([]string, []string) {
 			count = ""
 		}
 		footer = []string{m.theme.option(c.ask.options[c.index], true), count + hint}
-		if m.height >= 14 && len(c.ask.options) <= m.height-9 {
+		if m.contentHeight() >= 14 && len(c.ask.options) <= m.contentHeight()-9 {
 			footer = nil
 			for i, opt := range c.ask.options {
 				footer = append(footer, m.theme.option(opt, i == c.index))
@@ -558,7 +558,7 @@ func (m model) chatLines() ([]string, []string) {
 }
 func (m model) chatLimit() int {
 	body, footer := m.chatLines()
-	return windowFor(len(body), m.height-m.headerExtra()-len(footer)-1-m.bottomMargin(), 0).limit
+	return windowFor(len(body), m.contentHeight()-m.folderHeight()-len(footer)-1-m.bottomMargin(), 0).limit
 }
 
 // Reserve space for the longer menu so Tab keeps the home card in place.
@@ -571,7 +571,7 @@ func (m model) menuSlack(width int) int {
 		// Reserve the weekly card, connection line and standard campus menu.
 		rows = 6 + 1 + 8
 	}
-	return m.height - m.headerExtra() - 2 - m.bottomMargin() - len(m.statusBar(width)) - rows - 8
+	return m.contentHeight() - m.folderHeight() - 2 - m.bottomMargin() - len(m.statusBar(width)) - rows - 8
 }
 
 // A long reply opens at its question. Manual paging is measured from the
@@ -601,7 +601,7 @@ func (m model) chatOffset(limit int) int {
 }
 
 func (m model) chatView() tea.View {
-	if m.width < 20 || m.height < 6 {
+	if m.width < 20 || m.contentHeight() < 6 {
 		return tea.NewView(ansi.Truncate("Amplía la terminal o pulsa Esc", m.width, ""))
 	}
 	if m.chat.ask != nil && m.chat.ask.picker {
@@ -625,7 +625,7 @@ func (m model) chatView() tea.View {
 		}
 		title = w.title(l.width, label, m.chat.lineKeys())
 	}
-	lines := append(make([]string, m.topMargin()), title)
+	lines := []string{title}
 	lines = append(lines, m.folderRows()...)
 	if !m.chat.browsing && !m.chat.manual && m.chat.ask == nil && len(m.chat.history) == 0 && l.artwork && n >= len(body)+8 && m.menuSlack(l.width) >= 0 {
 		logo := m.logo
@@ -636,7 +636,7 @@ func (m model) chatView() tea.View {
 		lines = append(lines, centeredMark(logo, l.width)...)
 	}
 	lines = append(lines, body[off:min(len(body), off+n)]...)
-	lines = padTo(lines, m.height-bottom-len(footer))
+	lines = padTo(lines, m.contentHeight()-bottom-len(footer))
 	// Composer rows already fit the available cells, including both borders.
 	composerStart := len(lines)
 	composerEnd := composerStart
@@ -644,7 +644,7 @@ func (m model) chatView() tea.View {
 		composerEnd += len(footer) - 1
 	}
 	lines = append(lines, footer...)
-	if bottom > 0 && len(lines) < m.height {
+	if bottom > 0 && len(lines) < m.contentHeight() {
 		lines = append(lines, "")
 	}
 	indent := strings.Repeat(" ", l.margin)

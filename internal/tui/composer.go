@@ -11,9 +11,9 @@ func (m model) composer(width int) []string {
 }
 func (m model) composeRows(width, reserved int) []string {
 	c, t := m.chat, m.theme
-	framed := m.width >= 40 && m.height >= 12
+	framed := m.width >= 40 && m.contentHeight() >= 12
 	inner := width - 2
-	rows := m.height - m.headerExtra() - 3 - m.bottomMargin() - reserved
+	rows := m.contentHeight() - m.folderHeight() - 3 - m.bottomMargin() - reserved
 	if framed {
 		inner -= 4
 		rows -= 2

@@ -170,7 +170,7 @@ func (m *model) pickerKey(key, text string) tea.Cmd {
 	c := &m.chat
 	p := c.ask
 	rows := m.pickerRows()
-	page := max(1, (m.height-6)/2)
+	page := max(1, (m.contentHeight()-6)/2)
 	switch key {
 	case "enter":
 		if c.index < len(rows) {
@@ -231,13 +231,13 @@ func (m model) pickerView() tea.View {
 		title = "¿Qué quieres evaluar?"
 	}
 	lines := []string{title, "❯ " + query}
-	if m.height >= 10 {
+	if m.contentHeight() >= 10 {
 		lines = append(lines, "Cambiar cierra el chat.")
 	}
 	if c.ask.warning != "" {
 		lines = append(lines, c.ask.warning)
 	}
-	if m.snap.Coverage.Partial() && m.height >= 12 {
+	if m.snap.Coverage.Partial() && m.contentHeight() >= 12 {
 		lines = append(lines, m.coverageMessage())
 	}
 	if c.ask.query != "" && rows[len(rows)-1].group == "" {
@@ -260,7 +260,7 @@ func (m model) pickerView() tea.View {
 		}
 		body = append(body, m.theme.option(label, i == idx))
 	}
-	room := max(1, m.height-len(lines)-2)
+	room := max(1, m.contentHeight()-len(lines)-2)
 	start := min(max(0, len(body)-room), max(0, selected-room/2))
 	lines = append(lines, body[start:min(len(body), start+room)]...)
 	count := fmt.Sprintf("%d/%d  ", idx+1, len(rows))

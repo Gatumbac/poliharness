@@ -1,3 +1,4 @@
+
     Rúbrica    0%
     Datos de demostración
     Rúbrica de la actividad
@@ -19,6 +20,5 @@
 
     3. Cronograma
       Nivel: Completo                                             2.5 puntos
-
 
     ↑ ↓ línea    PgUp PgDn página    Esc volver    R actualizar

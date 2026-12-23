@@ -152,7 +152,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if cmd := m.rollover(force); cmd != nil {
 			return m, cmd
 		}
-		if m.screen >= academic && (m.width < 12 || m.height < 4+len(m.page().choices)) {
+		if m.screen >= academic && (m.width < 12 || m.contentHeight() < 4+len(m.page().choices)) {
 			return m, nil
 		}
 		if (m.screen == tokenConsent || m.screen == tokenStorage || m.screen == campusLogout || m.screen == warning || m.screen == disconnect || m.secretScreen()) && key.Matches(v, confirm) && m.scroll < m.maxScroll() {

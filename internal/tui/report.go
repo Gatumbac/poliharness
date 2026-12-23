@@ -150,7 +150,7 @@ func (m model) findingBadge(s review.Status) string {
 
 func (m *model) focusCriterion() {
 	_, row := m.reportIndex(max(1, fit(m.width, m.height).width))
-	m.chat.scroll = min(m.chatLimit(), max(0, row-max(1, m.height/2)))
+	m.chat.scroll = min(m.chatLimit(), max(0, row-max(1, m.contentHeight()/2)))
 }
 
 func (m model) criterionDetail() string {

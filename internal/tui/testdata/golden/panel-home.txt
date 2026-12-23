@@ -1,3 +1,4 @@
+
     PoliHarness                                                          dev
 
     ╭─ Tu semana ──────────────────────────────────────────────────────────╮
@@ -16,7 +17,6 @@
       Configurar conexiones
       Probar una revisión de ejemplo
       Actualizar datos
-
 
 
     IA sin configurar
