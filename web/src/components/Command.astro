@@ -1,13 +1,14 @@
 ---
 interface Props {
   en: boolean;
+  demo?: boolean;
 }
-const { en } = Astro.props;
+const { en, demo = false } = Astro.props;
 ---
 
 <div class="command" dir="ltr">
   <span aria-hidden="true">$</span>
-  <code>curl -fsSL https://poliharness.dev<wbr />/install.sh | sh</code>
+  {demo ? <code>poli demo</code> : <code>curl -fsSL https://poliharness.dev<wbr />/install.sh | sh</code>}
   <button hidden data-copy aria-label={en ? 'Copy command' : 'Copiar comando'}>
     <svg
       width="19"

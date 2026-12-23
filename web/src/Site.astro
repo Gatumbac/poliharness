@@ -149,7 +149,7 @@ const scenes = [
         </p>
         <Command {en} />
         <div class="compat">
-          <span>{t('Disponible para Linux y macOS', 'Available for Linux and macOS')}</span>
+          <span>{t('El script instala Poli en Linux y macOS', 'This script installs Poli on Linux and macOS')}</span>
           <a href="#install">{t('Guía de instalación', 'Installation guide')}</a>
         </div>
         <Terminal
@@ -310,19 +310,20 @@ const scenes = [
             'Connect Aula Virtual Espol to see your assignments. To review your work with AI, set up your provider too.',
           )}</p>
           <details>
+            <summary>{t('Probar poli demo sin cuentas', 'Try poli demo without accounts')}</summary>
+            <p>{t('En tu terminal, fuera de Poli, ejecuta este comando.', 'Run this command in your shell, outside Poli.')}</p>
+            <Command {en} demo />
+            <p>{t(
+              'Verás dos preguntas y respuestas preparadas sobre una propuesta de investigación. El ejemplo usa datos simulados y funciona sin conexión, sin IA y sin leer tus archivos.',
+              'See two scripted questions and answers about a research proposal. The example runs offline with sample data, without using AI or reading your files.',
+            )}</p>
+          </details>
+          <details>
             <summary>{t('¿Tu terminal no reconoce el comando?', 'Command not found?')}</summary>
             <p>{t('Abre Poli con', 'Start Poli with')} <code>~/.local/bin/poli</code>.</p>
             <External {en} href={docs + 'distribution.md#install-or-update'}>
               {t('Cómo configurar el PATH', 'How to set up your PATH')}
             </External>
-          </details>
-          <details>
-            <summary>{t('Ver un ejemplo sin configurar cuentas', 'See an example without setting up accounts')}</summary>
-            <p>{t('En tu terminal, fuera de Poli, ejecuta', 'In your shell, outside Poli, run')} <code>poli demo</code>.</p>
-            <p>{t(
-              'Verás dos preguntas y respuestas preparadas sobre una propuesta de investigación. El ejemplo usa datos simulados y funciona sin conexión, sin IA y sin leer tus archivos.',
-              'See two scripted questions and answers about a research proposal. The example runs offline with sample data, without using AI or reading your files.',
-            )}</p>
           </details>
           <div class="links">
             <External {en} href={repo + (version ? '/releases/tag/' + version : '/releases')}>

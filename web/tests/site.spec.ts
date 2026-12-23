@@ -9,7 +9,7 @@ for (const lang of ['es', 'en']) {
     });
     await page.goto(lang === 'es' ? '/' : '/en/');
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
-    await expect(page.locator('.command code')).toHaveText([command, command]);
+    await expect(page.locator('.command code')).toHaveText([command, command, 'poli demo']);
     const content = await page.locator('body').textContent();
     await expect(page.locator('main')).not.toContainText(/PoliHarness\s+dev\b/);
     expect(content).not.toMatch(
@@ -23,7 +23,7 @@ for (const lang of ['es', 'en']) {
       await detail.locator("summary").click();
       await expect(detail.locator("code")).toBeVisible();
     }
-    await expect(page.locator("#install details code")).toHaveText(["~/.local/bin/poli", "poli demo"]);
+    await expect(page.locator("#install details code")).toHaveText(['poli demo', '~/.local/bin/poli']);
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     const screenshots = page.locator('.screen img');
     await expect(screenshots).toHaveCount(7);
@@ -52,13 +52,16 @@ for (const lang of ['es', 'en']) {
 test('copy, fallback, themes and language', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/#install');
-  await page.locator('#install [data-copy]').click();
+  await page.locator('#install [data-copy]').first().click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(command);
+  await page.locator('#install summary').first().click();
+  await page.locator('#install details [data-copy]').click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('poli demo');
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
-  await page.locator('#install [data-copy]').click();
+  await page.locator('#install [data-copy]').first().click();
   expect(await page.evaluate(() => getSelection()?.toString())).toBe(command);
   await page.waitForTimeout(2700);
-  await expect(page.locator("#install output")).toHaveText("Copia el texto seleccionado");
+  await expect(page.locator('#install output').first()).toHaveText("Copia el texto seleccionado");
   const system = page.getByRole('radio', { name: 'Automático' });
   await expect(system).toBeChecked();
   await system.press('ArrowRight');
