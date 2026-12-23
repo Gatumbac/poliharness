@@ -1,0 +1,45 @@
+---
+import inventory from '../assets/inventory.svg?raw';
+import home from '../assets/home.svg?raw';
+import compact from '../assets/compact.svg?raw';
+import tasks from '../assets/tasks.svg?raw';
+import detail from '../assets/detail.svg?raw';
+import ask from '../assets/ask.svg?raw';
+import review from '../assets/review.svg?raw';
+import consent from '../assets/consent.svg?raw';
+
+const screens = { inventory, home, tasks, detail, ask, review, consent };
+interface Props {
+  screen: keyof typeof screens;
+  label: string;
+  en: boolean;
+}
+const { screen, label, en } = Astro.props;
+---
+
+<figure class:list={['terminal', screen]}>
+  <div class="bar">
+    <span class="lights" aria-hidden="true">
+      <i></i>
+      <i></i>
+      <i></i>
+    </span>
+    <span>poli{screen === 'review' && ' demo'}</span>
+    <button hidden data-expand aria-label={en ? 'Enlarge screenshot' : 'Ampliar captura'}>
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4" />
+      </svg>
+    </button>
+  </div>
+  <div class="screen" role="img" aria-label={label}>
+    <Fragment set:html={screens[screen]} />
+    {screen === 'home' && <Fragment set:html={compact} />}
+  </div>
+</figure>
