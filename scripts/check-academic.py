@@ -65,7 +65,7 @@ with private_home() as home:
     interact(login, [(b"Token:", marker + b"\x03")], 130)
     interact(login, [(b"Token:", marker + b"\r"), (b"Elige", b"1\r"),
                      (b"[s/N]", b"s\r")], 0)
-    interact(["--plain"], [(b"Bienvenido", b"3\n"), (b"Conectada", b"/exit\n")], 0)
+    interact(["--plain"], [(b"Bienvenido", b"2\n"), (b"Conectada", b"/exit\n")], 0)
     for args in (["courses"], ["tasks"], ["week"]):
         result = subprocess.run(command + args + ["--json"], env=env,
                                 input=b"", capture_output=True, check=True, timeout=6)
