@@ -187,7 +187,7 @@ Aula Virtual Espol (Canvas) is the only planned campus integration for the first
 
   - [x] 6H.9.4. Support individual AI review of authorized ESPOL tasks. Reuse bounded academic context and optional file access. Verified offline with synthetic clients and live in 6H.10.1.
   - [x] 6H.10.1. Separate conversational explanation from formal assessment in activity-only academic sessions, require workspace files for formal `/review` while keeping sessions open, and accept omitted `offset` defaults and duplicate page reads in `get_assignment`. Verified offline with synthetic fixtures and in a live ESPOL to DeepSeek Flash session.
-- [ ] **6I · Institutional authorization (not planned).** Unscheduled: GTSI institutional OAuth support is unavailable for now. Continue with the individual personal-token flow from 6H. Any future multiuser OAuth release remains gated on [institutional approval](research/canvas-authentication.md), an authorized desktop flow, minimum scopes, tested credential lifecycle and account isolation.
+- [ ] **6I · Institutional authorization (not planned).** There is currently no contact with GTSI. Institutional OAuth is outside the first stable release and does not block it. Continue with the individual personal-token flow from 6H. Any future multiuser OAuth release remains gated on [institutional approval](research/canvas-authentication.md), an authorized desktop flow, minimum scopes, tested credential lifecycle and account isolation.
 
 Later candidates include published grades, instructor feedback, announcements, modules, document downloads, PDF extraction, multimodal processing, persistent caching and other LMS integrations. None is scheduled here.
 
@@ -262,7 +262,7 @@ Before the first public binary release, complete the [manual terminal checks](te
 - [ ] Use the [website headline](brand.md) on the installation page.
 - [ ] Produce signed Linux and macOS binaries, a one-command installer and manual recovery instructions.
 
-Verify installation without Go or elevated privileges, tamper rejection, atomic update, rollback and removal on clean machines. Ship demo-only builds if integrations remain unavailable.
+Verify installation without Go or elevated privileges, tamper rejection, atomic update, rollback and removal on clean machines. Review each integration for its intended audience. Exclude unapproved access from the public build without delaying the rest of the release.
 
 #### Phase 7B readiness
 
