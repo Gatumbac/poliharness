@@ -36,7 +36,7 @@ language.onclick = () => {
 
 for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
   if (
-    !document.body.dataset.stable &&
+    !document.body.dataset.release &&
     !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   )
     continue;

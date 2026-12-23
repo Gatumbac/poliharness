@@ -4,18 +4,21 @@ on:
   push:
     branches:
       - main
-    paths: ['web/**']
+    paths: ['web/**', '.github/workflows/azure-static-web-apps-ashy-bush-024a22e1e.yml']
   pull_request:
     types: [opened, synchronize, reopened, closed]
     branches:
       - main
-    paths: ['web/**']
+    paths: ['web/**', '.github/workflows/azure-static-web-apps-ashy-bush-024a22e1e.yml']
 
 jobs:
   build_and_deploy_job:
     if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
     runs-on: ubuntu-latest
     name: Build and Deploy Job
+    env:
+      POLI_RC_TAG: v0.1.0-rc.1
+      POLI_RC_SHA256: 96cf28eecc41ff79073987b36f1026847e1779602164b383ddc5a9a6b3499b18
     permissions:
        id-token: write
        contents: read
@@ -24,6 +27,26 @@ jobs:
         with:
           submodules: true
           lfs: false
+      - name: Verify and stage the approved first-install candidate
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          cd "$work"
+          fetch() {
+            curl -qfsSL --proto '=https' --retry 2 --max-time 180 "$1" -o "$2"
+          }
+          fetch https://github.com/sigstore/cosign/releases/download/v3.1.7/cosign-linux-amd64 cosign
+          echo '51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe  cosign' | sha256sum -c -
+          chmod 700 cosign
+          for file in SHA256SUMS SHA256SUMS.sigstore.json install.sh; do
+            fetch "https://github.com/Gatumbac/poliharness/releases/download/$POLI_RC_TAG/$file" "$file"
+          done
+          ./cosign verify-blob --trusted-root "$GITHUB_WORKSPACE/internal/distribution/trusted_root.json" \
+            --bundle SHA256SUMS.sigstore.json --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            --certificate-identity "https://github.com/Gatumbac/poliharness/.github/workflows/distribution.yml@refs/tags/$POLI_RC_TAG" SHA256SUMS
+          test "$(awk '$2 == "install.sh" {print $1}' SHA256SUMS)" = "$POLI_RC_SHA256"
+          echo "$POLI_RC_SHA256  install.sh" | sha256sum -c -
+          install -m 644 install.sh "$GITHUB_WORKSPACE/web/public/install.sh"
       - name: Get Id Token
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         id: idtoken
@@ -44,6 +67,20 @@ jobs:
           output_location: "dist" # Built app content directory - optional
           github_id_token: ${{ steps.idtoken.outputs.result }}
           ###### End of Repository/Build Configurations ######
+
+      - name: Check public installer bytes
+        if: github.event_name == 'push'
+        run: |
+          set -eu
+          for attempt in {1..12}; do
+            if curl -qfsS --max-time 15 https://poliharness.dev/install.sh -o "$RUNNER_TEMP/public.sh" &&
+              echo "$POLI_RC_SHA256  $RUNNER_TEMP/public.sh" | sha256sum -c -; then
+              exit 0
+            fi
+            echo "Waiting for deployment ($attempt/12)"
+            sleep 5
+          done
+          exit 1
 
   close_pull_request_job:
     if: github.event_name == 'pull_request' && github.event.action == 'closed'

@@ -1,5 +1,5 @@
 ---
-import { stableRelease } from './release';
+import { websiteRelease } from './release';
 import Command from './components/Command.astro';
 import Terminal from './components/Terminal.astro';
 import Landscape from './components/Landscape.astro';
@@ -12,7 +12,8 @@ const { lang } = Astro.props;
 const en = lang === 'en';
 const t = (es: string, english: string) => (en ? english : es);
 const repo = 'https://github.com/Gatumbac/poliharness';
-const version = stableRelease(process.env.POLI_STABLE_TAG, process.env.POLI_INSTALLER_SHA256);
+const version = websiteRelease(process.env);
+const candidate = version?.includes('-rc.');
 const docs = repo + '/blob/main/docs/';
 const title = t(
   'PoliHarness | Tu semestre en la terminal',
@@ -81,7 +82,7 @@ const scenes = [
       } catch {}
     </script>
   </head>
-  <body data-stable={version}>
+  <body data-release={version}>
     <a class="skip" href="#main">
       {t('Ir al contenido', 'Skip to content')}
     </a>
@@ -154,7 +155,7 @@ const scenes = [
         </p>
         <Command {en} />
         <div class="compat">
-          Linux &nbsp; / &nbsp; macOS{' '}
+          {candidate && 'RC1 · '}Linux &nbsp; / &nbsp; macOS{' '}
           <a href="#install">{t('Guía de instalación', 'Installation guide')} ↓</a>
         </div>
         <Terminal
@@ -305,6 +306,7 @@ const scenes = [
         <div class="wrap section">
           <h2>{t('Instala PoliHarness.', 'Install PoliHarness.')}</h2>
           <p>Linux {t('y', 'and')} macOS · amd64 / arm64</p>
+          {candidate && <p>{t('Versión preliminar RC1. Solo para la primera instalación.', 'RC1 preview. First installation only.')}</p>}
           <Command {en} />
           <p>
             {t(

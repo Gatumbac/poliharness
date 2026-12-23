@@ -2,7 +2,17 @@
 
 **Pre-release engineering guide.** The published v0.1.0-rc.1 prerelease uses the original first-install-only script. The stable installer described here is pending release. Distribution uses keyless Sigstore signing. MVP acceptance remains open. A student can try the synthetic research proposal with `poli demo` without connecting a provider.
 
-## Installation after approval
+## RC1 first installation
+
+The Azure workflow serves the verified GitHub Release script for v0.1.0-rc.1 only.
+Check the production digest after deployment. Use a fresh user installation.
+This preview does not support repeat installs or upgrades through the script.
+
+```sh
+curl -fsSL https://poliharness.dev/install.sh | sh
+```
+
+## Stable installation after approval
 
 Linux and macOS targets are amd64 and arm64. Minimum OS versions and Gatekeeper acceptance remain unverified. Require curl, tar, OpenSSL, awk and basic POSIX utilities. No Go, sudo or environment file is needed. Use a user-owned home with real directories under ~/.local. The installer never edits shell profiles.
 
@@ -57,11 +67,11 @@ The Go verifier uses Apache-2.0 sigstore-go v1.3.0 for certificate identity, log
 
 ## Website contract
 
-The future static site should copy the verified install.sh from the latest approved stable GitHub Release to public/install.sh. Each script pins its version, avoiding mixed assets during upgrades. Resolve the latest stable release at website deployment, excluding prereleases. Until the site is deployed, the stable installer source will be https://github.com/Gatumbac/poliharness/releases/latest/download/install.sh. The planned shortcut is `curl -fsSL https://poliharness.dev/install.sh | sh`. No website deployment or DNS configuration is included. Keep the site, workflow and repository accounts protected. Changing the bootstrap script changes the trust boundary.
+The current RC1 exception pins the candidate and its verified installer hash in the Azure workflow. The stable rollout will replace that exception in the same workflow. Keep the site, workflow and repository accounts protected.
 
-### Deployment checks for poliharness-web
+### Stable deployment checks
 
-The future .github/workflows/deploy.yml must resolve the stable tag once, reject drafts, prereleases and candidate tags, and download install.sh, SHA256SUMS and SHA256SUMS.sigstore.json from that exact release. Use the manual verification policy above with a separately trusted root. Require exactly one install.sh entry, verify its SHA-256 and match the tag and digest approved for deployment. Fail before replacing the current site on any mismatch or interrupted download.
+The Azure workflow must resolve the stable tag once, reject drafts, prereleases and candidate tags, and download install.sh, SHA256SUMS and SHA256SUMS.sigstore.json from that exact release. Use the manual verification policy above with a separately trusted root. Require exactly one install.sh entry, verify its SHA-256 and match the tag and digest approved for deployment. Fail before replacing the current site on any mismatch or interrupted download.
 
 Copy the verified bytes unchanged to public/install.sh during staging. Keep application code in src/ and never generate a second installer there. Check the deployed HTTPS response against the approved digest before advertising the shortcut. Roll back by redeploying a previously approved stable pair.
 

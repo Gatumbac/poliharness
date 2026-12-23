@@ -20,8 +20,14 @@ Run npm audit and check both themes at 320, 390, 430, 768, 1366, 1440 and
 
 ## Publishing
 
+The Azure workflow currently stages only v0.1.0-rc.1 for first installs.
+It verifies the signed manifest and pinned script before every upload,
+passes POLI_RC_TAG and POLI_RC_SHA256 to Astro and checks the public
+digest after production deployment. Remove this exception when switching
+to stable releases. Do not combine the two channels.
+
 The static output is dist. Distribution owns release selection, Sigstore
-verification, approval, staging and deployment. For a release build stage
+verification, approval, staging and deployment. For a stable build stage
 the verified script unchanged at public/install.sh and set POLI_STABLE_TAG
 to the approved vMAJOR.MINOR.PATCH tag and POLI_INSTALLER_SHA256 to its
 approved lowercase hex digest. The build rejects incomplete inputs,

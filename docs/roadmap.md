@@ -268,7 +268,9 @@ Verify installation without Go or elevated privileges, tamper rejection, atomic 
 
 - [x] Implement keyless verification, tag automation, user-local bootstrap, stable updates and offline rollback.
 - [x] Add Apple Silicon signature checks and specify the stable website installer contract.
-- [ ] Rehearse Distribution on GitHub with approval and verify real signing separately.
+- [x] Rehearse Distribution on GitHub and verify real signing for RC1.
+- [x] Stage the signed RC1 installer in the Azure workflow for first installations.
+- [ ] Replace the temporary RC1 pin with automatic verified stable selection.
 - [ ] Complete clean-machine checks, including Gatekeeper on both Mac architectures, and obtain manual MVP, integration, privacy and terms approval before publication.
 
 ### Phase 8 · P2 · Student beta
