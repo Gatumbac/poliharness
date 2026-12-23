@@ -2,6 +2,7 @@ package tui
 
 import (
 	"github.com/charmbracelet/x/ansi"
+	"os"
 	"path/filepath"
 	"strings"
 )
@@ -15,14 +16,42 @@ func folderLabel(dir string, err error) string {
 	if name == "" || name == "." || name == ".." || filepath.IsAbs(name) {
 		return "Carpeta no disponible"
 	}
+	if home, e := os.UserHomeDir(); e == nil && filepath.IsAbs(home) {
+		if rel, e := filepath.Rel(home, dir); e == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+			name = safeLabel(filepath.Join("~", rel))
+		}
+	}
 	return "Carpeta: " + name
 }
 
+func (m model) topMargin() int {
+	if m.height >= 20 && m.showFolder() {
+		return 1
+	}
+	return 0
+}
+
+func (m model) headerExtra() int {
+	if m.showFolder() {
+		return 1 + m.topMargin()
+	}
+	return 0
+}
+
+func (m model) showFolder() bool {
+	return m.workingFolder != "" && m.screen == local && m.height >= 12 && m.width >= 20 && m.chat.ask == nil && !m.chat.browsing
+}
+
 func (m model) folderRows() []string {
-	if m.workingFolder == "" || m.screen != local || m.height < 12 || m.width < 20 || m.chat.ask != nil || m.chat.browsing {
+	if !m.showFolder() {
 		return nil
 	}
-	return []string{m.theme.tint(m.theme.colors.secondary, ansi.Truncate(m.workingFolder, fit(m.width, m.height).width, "…"))}
+	width := fit(m.width, m.height).width
+	label := m.workingFolder
+	if excess := ansi.StringWidth(label) - width; excess > 0 && strings.HasPrefix(label, "Carpeta: ~/") {
+		label = ansi.TruncateLeft(label, excess+ansi.StringWidth("Carpeta: …"), "Carpeta: …")
+	}
+	return []string{m.theme.tint(m.theme.colors.secondary, ansi.Truncate(label, width, "…"))}
 }
 
 func padTo(lines []string, height int) []string {

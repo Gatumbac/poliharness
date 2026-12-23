@@ -47,7 +47,7 @@ Allow skipping AI and choosing session-only access or protected storage. Phase 5
 
 ## First session
 
-On a capable terminal, `poli` uses the alternate screen from policy acceptance through the interactive session. Home, menu and chat display the launch folder name when space permits. This label grants no file access. The editor stays at the bottom while history scrolls above it. Exiting returns to the shell. Use `poli --plain` for linear output.
+On a capable terminal, `poli` uses the alternate screen from policy acceptance through the interactive session. Home, menu and chat display the launch path relative to `~` (only the folder name outside home) when space permits. This label grants no file access. The editor stays at the bottom while history scrolls above it. Exiting returns to the shell. Use `poli --plain` for linear output.
 
 
 Both terminal modes (`poli` and `poli --plain`) provide a welcome menu, independent connection setup, a local command guide, a two-step offline demonstration and the contextual academic home described below. Prebuilt single-command binary distribution is planned for Phase 7.

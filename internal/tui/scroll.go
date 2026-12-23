@@ -67,7 +67,7 @@ func (w readingWindow) title(width int, label string, arrows bool) string {
 }
 
 func (m model) chatWindow(body, footer []string) readingWindow {
-	w := windowFor(len(body), m.height-len(m.folderRows())-len(footer)-1-m.bottomMargin(), 0)
+	w := windowFor(len(body), m.height-m.headerExtra()-len(footer)-1-m.bottomMargin(), 0)
 	w.offset = m.chatOffset(w.limit)
 	return w
 }

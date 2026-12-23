@@ -22,5 +22,5 @@ func (m model) panelSpace() int {
 	if m.screen == detailView && m.height >= 16 {
 		gap = 1
 	}
-	return max(1, m.height-len(m.folderRows())-2-gap-m.bottomMargin()-len(m.statusBar(fit(m.width, m.height).width)))
+	return max(1, m.height-m.headerExtra()-2-gap-m.bottomMargin()-len(m.statusBar(fit(m.width, m.height).width)))
 }

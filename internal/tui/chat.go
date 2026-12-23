@@ -548,7 +548,7 @@ func (m model) chatLines() ([]string, []string) {
 }
 func (m model) chatLimit() int {
 	body, footer := m.chatLines()
-	return windowFor(len(body), m.height-len(m.folderRows())-len(footer)-1-m.bottomMargin(), 0).limit
+	return windowFor(len(body), m.height-m.headerExtra()-len(footer)-1-m.bottomMargin(), 0).limit
 }
 
 // Reserve space for the longer menu so Tab keeps the home card in place.
@@ -556,7 +556,7 @@ func (m model) chatLimit() int {
 func (m model) menuSlack(width int) int {
 	p := m.page()
 	lines := strings.Count(ansi.Hardwrap(p.body, width, false), "\n") + 1
-	return m.height - len(m.folderRows()) - 2 - m.bottomMargin() - len(m.statusBar(width)) - lines - len(p.choices) - 8
+	return m.height - m.headerExtra() - 2 - m.bottomMargin() - len(m.statusBar(width)) - lines - len(p.choices) - 8
 }
 
 // A long reply opens at its question. Manual paging is measured from the
@@ -610,7 +610,8 @@ func (m model) chatView() tea.View {
 		}
 		title = w.title(l.width, label, m.chat.lineKeys())
 	}
-	lines := append([]string{title}, m.folderRows()...)
+	lines := append(make([]string, m.topMargin()), title)
+	lines = append(lines, m.folderRows()...)
 	if !m.chat.browsing && !m.chat.manual && m.chat.ask == nil && len(m.chat.history) == 0 && l.artwork && n >= len(body)+8 && m.menuSlack(l.width) >= 0 {
 		logo := m.logo
 		if logo == "" {

@@ -336,6 +336,9 @@ func (m model) panelView(p page, l layout) tea.View {
 		}
 	}
 
+	if m.topMargin() > 0 {
+		lines = append([]string{""}, lines...)
+	}
 	lines = append(lines, body...)
 	if m.screen == detailView && m.height >= 16 && len(rows) > 0 && len(body) > 0 && body[len(body)-1] != "" {
 		lines = append(lines, "")
