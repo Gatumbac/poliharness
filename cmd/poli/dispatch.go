@@ -5,6 +5,7 @@ import (
 	"fmt"
 	a "github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/Gatumbac/poliharness/internal/demo"
+	"github.com/Gatumbac/poliharness/internal/distribution"
 	"github.com/Gatumbac/poliharness/internal/interaction"
 	"github.com/Gatumbac/poliharness/internal/private"
 	"github.com/Gatumbac/poliharness/internal/tui"
@@ -66,7 +67,20 @@ func dispatch(args []string, auth interaction.AcademicAuthenticator, openSetting
 		}
 	}()
 	if selected == modeCLI {
-		result := runWithCampus(ctx, args, auth, openSettings)
+		result := 0
+		command := ""
+		if len(args) > 0 {
+			command = args[0]
+		}
+		switch command {
+		case "install", "update", "rollback", "uninstall":
+			if err := distribution.Run(ctx, args, version); err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				result = 1
+			}
+		default:
+			result = runWithCampus(ctx, args, auth, openSettings)
+		}
 		cancel()
 		if code := <-done; code != 0 {
 			return code

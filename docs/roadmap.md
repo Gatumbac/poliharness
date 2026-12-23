@@ -210,7 +210,7 @@ Captured after completing 6H before the owner's hands-on session and Phase 7 dis
 
 ### Pre-distribution conversation review
 
-Implementation through 4.6 is complete locally. [MVP acceptance](qa/mvp-acceptance.md) remains open. Both palettes passed synthetic tmux checks for stale picker text across six sizes. Physical Herdr confirmation remains open. Simulated outage recovery, cancellation and isolation passed focused checks. A linked CLI review produced a report with a live rubric and a synthetic file. Live weekly navigation, course filters, rubric return, general conversation recall and streaming cancellation were exercised. Verify the remaining manual checks in the acceptance record before sign-off.
+Implementation through 4.6 is on main. [MVP acceptance](qa/mvp-acceptance.md) remains open. Both palettes passed synthetic tmux checks for stale picker text across six sizes. Physical Herdr confirmation remains open. Simulated outage recovery, cancellation and isolation passed focused checks. A linked CLI review produced a report with a live rubric and a synthetic file. Live weekly navigation, course filters, rubric return, general conversation recall and streaming cancellation were exercised. Verify the remaining manual checks in the acceptance record before sign-off.
 
 - [x] 4A. Review consent groups activity, file scope and provider details. Cancel remains the default.
 - [x] 4B. Review progress groups repeated operations while preserving partial results, errors and retries.
@@ -250,7 +250,7 @@ Require offline race tests, PTY acceptance, cross-compilation and green CI befor
 
 ### Phase 7 · P1 · Distribution
 
-Plan versioned GitHub Releases for Linux and macOS on amd64 and arm64. Verify signed checksums before installation. Test user-local installation without Go, administrator privileges or a managed environment file. Keep credentials separate from executable replacement and removal. Assess signing and notarization costs before publication.
+See the [distribution runbook](distribution.md) for the implemented rehearsal path. Public release remains blocked. Target versioned GitHub Releases for Linux and macOS on amd64 and arm64. Verify signed checksums before installation. Test user-local installation without Go, administrator privileges or a managed environment file. Keep credentials separate from executable replacement and removal. Assess signing and notarization costs before publication.
 
 Requires Phase 5 and checks for each enabled integration. A compromised installer can bypass application safeguards.
 

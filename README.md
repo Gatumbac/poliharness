@@ -6,6 +6,8 @@ CI targets Linux and macOS on amd64 and arm64. See [terminal acceptance](docs/te
 
 Bring your coursework, files, and AI together in one terminal.
 
+[Binary installation and recovery](docs/distribution.md) are under validation. No public release is available yet.
+
 [Terms of use](docs/terms-of-use.md) · [Privacy policy](docs/privacy.md) (drafts for individual testing)
 
 Open `poli` or `poli --plain` to read and accept both documents before setup or scripted use. Reopen them from the welcome or home menu. Help, version, the standalone demo, `auth logout`, `ai logout` and `unlink` remain available without acceptance. Other valid commands exit with code 1 and a diagnostic on stderr until both versions are accepted.

@@ -76,7 +76,7 @@ All five PTYs and existing golden fixtures passed. The race-enabled coverage run
 
 [CI](https://github.com/Gatumbac/poliharness/actions/workflows/ci.yml) runs on main pushes, pull requests targeting main and manual dispatch. The public repository guard limits execution to standard public runners. The quality, vulnerability, native and cross-build jobs must all pass for CI result to succeed. No branch policy is changed.
 
-Use the go.mod toolchain (Go 1.26.12) and Python 3.13 to reproduce CI. Each native job checks its host architecture, builds with the race detector for tests and runs the six PTY suites. It separately smoke-tests version, help and the public campus boundary with CGO disabled. Cross builds use -trimpath and report binary sizes without uploading binaries. Benchmarks remain local.
+Use the go.mod toolchain (Go 1.26.12) and Python 3.13 to reproduce CI. Each native job checks its host architecture, builds with the race detector for tests and runs the seven PTY suites. It separately smoke-tests version, help and the public campus boundary with CGO disabled. Cross builds use -trimpath and report binary sizes without uploading binaries. Benchmarks remain local.
 
 The first [run](https://github.com/Gatumbac/poliharness/actions/runs/50442020338) exposed vulnerable standard library calls with Go 1.26.0 and a Darwin terminal restoration discrepancy. Keep security checks enabled and use the patched toolchain.
 

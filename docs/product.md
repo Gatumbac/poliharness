@@ -50,7 +50,7 @@ Allow skipping AI and choosing session-only access or protected storage. Phase 5
 On a capable terminal, `poli` uses the alternate screen from policy acceptance through the interactive session. Home, menu and chat display the launch path relative to `~` (only the folder name outside home) when space permits. This label grants no file access. The editor stays at the bottom while history scrolls above it. Exiting returns to the shell. Use `poli --plain` for linear output. During saved-account restoration and the first academic fetch, Home shows progress inside the weekly card. The editor remains visible for configured chat and accepts input once loading finishes.
 
 
-Both terminal modes (`poli` and `poli --plain`) provide a welcome menu, independent connection setup, a local command guide, a two-step offline demonstration and the contextual academic home described below. Prebuilt single-command binary distribution is planned for Phase 7.
+Both terminal modes (`poli` and `poli --plain`) provide a welcome menu, independent connection setup, a local command guide, a two-step offline demonstration and the contextual academic home described below. Phase 7 includes an offline-tested installer and managed updates. Public binaries are pending acceptance. See the [distribution runbook](distribution.md).
 
 Install a prebuilt binary with one command. Open Poli, choose a demo or configure connections, confirm the working folder and review permissions. All connections are optional and can be changed later. Keep folder associations outside the student's repository. Ask the student to choose when several assignments match.
 
