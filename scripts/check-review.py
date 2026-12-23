@@ -45,7 +45,9 @@ for mode, proposal, campus in itertools.product(("plain", "inline"), (True, Fals
         ] + ([] if plain else [("Criterio 2", b"\x1b"), ("Escribe un mensaje…", b"Explica" + send)]) + [
             ("Respuesta sintética", update),
         ] + ([("Corrección comprobada", b"/new" + send)] if plain else [
-            ("Reevaluación completada", b"/report 3" + send),
+            # The renderer can reuse cells from the previous reply. Wait for the
+            # report action to return, then check the updated third finding.
+            ("Ver informe", b"/report 3" + send),
             ("comprobada", b"\x1b"), ("Criterio 3", b"\x1b"),
             ("Escribe un mensaje…", b"/new" + send),
         ]) + [
