@@ -94,3 +94,18 @@ test('static experience without scripts', async ({ browser }) => {
   await expect(page.locator('nav')).toBeVisible();
   await page.close();
 });
+
+test('each terminal ends at the screenshot edge', async ({ page }) => {
+  await page.goto('/');
+  for (const width of [390, 900, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const button of await page.locator('.switcher button').all()) {
+      await button.click();
+      const gap = await page.locator('.scene:visible .terminal').evaluate(terminal =>
+        terminal.getBoundingClientRect().bottom -
+        terminal.querySelector('.screen img')!.getBoundingClientRect().bottom,
+      );
+      expect(Math.abs(gap)).toBeLessThanOrEqual(2);
+    }
+  }
+});
