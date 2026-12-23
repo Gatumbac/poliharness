@@ -1,0 +1,19 @@
+---
+/* Each contour is a cubic profile of the same two ridges at a different depth. */
+const contours = Array.from({ length: 65 }, (_, i) => {
+  const t = i / 64;
+  const d = `M-20 ${85 + t * 255}
+    C170 ${-55 + t * 380} 205 ${280 - t * 110} 440 ${225 + t * 126}
+    S830 400 1030 ${196 + t * 160}
+    C1200 ${80 + t * 180} 1250 ${-55 + t * 420} 1460 ${77 + t * 237}`;
+  return d;
+});
+---
+
+<svg aria-hidden="true" class="landscape" viewBox="0 0 1440 400" preserveAspectRatio="none">
+  <g stroke="currentColor" stroke-width="0.85" fill="none">
+    {contours.map((d) => (
+      <path d={d} />
+    ))}
+  </g>
+</svg>

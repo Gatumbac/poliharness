@@ -1,0 +1,349 @@
+---
+import { stableRelease } from './release';
+import Command from './components/Command.astro';
+import Terminal from './components/Terminal.astro';
+import Landscape from './components/Landscape.astro';
+import './site.css';
+
+interface Props {
+  lang: 'en' | 'es';
+}
+const { lang } = Astro.props;
+const en = lang === 'en';
+const t = (es: string, english: string) => (en ? english : es);
+const repo = 'https://github.com/Gatumbac/poliharness';
+const version = stableRelease(process.env.POLI_STABLE_TAG, process.env.POLI_INSTALLER_SHA256);
+const docs = repo + '/blob/main/docs/';
+const title = t(
+  'PoliHarness | Tu semestre en la terminal',
+  'PoliHarness | Your semester in the terminal',
+);
+const description = t(
+  'Consulta tus entregas, revisa tu trabajo con la rúbrica y pregunta sobre tus archivos desde la terminal.',
+  'Check deadlines, review work against the rubric and ask questions about your files from the terminal.',
+);
+const scenes = [
+  [
+    'tasks',
+    t('Actividades', 'Assignments'),
+    t('¿Qué tengo que entregar?', 'What’s due?'),
+    t(
+      'Consulta fechas y estados de todas tus materias sin usar IA. Filtra por curso y abre la actividad que te interesa.',
+      'See due dates and status across courses without AI. Filter by course and open an assignment.',
+    ),
+  ],
+  [
+    'detail',
+    t('Instrucciones', 'Instructions'),
+    t('¿Qué me piden?', 'What do I need to do?'),
+    t(
+      'Lee las instrucciones de la propuesta de investigación y consulta los cinco criterios de su rúbrica.',
+      'Read the research proposal instructions and inspect all five rubric criteria.',
+    ),
+  ],
+  [
+    'review',
+    t('Revisión', 'Review'),
+    t('¿Qué me falta?', 'What’s missing?'),
+    t(
+      'La pregunta de investigación está lista. Aún falta explicar cómo contactarás a los participantes y añadir un cronograma.',
+      'The research question is ready. You still need to explain how to contact participants and add a timeline.',
+    ),
+  ],
+  [
+    'ask',
+    t('Conversación', 'Conversation'),
+    t('¿Por dónde empiezo?', 'Where do I start?'),
+    t(
+      'Abre una conversación desde la propuesta. Poli conserva la actividad seleccionada mientras haces preguntas de seguimiento.',
+      'Start a conversation from the proposal. Poli keeps the selected assignment in context for follow-up questions.',
+    ),
+  ],
+] as const;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="alternate" hreflang="es" href={Astro.site} />
+    <link rel="alternate" hreflang="en" href={new URL('/en/', Astro.site)} />
+    <link rel="alternate" hreflang="x-default" href={Astro.site} />
+    <link rel="icon" href="/icon.svg" />
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('poli-theme');
+        if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+  </head>
+  <body data-stable={version}>
+    <a class="skip" href="#main">
+      {t('Ir al contenido', 'Skip to content')}
+    </a>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="#main">
+          <img src="/icon.svg" alt="" width="32" height="32" />
+          PoliHarness
+        </a>
+        <nav id="navigation">
+          <a href="#product">{t('Producto', 'Product')}</a>
+          <a href="#how">{t('Cómo funciona', 'How it works')}</a>
+          <a href="#privacy">{t('Privacidad', 'Privacy')}</a>
+          <a href={repo}>
+            GitHub <span aria-hidden="true">↗</span>
+          </a>
+        </nav>
+        <div class="tools">
+          <a
+            data-language
+            href={en ? '/' : '/en/'}
+            lang={en ? 'es' : 'en'}
+            aria-label={en ? 'ES Español' : 'EN English'}
+          >
+            {en ? 'ES' : 'EN'}
+          </a>
+          <label hidden class="theme">
+            <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5" />
+              <path d="M10 2a8 8 0 0 1 0 16Z" fill="currentColor" />
+            </svg>
+            <select aria-label={t('Tema', 'Theme')}>
+              <option value="auto">{t('Automático', 'System')}</option>
+              <option value="light">{t('Claro', 'Light')}</option>
+              <option value="dark">{t('Oscuro', 'Dark')}</option>
+            </select>
+          </label>
+          <a class="cta" href="#install">
+            {t('Instalar', 'Install')} <span aria-hidden="true">↓</span>
+          </a>
+          <button
+            hidden
+            id="menu"
+            aria-expanded="false"
+            aria-controls="navigation"
+            aria-label={t('Menú', 'Menu')}
+          >
+            ☰
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero">
+        <Landscape />
+        <h1>
+          {t('Tus materias, tus archivos', 'Bring your coursework,')} <br />
+          {t('y tu IA ', 'files, and AI together ')}
+          <em>{t('en una sola terminal.', 'in one terminal.')}</em>
+        </h1>
+        <p>
+          {t(
+            'Consulta tus entregas, revisa tu trabajo con la rúbrica y retoma cada actividad sin volver a explicar el contexto.',
+            'Check deadlines, review your work against the rubric and pick up each assignment without explaining it all over again.',
+          )}
+        </p>
+        <Command {en} />
+        <div class="compat">
+          Linux &nbsp; / &nbsp; macOS{' '}
+          <a href="#install">{t('Guía de instalación', 'Installation guide')} ↓</a>
+        </div>
+        <Terminal
+          {en}
+          screen="home"
+          label={t(
+            'Inicio de Poli con tres materias, cuatro pendientes y una propuesta para hoy.',
+            'Poli home with three courses, four pending assignments and a proposal due today.',
+          )}
+        />
+        <small>
+          {t('Captura de Poli con datos simulados', 'Poli screenshot with sample data')}
+        </small>
+      </section>
+      <section class="wrap section" id="product">
+        <p class="eyebrow">{t('El producto', 'Product')}</p>
+        <h2>{t('De la consigna a la entrega.', 'From instructions to submission.')}</h2>
+        <div class="switcher" hidden>
+          {scenes.map(([id, label]) => (
+            <button aria-controls={id} aria-pressed={id === 'tasks'}>
+              {label}
+            </button>
+          ))}
+        </div>
+        {scenes.map(([id, , question, answer]) => (
+          <article id={id} class="pair scene">
+            <div>
+              <h3>{question}</h3>
+              <p>{answer}</p>
+              <small>{t('Ejemplo con datos simulados', 'Example with sample data')}</small>
+            </div>
+            <Terminal {en} screen={id} label={answer} />
+          </article>
+        ))}
+      </section>
+      <section class="band" id="how">
+        <div class="wrap section">
+          <p class="eyebrow">{t('Cómo funciona', 'How it works')}</p>
+          <h2>{t('Tu trabajo, en contexto.', 'Your work, in context.')}</h2>
+          <ol>
+            <li>
+              <h3>{t('Conecta tu aula', 'Connect your courses')}</h3>
+              <p>
+                {t(
+                  'Consulta tus materias, fechas y rúbricas desde Aula Virtual Espol. Puedes hacerlo sin conectar un proveedor de IA.',
+                  'Get courses, deadlines and rubrics from Aula Virtual Espol. No AI provider required.',
+                )}
+              </p>
+            </li>
+            <li>
+              <h3>{t('Elige una actividad', 'Select an assignment')}</h3>
+              <p>
+                {t(
+                  'Vincula la carpeta de tu proyecto. Tú decides qué archivos puede leer Poli para esa actividad.',
+                  'Link your project folder. You decide which files Poli may read for that assignment.',
+                )}
+              </p>
+            </li>
+            <li>
+              <h3>{t('Pregunta a Poli', 'Ask Poli')}</h3>
+              <p>
+                {t(
+                  'Usa tu propia cuenta de Gemini, OpenRouter o DeepSeek. El proveedor puede cobrar por el uso.',
+                  'Use your own Gemini, OpenRouter or DeepSeek account. Your provider may charge for usage.',
+                )}
+              </p>
+            </li>
+          </ol>
+          <div class="examples">
+            <h3>{t('¿Qué puedes revisar?', 'What can you review?')}</h3>
+            <details open>
+              <summary>{t('Propuesta de investigación', 'Research proposal')}</summary>
+              <p>
+                {t(
+                  'Tu borrador describe una muestra de 30 estudiantes. Poli señala dónde la describes y te recuerda explicar cómo los invitarás a participar.',
+                  'Your draft describes a sample of 30 students. Poli points to the passage and prompts you to explain how you will recruit them.',
+                )}
+              </p>
+            </details>
+            <details>
+              <summary>{t('Proyecto de programación', 'Programming project')}</summary>
+              <p>
+                {t(
+                  'Tu programa guarda el inventario, pero al reiniciarse empieza vacío. Poli señala las líneas que debes revisar y distingue entre encontrar pruebas y comprobar que pasaron.',
+                  'Your program saves inventory but starts empty on restart. Poli identifies the lines to review and distinguishes finding tests from verifying that they passed.',
+                )}
+              </p>
+              <Terminal
+                {en}
+                screen="inventory"
+                label={t(
+                  'Informe de ejemplo con cinco requisitos del gestor de inventario.',
+                  'Sample inventory manager report showing five requirements.',
+                )}
+              />
+              <small>
+                {t(
+                  'Extracto de la prueba de interfaz con datos simulados',
+                  'Excerpt from the interface test with sample data',
+                )}
+              </small>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="wrap section pair" id="privacy">
+        <div>
+          <p class="eyebrow">{t('Privacidad', 'Privacy')}</p>
+          <h2>{t('Tú decides qué compartir.', 'You choose what to share.')}</h2>
+          <p>
+            {t(
+              'Vincular una carpeta no envía tus archivos. Antes de compartir contenido con una IA, Poli te muestra el destino y te pide autorización.',
+              'Linking a folder does not send your files. Before sharing content with AI, Poli shows you the destination and asks for permission.',
+            )}
+          </p>
+          <p>
+            {t(
+              'En una actividad vinculada puedes elegir Solo actividad, Actividad y carpeta o Cancelar. Poli lee los archivos autorizados sin modificarlos.',
+              'For a linked assignment, choose the assignment alone, include the folder or cancel. Poli reads authorized files without modifying them.',
+            )}
+          </p>
+          <p>
+            {t(
+              'Las claves se quedan en memoria durante la sesión. Si eliges guardarlas en el equipo, se almacenan sin cifrar.',
+              'Keys stay in memory for the session. If you choose to save them locally, they are stored unencrypted.',
+            )}
+          </p>
+          <a href={docs + 'privacy.md'}>{t('Leer sobre privacidad', 'Read about privacy')} ↗</a>
+        </div>
+        <div>
+          <Terminal
+            {en}
+            screen="consent"
+            label={t(
+              'Permiso de conversación general sin acceso a archivos.',
+              'General conversation permission without file access.',
+            )}
+          />
+          <small>
+            {t(
+              'Conversación general con un proveedor simulado',
+              'General conversation with a simulated provider',
+            )}
+          </small>
+        </div>
+      </section>
+      <section class="band" id="install">
+        <div class="wrap section">
+          <h2>{t('Instala PoliHarness.', 'Install PoliHarness.')}</h2>
+          <p>Linux {t('y', 'and')} macOS · amd64 / arm64</p>
+          <Command {en} />
+          <p>
+            {t(
+              'Abre tu terminal, pega el comando y pulsa Enter.',
+              'Open your terminal, paste the command and press Enter.',
+            )}
+          </p>
+          <p>
+            {t('Después, ejecuta', 'Then run')} <code>poli</code> {t('o prueba', 'or try')}{' '}
+            <code>poli demo</code> {t('sin cuentas ni IA.', 'without an account or AI.')}
+          </p>
+          <div class="links">
+            <a href={repo + (version ? '/releases/tag/' + version : '/releases')}>
+              {t('Descarga manual', 'Manual download')} ↗
+            </a>
+            <a href={docs + 'distribution.md'}>
+              {t('Verificación y mantenimiento', 'Verification and maintenance')} ↗
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <strong>PoliHarness</strong>
+      <div class="links">
+        <a href={repo}>GitHub</a>
+        <a href={repo + '#readme'}>{t('Documentación', 'Docs')}</a>
+        <a href={docs + 'terms-of-use.md'}>{t('Borrador de términos', 'Draft terms')}</a>
+        <a href={repo + '/blob/main/LICENSE'}>{t('Licencia', 'License')}</a>
+      </div>
+      <small>
+        {t(
+          'Proyecto independiente, sin afiliación ni respaldo de ESPOL o Instructure.',
+          'An independent project, unaffiliated with and not endorsed by ESPOL or Instructure.',
+        )}
+      </small>
+    </footer>
+    <dialog aria-label={t('Captura ampliada', 'Enlarged screenshot')}>
+      <form method="dialog">
+        <button>{t('Cerrar', 'Close')} ×</button>
+      </form>
+      <div></div>
+    </dialog>
+    <script src="./client.ts"></script>
+  </body>
+</html>
