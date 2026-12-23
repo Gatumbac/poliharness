@@ -10,8 +10,9 @@ for (const lang of ['es', 'en']) {
     await page.goto(lang === 'es' ? '/' : '/en/');
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     await expect(page.locator('.command code')).toHaveText([command, command]);
-    for (const width of [320, 390, 430, 768, 1366, 1440, 1920]) {
+    for (const width of [320, 390, 430, 768, 901, 1366, 1440, 1920]) {
       await page.setViewportSize({ width, height: 800 });
+      await expect(page.locator('header')).toHaveCSS('height', width <= 640 ? '61px' : '73px');
       await expect(page.locator('.hero .command')).toBeInViewport({ ratio: 1 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth), String(width)).toBe(
         width,
@@ -30,14 +31,18 @@ test('copy, fallback, themes and language', async ({ page, context }) => {
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
   await page.locator('#install [data-copy]').click();
   expect(await page.evaluate(() => getSelection()?.toString())).toBe(command);
-  await page.locator('select').selectOption('dark');
+  const system = page.getByRole('radio', { name: 'Automático' });
+  await expect(system).toBeChecked();
+  await system.press('ArrowRight');
+  await expect(page.getByRole('radio', { name: 'Oscuro' })).toBeChecked();
   await page.locator('[data-language]').click();
   await expect(page).toHaveURL(/en\/#install$/);
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
-  await page.locator('select').selectOption('light');
+  await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked();
+  await page.getByRole('radio', { name: 'Light' }).check();
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.locator('select').selectOption('auto');
+  await page.locator('.theme input[value=auto]').check();
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
 });
 

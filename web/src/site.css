@@ -76,8 +76,7 @@ a:hover {
   text-decoration: underline;
   text-underline-offset: 5px;
 }
-button,
-select {
+button {
   color: inherit;
   background: none;
   border: none;
@@ -94,8 +93,7 @@ button {
 [hidden] {
   display: none !important;
 }
-:focus-visible,
-.theme:focus-within {
+:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
@@ -167,17 +165,63 @@ nav a:hover,
   gap: 14px;
 }
 .theme {
+  --slot: 33px;
+  position: relative;
+  display: flex;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 3px;
+}
+.theme::before {
+  content: '';
+  position: absolute;
+  width: var(--slot);
+  height: 30px;
+  background: var(--surface);
+  border-radius: 20px;
+  box-shadow: 0 1px 4px var(--shadow), inset 0 0 0 1px var(--line);
+  transform: translateX(100%);
+}
+.theme:has([value=light]:checked)::before {
+  transform: translateX(0);
+}
+.theme:has([value=dark]:checked)::before {
+  transform: translateX(200%);
+}
+.theme label {
   position: relative;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 36px;
+  width: var(--slot);
+  height: 30px;
+  border-radius: 20px;
+  color: var(--muted);
 }
-select {
+.theme input {
+  appearance: none;
   position: absolute;
   inset: 0;
-  opacity: 0;
-  width: 100%;
+  margin: 0;
+  cursor: pointer;
+  border-radius: inherit;
+}
+.theme label:hover {
+  color: var(--ink);
+}
+.theme input:checked + svg {
+  color: var(--accent);
+  stroke-width: 2.3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme::before {
+    transition: transform 180ms cubic-bezier(.2,.8,.2,1);
+  }
+}
+@media (max-width: 370px) {
+  .theme { --slot: 27px; }
+  .top.wrap { width: 96%; }
+  .top .tools { gap: 4px; }
 }
 .tools .cta {
   padding: 8px 16px;
@@ -569,6 +613,10 @@ dialog .bar button {
     border-bottom: 1px solid var(--line);
     padding: 22px;
   }
+}
+@media (min-width: 901px) and (max-width: 1024px) {
+  nav { gap: 16px; }
+  .tools { gap: 10px; }
 }
 @media (min-width: 901px) {
   #menu {

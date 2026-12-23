@@ -1,16 +1,18 @@
 const root = document.documentElement;
 const en = root.lang === 'en';
 root.classList.add('enhanced');
-const theme = document.querySelector<HTMLSelectElement>('.theme select')!;
-theme.parentElement!.hidden = false;
-theme.value = root.dataset.theme ?? 'auto';
-theme.onchange = () => {
-  if (theme.value === 'auto') delete root.dataset.theme;
-  else root.dataset.theme = theme.value;
-  try {
-    localStorage.setItem('poli-theme', theme.value);
-  } catch {}
-};
+const theme = document.querySelector<HTMLElement>('.theme')!;
+for (const input of theme.querySelectorAll('input')) {
+  input.checked = input.value === (root.dataset.theme ?? 'auto');
+  input.onchange = () => {
+    if (input.value === 'auto') delete root.dataset.theme;
+    else root.dataset.theme = input.value;
+    try {
+      localStorage.setItem('poli-theme', input.value);
+    } catch {}
+  };
+}
+theme.hidden = false;
 
 const menu = document.querySelector<HTMLButtonElement>('#menu')!;
 const nav = document.querySelector('nav')!;
