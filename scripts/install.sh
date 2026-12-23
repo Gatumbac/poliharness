@@ -41,5 +41,4 @@ actual=$(openssl dgst -sha256 "$name" | awk '{print $NF}')
 tar -xOzf "$name" poli > poli
 chmod 700 poli
 ./poli install "$tmp"
-"$HOME/.local/bin/poli" version
 case ":${PATH}:" in *:"$HOME/.local/bin":*) ;; *) echo 'Para usar poli, ejecuta export PATH="$HOME/.local/bin:$PATH"';; esac

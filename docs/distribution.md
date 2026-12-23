@@ -1,6 +1,6 @@
 # Bring your coursework, files, and AI together in one terminal.
 
-**Pre-release engineering guide.** No public binaries yet. Distribution uses keyless Sigstore signing. MVP acceptance remains open. A student can try the synthetic research proposal with `poli demo` without connecting a provider.
+**Pre-release engineering guide.** The published v0.1.0-rc.1 prerelease uses the original first-install-only script. The stable installer described here is pending release. Distribution uses keyless Sigstore signing. MVP acceptance remains open. A student can try the synthetic research proposal with `poli demo` without connecting a provider.
 
 ## Installation after approval
 
@@ -12,7 +12,9 @@ Publish the following single command with VERSION and HASH replaced by the appro
 ( set -eu; d=$(mktemp -d); trap 'rm -rf "$d"' EXIT; curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/Gatumbac/poliharness/releases/download/VERSION/install.sh -o "$d/install.sh"; test "$(openssl dgst -sha256 "$d/install.sh" | awk '{print $NF}')" = HASH; sh "$d/install.sh" )
 ```
 
-Use `~/.local/bin/poli version` if the directory is outside PATH. Add `export PATH="$HOME/.local/bin:$PATH"` to your shell configuration if desired. Installation stops on an existing destination. Never bypass Gatekeeper.
+Use `~/.local/bin/poli version` if the directory is outside PATH. Add `export PATH="$HOME/.local/bin:$PATH"` to your shell configuration if desired. Never bypass Gatekeeper.
+
+Run the same approved stable installer for a first installation or an upgrade. It uses the tag pinned in the script without querying the latest release at runtime. A newer stable version replaces a verified managed installation, including RC1. Repeating the same version verifies the stored release and leaves the launcher and rollback history unchanged. A stale installer or a different candidate cannot replace the active version. Unrelated files, broken links and unverifiable installations stop setup. Inspect the destination and use manual recovery for damaged installations.
 
 ## Maintenance and recovery
 
@@ -65,8 +67,8 @@ Copy the verified bytes unchanged to public/install.sh during staging. Keep appl
 
 ### Candidate acceptance
 
-Run the offline rehearsal above before requesting a signed run. Native CI checks unsupported architectures and a corrupted Cosign download. The Go tests simulate GitHub responses, including an interrupted archive, and exercise activation and offline recovery. Synthetic trust fixtures do not establish production signing.
+Run the offline rehearsal above before requesting a signed run. Native CI checks unsupported architectures and a corrupted Cosign download. The Go tests simulate GitHub responses, including an interrupted archive, and exercise candidate-to-stable migration, stable upgrades, repeat installation, stale installers, unrelated destinations and offline recovery. Synthetic trust fixtures do not establish production signing.
 
-The signed tag job additionally runs scripts/check-distribution.sh with local release assets, a downloaded pinned verifier, a temporary home and no Go on PATH. It checks repeat installation, cancellation, personal file retention and Apple Silicon signature integrity. On a clean Mac, test the normal browser and terminal download paths separately on Intel and Apple Silicon. Record OS version, architecture, installation method, Gatekeeper outcome and launch result. An ad hoc signature check alone cannot establish Gatekeeper acceptance.
+The signed tag job additionally runs scripts/check-distribution.sh with local release assets, a downloaded pinned verifier, a temporary home and no Go on PATH. It checks successful repeat installation, cancellation, personal file retention and Apple Silicon signature integrity. On a clean Mac, test the normal browser and terminal download paths separately on Intel and Apple Silicon. Record OS version, architecture, installation method, Gatekeeper outcome and launch result. An ad hoc signature check alone cannot establish Gatekeeper acceptance.
 
 The one-time Verify signed RC1 workflow recovers the immutable candidate from Distribution run 51229922897 after the original test detected system Go before launching the installer. It pins the original artifact digest, uses an isolated utility path on all four runners and requires production approval. It cannot rebuild, re-sign, move the tag or replace a release. It expires with the original artifact.

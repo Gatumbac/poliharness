@@ -31,7 +31,7 @@ bin="$HOME/.local/bin/poli"
 "$bin" --help >/dev/null
 target=$(readlink "$bin")
 if test "$(uname -s)-$(uname -m)" = Darwin-arm64; then codesign --verify "$target"; fi
-if sh "$ASSETS/install.sh"; then exit 1; fi
+sh "$ASSETS/install.sh"
 test "$(readlink "$bin")" = "$target"
 printf 'n\n' | "$bin" uninstall
 test -x "$bin"

@@ -1,6 +1,7 @@
 package distribution
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -61,6 +62,10 @@ func load(ctx context.Context, v, src string) map[string][]byte {
 	return files
 }
 func (l layout) install(ctx context.Context, v, src string) error {
+	return l.activate(ctx, v, src, l.active())
+}
+
+func (l layout) activate(ctx context.Context, v, src, old string) error {
 	if !versionPattern.MatchString(v) {
 		return failed
 	}
@@ -87,8 +92,7 @@ func (l layout) install(ctx context.Context, v, src string) error {
 	if e != nil || !strings.HasPrefix(string(out), "poli "+v+" (") {
 		return failed
 	}
-	old := l.active()
-	if old == v {
+	if old == v || l.active() != old {
 		return failed
 	}
 	if old != "" {
@@ -99,7 +103,7 @@ func (l layout) install(ctx context.Context, v, src string) error {
 	if ctx.Err() != nil {
 		return failed
 	}
-	if !l.remove(v) || os.Rename(tmp, l.dir(v)) != nil {
+	if !l.remove(ctx, v) || os.Rename(tmp, l.dir(v)) != nil {
 		return failed
 	}
 	if old == "" {
@@ -120,23 +124,85 @@ func (l layout) install(ctx context.Context, v, src string) error {
 	entries, _ := os.ReadDir(filepath.Join(l.root, "versions"))
 	for _, entry := range entries {
 		if entry.Name() != old && entry.Name() != v {
-			l.remove(entry.Name())
+			l.remove(ctx, entry.Name())
 		}
 	}
 	return nil
 }
 
+// A matching symlink alone does not establish ownership. Check the stored
+// release without executing the installed binary or following directory links.
+func (l layout) managed(ctx context.Context, v string) bool {
+	d := l.dir(v)
+	info, err := os.Lstat(d)
+	if err != nil || !info.IsDir() || info.Mode().Perm()&0022 != 0 || info.Sys().(*syscall.Stat_t).Uid != uint32(os.Geteuid()) {
+		return false
+	}
+	entries, err := os.ReadDir(d)
+	if err != nil {
+		return false
+	}
+	for _, entry := range entries {
+		if !entry.Type().IsRegular() {
+			return false
+		}
+		switch entry.Name() {
+		case "previous":
+			if !versionPattern.Match(read(filepath.Join(d, "previous"), 64)) {
+				return false
+			}
+		case "poli", asset(v), proof, "SHA256SUMS":
+		default:
+			return false
+		}
+	}
+	exe, err := os.Lstat(l.bin(v))
+	if err != nil || exe.Mode().Perm()&0100 == 0 {
+		return false
+	}
+	bin := verified(v, load(ctx, v, d))
+	return len(bin) > 0 && bytes.Equal(bin, read(l.bin(v), limit))
+}
+
+func (l layout) bootstrap(ctx context.Context, v, src string) error {
+	current := l.active()
+	if src == "" {
+		return failed
+	}
+	if _, err := os.Lstat(l.link); current != "" || !os.IsNotExist(err) {
+		if current == "" || !l.managed(ctx, current) {
+			return errors.New("Ya existe un archivo o enlace en ~/.local/bin/poli que no pude verificar. Lo dejé intacto.")
+		}
+		if current == v {
+			fmt.Println("Ya tienes Poli", current)
+			return nil
+		}
+		if strings.Contains(v, "-") || !newer(v, current) {
+			return fmt.Errorf("Se mantuvo Poli %s. Para actualizar, usa el instalador de una versión estable más reciente.", current)
+		}
+	}
+	if err := l.activate(ctx, v, src, current); err != nil {
+		return err
+	}
+	if current == "" {
+		fmt.Println("Se instaló Poli", v)
+	} else {
+		fmt.Printf("Poli se actualizó de %s a %s.\n", current, v)
+	}
+	return nil
+}
+
 // Only delete known files inside a directory with a signed release.
-func (l layout) remove(v string) bool {
+func (l layout) remove(ctx context.Context, v string) bool {
 	if !versionPattern.MatchString(v) {
 		return false
 	}
 	d := l.dir(v)
-	i, e := os.Lstat(d)
+	_, e := os.Lstat(d)
 	if os.IsNotExist(e) {
 		return true
 	}
-	if e != nil || !i.IsDir() || !signature(v, read(filepath.Join(d, "SHA256SUMS"), 1<<20), read(filepath.Join(d, proof), 1<<20)) {
+	if e != nil || !l.managed(ctx, v) {
 		return false
 	}
 	for _, name := range []string{"previous", "poli", asset(v), proof, "SHA256SUMS"} {
@@ -175,10 +241,7 @@ func Run(ctx context.Context, args []string, version string) error {
 	}
 	current := l.active()
 	if args[0] == "install" && len(args) == 2 {
-		if _, err := os.Lstat(l.link); !os.IsNotExist(err) {
-			return errors.New("Ya existe poli en el destino.")
-		}
-		return l.install(ctx, version, args[1])
+		return l.bootstrap(ctx, version, args[1])
 	}
 	self, _ := os.Executable()
 	a, _ := os.Stat(self)
@@ -199,7 +262,7 @@ func Run(ctx context.Context, args []string, version string) error {
 		}
 		entries, _ := os.ReadDir(l.dir(""))
 		for _, item := range entries {
-			if !l.remove(item.Name()) {
+			if !l.remove(ctx, item.Name()) {
 				return failed
 			}
 		}
