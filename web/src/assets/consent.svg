@@ -1,14 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 56.26 870 645.0" font-size="17" fill="currentColor" aria-hidden="true">
-<text x="15.00" y="78.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    PoliHarness                                                                     </text>
-<text x="15.00" y="99.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Autorizar conversación                                                          </text>
-<text x="15.00" y="141.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Consulta general                                                                </text>
-<text x="15.00" y="183.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Archivos: Sin acceso                                                            </text>
-<text x="15.00" y="225.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Proveedor: fake1                                                                </text>
-<text x="15.00" y="246.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Modelo: beta                                                                    </text>
-<text x="15.00" y="267.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Destino: https://example.invalid/chat/completions                               </text>
-<text x="15.00" y="309.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Poli enviará tus preguntas y la conversación al proveedor. Pueden incluir       </text>
-<text x="15.00" y="330.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    datos personales. El proveedor puede cobrar por el uso.                         </text>
-<text x="15.00" y="645.26" fill="var(--accent)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    › Cancelar                                                                      </text>
-<text x="15.00" y="666.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      Autorizar esta sesión                                                         </text>
-<text x="15.00" y="687.26" fill="var(--muted)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    ↑ ↓ elegir    Enter confirmar    Esc cancelar                                   </text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 598" font-size="17" aria-hidden="true">
+<text x="15" y="20" fill="var(--ink)" textLength="150" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    PoliHarness</text>
+<text x="15" y="41" fill="var(--ink)" textLength="260" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Autorizar conversación</text>
+<text x="15" y="83" fill="var(--ink)" textLength="300" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Cuenta: Aula Virtual Espol</text>
+<text x="15" y="104" fill="var(--ink)" textLength="440" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Materia: Metodología de la Investigación</text>
+<text x="15" y="125" fill="var(--ink)" textLength="410" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Actividad: Propuesta de investigación</text>
+<text x="15" y="167" fill="var(--muted)" textLength="190" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Carpeta: ensayo</text>
+<text x="15" y="188" fill="var(--ink)" textLength="230" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Alcance de lectura:</text>
+<text x="15" y="209" fill="var(--ink)" textLength="350" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      Toda la carpeta permitida (.)</text>
+<text x="15" y="251" fill="var(--ink)" textLength="230" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Proveedor: DeepSeek</text>
+<text x="15" y="272" fill="var(--ink)" textLength="250" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Modelo: deepseek-chat</text>
+<text x="15" y="293" fill="var(--ink)" textLength="540" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Destino: https://api.deepseek.com/chat/completions</text>
+<text x="15" y="335" fill="var(--ink)" textLength="760" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Poli enviará tus preguntas y la conversación al proveedor. Podrá incluir</text>
+<text x="15" y="356" fill="var(--ink)" textLength="750" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    la actividad, sus fechas, instrucciones y la rúbrica. Si eliges incluir</text>
+<text x="15" y="377" fill="var(--ink)" textLength="720" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    la carpeta, Poli podrá leer y enviar fragmentos de archivos nuevos o</text>
+<text x="15" y="398" fill="var(--ink)" textLength="650" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    modificados dentro del alcance indicado. Pueden incluir datos</text>
+<text x="15" y="419" fill="var(--ink)" textLength="670" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    personales. El proveedor puede cobrar por el uso. Comparte solo</text>
+<text x="15" y="440" fill="var(--ink)" textLength="430" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    contenido que tengas permiso de enviar.</text>
+<text x="15" y="524" fill="var(--accent)" textLength="140" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    › Cancelar</text>
+<text x="15" y="545" fill="var(--ink)" textLength="200" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      Solo actividad</text>
+<text x="15" y="566" fill="var(--ink)" textLength="250" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      Actividad y carpeta</text>
+<text x="15" y="587" fill="var(--muted)" textLength="490" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    ↑ ↓ elegir    Enter confirmar    Esc cancelar</text>
 </svg>

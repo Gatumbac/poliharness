@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 56 1230 401" font-size="17" aria-hidden="true">
-<text x="15.00" y="78.26" fill="var(--ink)" textLength="1200.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    PoliHarness                                                                                                  dev    </text>
-<text x="15.00" y="99.26" fill="var(--ink)" textLength="1200.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Revisión de Gestor de inventario                                                                                    </text>
-<text x="15.00" y="141.26" fill="var(--ink)" textLength="1200.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Puntuación estimada: No disponible                                                                                  </text>
-<text x="15.00" y="183.26" fill="var(--ink)" textLength="1200.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Requisitos evaluados: 5                                                                                             </text>
-<text x="15.00" y="204.26" fill="var(--ink)" textLength="1200.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    ✓ Cumplido: 1                                                                                                       </text>
-<text x="15.00" y="225.26" fill="var(--ink)" textLength="1200.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    ◐ Parcial: 1                                                                                                        </text>
-<text x="15.00" y="246.26" fill="var(--ink)" textLength="1200.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    ✗ Pendiente: 1                                                                                                      </text>
-<text x="15.00" y="267.26" fill="var(--ink)" textLength="1200.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    ? Sin verificar: 1                                                                                                  </text>
-<text x="15.00" y="288.26" fill="var(--ink)" textLength="1200.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Sin determinar: 1                                                                                                   </text>
-<text x="15.00" y="330.26" fill="var(--ink)" textLength="1200.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Criterio 1 de 5                                                                                                     </text>
-<text x="15.00" y="351.26" fill="var(--accent)" textLength="1200.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    › 1. Rechazo de cantidades negativas                                                                  ✓ Cumplido    </text>
-<text x="15.00" y="372.26" fill="var(--ink)" textLength="1200.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      2. Persistencia y recuperación                                                                       ◐ Parcial    </text>
-<text x="15.00" y="393.26" fill="var(--ink)" textLength="1200.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      3. Instalación en el README                                                                        ✗ Pendiente    </text>
-<text x="15.00" y="414.26" fill="var(--ink)" textLength="1200.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      4. Pruebas aprobadas                                                                           ? Sin verificar    </text>
-<text x="15.00" y="435.26" fill="var(--ink)" textLength="1200.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      5. Cumplimiento del apéndice                                                                    Sin determinar    </text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1230 388" font-size="17" aria-hidden="true">
+<text x="15" y="20" fill="var(--ink)" textLength="150" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    PoliHarness</text>
+<text x="15" y="41" fill="var(--ink)" textLength="360" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Revisión de Gestor de inventario</text>
+<text x="15" y="83" fill="var(--ink)" textLength="380" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Puntuación estimada: No disponible</text>
+<text x="15" y="125" fill="var(--ink)" textLength="270" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Requisitos evaluados: 5</text>
+<text x="15" y="146" fill="var(--ink)" textLength="170" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    ✓ Cumplido: 1</text>
+<text x="15" y="167" fill="var(--ink)" textLength="160" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    ◐ Parcial: 1</text>
+<text x="15" y="188" fill="var(--ink)" textLength="180" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    ✗ Pendiente: 1</text>
+<text x="15" y="209" fill="var(--ink)" textLength="220" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    ? Sin verificar: 1</text>
+<text x="15" y="230" fill="var(--ink)" textLength="210" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Sin determinar: 1</text>
+<text x="15" y="272" fill="var(--ink)" textLength="190" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Criterio 1 de 5</text>
+<text x="15" y="293" fill="var(--accent)" textLength="1160" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    › 1. Rechazo de cantidades negativas                                                                  ✓ Cumplido</text>
+<text x="15" y="314" fill="var(--ink)" textLength="1160" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      2. Persistencia y recuperación                                                                       ◐ Parcial</text>
+<text x="15" y="335" fill="var(--ink)" textLength="1160" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      3. Instalación en el README                                                                        ✗ Pendiente</text>
+<text x="15" y="356" fill="var(--ink)" textLength="1160" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      4. Validación del programa                                                                     ? Sin verificar</text>
+<text x="15" y="377" fill="var(--ink)" textLength="1160" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      5. Cumplimiento del apéndice                                                                    Sin determinar</text>
 </svg>

@@ -1,19 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 56.26 470 624.0" font-size="17" fill="currentColor" aria-hidden="true">
-<text x="15.00" y="78.26" fill="var(--ink)" textLength="440.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  PoliHarness                          dev  </text>
-<text x="15.00" y="99.26" fill="var(--muted)" textLength="440.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  Carpeta: semestre                         </text>
-<text x="15.00" y="120.26" fill="var(--ink)" textLength="440.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  Tu semana                                 </text>
-<text x="15.00" y="141.26" fill="var(--ink)" textLength="440.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  Materias: 3  Pendientes: 4  Hoy: 1  Sin   </text>
-<text x="15.00" y="162.26" fill="var(--ink)" textLength="440.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  confirmar: 1                              </text>
-<text x="15.00" y="183.26" fill="var(--ink)" textLength="440.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  Próxima entrega                           </text>
-<text x="15.00" y="204.26" fill="var(--ink)" textLength="440.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  Metodología de la Investigación           </text>
-<text x="15.00" y="225.26" fill="var(--ink)" textLength="440.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  Propuesta de investigación    Hoy 18:59   </text>
-<text x="15.00" y="246.26" fill="var(--ink)" textLength="440.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  Aula Virtual Espol: Conectada             </text>
-<text x="15.00" y="267.26" fill="var(--ink)" textLength="440.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  Actualizado: 10:00                        </text>
-<text x="15.00" y="309.26" fill="var(--ink)" textLength="440.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  ↑  ¿Cómo puedo organizar una              </text>
-<text x="15.00" y="330.26" fill="var(--ink)" textLength="440.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  investigación?                            </text>
-<text x="15.00" y="582.26" fill="var(--accent)" textLength="440.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  ╭──────────────────────────────────────╮  </text>
-<text x="15.00" y="603.26" fill="var(--ink)" textLength="440.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  │ ❯ ▏Escribe un mensaje…	     	        │  </text>
-<text x="15.00" y="624.26" fill="var(--accent)" textLength="440.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  ╰──────────────────────────────────────╯  </text>
-<text x="15.00" y="645.26" fill="var(--ink)" textLength="440.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  fake1 / beta            Consulta general  </text>
-<text x="15.00" y="666.26" fill="var(--ink)" textLength="440.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  Tab  /context  /help                      </text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 388" font-size="17" aria-hidden="true">
+<text x="15" y="20" fill="var(--ink)" textLength="130" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  PoliHarness</text>
+<text x="15" y="41" fill="var(--muted)" textLength="190" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  Carpeta: semestre</text>
+<text x="15" y="62" fill="var(--accent)" textLength="110" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  Tu semana</text>
+<text x="15" y="83" fill="var(--ink)" textLength="410" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  Materias: 3  Pendientes: 4  Hoy: 1  Sin</text>
+<text x="15" y="104" fill="var(--ink)" textLength="140" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  confirmar: 1</text>
+<text x="15" y="125" fill="var(--ink)" textLength="170" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  Próxima entrega</text>
+<text x="15" y="146" fill="var(--ink)" textLength="330" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  Metodología de la Investigación</text>
+<text x="15" y="167" fill="var(--ink)" textLength="410" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  Propuesta de investigación    Hoy 23:59</text>
+<text x="15" y="188" fill="var(--ink)" textLength="310" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  Aula Virtual Espol: Conectada</text>
+<text x="15" y="209" fill="var(--muted)" textLength="200" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  Actualizado: 10:00</text>
+<text x="15" y="251" fill="var(--muted)" textLength="300" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  ↑  ¿Cómo puedo organizar una</text>
+<text x="15" y="272" fill="var(--ink)" textLength="160" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  investigación?</text>
+<text x="15" y="293" fill="var(--accent)" textLength="420" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  ╭──────────────────────────────────────╮</text>
+<text x="15" y="314" fill="var(--accent)" textLength="420" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  │ ❯ ▏Escribe un mensaje…               │</text>
+<text x="15" y="335" fill="var(--accent)" textLength="420" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  ╰──────────────────────────────────────╯</text>
+<text x="15" y="356" fill="var(--ink)" textLength="420" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  deepseek-chat           Consulta general</text>
+<text x="15" y="377" fill="var(--muted)" textLength="220" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  Tab  /context  /help</text>
 </svg>

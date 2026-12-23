@@ -341,6 +341,7 @@ output:not(:empty) {
   padding: 6px 10px;
 }
 .compat {
+  flex-wrap: wrap;
   gap: 18px;
   justify-content: center;
   margin: 17px auto 48px;

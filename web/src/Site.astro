@@ -149,13 +149,14 @@ const scenes = [
         </h1>
         <p>
           {t(
-            'Consulta tus entregas, revisa tu trabajo con la rúbrica y retoma cada actividad sin volver a explicar el contexto.',
-            'Check deadlines, review your work against the rubric and pick up each assignment without explaining it all over again.',
+            'Consulta tus entregas, entiende las instrucciones de cada actividad y revisa tu trabajo antes de entregarlo.',
+            'Check deadlines, understand each assignment and review your work before submitting it.',
           )}
         </p>
         <Command {en} />
         <div class="compat">
-          {candidate && 'RC1 · '}Linux &nbsp; / &nbsp; macOS{' '}
+          {candidate && <span>{t('RC1 para primeras instalaciones', 'RC1 for first installs')}</span>}
+          Linux &nbsp; / &nbsp; macOS{' '}
           <a href="#install">{t('Guía de instalación', 'Installation guide')} ↓</a>
         </div>
         <Terminal
@@ -167,7 +168,7 @@ const scenes = [
           )}
         />
         <small>
-          {t('Captura de Poli con datos simulados', 'Poli screenshot with sample data')}
+          {t('Las capturas utilizan datos de ejemplo.', 'Screenshots use sample data.')}
         </small>
       </section>
       <section class="wrap section" id="product">
@@ -185,7 +186,6 @@ const scenes = [
             <div>
               <h3>{question}</h3>
               <p>{answer}</p>
-              <small>{t('Ejemplo con datos simulados', 'Example with sample data')}</small>
             </div>
             <Terminal {en} screen={id} label={answer} />
           </article>
@@ -209,8 +209,8 @@ const scenes = [
               <h3>{t('Elige una actividad', 'Select an assignment')}</h3>
               <p>
                 {t(
-                  'Vincula la carpeta de tu proyecto. Tú decides qué archivos puede leer Poli para esa actividad.',
-                  'Link your project folder. You decide which files Poli may read for that assignment.',
+                  'Vincula la carpeta de tu trabajo si quieres que Poli revise tus archivos. Tú decides si compartes la actividad sola o también la carpeta.',
+                  'Link your project folder for file review. Choose whether to share just the assignment or include the folder.',
                 )}
               </p>
             </li>
@@ -230,8 +230,8 @@ const scenes = [
               <summary>{t('Propuesta de investigación', 'Research proposal')}</summary>
               <p>
                 {t(
-                  'Tu borrador describe una muestra de 30 estudiantes. Poli señala dónde la describes y te recuerda explicar cómo los invitarás a participar.',
-                  'Your draft describes a sample of 30 students. Poli points to the passage and prompts you to explain how you will recruit them.',
+                  'Tu propuesta incluye a 30 estudiantes. Poli te recuerda explicar cómo los invitarás a participar.',
+                  'Your proposal includes 30 students. Poli reminds you to explain how you will invite them to participate.',
                 )}
               </p>
             </details>
@@ -239,8 +239,8 @@ const scenes = [
               <summary>{t('Proyecto de programación', 'Programming project')}</summary>
               <p>
                 {t(
-                  'Tu programa guarda el inventario, pero al reiniciarse empieza vacío. Poli señala las líneas que debes revisar y distingue entre encontrar pruebas y comprobar que pasaron.',
-                  'Your program saves inventory but starts empty on restart. Poli identifies the lines to review and distinguishes finding tests from verifying that they passed.',
+                  'Tu programa guarda el inventario, pero al reiniciarse empieza vacío. Poli señala dónde revisar la carga de datos.',
+                  'Your program saves inventory but starts empty on restart. Poli points out where to check how the data is loaded.',
                 )}
               </p>
               <Terminal
@@ -251,12 +251,7 @@ const scenes = [
                   'Sample inventory manager report showing five requirements.',
                 )}
               />
-              <small>
-                {t(
-                  'Extracto de la prueba de interfaz con datos simulados',
-                  'Excerpt from the interface test with sample data',
-                )}
-              </small>
+              <small>{t('Informe de ejemplo', 'Sample report')}</small>
             </details>
           </div>
         </div>
@@ -265,6 +260,9 @@ const scenes = [
         <div>
           <p class="eyebrow">{t('Privacidad', 'Privacy')}</p>
           <h2>{t('Tú decides qué compartir.', 'You choose what to share.')}</h2>
+          <p>
+            {t('Tu equipo se conecta directamente con Aula Virtual Espol. Poli no envía tu token a servidores de PoliHarness ni a proveedores de IA.', 'Your device connects directly to Aula Virtual Espol. Poli does not send your token to PoliHarness servers or AI providers.')}
+          </p>
           <p>
             {t(
               'Vincular una carpeta no envía tus archivos. Antes de compartir contenido con una IA, Poli te muestra el destino y te pide autorización.',
@@ -279,8 +277,8 @@ const scenes = [
           </p>
           <p>
             {t(
-              'Las claves se quedan en memoria durante la sesión. Si eliges guardarlas en el equipo, se almacenan sin cifrar.',
-              'Keys stay in memory for the session. If you choose to save them locally, they are stored unencrypted.',
+              'Puedes usar tu token y tus claves solo durante la sesión. Si decides guardarlos, se almacenan en tu equipo sin cifrar.',
+              'You can keep your token and keys in memory for this session only. If you choose to save them locally, they are stored unencrypted.',
             )}
           </p>
           <a href={docs + 'privacy.md'}>{t('Leer sobre privacidad', 'Read about privacy')} ↗</a>
@@ -290,23 +288,18 @@ const scenes = [
             {en}
             screen="consent"
             label={t(
-              'Permiso de conversación general sin acceso a archivos.',
-              'General conversation permission without file access.',
+              'Permisos para compartir una actividad con o sin carpeta.',
+              'Permission to share an assignment with or without a folder.',
             )}
           />
-          <small>
-            {t(
-              'Conversación general con un proveedor simulado',
-              'General conversation with a simulated provider',
-            )}
-          </small>
+          <small>{t('Ejemplo de permisos para una actividad vinculada', 'Sample permissions for a linked assignment')}</small>
         </div>
       </section>
       <section class="band" id="install">
         <div class="wrap section">
           <h2>{t('Instala PoliHarness.', 'Install PoliHarness.')}</h2>
-          <p>Linux {t('y', 'and')} macOS · amd64 / arm64</p>
-          {candidate && <p>{t('Versión preliminar RC1. Solo para la primera instalación.', 'RC1 preview. First installation only.')}</p>}
+          <p>Linux {t('y', 'and')} macOS (amd64 / arm64)</p>
+          {candidate && <p>{t('Versión preliminar RC1. Disponible para primeras instalaciones.', 'RC1 preview. First installation only.')}</p>}
           <Command {en} />
           <p>
             {t(
@@ -315,8 +308,10 @@ const scenes = [
             )}
           </p>
           <p>
-            {t('Después, ejecuta', 'Then run')} <code>poli</code> {t('o prueba', 'or try')}{' '}
-            <code>poli demo</code> {t('sin cuentas ni IA.', 'without an account or AI.')}
+            {t('Después, ejecuta', 'Then run')} <code>poli</code>.
+          </p>
+          <p>
+            {t('Sigue las instrucciones para conectar Aula Virtual Espol y tu proveedor de IA.', 'Follow the prompts to connect Aula Virtual Espol and your AI provider.')}
           </p>
           <div class="links">
             <a href={repo + (version ? '/releases/tag/' + version : '/releases')}>
@@ -334,7 +329,8 @@ const scenes = [
       <div class="links">
         <a href={repo}>GitHub</a>
         <a href={repo + '#readme'}>{t('Documentación', 'Docs')}</a>
-        <a href={docs + 'terms-of-use.md'}>{t('Borrador de términos', 'Draft terms')}</a>
+        <a href={docs + 'terms-of-use.md'}>{t('Términos de uso', 'Terms of use')}</a>
+        <a href={docs + 'privacy.md'}>{t('Privacidad', 'Privacy')}</a>
         <a href={repo + '/blob/main/LICENSE'}>{t('Licencia', 'License')}</a>
       </div>
       <small>

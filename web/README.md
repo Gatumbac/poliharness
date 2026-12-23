@@ -39,12 +39,13 @@ existing installation endpoint. Validate the public HTTPS digest after deploymen
 
 ## Assets and dependencies
 
-The SVGs under src/assets contain Microsoft TUI Test screen captures from
-the offline Go terminal fixture and poli demo at 8b96313. The inventory
-excerpt uses the inventory review golden from the same revision. Captures
-retain terminal text and cell positions with the window frame removed and
-theme colors applied. Screenshots use synthetic data, including the provider.
-Never include credentials, private coursework or local paths.
+The SVGs under src/assets illustrate the Spanish terminal at cb0e557.
+Home, compact home, conversation and consent use offline TUI model views.
+Tasks and detail use panel goldens. Both report excerpts use chat review
+goldens. The examples replace fixture identifiers, assignment names and
+provider labels with illustrative data. No live provider was contacted.
+Preserve cell positions, results and theme colors when refreshing these
+views. Never include credentials, private coursework or local paths.
 
 Astro generates static HTML. Astro Check and TypeScript validate components,
 and Playwright exercises browser behavior. Geist and Geist Mono are bundled

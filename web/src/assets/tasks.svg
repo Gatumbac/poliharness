@@ -1,24 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 56.26 870 540.0" font-size="17" fill="currentColor" aria-hidden="true">
-<text x="15.00" y="78.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    PoliHarness                                                              dev    </text>
-<text x="15.00" y="120.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Aula Virtual Espol                                                              </text>
-<text x="15.00" y="141.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Mis actividades                                                                 </text>
-<text x="15.00" y="162.26" fill="var(--muted)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Última consulta: 18/12/2026 10:00                                               </text>
-<text x="15.00" y="183.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Materia: Todas    Estado: Todas                                                 </text>
-<text x="15.00" y="225.26" fill="var(--accent)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    › Pruebas                                                 22/12/2026 18:59      </text>
-<text x="15.00" y="246.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">        Programación    Pendiente                                                   </text>
-<text x="15.00" y="267.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      Propuesta de investigación                                     Hoy 18:59      </text>
-<text x="15.00" y="288.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">        Metodología de la Investigación    Pendiente                                </text>
-<text x="15.00" y="309.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      Diagrama                                                17/12/2026 18:59      </text>
-<text x="15.00" y="330.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">        Sistemas de Información    Exonerada                                        </text>
-<text x="15.00" y="351.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      Borrador                                                16/12/2026 18:59      </text>
-<text x="15.00" y="372.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">        Programación    Vencida. Requiere otra entrega                              </text>
-<text x="15.00" y="393.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      Borrador                                                14/12/2026 18:59      </text>
-<text x="15.00" y="414.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">        Metodología de la Investigación    Entregada con retraso                    </text>
-<text x="15.00" y="435.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      Gestor de inventario                                    13/12/2026 18:59      </text>
-<text x="15.00" y="456.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">        Programación    Vencida. Pendiente                                          </text>
-<text x="15.00" y="477.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      Análisis de procesos                                Sin fecha de entrega      </text>
-<text x="15.00" y="498.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">        Sistemas de Información    Estado sin confirmar                             </text>
-<text x="15.00" y="519.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      Filtrar actividades                                                           </text>
-<text x="15.00" y="540.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      Volver                                                                        </text>
-<text x="15.00" y="582.26" fill="var(--muted)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    ↑ ↓ navegar    Enter abrir    F filtrar    Esc volver    R actualizar           </text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 493" font-size="17" aria-hidden="true">
+<text x="15" y="20" fill="var(--ink)" textLength="150" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    PoliHarness</text>
+<text x="15" y="62" fill="var(--ink)" textLength="220" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Aula Virtual Espol</text>
+<text x="15" y="83" fill="var(--ink)" textLength="190" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Mis actividades</text>
+<text x="15" y="104" fill="var(--ink)" textLength="350" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Materia: Todas    Estado: Todas</text>
+<text x="15" y="125" fill="var(--accent)" textLength="740" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    › Validación del inventario                           22/12/2026 23:59</text>
+<text x="15" y="146" fill="var(--ink)" textLength="330" lengthAdjust="spacingAndGlyphs" xml:space="preserve">        Programación    Pendiente</text>
+<text x="15" y="167" fill="var(--ink)" textLength="740" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      Propuesta de investigación                                 Hoy 23:59</text>
+<text x="15" y="188" fill="var(--ink)" textLength="520" lengthAdjust="spacingAndGlyphs" xml:space="preserve">        Metodología de la Investigación    Pendiente</text>
+<text x="15" y="209" fill="var(--ink)" textLength="740" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      Diagrama                                            17/12/2026 23:59</text>
+<text x="15" y="230" fill="var(--ink)" textLength="440" lengthAdjust="spacingAndGlyphs" xml:space="preserve">        Sistemas de Información    Exonerada</text>
+<text x="15" y="251" fill="var(--ink)" textLength="740" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      Diseño del inventario                               16/12/2026 23:59</text>
+<text x="15" y="272" fill="var(--ink)" textLength="540" lengthAdjust="spacingAndGlyphs" xml:space="preserve">        Programación    Vencida. Requiere otra entrega</text>
+<text x="15" y="293" fill="var(--ink)" textLength="740" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      Marco teórico                                       14/12/2026 23:59</text>
+<text x="15" y="314" fill="var(--ink)" textLength="640" lengthAdjust="spacingAndGlyphs" xml:space="preserve">        Metodología de la Investigación    Entregada con retraso</text>
+<text x="15" y="335" fill="var(--ink)" textLength="740" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      Gestor de inventario                                13/12/2026 23:59</text>
+<text x="15" y="356" fill="var(--ink)" textLength="420" lengthAdjust="spacingAndGlyphs" xml:space="preserve">        Programación    Vencida. Pendiente</text>
+<text x="15" y="377" fill="var(--ink)" textLength="740" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      Análisis de procesos                            Sin fecha de entrega</text>
+<text x="15" y="398" fill="var(--ink)" textLength="550" lengthAdjust="spacingAndGlyphs" xml:space="preserve">        Sistemas de Información    Estado sin confirmar</text>
+<text x="15" y="419" fill="var(--ink)" textLength="250" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      Filtrar actividades</text>
+<text x="15" y="440" fill="var(--ink)" textLength="120" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      Volver</text>
+<text x="15" y="482" fill="var(--muted)" textLength="730" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    ↑ ↓ navegar    Enter abrir    F filtrar    Esc volver    R actualizar</text>
 </svg>

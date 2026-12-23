@@ -1,13 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 35.26 870 309.0" font-size="17" fill="currentColor" aria-hidden="true">
-<text x="15.00" y="57.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">Demostración de PoliHarness                                                         </text>
-<text x="15.00" y="78.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">Usamos datos simulados y no nos conectamos a una IA externa.                        </text>
-<text x="15.00" y="120.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">Metodología de la Investigación                                                     </text>
-<text x="15.00" y="141.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">Propuesta de investigación                                                          </text>
-<text x="15.00" y="183.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">¿Qué me falta para completar esta actividad?                                        </text>
-<text x="15.00" y="204.26" fill="var(--accent)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">✓ Ya definiste la pregunta de investigación.                                        </text>
-<text x="15.00" y="225.26" fill="var(--accent)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">◐ Describiste la muestra, pero falta explicar cómo reclutarás a los participantes.  </text>
-<text x="15.00" y="246.26" fill="var(--accent)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">✗ Falta incluir el cronograma.                                                      </text>
-<text x="15.00" y="288.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">¿Por dónde empiezo?                                                                 </text>
-<text x="15.00" y="309.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve">Empieza por explicar cómo contactarás a los participantes. Después, añade las fechas</text>
-<text x="15.00" y="330.26" fill="var(--ink)" textLength="840.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve"> de recolección y análisis de datos.                                                </text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1230 388" font-size="17" aria-hidden="true">
+<text x="15" y="20" fill="var(--ink)" textLength="150" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    PoliHarness</text>
+<text x="15" y="41" fill="var(--ink)" textLength="420" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Revisión de Propuesta de investigación</text>
+<text x="15" y="83" fill="var(--ink)" textLength="380" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Puntuación estimada: No disponible</text>
+<text x="15" y="125" fill="var(--ink)" textLength="270" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Requisitos evaluados: 5</text>
+<text x="15" y="146" fill="var(--ink)" textLength="170" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    ✓ Cumplido: 1</text>
+<text x="15" y="167" fill="var(--ink)" textLength="160" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    ◐ Parcial: 1</text>
+<text x="15" y="188" fill="var(--ink)" textLength="180" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    ✗ Pendiente: 1</text>
+<text x="15" y="209" fill="var(--ink)" textLength="220" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    ? Sin verificar: 1</text>
+<text x="15" y="230" fill="var(--ink)" textLength="210" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Sin determinar: 1</text>
+<text x="15" y="272" fill="var(--ink)" textLength="190" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    Criterio 1 de 5</text>
+<text x="15" y="293" fill="var(--accent)" textLength="1160" lengthAdjust="spacingAndGlyphs" xml:space="preserve">    › 1. Pregunta de investigación                                                                        ✓ Cumplido</text>
+<text x="15" y="314" fill="var(--ink)" textLength="1160" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      2. Muestra y reclutamiento                                                                           ◐ Parcial</text>
+<text x="15" y="335" fill="var(--ink)" textLength="1160" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      3. Cronograma                                                                                      ✗ Pendiente</text>
+<text x="15" y="356" fill="var(--ink)" textLength="1160" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      4. Verificación de estadísticas                                                                ? Sin verificar</text>
+<text x="15" y="377" fill="var(--ink)" textLength="1160" lengthAdjust="spacingAndGlyphs" xml:space="preserve">      5. Plantilla departamental                                                                      Sin determinar</text>
 </svg>
