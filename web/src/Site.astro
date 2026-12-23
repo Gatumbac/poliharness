@@ -33,31 +33,25 @@ const scenes = [
     ),
   ],
   [
-    'detail',
-    t('Instrucciones', 'Instructions'),
-    t('¿Qué me piden?', 'What do I need to do?'),
-    t(
-      'Lee las instrucciones de la propuesta de investigación y consulta los cinco criterios de su rúbrica.',
-      'Read the research proposal instructions and inspect all five rubric criteria.',
-    ),
+    'link',
+    t('Carpeta', 'Folder'),
+    t('¿Dónde está mi trabajo?', 'Where is my work?'),
+    t('Busca Proyecto final con /link y vincula la carpeta del proyecto. Tú decides después si Poli puede leerla.',
+      'Find Proyecto final with /link and connect the project folder. You decide later whether Poli can read it.'),
   ],
   [
     'review',
     t('Revisión', 'Review'),
-    t('¿Qué me falta?', 'What’s missing?'),
-    t(
-      'La pregunta de investigación está lista. Aún falta explicar cómo contactarás a los participantes y añadir un cronograma.',
-      'The research question is ready. You still need to explain how to contact participants and add a timeline.',
-    ),
+    t('¿Qué revisó Poli?', 'What did Poli check?'),
+    t('En esta sesión con DeepSeek, Poli consultó la actividad y leyó draft.md, un archivo ficticio.',
+      'In this DeepSeek session, Poli checked the assignment and read a fictional file named draft.md.'),
   ],
   [
-    'ask',
-    t('Conversación', 'Conversation'),
-    t('¿Por dónde empiezo?', 'Where do I start?'),
-    t(
-      'Abre una conversación desde la propuesta. Poli conserva la actividad seleccionada mientras haces preguntas de seguimiento.',
-      'Start a conversation from the proposal. Poli keeps the selected assignment in context for follow-up questions.',
-    ),
+    'report',
+    t('Informe', 'Report'),
+    t('¿Qué me falta?', 'What’s missing?'),
+    t('La actividad no tenía rúbrica. De los dos requisitos de la consigna, uno quedó pendiente y otro sin verificar.',
+      'The assignment had no rubric. Of the two requirements in the instructions, one was pending and one remained unverified.'),
   ],
 ] as const;
 ---
@@ -162,8 +156,8 @@ const scenes = [
           {en}
           screen="home"
           label={t(
-            'Inicio de Poli con tres materias, cuatro pendientes y una propuesta para hoy.',
-            'Poli home with three courses, four pending assignments and a proposal due today.',
+            'Inicio de Poli con la próxima entrega y el resumen de la semana.',
+            'Poli home with the next deadline and weekly summary.',
           )}
         />
         <small>
@@ -235,19 +229,19 @@ const scenes = [
               </p>
             </details>
             <details>
-              <summary>{t('Proyecto de programación', 'Programming project')}</summary>
+              <summary>{t('Proyecto en la nube', 'Cloud project')}</summary>
               <p>
                 {t(
-                  'Tu programa guarda el inventario, pero al reiniciarse empieza vacío. Poli señala dónde revisar la carga de datos.',
-                  'Your program saves inventory but starts empty on restart. Poli points out where to check how the data is loaded.',
+                  'El proyecto describe el flujo de datos. Falta proponer una alternativa a Athena y justificarla.',
+                  'The project describes the data pipeline. It still needs an alternative to Athena and a reason for choosing it.',
                 )}
               </p>
               <Terminal
                 {en}
-                screen="inventory"
+                screen="evidence"
                 label={t(
-                  'Informe de ejemplo con cinco requisitos del gestor de inventario.',
-                  'Sample inventory manager report showing five requirements.',
+                  'Evaluación con una cita de las líneas 1 a 12 de draft.md.',
+                  'Assessment citing lines 1 through 12 of draft.md.',
                 )}
               />
               <small>{t('Informe de ejemplo', 'Sample report')}</small>
@@ -285,7 +279,7 @@ const scenes = [
         <div>
           <Terminal
             {en}
-            screen="consent"
+            screen="permission"
             label={t(
               'Permisos para compartir una actividad con o sin carpeta.',
               'Permission to share an assignment with or without a folder.',

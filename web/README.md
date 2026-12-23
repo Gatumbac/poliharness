@@ -38,13 +38,11 @@ existing installation endpoint. Validate the public HTTPS digest after deploymen
 
 ## Assets and dependencies
 
-The SVGs under src/assets illustrate the Spanish terminal at cb0e557.
-Home, compact home, conversation and consent use offline TUI model views.
-Tasks and detail use panel goldens. Both report excerpts use chat review
-goldens. The examples replace fixture identifiers, assignment names and
-provider labels with illustrative data. No live provider was contacted.
-Preserve cell positions, results and theme colors when refreshing these
-views. Never include credentials, private coursework or local paths.
+The site imports the original PNGs from `../docs/screenshots/`. They show
+the installed v0.1.0 binary in xterm.js with approved coursework and a
+fictional file reviewed by DeepSeek. Preserve terminal colors and layout.
+Check every replacement for credentials, personal details and disclosure
+permission before publishing. Update the corresponding guide and translations.
 
 Astro generates static HTML. Astro Check and TypeScript validate components,
 and Playwright exercises browser behavior. Geist and Geist Mono are bundled

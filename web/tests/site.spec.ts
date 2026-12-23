@@ -13,12 +13,14 @@ for (const lang of ['es', 'en']) {
     const content = await page.locator('body').textContent();
     await expect(page.locator('main')).not.toContainText(/PoliHarness\s+dev\b/);
     expect(content).not.toMatch(
-      /\b(?:demo|demostración|fake\d*|beta|borrador|draft|pruebas?)\b|example\.invalid/i,
+      /\b(?:demo|demostración|fake\d*|beta|borrador|draft(?!\.md)|pruebas?)\b|example\.invalid/i,
     );
-    await expect(page.locator('.screen svg')).toHaveCount(8);
     await expect(page.locator('#privacy')).toContainText(lang === 'es' ? 'tu token' : 'your token');
-    await expect(page.locator('#privacy .screen')).toContainText('Actividad y carpeta');
-    await expect(page.locator('#review .screen')).toContainText('Requisitos evaluados');
+    const screenshots = page.locator('.screen img');
+    await expect(screenshots).toHaveCount(7);
+    await screenshots.evaluateAll(images => Promise.all(images.map(image => (image as HTMLImageElement).decode())));
+    await expect(page.locator('#privacy .screen img')).toHaveAttribute('src', /permission.*png/);
+    await expect(page.locator('#report .screen img')).toHaveAttribute('src', /report.*png/);
     await expect(page.locator('footer a[href$="/privacy.md"]')).toHaveCount(1);
     await expect(page.locator('#install code').last()).toHaveText('poli');
     for (const colorScheme of ['light', 'dark'] as const) {

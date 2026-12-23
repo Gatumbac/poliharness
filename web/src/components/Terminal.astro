@@ -1,14 +1,13 @@
 ---
-import inventory from '../assets/inventory.svg?raw';
-import home from '../assets/home.svg?raw';
-import compact from '../assets/compact.svg?raw';
-import tasks from '../assets/tasks.svg?raw';
-import detail from '../assets/detail.svg?raw';
-import ask from '../assets/ask.svg?raw';
-import review from '../assets/review.svg?raw';
-import consent from '../assets/consent.svg?raw';
+import home from '../../../docs/screenshots/home.png';
+import tasks from '../../../docs/screenshots/tasks.png';
+import link from '../../../docs/screenshots/link.png';
+import report from '../../../docs/screenshots/report.png';
+import review from '../../../docs/screenshots/review.png';
+import evidence from '../../../docs/screenshots/evidence.png';
+import permission from '../../../docs/screenshots/permission.png';
 
-const screens = { inventory, home, tasks, detail, ask, review, consent };
+const screens = { home, tasks, link, report, review, evidence, permission };
 interface Props {
   screen: keyof typeof screens;
   label: string;
@@ -39,7 +38,6 @@ const { screen, label, en } = Astro.props;
     </button>
   </div>
   <div class="screen" role="img" aria-label={label}>
-    <Fragment set:html={screens[screen]} />
-    {screen === 'home' && <Fragment set:html={compact} />}
+    <img src={screens[screen].src} width={screens[screen].width} height={screens[screen].height} alt="" />
   </div>
 </figure>

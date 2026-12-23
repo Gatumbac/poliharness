@@ -37,11 +37,11 @@ The demo runs two scripted questions about a sample research proposal. It uses n
 
 ### From a finding to the source
 
-Open `/report` and select a criterion. In this example, three criteria are pending and one could not be verified. The first finding points to lines 1–12 of `draft.md`.
+Open `/report` and select a criterion. In this v0.1.0 session, DeepSeek reviewed a fictional draft against real assignment instructions. One requirement was pending and one could not be verified. The second finding cites lines 1–12 of `draft.md`.
 
-| Review summary | Evidence for the first criterion |
+| Review summary | Evidence for the second criterion |
 | --- | --- |
-| ![Four criteria with separate pending and unverified statuses](docs/screenshots/report.png) | ![The selected criterion cites draft.md lines 1 through 12](docs/screenshots/evidence.png) |
+| ![Two requirements with separate pending and unverified statuses](docs/screenshots/report.png) | ![The selected criterion cites draft.md lines 1 through 12](docs/screenshots/evidence.png) |
 
 [Walk through the review with screenshots →](docs/getting-started.md)
 

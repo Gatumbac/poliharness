@@ -406,16 +406,10 @@ output:not(:empty) {
 .lights i:last-child {
   background: #39cc8c;
 }
-.screen {
-  padding: 2.4% 0;
-  font-family: 'DejaVu Sans Mono', Menlo, Consolas, monospace;
-}
-.screen svg {
+.screen img {
   display: block;
   width: 100%;
-}
-.screen svg + svg {
-  display: none;
+  height: auto;
 }
 small {
   display: block;
@@ -687,23 +681,8 @@ dialog .bar button {
     gap: 6px 16px;
     font-size: 14px;
   }
-  .home .screen svg:first-child {
-    display: none;
-  }
-  .home .screen svg + svg {
-    display: block;
-  }
-  dialog .home .screen svg:first-child {
-    display: block;
-  }
-  dialog .home .screen svg + svg {
-    display: none;
-  }
   .links {
     gap: 12px 18px;
-  }
-  .screen {
-    padding: 4% 0;
   }
   .section {
     padding-block: 56px;
@@ -714,7 +693,7 @@ dialog .bar button {
   .scene .terminal {
     min-height: 220px;
   }
-  dialog .inventory {
+  dialog .evidence {
     min-width: 1050px;
   }
 }
