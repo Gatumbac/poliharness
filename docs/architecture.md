@@ -242,3 +242,7 @@ Completing onboarding checks the observed source under the private directory loc
 Snapshot.FetchedAt records the reference instant of the accepted query. Overview.Recalculate updates time-dependent projections from loaded tasks without moving that timestamp or calling a reader. Manual refresh replaces the overview and service together. A usable partial response replaces previous data without merging missing courses. A recoverable outage can keep the prior overview only within the current access lifetime. Temporary demo navigation suspends that dashboard in memory.
 
 AcademicAccess.Validate checks the captured generation and observed revision before reuse. ErrAccessInvalid carries terminal access loss through aggregation without exposing storage dependencies to the academic domain. The CLI and interactive controllers own publication checks.
+
+## Chat commands
+
+The TUI uses one local catalog for suggestions and chat help. Match exact names and aliases first, then prefixes, substrings, ordered characters and Spanish descriptions or keywords. Preserve catalog order within each rank. Overlay up to eight rows above the composer without changing transcript offsets. Only explicit submission reaches the existing chat dispatcher and its permission checks.

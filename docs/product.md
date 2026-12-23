@@ -108,3 +108,7 @@ Measure time to first useful review, unsupported conclusions, valid citations, d
 Standard builds support local availability reporting through `poli auth`. For individual use, `poli auth login` checks one account, offers a one-command check or consent to plaintext storage, and selects Aula Virtual Espol after saving. `poli auth logout` confirms local deletion. Individual acceptance with real Aula Virtual Espol credentials and live conversational review was verified in Phase 6H.
 
 During onboarding, successful login returns to connections. Students decide when to leave setup. Launch verifies a stored token only when Aula Virtual Espol is selected. Verification can be canceled. Demo previews preserve an existing campus preference. Entering home with verified access loads coursework once. Students can browse without AI, explicitly refresh or cancel. A recoverable outage retains the last usable snapshot in memory with a warning and its original timestamp.
+
+## Chat command discovery
+
+Type `/` at the start of the interactive editor to browse commands. Search by command name or Spanish terms, including unaccented text. Use arrows, page keys or the wheel to select, Enter to run, Tab to complete and Esc to dismiss without losing text. Completion adds a space for optional arguments. Use `//` for a literal leading slash. Plain mode keeps direct command entry.

@@ -169,3 +169,7 @@ Use Microsoft TUI Test locally with the synthetic inline terminal fixture. Start
 ### 4.4 full-screen acceptance
 
 Use the same six sizes and a synthetic working directory. At 20 rows or more, verify one blank row above every interactive screen, including token entry, policies, model selection and permissions. Below 20 rows, reclaim that space. Check that Home shows the home-relative path with a leading tilde, the empty editor sits above the status and shortcuts, and typing multiple lines grows upward. Tab and return, page during streaming, open a report, resize during permission review and confirm that every decision remains reachable. Distinguish the launch folder from the authorized root. Check the original shell after exit, rejection and interruption. Plain output must never request the alternate screen. The legacy inline fixture now exercises the full-screen renderer.
+
+## Command selector
+
+At all six sizes, type a slash, page through results, resize, search in Spanish and dismiss. Check the editor position and history before and after. Verify wheel ownership, empty results, Tab completion with arguments, Enter dispatch, literal double slashes and normal menu access. Check that credentials, permission prompts and reports never display suggestions.

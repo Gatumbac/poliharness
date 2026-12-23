@@ -1,0 +1,30 @@
+
+    PoliHarness                                                          dev
+
+
+
+
+                          ██████╗  ██████╗ ██╗     ██╗
+                          ██╔══██╗██╔═══██╗██║     ██║
+                          ██████╔╝██║   ██║██║     ██║
+                          ██╔═══╝ ██║   ██║██║     ██║
+                          ██║     ╚██████╔╝███████╗██║
+                          ╚═╝      ╚═════╝ ╚══════╝╚═╝
+
+                            ¿En qué trabajamos hoy?
+
+
+    › /context       Cambiar el contexto de la conversación
+      /review        Evaluar tu trabajo
+      /report        Consultar el último informe
+      /new           Iniciar una nueva conversación
+      /status        Consultar los permisos actuales
+      /week          Consultar tu semana
+      /tasks         Ver tus actividades
+      /courses       Ver tus materias
+    ╭──────────────────────────────────────────────────────────────────────╮
+    │ ❯ /▏                                                                 │
+    ╰──────────────────────────────────────────────────────────────────────╯
+    Fake / alpha                                            Consulta general
+    1/15  ↑↓ navegar    Enter ejecutar    Tab completar    Esc cerrar
+

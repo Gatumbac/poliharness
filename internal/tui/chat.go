@@ -16,6 +16,7 @@ const openChat screen = 28
 const askActivity screen = 29
 
 type conversation struct {
+	commands                              commandState
 	markdown                              *replyCache
 	reading                               bool
 	reassessing                           bool
@@ -132,6 +133,7 @@ func (c *conversation) insert(s string) {
 		c.notice = "Texto no admitido. Usa hasta 4096 bytes sin caracteres de control."
 		return
 	}
+	c.commands = commandState{}
 	c.draft = c.draft[:c.cursor] + s + c.draft[c.cursor:]
 	c.cursor += len(s)
 }
@@ -184,7 +186,7 @@ func (m *model) chatLine(line string) tea.Cmd {
 		m.restoreDraft()
 		m.chat.notice = "Nueva conversación."
 	case "/help":
-		c.notice = "/review [pregunta]  Evaluar    /report [n]  Ver informe\n/context  /status  /new  /home  /courses  /tasks  /week  /refresh\n/connections  /models  /demo  /back  /exit  /quit\nUsa // para enviar un mensaje que empiece con /."
+		c.notice = commandHelp()
 	case "/status":
 		if c.live == nil {
 			c.notice = "Sin autorización vigente."
@@ -265,6 +267,14 @@ func (m *model) chatKey(k tea.KeyPressMsg) tea.Cmd {
 		m.endChat()
 		m.exiting = true
 		return tea.Quit
+	}
+	if p := m.commandPopup(); p != nil {
+		if handled, cmd := m.commandKey(p, key); handled {
+			return cmd
+		}
+	}
+	if key == "backspace" || key == "enter" {
+		c.commands = commandState{}
 	}
 	if c.browsing && key != "ctrl+c" {
 		m.reportKey(key)
@@ -348,6 +358,7 @@ func (m *model) chatKey(k tea.KeyPressMsg) tea.Cmd {
 		g.Next()
 		n := len(g.Str())
 		if key == "delete" {
+			c.commands = commandState{}
 			c.draft = c.draft[:c.cursor] + c.draft[c.cursor+n:]
 		} else {
 			c.cursor += n
@@ -646,6 +657,10 @@ func (m model) chatView() tea.View {
 	lines = append(lines, footer...)
 	if bottom > 0 && len(lines) < m.contentHeight() {
 		lines = append(lines, "")
+	}
+	if p := m.commandPopup(); p != nil {
+		m.drawCommands(p, lines, composerStart, l.width)
+		w.limit = len(p.items) - p.size
 	}
 	indent := strings.Repeat(" ", l.margin)
 	for i, s := range lines {

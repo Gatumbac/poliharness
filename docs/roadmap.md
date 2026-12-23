@@ -210,7 +210,7 @@ Captured after completing 6H before the owner's hands-on session and Phase 7 dis
 
 ### Pre-distribution conversation review
 
-Implementation through 4.4 is complete. [MVP acceptance](qa/mvp-acceptance.md) remains open. Both palettes passed synthetic tmux checks for stale picker text across six sizes. Physical Herdr confirmation remains open. Simulated outage recovery, cancellation and isolation passed focused checks. A linked CLI review produced a report with a live rubric and a synthetic file. Live weekly navigation, course filters, rubric return, general conversation recall and streaming cancellation were exercised. Verify the remaining manual checks in the acceptance record before sign-off.
+Implementation through 4.5 is complete locally. [MVP acceptance](qa/mvp-acceptance.md) remains open. Both palettes passed synthetic tmux checks for stale picker text across six sizes. Physical Herdr confirmation remains open. Simulated outage recovery, cancellation and isolation passed focused checks. A linked CLI review produced a report with a live rubric and a synthetic file. Live weekly navigation, course filters, rubric return, general conversation recall and streaming cancellation were exercised. Verify the remaining manual checks in the acceptance record before sign-off.
 
 - [x] 4A. Review consent groups activity, file scope and provider details. Cancel remains the default.
 - [x] 4B. Review progress groups repeated operations while preserving partial results, errors and retries.
@@ -227,6 +227,7 @@ Implementation through 4.4 is complete. [MVP acceptance](qa/mvp-acceptance.md) r
 - [x] Linked review navigation. Route idle general assessments through the current Home link to explicit consent. Offline regression and live linked consent, report navigation and citation bounds passed at `8259daf`. Live follow-up and reassessment detected new evidence. The changed criterion retained provider citations. The rejection fallback was ruled out offline. Judgment accuracy remains open.
 - [x] 4.3E. Compare synthetic navigation screens at six sizes and test picker resizing and palette geometry.
 - [x] 4.4. Use the alternate screen with a pinned editor, a centered Home prompt and the launch folder label.
+- [x] 4.5. Search slash commands locally above the composer, navigate results and complete arguments.
 - [x] Guide students through personal token creation and open the fixed ESPOL settings URL on interactive token entry.
 - [ ] Review permission, progress and report screens manually with the owner.
 

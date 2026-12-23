@@ -34,3 +34,7 @@ For errors, explain what happened and suggest a specific recovery step when poss
 | Praise before every finding | The observed evidence and a concrete next step |
 
 Apply these rules to text authored by Poli. Preserve commands, flags, punctuation in paths and IDs, external course text, quotations and JSON. Keep terminal escaping and privacy checks in place. Never strip characters globally to enforce style.
+
+## Command suggestions
+
+Keep command names in English and pair them with short Spanish action descriptions. Mark the selected row with a chevron and emphasis even without color. Preserve names before truncating descriptions.

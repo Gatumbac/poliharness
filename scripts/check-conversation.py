@@ -18,7 +18,12 @@ for mode in ("plain", "inline"):
             ("Bienvenido", enter), ("Ambas", second), ("fake4", enter),
             ("oculta", marker + b"\r"), ("alpha", second), ("conservar", enter),
             ("actualizada", enter), ("Ambas", third),
-            ("Consulta general", b"Pregunta" + send),
+        ] + ([("Consulta general", b"Pregunta" + send)] if plain else [
+            ("/context", b"/"),
+            ("1/15", b"permisos"),
+            ("permisos▏", send),
+            ("Sin autorización", b"Pregunta" + send),
+        ]) + [
             ("Autorizar esta", approval),
             ("Respuesta sintética", b"/status" + send),
             ("vigente", b"/new" + send),
