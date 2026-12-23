@@ -13,7 +13,14 @@ if [ "$2" = cosign ]; then exec /usr/bin/curl -q -fsSL --proto "=https" --proto-
 cp "$ASSETS/$2" "$2"
 SH
 chmod 700 "$tmp/curl"
-export PATH="$tmp:/usr/bin:/bin"
+# Hosted runners may include Go in /usr/bin. Expose only installer utilities.
+for tool in awk cat chmod cp id mkdir mktemp openssl readlink rm sh tar uname gzip; do
+  ln -s "$(command -v "$tool")" "$tmp/$tool"
+done
+if test "$(uname -s)" = Darwin; then
+  ln -s "$(command -v codesign)" "$tmp/codesign"
+fi
+export PATH="$tmp"
 if command -v go >/dev/null; then exit 1; fi
 test "$(id -u)" != 0
 mkdir -p "$HOME/.config/poliharness"

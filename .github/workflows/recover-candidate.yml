@@ -1,0 +1,53 @@
+name: Verify signed RC1
+on: workflow_dispatch
+permissions:
+  contents: read
+  actions: read
+env:
+  VERSION: v0.1.0-rc.1
+  REVISION: 902ac62704559a89ec797cec4842f15911e91e03
+  DIGEST: 1f2963189b3ed31e6b8892e009987bdf597339fa21dca9918d665f7efd0d9c8e
+  GH_REPO: Gatumbac/poliharness
+jobs:
+  native:
+    if: github.ref == 'refs/heads/main' && github.repository == 'Gatumbac/poliharness' && github.event.repository.visibility == 'public'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/artifacts/17619683492/zip" > candidate.zip
+          echo "$DIGEST  candidate.zip" | shasum -a 256 -c -
+          unzip -q candidate.zip -d dist
+          test "$(cat dist/revision)" = "$REVISION"
+          (cd dist && shasum -a 256 -c SHA256SUMS)
+      - run: sh scripts/check-distribution.sh dist
+  publish:
+    needs: native
+    environment: production
+    permissions:
+      actions: read
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          APPROVED: ${{ vars.APPROVED_DISTRIBUTION_SHA }}
+        run: |
+          set -euo pipefail
+          test "$APPROVED" = "$REVISION"
+          test "$(gh api "repos/$GH_REPO/commits/$VERSION" --jq .sha)" = "$REVISION"
+          gh api "repos/$GH_REPO/actions/artifacts/17619683492/zip" > candidate.zip
+          echo "$DIGEST  candidate.zip" | sha256sum -c -
+          unzip -q candidate.zip -d dist
+          cd dist
+          sha256sum -c SHA256SUMS
+          gh release create "$VERSION" --verify-tag --prerelease --latest=false --title "PoliHarness $VERSION" --notes "Experimental Linux and macOS builds for amd64 and arm64. See docs/distribution.md for verification and recovery. Gatekeeper acceptance, academic integration review and final MVP acceptance remain pending. Try the synthetic demo with poli demo." ./*
