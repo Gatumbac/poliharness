@@ -16,6 +16,8 @@ for (const lang of ['es', 'en']) {
       /\b(?:demo|demostración|fake\d*|beta|borrador|draft(?!\.md)|pruebas?)\b|example\.invalid/i,
     );
     await expect(page.locator('#privacy')).toContainText(lang === 'es' ? 'tu token' : 'your token');
+    await expect(page.locator('a[href^="https://github.com"][target="_blank"][rel~="noopener"]')).toHaveCount(9);
+    await expect(page.locator('a[href^="#"][target]')).toHaveCount(0);
     const screenshots = page.locator('.screen img');
     await expect(screenshots).toHaveCount(7);
     await screenshots.evaluateAll(images => Promise.all(images.map(image => (image as HTMLImageElement).decode())));
@@ -25,8 +27,9 @@ for (const lang of ['es', 'en']) {
     await expect(page.locator('#install code').last()).toHaveText('poli');
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });
-      for (const width of [320, 390, 430, 768, 901, 1366, 1440, 1920]) {
+      for (const width of [320, 390, 430, 768, 899, 900, 901, 1366, 1440, 1920]) {
         await page.setViewportSize({ width, height: 800 });
+        await expect(page.locator(".cta")).toBeVisible();
         await expect(page.locator('header')).toHaveCSS('height', width <= 640 ? '61px' : '73px');
         await expect(page.locator('.hero .command')).toBeInViewport({ ratio: 1 });
         expect(await page.evaluate(() => document.documentElement.scrollWidth), String(width)).toBe(
@@ -47,6 +50,8 @@ test('copy, fallback, themes and language', async ({ page, context }) => {
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
   await page.locator('#install [data-copy]').click();
   expect(await page.evaluate(() => getSelection()?.toString())).toBe(command);
+  await page.waitForTimeout(2700);
+  await expect(page.locator("#install output")).toHaveText("Copia el texto seleccionado");
   const system = page.getByRole('radio', { name: 'Automático' });
   await expect(system).toBeChecked();
   await system.press('ArrowRight');
@@ -65,6 +70,16 @@ test('copy, fallback, themes and language', async ({ page, context }) => {
 test('keyboard navigation, scenes and zoom', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  const menu = page.locator("#menu");
+  await menu.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(page.locator("nav a").first()).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(menu).toBeFocused();
+  await page.keyboard.press("Escape");
+  await menu.press("Space");
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
   await page.locator('#menu').click();
   await page.locator('nav a').first().click();
   await expect(page.locator('nav')).toBeHidden();

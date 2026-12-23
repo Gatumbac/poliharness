@@ -22,7 +22,29 @@ function toggle(open: boolean) {
   nav.classList.toggle('open', open);
 }
 menu.onclick = () => toggle(!nav.classList.contains('open'));
-nav.onclick = () => toggle(false);
+const mobile = matchMedia('(max-width: 900px)');
+const tools = menu.parentElement!;
+function arrangeNavigation() {
+  toggle(false);
+  if (mobile.matches) {
+    tools.after(nav);
+    nav.append(theme);
+  } else {
+    tools.before(nav);
+    tools.querySelector('.cta')!.before(theme);
+  }
+}
+arrangeNavigation();
+mobile.addEventListener('change', arrangeNavigation);
+nav.onclick = (event) => {
+  if ((event.target as Element).closest('a')) toggle(false);
+};
+function closeOutside(event: Event) {
+  const target = event.target as Node;
+  if (!menu.contains(target) && !nav.contains(target)) toggle(false);
+}
+document.addEventListener('focusin', closeOutside);
+document.addEventListener('pointerdown', closeOutside);
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && nav.classList.contains('open')) {
     toggle(false);
@@ -45,9 +67,11 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')
   const output = button.parentElement!.querySelector('output')!;
   let timeout: number;
   button.onclick = async () => {
+    clearTimeout(timeout);
     try {
       await navigator.clipboard.writeText(code.textContent!);
       output.value = en ? 'Copied' : 'Copiado';
+      timeout = window.setTimeout(() => (output.value = ''), 2500);
     } catch {
       const range = document.createRange();
       range.selectNodeContents(code);
@@ -56,8 +80,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')
       selection?.addRange(range);
       output.value = en ? 'Copy the selected text' : 'Copia el texto seleccionado';
     }
-    clearTimeout(timeout);
-    timeout = window.setTimeout(() => (output.value = ''), 2500);
+
   };
 }
 

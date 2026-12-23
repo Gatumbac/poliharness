@@ -632,7 +632,7 @@ dialog .bar button {
     gap: 7px;
   }
   .tools .cta {
-    display: none;
+    padding: 8px 10px;
   }
   .hero {
     padding: 50px 0 14px;
@@ -710,4 +710,30 @@ dialog .bar button {
 }
 details .terminal {
   margin-top: 24px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+nav img {
+  vertical-align: -3px;
+  margin-right: 3px;
+  filter: var(--github-filter, none);
+}
+:root[data-theme='dark'] { --github-filter: invert(1); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { --github-filter: invert(1); }
+}
+@media (max-width: 900px) {
+  #menu { font-size: 20px; }
+  .enhanced nav {
+    gap: 18px;
+    max-height: calc(100dvh - var(--header));
+    overflow: auto;
+  }
 }

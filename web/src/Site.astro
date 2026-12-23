@@ -1,5 +1,6 @@
 ---
 import { websiteRelease } from './release';
+import External from './components/External.astro';
 import Command from './components/Command.astro';
 import Terminal from './components/Terminal.astro';
 import Landscape from './components/Landscape.astro';
@@ -89,9 +90,9 @@ const scenes = [
           <a href="#product">{t('Producto', 'Product')}</a>
           <a href="#how">{t('Cómo funciona', 'How it works')}</a>
           <a href="#privacy">{t('Privacidad', 'Privacy')}</a>
-          <a href={repo}>
-            GitHub <span aria-hidden="true">↗</span>
-          </a>
+          <External {en} href={repo}>
+            <img src="/github.png" width="17" height="17" alt="" /> GitHub
+          </External>
         </nav>
         <div class="tools">
           <a
@@ -118,7 +119,7 @@ const scenes = [
             ))}
           </div>
           <a class="cta" href="#install">
-            {t('Instalar', 'Install')} <span aria-hidden="true">↓</span>
+            {t('Instalar', 'Install')}
           </a>
           <button
             hidden
@@ -150,7 +151,7 @@ const scenes = [
         <div class="compat">
           {version && <span>{t('Instala o actualiza Poli', 'Install or update Poli')}</span>}
           Linux &nbsp; / &nbsp; macOS{' '}
-          <a href="#install">{t('Guía de instalación', 'Installation guide')} ↓</a>
+          <a href="#install">{t('Guía de instalación', 'Installation guide')}</a>
         </div>
         <Terminal
           {en}
@@ -274,7 +275,7 @@ const scenes = [
               'You can keep your token and keys in memory for this session only. If you choose to save them locally, they are stored unencrypted.',
             )}
           </p>
-          <a href={docs + 'privacy.md'}>{t('Leer sobre privacidad', 'Read about privacy')} ↗</a>
+          <External {en} href={docs + 'privacy.md'}>{t('Leer sobre privacidad', 'Read about privacy')}</External>
         </div>
         <div>
           <Terminal
@@ -307,12 +308,12 @@ const scenes = [
             {t('Sigue las instrucciones para conectar Aula Virtual Espol y tu proveedor de IA.', 'Follow the prompts to connect Aula Virtual Espol and your AI provider.')}
           </p>
           <div class="links">
-            <a href={repo + (version ? '/releases/tag/' + version : '/releases')}>
-              {t('Descarga manual', 'Manual download')} ↗
-            </a>
-            <a href={docs + 'distribution.md'}>
-              {t('Verificación y mantenimiento', 'Verification and maintenance')} ↗
-            </a>
+            <External {en} href={repo + (version ? '/releases/tag/' + version : '/releases')}>
+              {t('Descarga manual', 'Manual download')}
+            </External>
+            <External {en} href={docs + 'distribution.md'}>
+              {t('Verificación y mantenimiento', 'Verification and maintenance')}
+            </External>
           </div>
         </div>
       </section>
@@ -320,11 +321,11 @@ const scenes = [
     <footer class="wrap">
       <strong>PoliHarness</strong>
       <div class="links">
-        <a href={repo}>GitHub</a>
-        <a href={repo + '#readme'}>{t('Documentación', 'Docs')}</a>
-        <a href={docs + 'terms-of-use.md'}>{t('Términos de uso', 'Terms of use')}</a>
-        <a href={docs + 'privacy.md'}>{t('Privacidad', 'Privacy')}</a>
-        <a href={repo + '/blob/main/LICENSE'}>{t('Licencia', 'License')}</a>
+        <External {en} href={repo}>GitHub</External>
+        <External {en} href={repo + '#readme'}>{t('Documentación', 'Docs')}</External>
+        <External {en} href={docs + 'terms-of-use.md'}>{t('Términos de uso', 'Terms of use')}</External>
+        <External {en} href={docs + 'privacy.md'}>{t('Privacidad', 'Privacy')}</External>
+        <External {en} href={repo + '/blob/main/LICENSE'}>{t('Licencia', 'License')}</External>
       </div>
       <small>
         {t(

@@ -1,0 +1,14 @@
+---
+interface Props {
+  href: string;
+  en: boolean;
+}
+const { href, en } = Astro.props;
+---
+<a href={href} target="_blank" rel="noopener noreferrer">
+  <slot />
+  <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
+    <path d="M2 10 10 2M3 2h7v7" />
+  </svg>
+  <span class="visually-hidden">{en ? 'Opens in a new tab' : 'Se abre en otra pestaña'}</span>
+</a>
