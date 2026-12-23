@@ -4,6 +4,8 @@ Phase 5A records the approved design. Phase 5B.1 delivered the provider registry
 
 ## Student experience
 
+As of 4.4, the interactive renderer uses the alternate screen. Earlier references to inline mode and the inline test fixture identify the graphical terminal path. Plain mode remains linear.
+
 Open directly into a conversation with enough academic context to decide what to do next. A student can also check deadlines without AI. Keep the [product](product.md), [brand](brand.md), [review protocol](review.md) and [security model](security.md) authoritative.
 
 ### Returning home (target with future conversation support)
@@ -11,6 +13,9 @@ Open directly into a conversation with enough academic context to decide what to
 Use the shadowed block POLI wordmark, build version, localized headline, optional greeting, one contextual summary, local suggestions, focused composer and status line. The following Spanish UI specimens use synthetic data. Names, counts, version, provider and model are examples only.
 
 ```text
+    PoliHarness                                      v0.1.0
+    Carpeta: proyecto-inventario
+
     ██████╗  ██████╗ ██╗     ██╗
     ██╔══██╗██╔═══██╗██║     ██║
     ██████╔╝██║   ██║██║     ██║
@@ -18,8 +23,7 @@ Use the shadowed block POLI wordmark, build version, localized headline, optiona
     ██║     ╚██████╔╝███████╗██║
     ╚═╝      ╚═════╝ ╚══════╝╚═╝
 
-    PoliHarness                                      v0.1.0
-    Tus materias, tus archivos y tu IA en una sola terminal.
+    ¿En qué trabajamos hoy?
 
     Bienvenida, Ana.
 
@@ -32,14 +36,12 @@ Use the shadowed block POLI wordmark, build version, localized headline, optiona
     ╰──────────────────────────────────────────────────────╯
     Datos de demostración actualizados al iniciar.
 
-    Carpeta: proyecto-inventario
-
     Prueba preguntando
 
       ¿Qué tengo que entregar esta semana?
       ¿Mi trabajo cumple con la rúbrica?
 
-    › Pregúntale a Poli
+    › Escribe un mensaje…
 
     Proveedor: DeepSeek             Modelo: deepseek-flash
     /help  Ver comandos             Ctrl+C  Salir
@@ -52,7 +54,7 @@ Use the shadowed block POLI wordmark, build version, localized headline, optiona
 
 ### First run
 
-Keep the wordmark and headline above this shorter flow when space permits. Start with setup selected and keep the demo one selection away.
+Keep the wordmark above this shorter flow when space permits. Start with setup selected and keep the demo one selection away.
 
 ```text
     Bienvenido a Poli.
@@ -129,8 +131,8 @@ Use real activity and retry events, approved relative paths and controlled failu
 
 ## Terminal contract
 
-- In `cmd/poli`, preserve `cli.Run` for explicit commands and redirected bare invocations. Start inline interaction only with terminal stdin and stdout. Preserve stdout, stderr, JSON, exit codes and lazy service construction. Reserve `poli --plain` for line-oriented interaction on a terminal. Never prompt in a pipe.
-- Prefer a bounded inline viewport. Test long reports and scrollback privacy before considering full screen. Closing a session cannot erase emulator history.
+- In `cmd/poli`, preserve `cli.Run` for explicit commands and redirected bare invocations. Start full-screen interaction only with terminal stdin and stdout. Preserve stdout, stderr, JSON, exit codes and lazy service construction. Reserve `poli --plain` for line-oriented interaction on a terminal. Never prompt in a pipe.
+- Use the alternate screen with an in-memory viewport. Closing a session cannot erase emulator history.
 - Keep native foreground and background. Try blue/cyan accents (#60A5FA/#22D3EE dark, #1D4ED8/#0E7490 light), subtle shadow and optional gradient. Validate contrast. Honor `NO_COLOR` independently of navigation. Use plain text without cursor movement or animation for limited terminals and screen readers.
 - Measure display cells and height. Start at 80 columns, reduce secondary detail below 80, use a compact single column below 60 and minimal or linear interaction below 40. Drop large branding first. Keep decisions readable and scrollable.
 - Arrows navigate, Tab and Shift+Tab move focus, Enter confirms, PageUp/PageDown scroll and Esc backs out or cancels. Ctrl+C interrupts active work and exits at idle home. Deny pending consent on dismissal. Test multiline paste and key differences across terminals.
@@ -223,7 +225,7 @@ The inline view exits normally on Esc, Ctrl+C or Ctrl+D. A file-preserving reade
 
 ### Phase 5C.3 visual identity
 
-The header shows a six-line POLI mark at 60 columns and 12 rows or more. It uses extra whitespace at 16 rows. The title row aligns the build version with the end of the 56-cell headline. Margins are four cells from 80 columns, two from 40 and zero below 40. Smaller layouts drop artwork and secondary content before the exit hint.
+The header shows a six-line POLI mark at 60 columns and 12 rows or more. It uses extra whitespace at 16 rows. The title row aligns the version with the right margin. Margins are four cells from 80 columns, two from 40 and zero below 40. Smaller layouts drop artwork and secondary content before the exit hint.
 
 A color profile triggers one asynchronous background query. Until a reply arrives, text uses native colors. Dark and light backgrounds select blue-to-cyan gradients with separate shadow colors. ANSI 16 uses two accent bands. A nonempty NO_COLOR skips the query and styles. Plain mode stays line-oriented. The available actions are exit keys only. Circular keyboard focus, disabled choices and textual markers are exercised with synthetic options pending the welcome flow.
 

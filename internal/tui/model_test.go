@@ -15,7 +15,7 @@ func TestRoot(t *testing.T) {
 	for _, d := range [][2]int{{120, 40}, {100, 30}, {80, 24}, {60, 20}, {40, 16}, {32, 12}, {10, 1}, {1, 1}} {
 		next, _ := m.Update(tea.WindowSizeMsg{Width: d[0], Height: d[1]})
 		v := next.View()
-		if v.AltScreen || strings.Contains(v.Content, "\x1b") {
+		if !v.AltScreen || strings.Contains(v.Content, "\x1b") {
 			t.Fatal("unexpected terminal controls")
 		}
 		for _, line := range strings.Split(v.Content, "\n") {

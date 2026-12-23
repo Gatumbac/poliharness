@@ -76,6 +76,12 @@ func (m model) bodyLines() []string {
 }
 func (m model) maxScroll() int { return max(0, len(m.bodyLines())-m.pageSize()) }
 func (m model) View() tea.View {
+	v := m.render()
+	v.AltScreen = true
+	return v
+}
+
+func (m model) render() tea.View {
 	if m.exiting || m.width < 3 || m.height < 1 {
 		return tea.NewView("")
 	}
@@ -145,7 +151,6 @@ func (m model) View() tea.View {
 				logo = mark
 			}
 			lines = append(strings.Split(logo, "\n"), append([]string{""}, lines...)...)
-			lines = append(lines, headline)
 			extra -= 8
 		}
 		if extra >= 1 {
@@ -270,12 +275,16 @@ func (m model) panelView(p page, l layout) tea.View {
 		rows = expanded
 		extra -= len(starts) - 1
 	}
-	if m.screen == local && l.artwork && extra >= 8 {
+	lines = append(lines, m.folderRows()...)
+	if m.screen == local && !m.chat.manual && len(m.chat.history) == 0 && l.artwork && extra >= 8 {
 		logo := m.logo
 		if logo == "" {
 			logo = mark
 		}
-		lines = append(strings.Split(logo, "\n"), "", title, headline)
+		gap := max(0, min(extra-8, m.menuSlack(width))/2)
+		lines = padTo(lines, len(lines)+gap)
+		extra -= gap
+		lines = append(lines, centeredMark(logo, width)...)
 		extra -= 8
 	}
 	sharedHome := m.screen == local && m.canChat()
@@ -333,8 +342,8 @@ func (m model) panelView(p page, l layout) tea.View {
 	}
 	lines = append(lines, rows...)
 	bar := m.statusBar(width)
-	if len(bar) > 0 && len(lines)+len(bar)+1+bottom < m.height {
-		lines = append(lines, "")
+	if m.screen == local {
+		lines = padTo(lines, m.height-len(bar)-1-bottom)
 	}
 	lines = append(lines, bar...)
 	if m.screen != local && bottom > 0 && len(lines)+1 < m.height {

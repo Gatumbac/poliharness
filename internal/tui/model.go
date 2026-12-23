@@ -12,6 +12,7 @@ import (
 )
 
 type model struct {
+	workingFolder string
 	firstDecision bool
 	inline        bool // Set only on a view copy, never on the linear model.
 	campusUI

@@ -1,4 +1,4 @@
-    PoliHarness
+    PoliHarness                                                                                                  dev
     Revisión de Gestor de inventario
 
     Puntuación estimada: No disponible
@@ -16,5 +16,45 @@
       3. Instalación en el README                                                                        ✗ Pendiente
       4. Pruebas aprobadas                                                                           ? Sin verificar
       5. Cumplimiento del apéndice                                                                    Sin determinar
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     ↑ ↓ elegir criterio    Enter ver detalle    Esc volver
 

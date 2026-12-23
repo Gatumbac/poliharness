@@ -15,6 +15,15 @@
     leer y enviar fragmentos de archivos nuevos o modificados dentro del
     alcance indicado. Pueden incluir datos personales. El proveedor puede
     cobrar por el uso.
+
+
+
+
+
+
+
+
+
     › Cancelar
       Autorizar esta sesión
     ↑ ↓ elegir    Enter confirmar    Esc cancelar

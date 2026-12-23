@@ -41,13 +41,13 @@ for mode, proposal, campus in itertools.product(("plain", "inline"), (True, Fals
             ("evaluar", choose),
             ("Actividad y carpeta", b"Actividad y carpeta\n" if plain else third),
             (("Sin determinar: " + ("Plantilla" if proposal else "Cumplimiento")) if plain else "Ver informe", b"/report 2" + send),
-            ("Criterio 2", b"Explica" + send if plain else b"\x1b"),
-        ] + ([] if plain else [("Criterio 2", b"\x1b"), ("Pregúntale", b"Explica" + send)]) + [
+            ("Criterio 2" if plain else "2 de ", b"Explica" + send if plain else b"\x1b"),
+        ] + ([] if plain else [("Criterio 2", b"\x1b"), ("Escribe un mensaje…", b"Explica" + send)]) + [
             ("Respuesta sintética", update),
         ] + ([("Corrección comprobada", b"/new" + send)] if plain else [
             ("Reevaluación completada", b"/report 3" + send),
             ("comprobada", b"\x1b"), ("Criterio 3", b"\x1b"),
-            ("Pregúntale", b"/new" + send),
+            ("Escribe un mensaje…", b"/new" + send),
         ]) + [
             ("Nueva", b"/review" + send),
             ("evaluar", enter),
@@ -72,5 +72,5 @@ for mode in ("inline", "plain"):
             ("Ambas", third), ("Tu trabajo actual", b"/review" + send),
             ("Actividad y carpeta", b"Cancelar\n" if plain else b"\x1b"),
             # The scope badge can return while cancellation still blocks typing.
-            ("Pregúntale a Poli" if not plain else "cancelada", b"/exit" + send),
+            ("Escribe un mensaje…" if not plain else "cancelada", b"/exit" + send),
         ])

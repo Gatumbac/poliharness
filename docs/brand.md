@@ -8,7 +8,7 @@ Use **PoliHarness** for the product, **Poli** for the assistant and `poli` for t
 
 Use this headline on the website, the opening slide of club demos and launch materials. Pair it with a concrete example from the [product guide](product.md). Label planned integrations clearly.
 
-Use the Spanish localization of the same headline below the Poli wordmark in the interactive welcome screen and first-run onboarding. Preserve all three ideas and the single terminal. Omit the headline on narrow screens, in direct command output and in JSON. Keep CLI help focused on available actions.
+Reserve the Spanish headline “Tus materias, tus archivos y tu IA en una sola terminal.” for outreach. Welcome first-time users with “Bienvenido a Poli.” Use “¿En qué trabajamos hoy?” below the centered wordmark on empty Home when space permits. The conversation placeholder is “Escribe un mensaje…”. Keep CLI help focused on available actions.
 
 Follow the [terminal design guidance](product.md#first-session). Review this page when changing the README, repository description, website or welcome screen.
 
@@ -16,7 +16,7 @@ Follow the [terminal design guidance](product.md#first-session). Review this pag
 
 Phase 5C.3 implements the wordmark and header. Phase 5F shows the home summary and a keyboard menu. Phase 5G focuses the conversation editor when a model and credential are present. Tab returns to the menu. Compact views prioritize the consent scope over artwork.
 
-Use “Tus materias, tus archivos y tu IA en una sola terminal.” Preserve the shadowed block POLI wordmark, blue and cyan accents, and one functional summary card on home. Use the same cyan field frame for the active conversation editor, model search and masked credentials. Keep their input handling separate. Use green for verified connections, amber for warnings, red for failures and secondary text for metadata. Always include textual state labels. Use a subtle contrasting background for student turns on known light and dark themes with at least 256 colors. Keep explicit speaker labels and indentation at every color depth. These functional cues are exceptions to the general guidance on decorative elements. Use a compact heading during conversation and omit borders and large artwork in linear output. See the [screen examples](interactive-terminal.md).
+Preserve the shadowed block POLI wordmark, blue and cyan accents, and one functional summary card on home. Use the same cyan field frame for the active conversation editor, model search and masked credentials. Keep their input handling separate. Use green for verified connections, amber for warnings, red for failures and secondary text for metadata. Always include textual state labels. Use a subtle contrasting background for student turns on known light and dark themes with at least 256 colors. Keep explicit speaker labels and indentation at every color depth. These functional cues are exceptions to the general guidance on decorative elements. Use a compact heading during conversation and omit borders and large artwork in linear output. See the [screen examples](interactive-terminal.md).
 
 ## Writing for students
 

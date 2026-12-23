@@ -1,4 +1,4 @@
-    PoliHarness
+    PoliHarness                                                          dev
      Tú
      ¿Qué piden?
 
@@ -13,8 +13,16 @@
     Modelo: alpha
     Destino: https://example.invalid/chat/completions
     Autorización vigente para esta sesión.
+
+
+
+
+
+
+
+
     ╭──────────────────────────────────────────────────────────────────────╮
-    │ ❯ ▏Pregúntale a Poli                                                 │
+    │ ❯ ▏Escribe un mensaje…                                               │
     ╰──────────────────────────────────────────────────────────────────────╯
     Fake / alpha                                              Solo actividad
     Demo: Propuesta de investigación

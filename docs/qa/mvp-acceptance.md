@@ -1,6 +1,6 @@
 # MVP acceptance
 
-**Open as of 2026-12-22.** The planned functionality through 4.3 is implemented. Final student acceptance is pending. Distribution and the student beta remain separate [roadmap](../roadmap.md) milestones.
+**Open as of 2026-12-22.** The planned functionality through 4.4 is implemented. Final student acceptance is pending. Distribution and the student beta remain separate [roadmap](../roadmap.md) milestones.
 
 ## Verified baseline
 
@@ -51,13 +51,19 @@ Linux amd64, Go 1.26.11. [Baseline CI](https://github.com/Gatumbac/poliharness/a
 
 **E.** The unmodified test executable passed onboarding and review PTYs in plain and inline modes. The simulated account recovered after a failed refresh and retry, canceled a blocked query, removed the expired credential and reconnected temporarily. Linked consent cancellation returned to an available editor. The PTYs also checked terminal restoration and synthetic credential handling. Across seven packages, 34 distinct top-level tests passed three times under the race detector, including late reads, access loss, pending consent cancellation, restricted scopes, retry isolation and local chat across account changes. The Canvas isolation test required a loopback listener outside the sandbox. No live service was contacted. These checks cover specific transitions. Canceling a reply alone does not demonstrate revocation of an existing conversation grant.
 
+### Increment 4.4 on Linux amd64
+
+Offline build, vet, race tests, seven terminal scripts and four cross builds passed. The alternate screen changes how the renderer updates individual cells. Two PTY waits originally expected entire labels even when their leading characters stayed on screen. They now wait for the updated activity shortcut and criterion number.
+
+The synthetic model checked six sizes in monochrome and both palettes, including a long Unicode folder label. In tmux 3.8 both simulated backgrounds restored identical visible Home text in all 12 picker round trips, including the two previous one-row shifts. Microsoft TUI Test 0.1.2 exercised the menu, tasks, filters and picker at six sizes. After expanding and canceling, all six showed the editor and folder without the picker search label. A separate unfocused Herdr pane with the monochrome fixture showed the folder, welcome question and editor, entered and exited the picker and returned to the shell. No physical theme or mouse inspection was performed. The earlier residual text was not reproduced on this build.
+
 ## Remaining checks
 
 Use the [terminal checklist](../terminal-acceptance.md) for manual comparisons. Leave all four pre-distribution manual roadmap items open until the owner confirms them.
 
 | Block | Disposition and remaining evidence |
 | --- | --- |
-| A | Medium, open. Repeat small-start expansion and shrink/restore in both physical Herdr themes. Check residual labels, cursor, menu focus and consent reachability before considering redraw changes. |
+| A | Previously medium, no longer reproduced in either emulator. Repeat small-start expansion and shrink/restore in both physical Herdr themes. Check residual labels, cursor, menu focus and consent reachability before considering redraw changes. |
 | B | Partial. Confirm the nearest upcoming deadline against the source and compare the first visible row and selection after rubric return. Course and activity lists sort by descending deadline, so the first item cannot establish this. |
 | C | Live recall and cancellation and synthetic draft checks passed. Manually compare multiline editing, Tab, streaming, tool activity and scope while paging in both themes, limited color and plain mode. |
 | D | High navigation defect fixed. Medium judgment variation remains open. Treat estimates as advisory. Check evidence against individual criteria before accepting that risk. In-bounds lines alone cannot establish correctness. Review permission, progress and report screens with the owner. Standalone live reassessment remains unverified. |

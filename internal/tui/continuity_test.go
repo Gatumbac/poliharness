@@ -193,7 +193,7 @@ func TestLinkedCancelEditorReadiness(t *testing.T) {
 	m := chatModel(t, new(chatProvider))
 	m.chat.scope = activityRequest(a.Assignment{CourseID: "research", ID: "proposal-01"}, true)
 	m.chat.pending = true
-	if !strings.Contains(m.View().Content, "Sin autorizar") || strings.Contains(m.View().Content, "Pregúntale a Poli") {
+	if !strings.Contains(m.View().Content, "Sin autorizar") || strings.Contains(m.View().Content, "Escribe un mensaje…") {
 		t.Fatal("expected pending cancellation without editor")
 	}
 	m.chatKey(tea.KeyPressMsg{Code: '/', Text: "/"})
@@ -201,7 +201,7 @@ func TestLinkedCancelEditorReadiness(t *testing.T) {
 		t.Fatal("accepted premature input")
 	}
 	m.chat.pending = false
-	if !strings.Contains(m.View().Content, "Pregúntale a Poli") {
+	if !strings.Contains(m.View().Content, "Escribe un mensaje…") {
 		t.Fatal("missing ready editor")
 	}
 }

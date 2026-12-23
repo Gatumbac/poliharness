@@ -1,11 +1,28 @@
-    PoliHarness
+    PoliHarness                                                          dev
      Tú
      ¿Qué piden?
 
     Poli
     Respuesta sintética
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     ╭──────────────────────────────────────────────────────────────────────╮
-    │ ❯ ▏Pregúntale a Poli                                                 │
+    │ ❯ ▏Escribe un mensaje…                                               │
     ╰──────────────────────────────────────────────────────────────────────╯
     Fake / alpha                                              Solo actividad
     Demo: Propuesta de investigación

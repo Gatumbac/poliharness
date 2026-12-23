@@ -1,12 +1,13 @@
-    ██████╗  ██████╗ ██╗     ██╗
-    ██╔══██╗██╔═══██╗██║     ██║
-    ██████╔╝██║   ██║██║     ██║
-    ██╔═══╝ ██║   ██║██║     ██║
-    ██║     ╚██████╔╝███████╗██║
-    ╚═╝      ╚═════╝ ╚══════╝╚═╝
-
     PoliHarness                                                          dev
-    Tus materias, tus archivos y tu IA en una sola terminal.
+
+                          ██████╗  ██████╗ ██╗     ██╗
+                          ██╔══██╗██╔═══██╗██║     ██║
+                          ██████╔╝██║   ██║██║     ██║
+                          ██╔═══╝ ██║   ██║██║     ██║
+                          ██║     ╚██████╔╝███████╗██║
+                          ╚═╝      ╚═════╝ ╚══════╝╚═╝
+
+                            ¿En qué trabajamos hoy?
     ╭─ Tu trabajo actual ──────────────────────────────────────────────────╮
     │ Propuesta de investigación                                           │
     │ Metodología de la Investigación                                      │
@@ -16,8 +17,12 @@
     Datos de demostración.
 
     ↑  ¿Qué me pide esta actividad?
+
+
+
+
     ╭──────────────────────────────────────────────────────────────────────╮
-    │ ❯ ▏Pregúntale a Poli                                                 │
+    │ ❯ ▏Escribe un mensaje…                                               │
     ╰──────────────────────────────────────────────────────────────────────╯
     Fake / alpha                                               Sin autorizar
     Demo

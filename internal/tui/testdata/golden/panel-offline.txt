@@ -1,12 +1,15 @@
-    ██████╗  ██████╗ ██╗     ██╗
-    ██╔══██╗██╔═══██╗██║     ██║
-    ██████╔╝██║   ██║██║     ██║
-    ██╔═══╝ ██║   ██║██║     ██║
-    ██║     ╚██████╔╝███████╗██║
-    ╚═╝      ╚═════╝ ╚══════╝╚═╝
-
     PoliHarness                                                          dev
-    Tus materias, tus archivos y tu IA en una sola terminal.
+
+
+
+                          ██████╗  ██████╗ ██╗     ██╗
+                          ██╔══██╗██╔═══██╗██║     ██║
+                          ██████╔╝██║   ██║██║     ██║
+                          ██╔═══╝ ██║   ██║██║     ██║
+                          ██║     ╚██████╔╝███████╗██║
+                          ╚═╝      ╚═════╝ ╚══════╝╚═╝
+
+                            ¿En qué trabajamos hoy?
 
     Empieza con un ejemplo
     Consulta materias simuladas o prueba una revisión de ejemplo.

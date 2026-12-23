@@ -1,12 +1,18 @@
-    ██████╗  ██████╗ ██╗     ██╗
-    ██╔══██╗██╔═══██╗██║     ██║
-    ██████╔╝██║   ██║██║     ██║
-    ██╔═══╝ ██║   ██║██║     ██║
-    ██║     ╚██████╔╝███████╗██║
-    ╚═╝      ╚═════╝ ╚══════╝╚═╝
-
     PoliHarness                                                                                                  dev
-    Tus materias, tus archivos y tu IA en una sola terminal.
+
+
+
+
+
+
+                                              ██████╗  ██████╗ ██╗     ██╗
+                                              ██╔══██╗██╔═══██╗██║     ██║
+                                              ██████╔╝██║   ██║██║     ██║
+                                              ██╔═══╝ ██║   ██║██║     ██║
+                                              ██║     ╚██████╔╝███████╗██║
+                                              ╚═╝      ╚═════╝ ╚══════╝╚═╝
+
+                                                ¿En qué trabajamos hoy?
 
     ╭─ Tu semana ──────────────────────────────────────────────────────────────────────────────────────────────────╮
     │ Materias: 3  Pendientes: 4  Hoy: 1  Sin confirmar: 1                                                         │
@@ -24,6 +30,10 @@
       Configurar conexiones
       Probar una revisión de ejemplo
       Actualizar datos
+
+
+
+
 
     IA sin configurar
     ↑ ↓ navegar    Enter abrir    Ctrl+C salir    R actualizar

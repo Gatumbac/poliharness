@@ -80,7 +80,8 @@ def check(action, args=(), term="xterm-256color", background=None, walk=False):
                     assert original == terminal_state(slave), (original, terminal_state(slave))
                     assert code == (128 + action if isinstance(action, int) else 0), (action, code, proc.stderr.read())
                     assert not proc.stderr.read()
-                    assert b"\x1b[?1049h" not in data
+                    frames = re.findall(rb"\x1b\[\?1049([hl])", data)
+                    assert frames == ([] if plain else [b"h", b"l"]), frames
                     assert data.rfind(b"\x1b[?25l") <= data.rfind(b"\x1b[?25h")
                     if background is None:
                         assert b"\x1b]11;?" not in data

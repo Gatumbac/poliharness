@@ -78,7 +78,7 @@ if __name__ == "__main__":
                               ("Mi semana", quit_keys)], "1")
             walk(home, mode, [(home_ready, b"/tasks\n" if plain else third),
                               ("Mis actividades", b"8\n" if plain else b"f"),
-                              ("Filtrar actividades", second), ("Mis actividades", quit_keys)], "1")
+                              ("Filtrar actividades", second), ("Mis actividades" if plain else "F filtrar", quit_keys)], "1")
             settings = b"/connections\n" if plain else down * 4 + enter
             manage_campus = "Ambas" if plain else "Administrar Aula Virtual Espol"
             walk(home, mode, [(home_ready, settings), (manage_campus, enter),

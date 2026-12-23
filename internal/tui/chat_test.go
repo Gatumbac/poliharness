@@ -458,7 +458,7 @@ func (r *isolatedRetry) RoundTrip(req *http.Request) (*http.Response, error) {
 	if json.Unmarshal(data, &payload) != nil || len(payload.Tools) != 0 {
 		r.leaked = true
 	}
-	for _, marker := range []string{"campus-canary", "canvas-espol"} {
+	for _, marker := range []string{"campus-canary", "canvas-espol", "folder-canary"} {
 		r.leaked = r.leaked || strings.Contains(string(data), marker)
 	}
 	status, body := 503, ""
@@ -476,6 +476,7 @@ func TestConnectedRetryIsolation(t *testing.T) {
 		t.Fatal(err)
 	}
 	m := chatModel(t, new(chatProvider))
+	m.workingFolder = folderLabel("/tmp/folder-canary", nil)
 	defer m.endChat()
 	m.chatCoordinator = interaction.New(interaction.Dependencies{ReviewClient: func(context.Context, string) (agent.Provider, error) { return client, nil }})
 	d := panelData()

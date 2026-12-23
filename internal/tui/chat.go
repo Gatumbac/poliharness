@@ -548,15 +548,15 @@ func (m model) chatLines() ([]string, []string) {
 }
 func (m model) chatLimit() int {
 	body, footer := m.chatLines()
-	return windowFor(len(body), m.height-len(footer)-1-m.bottomMargin(), 0).limit
+	return windowFor(len(body), m.height-len(m.folderRows())-len(footer)-1-m.bottomMargin(), 0).limit
 }
 
 // Reserve space for the longer menu so Tab keeps the home card in place.
 // At artwork widths the fixed home choices each occupy one row.
-func (m model) menuFitsArtwork(width int) bool {
+func (m model) menuSlack(width int) int {
 	p := m.page()
 	lines := strings.Count(ansi.Hardwrap(p.body, width, false), "\n") + 1
-	return m.height-2-m.bottomMargin()-len(m.statusBar(width))-lines-len(p.choices) >= 8
+	return m.height - len(m.folderRows()) - 2 - m.bottomMargin() - len(m.statusBar(width)) - lines - len(p.choices) - 8
 }
 
 // A long reply opens at its question. Manual paging is measured from the
@@ -598,7 +598,7 @@ func (m model) chatView() tea.View {
 	w := m.chatWindow(body, footer)
 	n, limit, off := w.visible, w.limit, w.offset
 	title := "PoliHarness"
-	if limit == 0 && len(m.chat.history) == 0 && m.chat.ask == nil && m.width >= 40 {
+	if limit == 0 && m.chat.ask == nil && m.width >= 40 {
 		title = m.title(l.width)
 	}
 	if limit > 0 {
@@ -610,15 +610,17 @@ func (m model) chatView() tea.View {
 		}
 		title = w.title(l.width, label, m.chat.lineKeys())
 	}
-	lines := []string{title}
-	if !m.chat.browsing && m.chat.ask == nil && len(m.chat.history) == 0 && l.artwork && n >= len(body)+8 && m.menuFitsArtwork(l.width) {
+	lines := append([]string{title}, m.folderRows()...)
+	if !m.chat.browsing && !m.chat.manual && m.chat.ask == nil && len(m.chat.history) == 0 && l.artwork && n >= len(body)+8 && m.menuSlack(l.width) >= 0 {
 		logo := m.logo
 		if logo == "" {
 			logo = mark
 		}
-		lines = append(strings.Split(logo, "\n"), "", m.title(l.width), headline)
+		lines = padTo(lines, len(lines)+min(n-len(body)-8, m.menuSlack(l.width))/2)
+		lines = append(lines, centeredMark(logo, l.width)...)
 	}
 	lines = append(lines, body[off:min(len(body), off+n)]...)
+	lines = padTo(lines, m.height-bottom-len(footer))
 	// Composer rows already fit the available cells, including both borders.
 	composerStart := len(lines)
 	composerEnd := composerStart

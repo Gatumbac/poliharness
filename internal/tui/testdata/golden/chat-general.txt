@@ -1,15 +1,29 @@
-    ██████╗  ██████╗ ██╗     ██╗
-    ██╔══██╗██╔═══██╗██║     ██║
-    ██████╔╝██║   ██║██║     ██║
-    ██╔═══╝ ██║   ██║██║     ██║
-    ██║     ╚██████╔╝███████╗██║
-    ╚═╝      ╚═════╝ ╚══════╝╚═╝
-
     PoliHarness                                                          dev
-    Tus materias, tus archivos y tu IA en una sola terminal.
+
+
+
+
+
+                          ██████╗  ██████╗ ██╗     ██╗
+                          ██╔══██╗██╔═══██╗██║     ██║
+                          ██████╔╝██║   ██║██║     ██║
+                          ██╔═══╝ ██║   ██║██║     ██║
+                          ██║     ╚██████╔╝███████╗██║
+                          ╚═╝      ╚═════╝ ╚══════╝╚═╝
+
+                            ¿En qué trabajamos hoy?
     ↑  ¿Cómo puedo organizar una investigación?
+
+
+
+
+
+
+
+
+
     ╭──────────────────────────────────────────────────────────────────────╮
-    │ ❯ ▏Pregúntale a Poli                                                 │
+    │ ❯ ▏Escribe un mensaje…                                               │
     ╰──────────────────────────────────────────────────────────────────────╯
     Fake / alpha                                            Consulta general
     Tab para abrir el menú    /context cambiar contexto    /help ver ayuda

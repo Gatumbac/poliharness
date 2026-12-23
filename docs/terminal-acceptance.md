@@ -165,3 +165,7 @@ Use Esc or Tab to return from the main menu to the available editor. Ctrl+C exit
 ### 4.3E visual comparison
 
 Use Microsoft TUI Test locally with the synthetic inline terminal fixture. Start a fresh session per size and compare the home menu, tasks, filters, context picker and a draft after reselecting its task. Cover 120x40, 100x30, 80x24, 60x20, 40x16 and 32x12. Keep captures outside the repository. Test resizing separately from fixed-size comparisons. Check residual rows in another emulator before attributing them to the application. The fixture is monochrome. Test both palettes directly in the model.
+
+### 4.4 full-screen acceptance
+
+Use the same six sizes and a synthetic working directory. Check that Home shows only the directory basename, the empty editor sits above the status and shortcuts, and typing multiple lines grows upward. Tab and return, page during streaming, open a report, resize during permission review and confirm that every decision remains reachable. Distinguish the launch folder from the authorized root. Check the original shell after exit, rejection and interruption. Plain output must never request the alternate screen. The legacy inline fixture now exercises the full-screen renderer.

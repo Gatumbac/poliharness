@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-const headline = "Tus materias, tus archivos y tu IA en una sola terminal."
+const headline = "¿En qué trabajamos hoy?"
 const mark = `██████╗  ██████╗ ██╗     ██╗
 ██╔══██╗██╔═══██╗██║     ██║
 ██████╔╝██║   ██║██║     ██║

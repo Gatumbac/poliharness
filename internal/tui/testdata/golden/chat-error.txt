@@ -1,17 +1,28 @@
-    ██████╗  ██████╗ ██╗     ██╗
-    ██╔══██╗██╔═══██╗██║     ██║
-    ██████╔╝██║   ██║██║     ██║
-    ██╔═══╝ ██║   ██║██║     ██║
-    ██║     ╚██████╔╝███████╗██║
-    ╚═╝      ╚═════╝ ╚══════╝╚═╝
-
     PoliHarness                                                          dev
-    Tus materias, tus archivos y tu IA en una sola terminal.
+
+
+
+
+                          ██████╗  ██████╗ ██╗     ██╗
+                          ██╔══██╗██╔═══██╗██║     ██║
+                          ██████╔╝██║   ██║██║     ██║
+                          ██╔═══╝ ██║   ██║██║     ██║
+                          ██║     ╚██████╔╝███████╗██║
+                          ╚═╝      ╚═════╝ ╚══════╝╚═╝
+
+                            ¿En qué trabajamos hoy?
     ↑  ¿Cómo está organizado mi trabajo?
 
     Alcanzaste el límite de solicitudes. Revisa tu cuota.
+
+
+
+
+
+
+
     ╭──────────────────────────────────────────────────────────────────────╮
-    │ ❯ ▏Pregúntale a Poli                                                 │
+    │ ❯ ▏Escribe un mensaje…                                               │
     ╰──────────────────────────────────────────────────────────────────────╯
     Fake / alpha                                               Sin autorizar
     Carpeta local
