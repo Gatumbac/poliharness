@@ -43,5 +43,5 @@ func TestAcademicPTY(t *testing.T) {
 		}
 		return fixtureCampus{demo.NewCoursework(time.Now()), label}, a.Identity{Source: a.ESPOL, Account: id}, nil
 	}
-	os.Exit(dispatch(os.Args[3:], auth))
+	os.Exit(dispatch(os.Args[3:], auth, nil))
 }

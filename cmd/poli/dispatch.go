@@ -36,7 +36,7 @@ func selectMode(args []string, input, output bool, term string) mode {
 	return modeTUI
 }
 
-func dispatch(args []string, auth interaction.AcademicAuthenticator) int {
+func dispatch(args []string, auth interaction.AcademicAuthenticator, openSettings func()) int {
 	in, out := term.IsTerminal(int(os.Stdin.Fd())), term.IsTerminal(int(os.Stdout.Fd()))
 	selected := selectMode(args, in, out, os.Getenv("TERM"))
 	if selected != modeCLI && (!in || !out) {
@@ -66,7 +66,7 @@ func dispatch(args []string, auth interaction.AcademicAuthenticator) int {
 		}
 	}()
 	if selected == modeCLI {
-		result := runWithCampus(ctx, args, auth)
+		result := runWithCampus(ctx, args, auth, openSettings)
 		cancel()
 		if code := <-done; code != 0 {
 			return code
@@ -85,7 +85,7 @@ func dispatch(args []string, auth interaction.AcademicAuthenticator) int {
 		}
 		return 0
 	}
-	c := &interaction.Connections{Directory: private.New, New: newProvider}
+	c := &interaction.Connections{OpenCampusSettings: openSettings, Directory: private.New, New: newProvider}
 	data := demoCoursework()
 	var err error
 	if factory := campusFactory(auth); factory != nil {

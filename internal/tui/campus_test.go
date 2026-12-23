@@ -71,6 +71,9 @@ func TestCampusOnboarding(t *testing.T) {
 	login := func(token string) {
 		m.syncAction(academic)
 		m.syncAction(tokenEntry)
+		if !strings.Contains(m.page().body, interaction.TokenGuide) {
+			t.Fatal("missing token instructions")
+		}
 		m.secret.add(token)
 		m.syncAction(verifyToken)
 		if m.secret.n != 0 || strings.Contains(m.page().body, token) {

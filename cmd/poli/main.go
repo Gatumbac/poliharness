@@ -76,7 +76,7 @@ func buildVersion() string {
 }
 
 func main() {
-	os.Exit(dispatch(os.Args[1:], authenticateCampus))
+	os.Exit(dispatch(os.Args[1:], authenticateCampus, openCampusSettings))
 }
 
 func authenticateCampus(ctx context.Context, token string) (interaction.AcademicClient, academic.Identity, error) {
@@ -100,10 +100,11 @@ func campusFactory(auth interaction.AcademicAuthenticator) func() (*interaction.
 	}
 }
 
-func runWithCampus(ctx context.Context, args []string, auth interaction.AcademicAuthenticator) int {
+func runWithCampus(ctx context.Context, args []string, auth interaction.AcademicAuthenticator, openSettings func()) int {
 	data := demoCoursework()
 	return cli.Run(ctx, args, os.Stdout, os.Stderr, cli.Dependencies{
-		Accepted: interaction.Accepted, Version: buildVersion(), Campus: campusFactory(auth),
+		OpenCampusSettings: openSettings,
+		Accepted:           interaction.Accepted, Version: buildVersion(), Campus: campusFactory(auth),
 		Preferred: func(ctx context.Context) (string, error) {
 			dir, err := private.New()
 			if err != nil {

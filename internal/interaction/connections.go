@@ -13,12 +13,13 @@ import (
 
 // Connections is owned by one interactive loop. Operations are serialized.
 type Connections struct {
-	CampusPanel func(AcademicAccess) Coursework
-	Campus      *AcademicSession
-	Directory   func() (private.Dir, error)
-	New         func() (*provider.Service, error)
-	service     *provider.Service
-	attempt     *provider.LoginAttempt
+	OpenCampusSettings func()
+	CampusPanel        func(AcademicAccess) Coursework
+	Campus             *AcademicSession
+	Directory          func() (private.Dir, error)
+	New                func() (*provider.Service, error)
+	service            *provider.Service
+	attempt            *provider.LoginAttempt
 }
 type Account struct {
 	Providers       []provider.Info

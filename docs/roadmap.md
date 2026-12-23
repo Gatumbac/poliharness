@@ -227,6 +227,7 @@ Implementation through 4.4 is complete. [MVP acceptance](qa/mvp-acceptance.md) r
 - [x] Linked review navigation. Route idle general assessments through the current Home link to explicit consent. Offline regression and live linked consent, report navigation and citation bounds passed at `8259daf`. Live follow-up and reassessment detected new evidence. The changed criterion retained provider citations. The rejection fallback was ruled out offline. Judgment accuracy remains open.
 - [x] 4.3E. Compare synthetic navigation screens at six sizes and test picker resizing and palette geometry.
 - [x] 4.4. Use the alternate screen with a pinned editor, a centered Home prompt and the launch folder label.
+- [x] Guide students through personal token creation and open the fixed ESPOL settings URL on interactive token entry.
 - [ ] Review permission, progress and report screens manually with the owner.
 
 - [x] 3A. Separate weekly groups from selectable rows and align task deadlines.

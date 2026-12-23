@@ -158,7 +158,10 @@ func campusAuth(ctx context.Context, args []string, out, diag io.Writer, d Depen
 		fmt.Fprintln(out, "Aula Virtual Espol desconectada.")
 		return 0
 	}
-	token := ask("Conectar Aula Virtual Espol\nPoli comprobará tu token en https://aulavirtual.espol.edu.ec. Nunca introduzcas tu contraseña institucional.\nToken: ", true)
+	if d.OpenCampusSettings != nil {
+		d.OpenCampusSettings()
+	}
+	token := ask("Conectar Aula Virtual Espol\n"+interaction.TokenGuide+"\nToken: ", true)
 	if token == "" {
 		return cancel()
 	}

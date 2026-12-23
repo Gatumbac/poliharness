@@ -110,7 +110,7 @@ func (m model) campusPage() page {
 		if !m.inline {
 			mask = " " + m.secret.mask()
 		}
-		return page{body: title + "\n\nPara uso individual, busca el token personal en la configuración de tu cuenta en https://aulavirtual.espol.edu.ec. Poli lo comprobará en ese sitio. Nunca introduzcas tu contraseña institucional.\n\nToken (oculto)" + mask}
+		return page{body: title + "\n\n" + interaction.TokenGuide + "\n\nToken (oculto)" + mask}
 	case tokenStorage:
 		body := "Cuenta verificada. ¿Cómo quieres conservar la conexión?"
 		if m.campusStatus.Stored {
@@ -197,6 +197,9 @@ func (m *model) campusAction(target screen) tea.Cmd {
 		m.screen = academic
 		return nil
 	case tokenEntry, tokenStorage, tokenConsent, campusLogout:
+		if target == tokenEntry && m.service != nil && m.service.OpenCampusSettings != nil {
+			m.service.OpenCampusSettings()
+		}
 		m.screen = target
 		return nil
 	case campusDemo:
