@@ -5,22 +5,17 @@ on:
       version:
         required: true
         type: string
-      mode:
-        type: choice
-        options: [validate, publish]
-        default: validate
-      signature:
-        description: Offline SHA256SUMS signature in base64 (publish only)
-        type: string
+  push:
+    tags: ['v*']
 permissions:
   contents: read
   actions: read
 env:
   POLI_LIVE_TESTS: '0'
-  VERSION: ${{ inputs.version }}
+  VERSION: ${{ inputs.version || github.ref_name }}
 jobs:
   packages:
-    if: github.ref == 'refs/heads/main' && github.event.repository.visibility == 'public'
+    if: (github.ref == 'refs/heads/main' || (github.event_name == 'push' && github.ref_type == 'tag')) && github.event.repository.visibility == 'public'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     outputs:
@@ -29,6 +24,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         with:
           go-version-file: go.mod
@@ -36,39 +32,50 @@ jobs:
       - id: prepare
         env:
           GH_TOKEN: ${{ github.token }}
-          MODE: ${{ inputs.mode }}
-          SIGNATURE: ${{ inputs.signature }}
         run: |
           set -euo pipefail
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
           gh run list --workflow ci.yml --commit "$GITHUB_SHA" --branch main --event push --json conclusion --jq '.[0].conclusion' | grep -x success
-          if test -f release.pub; then
-            cp release.pub "$RUNNER_TEMP/key.pub"
-          else
-            test "$MODE" = validate
-            openssl genrsa -out "$RUNNER_TEMP/test.key" 3072
-            openssl pkey -in "$RUNNER_TEMP/test.key" -pubout -out "$RUNNER_TEMP/key.pub"
-          fi
-          python3 scripts/package.py "$VERSION" "$RUNNER_TEMP/key.pub" dist
+          python3 scripts/package.py "$VERSION" dist
           cd dist
-          cat SHA256SUMS
-          echo "digest=$(sha256sum SHA256SUMS | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-          if test "$MODE" = publish; then
-            printf '%s' "$SIGNATURE" | base64 -d > SHA256SUMS.sig
-          elif test -f "$RUNNER_TEMP/test.key"; then
-            openssl dgst -sha256 -sign "$RUNNER_TEMP/test.key" -out SHA256SUMS.sig SHA256SUMS
-          else
-            exit 0
-          fi
-          openssl dgst -sha256 -verify release.pub -signature SHA256SUMS.sig SHA256SUMS
           sha256sum -c SHA256SUMS
+          echo "digest=$(sha256sum SHA256SUMS | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: distribution
           path: dist/
           retention-days: 1
           compression-level: 0
-  native:
+  sign:
     needs: packages
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: distribution
+          path: dist
+      - if: github.event_name == 'push'
+        env:
+          DIGEST: ${{ needs.packages.outputs.digest }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --proto '=https' --proto-redir '=https' -o cosign https://github.com/sigstore/cosign/releases/download/v3.1.7/cosign-linux-amd64
+          echo '51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe  cosign' | sha256sum -c -
+          chmod 700 cosign
+          cd dist
+          echo "$DIGEST  SHA256SUMS" | sha256sum -c -
+          ../cosign sign-blob --yes --bundle SHA256SUMS.sigstore.json SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: candidate
+          path: dist/
+          retention-days: 1
+          compression-level: 0
+  native:
+    needs: sign
     strategy:
       matrix:
         runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15]
@@ -79,17 +86,24 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: distribution
+          name: candidate
           path: dist
       - run: |
-          if test -f dist/SHA256SUMS.sig; then
+          set -euo pipefail
+          sh scripts/check-bootstrap.sh dist
+          if test "$GITHUB_EVENT_NAME" = push; then
             sh scripts/check-distribution.sh dist
           else
-            echo "Unsigned rehearsal. Native installation requires a signature."
+            os=$(uname -s | tr '[:upper:]' '[:lower:]')
+            case $(uname -m) in x86_64) arch=amd64;; *) arch=arm64;; esac
+            tar -xzf "dist/poli_${VERSION#v}_${os}_${arch}.tar.gz" poli
+            ./poli version | grep -F "poli $VERSION ("
+            ./poli --help
+            if test "$os" = darwin && test "$arch" = arm64; then codesign --verify ./poli; fi
           fi
   publish:
     needs: [packages, native]
-    if: inputs.mode == 'publish'
+    if: github.event_name == 'push'
     environment: production
     permissions:
       contents: write
@@ -97,7 +111,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: distribution
+          name: candidate
           path: dist
       - env:
           GH_TOKEN: ${{ github.token }}
@@ -111,7 +125,7 @@ jobs:
           cd dist
           echo "$DIGEST  SHA256SUMS" | sha256sum -c -
           sha256sum -c SHA256SUMS
-          openssl dgst -sha256 -verify release.pub -signature SHA256SUMS.sig SHA256SUMS
+          test -s SHA256SUMS.sigstore.json
           flags=()
           if [[ "$VERSION" == *-rc.* ]]; then flags+=(--prerelease); fi
           gh release create "$VERSION" --verify-tag --generate-notes "${flags[@]}" ./*

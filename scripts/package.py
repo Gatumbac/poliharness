@@ -1,5 +1,4 @@
-"""Build deterministic unsigned assets with a supplied public key."""
-import base64
+"""Build deterministic unsigned assets for keyless signing."""
 import gzip
 import hashlib
 import io
@@ -13,19 +12,16 @@ import tarfile
 def run(*args, **env):
     return subprocess.check_output(args, env={**os.environ, **env})
 
-version, key, directory = sys.argv[1:]
+version, directory = sys.argv[1:]
 if not re.fullmatch(r"v(0|[1-9][0-9]{0,8})(\.(0|[1-9][0-9]{0,8})){2}(-rc\.[1-9][0-9]{0,8})?", version):
     sys.exit("Invalid version")
 out = Path(directory)
 out.mkdir(parents=True)
-pub = run("openssl", "pkey", "-pubin", "-in", key)
-der = run("openssl", "pkey", "-pubin", "-in", key, "-outform", "DER")
 revision = run("git", "rev-parse", "HEAD").decode().strip()
 date = run("git", "show", "-s", "--format=%cI", "HEAD").decode().strip()
-flags = (f"-X main.version={version} -X main.commit={revision} -X main.date={date} "
-         "-X github.com/Gatumbac/poliharness/internal/distribution.PublicKey=" + base64.b64encode(der).decode())
-(out / "release.pub").write_bytes(pub)
-(out / "install.sh").write_text(Path("scripts/install.sh").read_text().replace("@KEY@", pub.decode().strip()).replace("@VERSION@", version))
+flags = f"-X main.version={version} -X main.commit={revision} -X main.date={date}"
+root = Path("internal/distribution/trusted_root.json").read_text()
+(out / "install.sh").write_text(Path("scripts/install.sh").read_text().replace("@ROOT@", root).replace("@VERSION@", version))
 (out / "revision").write_text(revision+"\n")
 for platform in ("linux", "darwin"):
     for arch in ("amd64", "arm64"):

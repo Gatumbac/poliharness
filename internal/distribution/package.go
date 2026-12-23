@@ -5,11 +5,7 @@ import (
 	"archive/tar"
 	"bytes"
 	"compress/gzip"
-	"crypto"
-	"crypto/rsa"
 	"crypto/sha256"
-	"crypto/x509"
-	"encoding/base64"
 	"fmt"
 	"io"
 	"regexp"
@@ -17,7 +13,6 @@ import (
 	"strings"
 )
 
-var PublicKey string // Base64 PKIX DER injected by the packaging job.
 var versionPattern = regexp.MustCompile(`^v(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})(-rc\.[1-9][0-9]{0,8})?$`)
 
 const limit = 128 << 20
@@ -25,22 +20,9 @@ const limit = 128 << 20
 func asset(v string) string {
 	return fmt.Sprintf("poli_%s_%s_%s.tar.gz", v[1:], runtime.GOOS, runtime.GOARCH)
 }
-func signature(manifest, sig []byte) bool {
-	der, e := base64.StdEncoding.DecodeString(PublicKey)
-	if e != nil {
-		return false
-	}
-	key, e := x509.ParsePKIXPublicKey(der)
-	if e != nil {
-		return false
-	}
-	k, ok := key.(*rsa.PublicKey)
-	sum := sha256.Sum256(manifest)
-	return ok && k.N.BitLen() >= 3072 && rsa.VerifyPKCS1v15(k, crypto.SHA256, sum[:], sig) == nil
-}
 func verified(v string, files map[string][]byte) []byte {
 	manifest := files["SHA256SUMS"]
-	if !versionPattern.MatchString(v) || !signature(manifest, files["SHA256SUMS.sig"]) {
+	if !versionPattern.MatchString(v) || !signature(v, manifest, files[proof]) {
 		return nil
 	}
 	name := asset(v)

@@ -9,8 +9,7 @@ import (
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/sha256"
-	"crypto/x509"
-	"encoding/base64"
+
 	"fmt"
 	"io"
 	"net/http"
@@ -42,10 +41,12 @@ func TestLifecycle(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	der, _ := x509.MarshalPKIXPublicKey(&key.PublicKey)
-	old := PublicKey
-	defer func() { PublicKey = old }()
-	PublicKey = base64.StdEncoding.EncodeToString(der)
+	old, transport := signature, http.DefaultTransport
+	defer func() { signature = old; http.DefaultTransport = transport }()
+	signature = func(_ string, m, s []byte) bool {
+		d := sha256.Sum256(m)
+		return rsa.VerifyPKCS1v15(&key.PublicKey, crypto.SHA256, d[:], s) == nil
+	}
 	l := layout{t.TempDir(), filepath.Join(t.TempDir(), "poli")}
 	if e := os.Mkdir(l.dir(""), 0700); e != nil {
 		t.Fatal(e)
@@ -60,7 +61,7 @@ func TestLifecycle(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		for n, d := range map[string][]byte{asset(v): data, "SHA256SUMS": manifest, "SHA256SUMS.sig": sig} {
+		for n, d := range map[string][]byte{asset(v): data, "SHA256SUMS": manifest, proof: sig} {
 			if e := os.WriteFile(filepath.Join(src, n), d, 0600); e != nil {
 				t.Fatal(e)
 			}
@@ -69,7 +70,7 @@ func TestLifecycle(t *testing.T) {
 			t.Fatal(v, e)
 		}
 		sig[0] ^= 1
-		if signature(manifest, sig) {
+		if signature(v, manifest, sig) {
 			t.Fatal("accepted modified signature")
 		}
 	}
@@ -95,10 +96,12 @@ func TestOfflineUpdate(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	der, _ := x509.MarshalPKIXPublicKey(&key.PublicKey)
-	old, transport := PublicKey, http.DefaultTransport
-	defer func() { PublicKey = old; http.DefaultTransport = transport }()
-	PublicKey = base64.StdEncoding.EncodeToString(der)
+	old, transport := signature, http.DefaultTransport
+	defer func() { signature = old; http.DefaultTransport = transport }()
+	signature = func(_ string, m, s []byte) bool {
+		d := sha256.Sum256(m)
+		return rsa.VerifyPKCS1v15(&key.PublicKey, crypto.SHA256, d[:], s) == nil
+	}
 	v := "v0.2.0"
 	data := archive(t, v, "poli")
 	manifest := []byte(fmt.Sprintf("%x  %s\n", sha256.Sum256(data), asset(v)))
@@ -110,7 +113,7 @@ func TestOfflineUpdate(t *testing.T) {
 	prefix := "https://github.com/" + repo + "/releases/download/" + v + "/"
 	replies := map[string][]byte{
 		"https://api.github.com/repos/" + repo + "/releases/latest": []byte(`{"tag_name":"v0.2.0"}`),
-		prefix + asset(v): data, prefix + "SHA256SUMS": manifest, prefix + "SHA256SUMS.sig": sig,
+		prefix + asset(v): data, prefix + "SHA256SUMS": manifest, prefix + proof: sig,
 	}
 	http.DefaultTransport = roundTrip(func(r *http.Request) (*http.Response, error) {
 		b, ok := replies[r.URL.String()]

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Exercise the installer without reaching GitHub or touching the real home.
+# Exercise the installer with local release assets and a pinned Cosign download.
 set -eu
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -9,6 +9,7 @@ cat > "$tmp/curl" <<'SH'
 #!/bin/sh
 set -eu
 while [ "$1" != -o ]; do shift; done
+if [ "$2" = cosign ]; then exec /usr/bin/curl -q -fsSL --proto "=https" --proto-redir "=https" -o "$2" "$3"; fi
 cp "$ASSETS/$2" "$2"
 SH
 chmod 700 "$tmp/curl"

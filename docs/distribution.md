@@ -1,12 +1,12 @@
 # Bring your coursework, files, and AI together in one terminal.
 
-**Pre-release engineering guide.** No public binaries or production key yet. MVP acceptance remains open. A student can try the synthetic research proposal with `poli demo` without connecting a provider.
+**Pre-release engineering guide.** No public binaries yet. Distribution uses keyless Sigstore signing. MVP acceptance remains open. A student can try the synthetic research proposal with `poli demo` without connecting a provider.
 
 ## Installation after approval
 
 Linux and macOS targets are amd64 and arm64. Minimum OS versions and Gatekeeper acceptance remain unverified. Require curl, tar, OpenSSL, awk and basic POSIX utilities. No Go, sudo or environment file is needed. Use a user-owned home with real directories under ~/.local. The installer never edits shell profiles.
 
-Publish the following single command with VERSION and HASH replaced by the approved tag and independently verified installer SHA-256. Keep the expected digest on a trusted installation page separate from the download. Never pipe unverified downloads into a shell.
+Publish the following single command with VERSION and HASH replaced by the approved tag and independently verified installer SHA-256. Keep the expected digest on a trusted installation page separate from the download. The future website shortcut trusts the site's HTTPS delivery of the installer. Use the digest-pinned alternative below for independent bootstrap verification.
 
 ```sh
 ( set -eu; d=$(mktemp -d); trap 'rm -rf "$d"' EXIT; curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/Gatumbac/poliharness/releases/download/VERSION/install.sh -o "$d/install.sh"; test "$(openssl dgst -sha256 "$d/install.sh" | awk '{print $NF}')" = HASH; sh "$d/install.sh" )
@@ -21,28 +21,38 @@ Use `~/.local/bin/poli version` if the directory is outside PATH. Add `export PA
 - `poli rollback` revalidates the previous archive offline. Each switch atomically replaces the launcher symlink. Keep the current and previous versions under ~/.local/share/poliharness/distribution/versions.
 - `poli uninstall` asks for confirmation and removes the launcher and managed releases. Empty directories may remain. Account settings, local acceptance and workspace links stay separate. Use `poli auth logout` and `poli ai logout` before removal to clear saved credentials. Revoke tokens with the respective service if needed.
 
-For manual recovery, obtain the trusted public key and check its DER SHA-256 fingerprint against the independently published value. In a private temporary directory place the selected archive, SHA256SUMS and SHA256SUMS.sig. Verify with `openssl dgst -sha256 -verify release.pub -signature SHA256SUMS.sig SHA256SUMS`. Compare the archive's `openssl dgst -sha256` result to the exact filename in the verified manifest. Confirm tar lists only poli, LICENSE and NOTICE, in order. Extract only the executable using `tar -xOzf "$archive" poli > poli`, then `chmod 700 poli` and check `./poli version`. Move aside only the broken managed launcher symlink and its matching version directory if damaged. Run `./poli install "$PWD"` from the verified directory. Keep backups until the replacement works.
+For manual recovery, obtain the signed release manifest, SHA256SUMS.sigstore.json and the platform archive in a private directory. Use a trusted Cosign installation and the independently reviewed trust snapshot. Set VERSION to the exact release tag and ROOT to the snapshot path.
+
+```sh
+cosign verify-blob --trusted-root "$ROOT" --bundle SHA256SUMS.sigstore.json \
+  --certificate-identity "https://github.com/Gatumbac/poliharness/.github/workflows/distribution.yml@refs/tags/$VERSION" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS
+```
+
+Stop on any verification error. Compare the archive's `openssl dgst -sha256` result to the exact filename in the verified manifest. Confirm tar lists only poli, LICENSE and NOTICE, in order. Extract only the executable using `tar -xOzf "$archive" poli > poli`, then `chmod 700 poli` and check `./poli version`. Move aside only the broken managed launcher symlink and its matching version directory if damaged. Run `./poli install "$PWD"` from the verified directory. Keep backups until the replacement works.
 
 ## Release engineering
 
 Use dev for source builds, v0.1.0-rc.1 for the initial rehearsal, v0.1.0 for the first approved release, patch increments for compatible fixes and minor increments for features. Reserve v1.0.0 for a separate stability decision. Never move tags or overwrite assets. Document incompatible storage changes and rollback limits in release notes.
 
-From a clean checkout with the go.mod toolchain, Python 3.13 and OpenSSL, rehearse with an ephemeral key in a private temporary directory.
+From a clean checkout with the go.mod toolchain and Python 3.13, run an unsigned rehearsal without identity credentials.
 
 ```sh
 work=$(mktemp -d)
-openssl genrsa -out "$work/test.key" 3072
-openssl pkey -in "$work/test.key" -pubout -out "$work/key.pub"
-python3 scripts/package.py v0.1.0-rc.1 "$work/key.pub" "$work/assets"
-openssl dgst -sha256 -sign "$work/test.key" -out "$work/assets/SHA256SUMS.sig" "$work/assets/SHA256SUMS"
-sh scripts/check-distribution.sh "$work/assets"
+python3 scripts/package.py v0.1.0-rc.1 "$work/assets"
+sh scripts/check-bootstrap.sh "$work/assets"
+go test -race ./internal/distribution
 ```
 
-Each archive includes an executable, project license and module notices. Review notices and bundled assets manually. Rebuild twice with identical inputs and compare manifests. Validate native installation, cancellation, corrupt downloads, disk exhaustion, concurrent commands, foreign files, clean machines, browser downloads and terminal accessibility. Record OS, architecture and result without private transcripts.
+The Go verifier uses Apache-2.0 sigstore-go v1.3.0 for certificate identity, log inclusion, observer time and certificate transparency verification. Its dependency graph includes Rekor, protobuf and gRPC. Keep gRPC at least at 1.83.1 for GO-2026-6348. Review release sizes, module notices, dependency maintenance and govulncheck before upgrades. The snapshot in internal/distribution/trusted_root.json came from root.FetchTrustedRoot using the public Sigstore TUF repository. Before each release refresh through authenticated TUF, review rotations and retain historical verification material for offline rollback. Check all four Cosign asset digests against the pinned release before changing the installer or signer. Cosign is downloaded to a temporary directory during setup only.
 
-The manual Distribution workflow runs only on public main after successful push CI. Its one-day artifacts may be accessible to repository readers. Obtain approval before dispatch. Use standard runners only and check account budgets and artifact quotas. No paid runner or Apple membership is provisioned.
+## Publication controls
 
-1. Before production, review and commit only the public RSA key as release.pub. Publish its fingerprint independently using `openssl pkey -pubin -in release.pub -outform DER | openssl dgst -sha256`. Keep the private key offline. A key change requires a fresh verified bootstrap. On compromise freeze publication, revoke trust publicly, replace the key and instruct users to reinstall independently.
-2. Run validate. Without a production key this uses an ephemeral signature. With a production key it exports unsigned assets for offline review. Check the revision, all hashes, integration permissions, license notices and release notes. Finish MVP approval, legal review, manual terminal gates and native macOS signing and notarization before public release. The current packager does not perform Apple signing. Add that step before archiving and hashing. If integrations are unavailable, block normal builds pending a separately reviewed demo-only variant.
-3. After explicit authorization, protect the production environment with required reviewers, restrict tags, create the approved tag at the exact validated main SHA and set environment variable APPROVED_DISTRIBUTION_SHA to that SHA. Sign the verified manifest offline with RSA PKCS#1 v1.5 SHA-256. Supply the base64 signature to publish. The rebuild must match the signed manifest. Native jobs exercise the installer before the write-enabled job verifies the tag and publishes. Clear the approval variable afterwards.
-4. Check downloaded assets, signatures, release notes, stable channel selection and installation on all four targets. Keep candidate releases marked as prereleases. If a defect appears, warn users, recommend rollback and issue a new version. Never reuse a tag.
+1. Run CI on main. Manual Distribution on main builds unsigned archives and checks native execution and rejection of a corrupted verifier. One-day workflow artifacts can be visible to repository readers. Obtain authorization before dispatch. Use standard public runners and review account quotas.
+2. Complete MVP approval, integration and legal review, license checks and manual terminal acceptance. Test clean machines, interrupted updates, concurrent commands and browser downloads. Developer ID and notarization are deferred. Verify native Apple Silicon ad hoc signatures and record Gatekeeper results separately on both Mac architectures. A blocked launch is a compatibility finding. Never disable OS protections. If integrations are unavailable, withhold normal releases pending an approved demo-only build.
+3. Protect v* tags and configure production with required reviewers and APPROVED_DISTRIBUTION_SHA set to the exact approved commit. After explicit approval create a version tag on a green main revision. A tag initiates public Sigstore transparency logging even before the production deployment. The separate signing job uses GitHub OIDC and pinned Cosign to sign SHA256SUMS. It needs no stored key. A signed candidate must pass installation on all four runners before production approval. Clear the approval variable after use.
+4. Verify the published assets, generated notes, candidate status and stable channel selection. Never reuse tags. Recommend rollback if necessary and release a new patch.
+
+## Website contract
+
+The future static site should copy the verified install.sh from the latest approved stable GitHub Release to public/install.sh. Each script pins its version, avoiding mixed assets during upgrades. Resolve the latest stable release at website deployment, excluding prereleases. Until the site is deployed, the stable installer source will be https://github.com/Gatumbac/poliharness/releases/latest/download/install.sh. The planned shortcut is `curl -fsSL https://poliharness.dev/install.sh | sh`. No website deployment or DNS configuration is included. Keep the site, workflow and repository accounts protected. Changing the bootstrap script changes the trust boundary.

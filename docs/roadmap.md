@@ -250,7 +250,7 @@ Require offline race tests, PTY acceptance, cross-compilation and green CI befor
 
 ### Phase 7 · P1 · Distribution
 
-See the [distribution runbook](distribution.md) for the implemented rehearsal path. Public release remains blocked. Target versioned GitHub Releases for Linux and macOS on amd64 and arm64. Verify signed checksums before installation. Test user-local installation without Go, administrator privileges or a managed environment file. Keep credentials separate from executable replacement and removal. Assess signing and notarization costs before publication.
+See the [distribution runbook](distribution.md) for keyless tag signing, the unsigned manual rehearsal and pending release gates. Public release remains blocked. Target versioned GitHub Releases for Linux and macOS on amd64 and arm64. Verify signed checksums before installation. Test user-local installation without Go, administrator privileges or a managed environment file. Keep credentials separate from executable replacement and removal. Apple Developer ID and notarization are deferred. Test Gatekeeper on both Mac architectures before publication.
 
 Requires Phase 5 and checks for each enabled integration. A compromised installer can bypass application safeguards.
 

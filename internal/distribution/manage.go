@@ -44,7 +44,7 @@ func read(path string, n int64) []byte {
 }
 func load(ctx context.Context, v, src string) map[string][]byte {
 	files := map[string][]byte{}
-	for _, name := range []string{"SHA256SUMS", "SHA256SUMS.sig", asset(v)} {
+	for _, name := range []string{"SHA256SUMS", proof, asset(v)} {
 		n := int64(1 << 20)
 		if name == asset(v) {
 			n = limit
@@ -136,10 +136,10 @@ func (l layout) remove(v string) bool {
 	if os.IsNotExist(e) {
 		return true
 	}
-	if e != nil || !i.IsDir() || !signature(read(filepath.Join(d, "SHA256SUMS"), 1<<20), read(filepath.Join(d, "SHA256SUMS.sig"), 1<<20)) {
+	if e != nil || !i.IsDir() || !signature(v, read(filepath.Join(d, "SHA256SUMS"), 1<<20), read(filepath.Join(d, proof), 1<<20)) {
 		return false
 	}
-	for _, name := range []string{"previous", "poli", asset(v), "SHA256SUMS.sig", "SHA256SUMS"} {
+	for _, name := range []string{"previous", "poli", asset(v), proof, "SHA256SUMS"} {
 		path := filepath.Join(d, name)
 		if info, e := os.Lstat(path); e == nil && info.Mode().IsRegular() {
 			if os.Remove(path) != nil {
@@ -151,7 +151,7 @@ func (l layout) remove(v string) bool {
 }
 func Run(ctx context.Context, args []string, version string) error {
 	home, e := os.UserHomeDir()
-	if e != nil || !filepath.IsAbs(home) || PublicKey == "" {
+	if e != nil || !filepath.IsAbs(home) || !versionPattern.MatchString(version) {
 		return errors.New("Esta compilación no admite la instalación administrada.")
 	}
 	base := filepath.Join(home, ".local")
