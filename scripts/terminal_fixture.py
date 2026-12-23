@@ -37,6 +37,6 @@ def accepted_home(home):
     directory = configuration(home)
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     record = directory / "acceptance.json"
-    record.write_text(json.dumps(dict(version=1, termsVersion="0.3", privacyVersion="0.4")))
+    record.write_text(json.dumps(dict(version=1, termsVersion="1.0", privacyVersion="1.0")))
     record.chmod(0o600)
     return record

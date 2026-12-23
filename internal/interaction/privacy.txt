@@ -1,12 +1,14 @@
-Esta política cubre las pruebas individuales de PoliHarness y está pendiente de revisión legal. La demostración funciona sin conexión. Conectar Aula Virtual Espol es una decisión independiente. Al revisar una actividad, eliges en una sola pantalla qué compartir con la IA. Si eliges solo la actividad, Poli no leerá la carpeta.
+Conectar Aula Virtual Espol es una decisión independiente. Al revisar una actividad, eliges en una sola pantalla qué compartir con la IA. Si eliges solo la actividad, Poli no leerá la carpeta.
 
 Qué sale de tu equipo
+
+Poli utiliza tu token para conectarse directamente desde tu equipo a Aula Virtual Espol. Al autenticarte, Poli no envía ese token a servidores de PoliHarness ni a proveedores de IA. Por defecto, lo usa solo durante la sesión. Guardarlo en este equipo requiere tu confirmación.
 
 Al conectarte o consultar actividades, Poli envía solicitudes autenticadas a ESPOL para verificar tu cuenta y consultar materias, actividades, fechas, estado de entregas y rúbricas visibles. Estas vistas no usan IA.
 
 Al consultar modelos, el proveedor puede recibir tu clave. Esta consulta no incluye tus actividades.
 
-Cuando autorizas una conversación, el proveedor elegido puede recibir mensajes, historial, instrucciones, informes previos y resultados de herramientas. El chat general no tiene acceso a archivos ni herramientas académicas. Al revisar una actividad de ejemplo o de Aula Virtual Espol, puede recibir la materia, el título, las instrucciones, fechas y rúbrica visible con identificadores de criterios y niveles.
+Cuando autorizas una conversación, el proveedor elegido puede recibir mensajes, historial, instrucciones, informes previos y resultados de herramientas. El chat general no tiene acceso a archivos ni herramientas académicas. Al revisar una actividad de Aula Virtual Espol, puede recibir la materia, el título, las instrucciones, fechas y rúbrica visible con identificadores de criterios y niveles.
 
 Si incluyes archivos, puede recibir nombres relativos, coincidencias de búsqueda y fragmentos. Varias lecturas pueden abarcar archivos completos, incluso nuevos o modificados dentro del alcance autorizado.
 
@@ -14,7 +16,7 @@ Comparte solo actividades que tengas permiso de enviar al proveedor elegido. Pol
 
 Tus decisiones
 
-Revisa el proveedor, modelo, destino y alcance. Vincular una carpeta no autoriza el envío. Puedes rechazar el acceso local o el envío externo. La autorización cubre la conversación, sus siguientes preguntas y reintentos. Los cambios de destino o alcance requieren otra autorización. Usa /new o sal de Poli para detener envíos futuros. Esto no recupera lo ya enviado.
+Revisa el proveedor, modelo, destino y alcance. Vincular una carpeta no autoriza el envío. La revisión de un proyecto local requiere acceso a su carpeta. Puedes rechazar el acceso local o el envío externo. La autorización cubre la conversación, sus siguientes preguntas y reintentos. Los cambios de destino o alcance requieren otra autorización. Usa /new o sal de Poli para detener envíos futuros. Esto no recupera lo ya enviado.
 
 Qué pueden conservar los proveedores
 
@@ -32,6 +34,28 @@ Qué queda en tu equipo
 
 Poli mantiene el historial, informes y evidencias en memoria durante la sesión. El historial de la terminal, las redirecciones y los respaldos pueden conservar copias. Salir no las borra ni garantiza el borrado físico de la memoria.
 
-La configuración privada puede contener las versiones aceptadas de ambos documentos, preferencias, modelos, fuente académica y vínculos con rutas, identificadores y permisos. La aceptación se guarda solo en este equipo. Usa poli unlink para quitar un vínculo sin borrar archivos.
+La configuración privada puede contener las versiones aceptadas de ambos documentos, preferencias, modelos, fuente académica y vínculos con rutas, identificadores y permisos. La aceptación se guarda en acceptance.json solo en este equipo, sin fecha ni identificador de cuenta. Si lo eliminas, Poli te pedirá aceptar de nuevo. Esta decisión no autoriza envíos, lecturas de archivos ni el almacenamiento de credenciales. Usa poli unlink para quitar un vínculo sin borrar archivos.
 
 Las credenciales temporales permanecen en memoria. Guardarlas requiere confirmación y usa un archivo local sin cifrar. Otros programas de tu usuario y las copias de seguridad podrían exponerlo. Una conexión temporal puede dejar una credencial anterior guardada. Usa poli auth logout para Aula Virtual Espol y poli ai logout para el proveedor elegido. Revoca las credenciales por separado en el servicio de origen.
+
+Visualización de respuestas
+
+Poli busca indicios de credenciales antes de mostrar respuestas. Este filtro puede fallar y no modifica lo que ya recibió el proveedor.
+
+El comando independiente poli demo funciona sin conexión con datos simulados.
+
+Consulta las políticas de los servicios que uses
+
+ESPOL
+https://www.espol.edu.ec/es/proteccion-datos-personales
+
+Gemini
+https://ai.google.dev/gemini-api/terms
+
+DeepSeek
+https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html
+https://api-docs.deepseek.com/guides/kv_cache
+
+OpenRouter
+https://openrouter.ai/privacy
+https://openrouter.ai/docs/guides/features/zdr

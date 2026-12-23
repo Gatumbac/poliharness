@@ -47,7 +47,7 @@ func TestDocumentNavigation(t *testing.T) {
 		options := m.page().choices
 		m.route(options[len(options)-1].target)
 		m.route(termsPage)
-		if !strings.Contains(m.page().body, "Borrador 0.3") {
+		if !strings.Contains(m.page().body, "Versión 1.0") {
 			t.Fatal("missing terms")
 		}
 		m.route(previous)

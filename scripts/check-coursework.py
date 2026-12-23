@@ -62,16 +62,18 @@ with private_home() as root:
     config = configuration(root)
     config.mkdir(mode=0o700, parents=True)
     record = config / "acceptance.json"
-    walk(True, [("Antes de empezar", b"1\n"), ("Borrador 0.3", b"1\n"),
-                ("Antes de empezar", b"2\n"), ("Borrador 0.4", b"/back\n"),
+    walk(True, [("Antes de empezar", b"1\n"), ("Versión 1.0", b"1\n"),
+                ("Antes de empezar", b"2\n"), ("Versión 1.0", b"/back\n"),
                 ("Antes de empezar", b"4\n")])
     assert not record.exists()
-    walk(False, [("Antes de empezar", b"\r"), ("Borrador 0.3", b"\r"),
+    walk(False, [("Antes de empezar", b"\r"), ("Versión 1.0", b"\r"),
                  ("Antes de empezar", b"\x1b[B\x1b[B\r"), ("Bienvenido", b"\x03")])
-    assert json.loads(record.read_text()) == dict(version=1, termsVersion="0.3", privacyVersion="0.4")
-    walk(True, [("Bienvenido", b"3\n"), ("Ver política", b"2\n"), ("Borrador", b"/quit\n")])
-    record.write_text(record.read_text().replace("0.3", "0.1", 1))
-    walk(True, [("Antes de empezar", b"3\n"), ("Bienvenido", b"/quit\n")])
+    assert json.loads(record.read_text()) == dict(version=1, termsVersion="1.0", privacyVersion="1.0")
+    walk(True, [("Bienvenido", b"3\n"), ("Ver política", b"2\n"), ("Versión 1.0", b"/quit\n")])
+    for terms, privacy in [("0.3", "0.4"), ("0.3", "1.0"), ("1.0", "0.4")]:
+        record.write_text(json.dumps(dict(version=1, termsVersion=terms, privacyVersion=privacy)))
+        walk(True, [("Antes de empezar", b"3\n"), ("Bienvenido", b"/quit\n")])
+        assert json.loads(record.read_text()) == dict(version=1, termsVersion="1.0", privacyVersion="1.0")
     prefs = config / "onboarding.json"
     prefs.write_text(json.dumps(dict(version=1, completed=True, academicSource="demo")))
     prefs.chmod(0o600)

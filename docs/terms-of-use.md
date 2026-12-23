@@ -1,14 +1,14 @@
 # PoliHarness terms of use
 
-Draft 0.3 · Reviewed 2026-12-21 · Pending legal review before public distribution
+Version 1.0 · Approved 2026-12-23
 
-PoliHarness is an independent terminal application for organizing coursework and reviewing work. It is not an official service of ESPOL, Instructure or any AI provider. This draft describes the individual development build. Poli asks you to accept these terms and the privacy policy together before setup. You can read both documents offline in either terminal mode. Your decision stays on this computer. A change to either version requires fresh acceptance.
+PoliHarness is an independent terminal application for organizing coursework and reviewing work. It is not an official service of ESPOL, Instructure or any AI provider. Poli asks you to accept these terms and the privacy policy together before setup. You can read both documents offline in either terminal mode. Your decision stays on this computer. A change to either version requires fresh acceptance.
 
 ## Use your own account
 
-Use the offline demo to explore Poli without credentials. Individual testing with Aula Virtual Espol is read-only. Use only your own authorized account and follow the [Canvas API policy](https://www.instructure.com/policies/canvas-api-policy) and your institution's rules. Do not distribute this build or ask other students for tokens. [Canvas requires OAuth for multiuser applications](https://developerdocs.instructure.com/services/canvas/oauth2/file.oauth).
+Aula Virtual Espol access is read-only. Use only your own authorized account and follow the [Canvas API policy](https://www.instructure.com/policies/api-policy) and your institution's rules. Use your own personal token and keep it private. Never request anyone else’s token. This individual connection does not imply institutional authorization by ESPOL.
 
-Individual AI review is available for coursework you have permission to send to your chosen provider. You are responsible for checking course rules, sharing rights and provider storage and training practices before authorizing a conversation. Access alone does not establish sharing rights. Institutional approval for multiuser access remains unresolved.
+Individual AI review is available for coursework you have permission to send to your chosen provider. You are responsible for checking course rules, sharing rights and provider storage and training practices before authorizing a conversation. Access alone does not establish sharing rights.
 
 ## Respect course rules and ownership
 
@@ -22,6 +22,10 @@ You choose the provider and supply your own API key. Check its terms, account se
 
 Keep credentials private. Use the dedicated connection prompts. If a credential is exposed, revoke it at the issuing service. Local logout alone cannot do that.
 
+## Availability and updates
+
+Queries depend on the availability of connected services. Read the release notes before updating Poli.
+
 ## Changes
 
-Changes to these terms will be recorded here with a revised version and review date. Check the version included with your build. Third-party terms may change independently.
+If either document changes, Poli will ask for acceptance again. Check the version included with your build. Third-party terms may change independently.

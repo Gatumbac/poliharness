@@ -1,8 +1,8 @@
-PoliHarness es una aplicación independiente para organizar actividades y revisar trabajos. No es un servicio oficial de ESPOL, Instructure ni de los proveedores de IA. Esta versión es para pruebas individuales y está pendiente de revisión legal antes de su distribución pública.
+PoliHarness es una aplicación independiente para organizar actividades y revisar trabajos. No es un servicio oficial de ESPOL, Instructure ni de los proveedores de IA. Antes de configurar Poli, lee estos términos y la política de privacidad. Puedes consultarlos sin conexión y salir si no los aceptas.
 
 Usa tu propia cuenta
 
-La demostración funciona sin conexión ni credenciales. El acceso a Aula Virtual Espol es de solo lectura. Usa únicamente tu cuenta autorizada y respeta las normas de tu institución y la política de la API de Canvas. No distribuyas esta versión ni pidas tokens a otros estudiantes. Canvas exige OAuth para aplicaciones de varios usuarios. La autorización institucional sigue pendiente.
+Consulta Aula Virtual Espol únicamente con tu cuenta autorizada. El acceso es de solo lectura. Respeta las normas de tu institución y la política de la API de Canvas. Usa tu propio token personal y no lo compartas. No solicites tokens a otras personas. La conexión es individual y no implica que ESPOL haya autorizado el uso institucional de PoliHarness.
 
 Puedes revisar una actividad de Aula Virtual Espol con IA si tienes permiso para enviarla al proveedor elegido. Antes de autorizar, verifica las reglas de la materia y las condiciones de almacenamiento y entrenamiento del proveedor. Tú decides qué compartir y eres responsable de esa decisión.
 
@@ -18,9 +18,13 @@ Tú eliges el proveedor y usas tu propia clave. Revisa sus condiciones, configur
 
 Mantén tus credenciales en privado. Escríbelas solo cuando Poli las solicite al conectar una cuenta. Si se exponen, revócalas en el servicio de origen. Desconectarte de Poli no las revoca.
 
+Disponibilidad y actualizaciones
+
+Las consultas dependen de la disponibilidad de los servicios que conectes. Revisa los cambios de cada versión antes de actualizar Poli.
+
 Cambios
 
 Poli guarda en este equipo las versiones aceptadas. Si cambia cualquiera de los documentos, volverá a pedirte que los aceptes. Las condiciones de terceros pueden cambiar por separado.
 
 Política de Canvas
-https://www.instructure.com/policies/canvas-api-policy
+https://www.instructure.com/policies/api-policy

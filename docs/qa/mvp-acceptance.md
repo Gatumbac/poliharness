@@ -74,4 +74,4 @@ Use isolated fixtures first. Obtain separate explicit owner authorization for ea
 
 ## Closure decision
 
-Keep acceptance open until the journeys and security checks pass, critical and high findings are resolved, medium findings have a disposition, and the owner approves the tested revision. Track low-priority improvements separately. Record the final revision, CI result, remaining limitations and decision here, then reconcile the manual roadmap checks. No release is authorized by this checkpoint.
+Keep distribution approval open until the journeys and security checks pass, critical and high findings are resolved, medium findings have a disposition, and the owner approves the tested revision. Track low-priority improvements separately. Record the final revision, CI result, remaining limitations and decision here, then reconcile the manual roadmap checks. No release is authorized by this checkpoint.

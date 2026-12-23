@@ -176,7 +176,7 @@ Aula Virtual Espol (Canvas) is the only planned campus integration for the first
   - [x] 6H.9. Individual review and external processing.
     - [x] 6H.9.2. Route bounded academic pages through synthetic review and validate delivered requirements.
     - [x] 6H.9.3. Document provider conditions and assign sharing decisions to the individual user.
-      - [x] 6H.9.3.1. Document draft [terms of use](terms-of-use.md) and [privacy policy](privacy.md) for individual testing. Legal review remains pending before public distribution.
+      - [x] 6H.9.3.1. Document [terms of use](terms-of-use.md) and [privacy policy](privacy.md) for individual use. The owner confirmed legal approval of both version 1.0 documents on 2026-12-23.
       - [x] 6H.9.3.2. Require explicit local acceptance of versioned terms and privacy documents and provide offline access in both terminal modes.
       - [x] 6H.9.3.3. Validate acceptance persistence, renewal, command restrictions and terminal behavior offline.
       - [x] 6H.9.3.4. Unify workspace read and external processing authorization into one conversation decision.
@@ -250,7 +250,7 @@ Require offline race tests, PTY acceptance, cross-compilation and green full-mat
 
 ### Phase 7 · P1 · Distribution
 
-See the [distribution runbook](distribution.md) for keyless tag signing, the unsigned manual rehearsal and pending release gates. RC1 is public for first installations. Stable release approval remains open. Target versioned GitHub Releases for Linux and macOS on amd64 and arm64. Verify signed checksums before installation. Test user-local installation without Go, administrator privileges or a managed environment file. Keep credentials separate from executable replacement and removal. Apple Developer ID and notarization are deferred. Test Gatekeeper on both Mac architectures before publication.
+See the [distribution runbook](distribution.md) for keyless tag signing, the unsigned manual rehearsal and pending release gates. RC1 is public for first installations. Stable release approval remains open. Target versioned GitHub Releases for Linux and macOS on amd64 and arm64. Verify signed checksums before installation. Test user-local installation without Go, administrator privileges or a managed environment file. Keep credentials separate from executable replacement and removal. Apple Developer ID and notarization are deferred. For v0.1.0 the owner waived physical Mac testing. Keep both native CI targets and disclose unverified Gatekeeper compatibility.
 
 Requires Phase 5 and checks for each enabled integration. A compromised installer can bypass application safeguards.
 
@@ -271,7 +271,7 @@ Verify installation without Go or elevated privileges, tamper rejection, atomic 
 - [x] Rehearse Distribution on GitHub and verify real signing for RC1.
 - [x] Stage the signed RC1 installer in the Azure workflow for first installations.
 - [ ] Replace the temporary RC1 pin with automatic verified stable selection.
-- [ ] Complete clean-machine checks, including Gatekeeper on both Mac architectures, and obtain integration, privacy and terms approval before publication.
+- [ ] Track remaining clean-machine and accessibility checks separately, including Gatekeeper on both Mac architectures.
 
 ### Phase 8 · P2 · Student beta
 

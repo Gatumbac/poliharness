@@ -14,10 +14,10 @@ var terms string
 //go:embed privacy.txt
 var privacy string
 
-func versions() config.Acceptance { return config.Acceptance{Version: 1, Terms: "0.3", Privacy: "0.4"} }
-func Terms() string               { return "Términos de uso (Borrador " + versions().Terms + ")\n\n" + terms }
+func versions() config.Acceptance { return config.Acceptance{Version: 1, Terms: "1.0", Privacy: "1.0"} }
+func Terms() string               { return "Términos de uso (Versión " + versions().Terms + ")\n\n" + terms }
 func Privacy() string {
-	return "Política de privacidad (Borrador " + versions().Privacy + ")\n\n" + privacy
+	return "Política de privacidad (Versión " + versions().Privacy + ")\n\n" + privacy
 }
 
 func Accepted(ctx context.Context) (bool, error) {
