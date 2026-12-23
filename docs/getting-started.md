@@ -1,6 +1,6 @@
 # Your first session with Poli
 
-[Install RC1](distribution.md#rc1-first-installation) · [Command reference](commands.md) · [All guides](README.md)
+[Install Poli](distribution.md#install-or-update) · [Command reference](commands.md) · [All guides](README.md)
 
 The interface is in Spanish. The screenshots below show a configured session with identifying coursework labels hidden. Your courses, provider and results will vary.
 

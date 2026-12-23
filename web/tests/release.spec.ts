@@ -14,16 +14,15 @@ test('only complete stable handoffs match staged bytes', () => {
   expect(() => stableRelease('v1.2.3', digest, 'missing.sh')).toThrow();
 });
 
-test('RC1 requires a complete, isolated, verified handoff', () => {
+test('stable builds reject legacy and mixed channels', () => {
   const path = 'tests/release.spec.ts';
   const env = {
-    POLI_RC_TAG: 'v0.1.0-rc.1',
-    POLI_RC_SHA256: createHash('sha256').update(readFileSync(path)).digest('hex'),
+    POLI_STABLE_TAG: 'v0.1.0',
+    POLI_INSTALLER_SHA256: createHash('sha256').update(readFileSync(path)).digest('hex'),
   };
-  expect(websiteRelease(env, path)).toBe(env.POLI_RC_TAG);
-  expect(() => websiteRelease(env, 'missing.sh')).toThrow();
-  expect(() => websiteRelease({ ...env, POLI_RC_TAG: 'v0.1.0-rc.2' }, path)).toThrow();
-  expect(() => websiteRelease({ ...env, POLI_STABLE_TAG: 'v0.1.0' }, path)).toThrow();
-  expect(() => websiteRelease({ POLI_RC_TAG: env.POLI_RC_TAG }, path)).toThrow();
-  expect(() => websiteRelease({ ...env, POLI_RC_SHA256: '0'.repeat(64) }, path)).toThrow();
+  expect(websiteRelease(env, path)).toBe('v0.1.0');
+  const rc = { POLI_RC_TAG: 'v0.1.0-rc.1', POLI_RC_SHA256: env.POLI_INSTALLER_SHA256 };
+  expect(() => websiteRelease(rc, path)).toThrow();
+  expect(() => websiteRelease({ ...env, ...rc }, path)).toThrow();
+  expect(() => websiteRelease({ POLI_STABLE_TAG: env.POLI_STABLE_TAG }, path)).toThrow();
 });

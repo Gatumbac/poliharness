@@ -12,9 +12,9 @@ Suppose your research proposal describes who you want to interview. Does it expl
 
 ## Install and try the offline demo
 
-**Linux and macOS · x86-64 and ARM64 · [v0.1.0-rc.1](https://github.com/Gatumbac/poliharness/releases/tag/v0.1.0-rc.1)**
+**Linux and macOS · x86-64 and ARM64 · [v0.1.0](https://github.com/Gatumbac/poliharness/releases/tag/v0.1.0)**
 
-RC1 is a preview for **first installations only**. If you already have Poli, skip the installer. You do not need Go, administrator privileges or an environment file.
+Use the same command to install Poli or upgrade from RC1. Gatekeeper compatibility is unverified on both Mac architectures. Keep macOS protections enabled. You do not need Go, administrator privileges or an environment file.
 
 ```sh
 curl -fsSL https://poliharness.dev/install.sh | sh
@@ -24,7 +24,7 @@ curl -fsSL https://poliharness.dev/install.sh | sh
 poli demo
 ```
 
-The demo runs two scripted questions about a sample research proposal. It uses no account, model or local project files. If your shell cannot find `poli`, run `~/.local/bin/poli demo`. See [installation, verification and troubleshooting](docs/distribution.md#rc1-first-installation).
+The demo runs two scripted questions about a sample research proposal. It uses no account, model or local project files. If your shell cannot find `poli`, run `~/.local/bin/poli demo`. See [installation, verification and troubleshooting](docs/distribution.md#install-or-update).
 
 ## What can I do with Poli?
 

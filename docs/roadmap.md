@@ -250,7 +250,7 @@ Require offline race tests, PTY acceptance, cross-compilation and green full-mat
 
 ### Phase 7 · P1 · Distribution
 
-See the [distribution runbook](distribution.md) for keyless tag signing, the unsigned manual rehearsal and pending release gates. RC1 is public for first installations. Stable release approval remains open. Target versioned GitHub Releases for Linux and macOS on amd64 and arm64. Verify signed checksums before installation. Test user-local installation without Go, administrator privileges or a managed environment file. Keep credentials separate from executable replacement and removal. Apple Developer ID and notarization are deferred. For v0.1.0 the owner waived physical Mac testing. Keep both native CI targets and disclose unverified Gatekeeper compatibility.
+See the [distribution runbook](distribution.md) for keyless tag signing, the unsigned manual rehearsal and pending release gates. The first stable release is v0.1.0. Target versioned GitHub Releases for Linux and macOS on amd64 and arm64. Verify signed checksums before installation. Test user-local installation without Go, administrator privileges or a managed environment file. Keep credentials separate from executable replacement and removal. Apple Developer ID and notarization are deferred. For v0.1.0 the owner waived physical Mac testing. Keep both native CI targets and disclose unverified Gatekeeper compatibility.
 
 Requires Phase 5 and checks for each enabled integration. A compromised installer can bypass application safeguards.
 
@@ -260,7 +260,7 @@ Before the first public binary release, complete the [manual terminal checks](te
 - [ ] Verify plain mode with VoiceOver on macOS.
 - [ ] Verify plain mode with a Linux screen reader.
 - [ ] Use the [website headline](brand.md) on the installation page.
-- [ ] Produce signed Linux and macOS binaries, a one-command installer and manual recovery instructions.
+- [x] Produce signed Linux and macOS binaries, a one-command installer and manual recovery instructions.
 
 Verify installation without Go or elevated privileges, tamper rejection, atomic update, rollback and removal on clean machines. Review each integration for its intended audience. Exclude unapproved access from the public build without delaying the rest of the release.
 
@@ -270,7 +270,7 @@ Verify installation without Go or elevated privileges, tamper rejection, atomic 
 - [x] Add Apple Silicon signature checks and specify the stable website installer contract.
 - [x] Rehearse Distribution on GitHub and verify real signing for RC1.
 - [x] Stage the signed RC1 installer in the Azure workflow for first installations.
-- [ ] Replace the temporary RC1 pin with automatic verified stable selection.
+- [x] Replace the temporary RC1 pin with automatic verified stable selection.
 - [ ] Track remaining clean-machine and accessibility checks separately, including Gatekeeper on both Mac architectures.
 
 ### Phase 8 · P2 · Student beta

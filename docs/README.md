@@ -1,6 +1,6 @@
 # PoliHarness documentation
 
-[Project overview](../README.md) · [Website](https://poliharness.dev) · [RC1 installation](distribution.md#rc1-first-installation)
+[Project overview](../README.md) · [Website](https://poliharness.dev) · [Installation](distribution.md#install-or-update)
 
 ## Using Poli
 

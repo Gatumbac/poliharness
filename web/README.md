@@ -20,11 +20,10 @@ Run npm audit and check both themes at 320, 390, 430, 768, 1366, 1440 and
 
 ## Publishing
 
-The Azure workflow currently stages only v0.1.0-rc.1 for first installs.
-It verifies the signed manifest and pinned script before every upload,
-passes POLI_RC_TAG and POLI_RC_SHA256 to Astro and checks the public
-digest after production deployment. Remove this exception when switching
-to stable releases. Do not combine the two channels.
+The Azure workflow resolves the latest stable GitHub Release once per build.
+It requires an exact match with the approved repository variables below,
+verifies the signed manifest and stages the script before upload. Production
+checks the public digest after deployment. Never set candidate variables.
 
 The static output is dist. Distribution owns release selection, Sigstore
 verification, approval, staging and deployment. For a stable build stage

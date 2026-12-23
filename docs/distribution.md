@@ -1,18 +1,16 @@
 # Installation, recovery and release engineering
 
-**Pre-release engineering guide.** The published v0.1.0-rc.1 prerelease uses the original first-install-only script. The stable installer described here is pending release. Distribution uses keyless Sigstore signing. The owner accepted the MVP on 2026-12-23 and froze features. Manual release checks and publication approval remain open. A student can try the synthetic research proposal with `poli demo` without connecting a provider.
+**Stable release v0.1.0.** The signed manifest covers Linux and macOS packages for x86-64 and ARM64. The offline demo uses synthetic data. Manual accessibility, physical terminal and Gatekeeper checks remain unverified.
 
-## RC1 first installation
+## Install or update
 
-The Azure workflow serves the verified GitHub Release script for v0.1.0-rc.1 only.
-Check the production digest after deployment. Use a fresh user installation.
-This preview does not support repeat installs or upgrades through the script.
+Use this command for a fresh installation, a repeat installation or an upgrade from a managed RC1 installation. The original RC1 script only supports first installations.
 
 ```sh
 curl -fsSL https://poliharness.dev/install.sh | sh
 ```
 
-RC1 targets Linux and macOS on x86-64 and ARM64. It requires curl, tar, OpenSSL, awk and basic POSIX utilities. The command trusts the website to deliver the script over HTTPS. The script verifies Cosign against a pinned digest, verifies the signed release manifest and checks the platform archive before installation.
+Poli targets Linux and macOS on x86-64 and ARM64. It requires curl, tar, OpenSSL, awk and basic POSIX utilities. The command trusts the website to deliver the script over HTTPS. The script verifies Cosign against a pinned digest, verifies the signed release manifest and checks the platform archive before installation.
 
 ### Check the installation
 
@@ -21,24 +19,24 @@ RC1 targets Linux and macOS on x86-64 and ARM64. It requires curl, tar, OpenSSL,
 ~/.local/bin/poli demo
 ```
 
-Expect `poli v0.1.0-rc.1 (902ac62)`. The [offline demo](getting-started.md) requires no account.
+Expect `poli v0.1.0 (895fea3)`. The [offline demo](getting-started.md) requires no account.
 
 | Symptom | What to do |
 | --- | --- |
 | The shell cannot find `poli` | Run `export PATH="$HOME/.local/bin:$PATH"` in the current shell. Add it to your shell configuration if you want it to persist. |
-| The installer appears quiet | Allow time for the temporary Cosign download. RC1 allows four minutes for this step. |
-| curl reports a timeout | Check whether `~/.local/bin/poli` already exists. Retry on a reliable connection only if installation never completed and the destination is clear. |
+| The installer appears quiet | Allow time for the temporary Cosign download. The installer allows four minutes for this step. |
+| curl reports a timeout | Check whether `~/.local/bin/poli` already exists. Retry on a reliable connection. Do not overwrite unrelated files. |
 | A signature or checksum fails | Stop. Do not run the downloaded binary or bypass verification. |
 | macOS blocks the launch | Keep Gatekeeper enabled. Manual compatibility checks remain open. |
 
-## Stable installation after approval
+## Independent installer verification
 
 Linux and macOS targets are amd64 and arm64. Minimum OS versions and Gatekeeper acceptance remain unverified. Require curl, tar, OpenSSL, awk and basic POSIX utilities. No Go, sudo or environment file is needed. Use a user-owned home with real directories under ~/.local. The installer never edits shell profiles.
 
-Publish the following single command with VERSION and HASH replaced by the approved tag and independently verified installer SHA-256. Keep the expected digest on a trusted installation page separate from the download. The website shortcut trusts the site's HTTPS delivery of the installer. Use the digest-pinned alternative below for independent bootstrap verification.
+The following command pins v0.1.0 and its verified installer SHA-256. Keep the expected digest on a trusted installation page separate from the download. The website shortcut trusts the site's HTTPS delivery of the installer. Use the digest-pinned alternative below for independent bootstrap verification.
 
 ```sh
-( set -eu; d=$(mktemp -d); trap 'rm -rf "$d"' EXIT; curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/Gatumbac/poliharness/releases/download/VERSION/install.sh -o "$d/install.sh"; test "$(openssl dgst -sha256 "$d/install.sh" | awk '{print $NF}')" = HASH; sh "$d/install.sh" )
+( set -eu; d=$(mktemp -d); trap 'rm -rf "$d"' EXIT; curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/Gatumbac/poliharness/releases/download/v0.1.0/install.sh -o "$d/install.sh"; test "$(openssl dgst -sha256 "$d/install.sh" | awk '{print $NF}')" = b8f9e02f2f8ce35ccd316f98bbe125d2e8bdd69e31e485449bf3bdc563ac705d; sh "$d/install.sh" )
 ```
 
 Use `~/.local/bin/poli version` if the directory is outside PATH. Add `export PATH="$HOME/.local/bin:$PATH"` to your shell configuration if desired. Never bypass Gatekeeper.
@@ -86,7 +84,7 @@ The Go verifier uses Apache-2.0 sigstore-go v1.3.0 for certificate identity, log
 
 ## Website contract
 
-The current RC1 exception pins the candidate and its verified installer hash in the Azure workflow. The stable rollout will replace that exception in the same workflow. Keep the site, workflow and repository accounts protected.
+Azure checks the latest stable release against the approved repository variables before deployment. Keep the site, workflow and repository accounts protected.
 
 ### Stable deployment checks
 

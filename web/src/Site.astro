@@ -13,7 +13,6 @@ const en = lang === 'en';
 const t = (es: string, english: string) => (en ? english : es);
 const repo = 'https://github.com/Gatumbac/poliharness';
 const version = websiteRelease(process.env);
-const candidate = version?.includes('-rc.');
 const docs = repo + '/blob/main/docs/';
 const title = t(
   'PoliHarness | Tu semestre en la terminal',
@@ -155,7 +154,7 @@ const scenes = [
         </p>
         <Command {en} />
         <div class="compat">
-          {candidate && <span>{t('RC1 para primeras instalaciones', 'RC1 for first installs')}</span>}
+          {version && <span>{t('Instala o actualiza Poli', 'Install or update Poli')}</span>}
           Linux &nbsp; / &nbsp; macOS{' '}
           <a href="#install">{t('Guía de instalación', 'Installation guide')} ↓</a>
         </div>
@@ -299,7 +298,7 @@ const scenes = [
         <div class="wrap section">
           <h2>{t('Instala PoliHarness.', 'Install PoliHarness.')}</h2>
           <p>Linux {t('y', 'and')} macOS (amd64 / arm64)</p>
-          {candidate && <p>{t('Versión preliminar RC1. Disponible para primeras instalaciones.', 'RC1 preview. First installation only.')}</p>}
+          {version && <p>{t('Usa el mismo comando para instalar Poli o actualizar desde RC1.', 'Use the same command to install Poli or upgrade from RC1.')}</p>}
           <Command {en} />
           <p>
             {t(
