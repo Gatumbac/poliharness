@@ -24,6 +24,19 @@ func folderLabel(dir string, err error) string {
 	return "Carpeta: " + name
 }
 
+func (m model) loadingHome() bool {
+	return m.screen == local && m.onPanel() && !m.temporary &&
+		(m.startup && m.task == restoreCampus || m.loading && !m.loaded && m.campusPanel())
+}
+
+func (m model) homeProgress() string {
+	text := "Consultando Aula Virtual Espol…"
+	if m.task == restoreCampus {
+		text = "Comprobando tu cuenta de Aula Virtual Espol…"
+	}
+	return m.card("Tu semana", []string{m.statusLine(text), "", "", ""})
+}
+
 func (m model) topMargin() int {
 	if m.height >= 20 && m.showFolder() {
 		return 1

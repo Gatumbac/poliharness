@@ -14,6 +14,9 @@ func (m model) panelPage() page {
 	s := m.snap
 	p := page{}
 	add := func(label string, target screen) { p.choices = append(p.choices, choice{label, target}) }
+	if m.inline && m.loadingHome() {
+		return page{body: m.homeProgress()}
+	}
 	if m.loading {
 		if m.data.Identity.Source == a.ESPOL {
 			return page{body: m.statusLine("Consultando Aula Virtual Espol…")}

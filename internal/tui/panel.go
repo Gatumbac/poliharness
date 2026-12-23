@@ -365,6 +365,10 @@ func (m model) summaryCard() string {
 	if s.Coverage.Partial() {
 		lines = append(lines, strings.Split(m.coverageMessage(), "\n")...)
 	}
+	return m.card(title, lines)
+}
+
+func (m model) card(title string, lines []string) string {
 	if m.width < 60 || m.height < 18 {
 		return title + "\n" + strings.Join(lines, "\n")
 	}

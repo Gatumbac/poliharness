@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	a "github.com/Gatumbac/poliharness/internal/academic"
 	"github.com/charmbracelet/colorprofile"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -55,5 +56,52 @@ func TestLaunchFolderLabel(t *testing.T) {
 	}
 	if folderLabel("", os.ErrPermission) != "Carpeta no disponible" || folderLabel("/", nil) != "Carpeta no disponible" || folderLabel("/parent/child\x1b\nname", nil) != "Carpeta: child  name" {
 		t.Fatal("unsafe folder label")
+	}
+}
+
+func TestCampusStartupKeepsHome(t *testing.T) {
+	m := chatModel(t, new(chatProvider))
+	defer m.endChat()
+	m.workingFolder = "Carpeta: ~/proyecto"
+	m.saved = a.ESPOL
+	m.width, m.height = 120, 40
+	m.startup, m.busy, m.task = true, true, restoreCampus
+	check := func(status string) []int {
+		t.Helper()
+		view := m.View()
+		s := ansi.Strip(view.Content)
+		if !view.AltScreen || len(strings.Split(s, "\n")) != m.height || !strings.Contains(s, status) {
+			t.Fatalf("missing %s: %q", status, s)
+		}
+		var rows []int
+		for _, label := range []string{"PoliHarness", m.workingFolder, headline, "Tu semana", "Escribe un mensaje…", "Fake / alpha"} {
+			i := strings.Index(s, label)
+			if i < 0 {
+				t.Fatalf("missing %s: %q", label, s)
+			}
+			rows = append(rows, strings.Count(s[:i], "\n"))
+		}
+		return rows
+	}
+	first := check("Comprobando")
+	if m.writing() {
+		t.Fatal("chat enabled during restoration")
+	}
+	m.busy, m.startup, m.task = false, false, 0
+	m.snap = m.data.Load(t.Context(), true)
+	m.data.Identity = a.Identity{Source: a.ESPOL, Account: "42"}
+	m.data.Origin = a.ESPOLOrigin
+	m.lifetime = t.Context()
+	m.loading = true
+	second := check("Consultando")
+	if m.writing() {
+		t.Fatal("chat enabled during fetch")
+	}
+	m.loading, m.loaded = false, true
+	ready := check("Materias:")
+	for i := range first {
+		if first[i] != second[i] || second[i] != ready[i] {
+			t.Fatalf("home moved: %v %v %v", first, second, ready)
+		}
 	}
 }

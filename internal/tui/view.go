@@ -86,6 +86,13 @@ func (m model) render() tea.View {
 		return tea.NewView("")
 	}
 	m.inline = true
+	if m.loadingHome() {
+		if m.chatConfigured() {
+			return m.chatView()
+		}
+		// Use the panel layout on this render copy without enabling navigation.
+		m.busy, m.loading = false, true
+	}
 	if m.writing() {
 		return m.chatView()
 	}
@@ -145,7 +152,7 @@ func (m model) render() tea.View {
 		}
 	} else {
 		extra := m.pageSize() - len(body)
-		if (m.screen == welcome || m.screen == local && m.startup && m.busy) && l.artwork && extra >= 8 {
+		if m.screen == welcome && l.artwork && extra >= 8 {
 			logo := m.logo
 			if logo == "" {
 				logo = mark

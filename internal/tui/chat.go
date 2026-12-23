@@ -39,7 +39,11 @@ type conversation struct {
 }
 
 func (m model) canChat() bool {
-	return m.service != nil && m.account.Present && m.account.Model != "" && !m.temporary && m.onPanel() && !m.busy && !m.loading
+	return m.chatConfigured() && !m.busy && !m.loading
+}
+
+func (m model) chatConfigured() bool {
+	return m.service != nil && m.account.Present && m.account.Model != "" && !m.temporary && m.onPanel()
 }
 func (m model) writing() bool { return m.canChat() && m.screen == local && !m.chat.menu }
 func (c conversation) request() interaction.Request {
@@ -434,6 +438,9 @@ func (m model) chatBody(w int) string {
 		}
 		return c.reportText()
 	}
+	if w > 0 && m.loadingHome() {
+		return m.homeProgress()
+	}
 	s := m.campusHome()
 	if w == 0 {
 		s += m.contextLabel()
@@ -540,6 +547,9 @@ func (m model) chatLines() ([]string, []string) {
 		footer = append(m.composeRows(w, len(bar)), bar...)
 		footer = append(footer, m.theme.hints(w, shortcut{"Tab", "para abrir el menú"}, shortcut{"/context", "cambiar contexto"}, shortcut{"/help", "ver ayuda"}))
 	}
+	if m.loadingHome() {
+		footer[len(footer)-1] = m.theme.cancelHint(w)
+	}
 	text := m.chatBody(w)
 	if (c.ask != nil || c.browsing || len(c.history) == 0 && c.streaming == nil) && !strings.HasPrefix(text, "╭") {
 		text = ansi.Wordwrap(text, w, "")
@@ -556,7 +566,12 @@ func (m model) chatLimit() int {
 func (m model) menuSlack(width int) int {
 	p := m.page()
 	lines := strings.Count(ansi.Hardwrap(p.body, width, false), "\n") + 1
-	return m.height - m.headerExtra() - 2 - m.bottomMargin() - len(m.statusBar(width)) - lines - len(p.choices) - 8
+	rows := lines + len(p.choices)
+	if m.loadingHome() {
+		// Reserve the weekly card, connection line and standard campus menu.
+		rows = 6 + 1 + 8
+	}
+	return m.height - m.headerExtra() - 2 - m.bottomMargin() - len(m.statusBar(width)) - rows - 8
 }
 
 // A long reply opens at its question. Manual paging is measured from the
