@@ -20,7 +20,7 @@ The first DeepSeek proposal failed evidence or status validation on R4 after fiv
 
 ## Connection and protocol
 
-The [built-in registry](../../internal/provider/builtin) supplies explicit provider descriptors. Login uses a personal API key and the selected provider's catalog. New installations have no default model. Keys stay in memory by default. Saving an unencrypted private file requires separate consent. See [connection instructions](../../README.md).
+The [built-in registry](../../internal/provider/builtin) supplies explicit provider descriptors. Login uses a personal API key and the selected provider's catalog. New installations have no default model. Keys stay in memory by default. Saving an unencrypted private file requires separate consent. See [connection instructions](../commands.md#connect-a-model-provider-from-the-binary).
 
 | Provider | Discovery and selection |
 | --- | --- |
@@ -30,7 +30,7 @@ The [built-in registry](../../internal/provider/builtin) supplies explicit provi
 
 All three use the shared [Chat Completions adapter](../../internal/provider/chatcompletions) for generation. Catalog access proves neither quota nor tool behavior. Only explicitly registered native tools are available. The adapter preserves opaque assistant fields and raw calls across turns, including nested signatures and large numbers covered by [wire tests](../../internal/provider/chatcompletions/wire_test.go).
 
-Generation uses bearer authentication, rejects redirects and limits responses to 4 MiB. The default attempt timeout is 60 seconds. Only 429 and 503 trigger automatic retries, with cancelable waits of 2, 4, 8 and 16 seconds. Each external attempt must pass the [session disclosure checks](../security.md). Never switch provider, model or billing method silently. Live checks require separate authorization per run and synthetic inputs under the [README limits](../../README.md#optional-live-provider-check).
+Generation uses bearer authentication, rejects redirects and limits responses to 4 MiB. The default attempt timeout is 60 seconds. Only 429 and 503 trigger automatic retries, with cancelable waits of 2, 4, 8 and 16 seconds. Each external attempt must pass the [session disclosure checks](../security.md). Never switch provider, model or billing method silently. Live checks require separate authorization per run and synthetic inputs under the [live test limits](../provider-testing.md#optional-live-provider-check).
 
 ## Offline protocol checks (6A.2)
 

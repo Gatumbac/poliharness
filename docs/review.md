@@ -1,6 +1,6 @@
 # Conversational academic review
 
-Phase 4D.3 exposes interactive review with optional targeted questions. Use `poli review --general` for conversation without file access. See the [CLI examples](../README.md#interactive-review).
+Compare authorized files with a rubric or your own requirements. The [illustrated walkthrough](getting-started.md) shows how to inspect each finding. Use `poli review --general` for conversation without file access. See the [CLI examples](commands.md#interactive-review).
 
 ## Available internally
 

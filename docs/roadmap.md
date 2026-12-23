@@ -73,7 +73,7 @@ Requires Phases 2 and 3. Select the task and confirm inherited or unscoped roots
 - [x] 4D.3. Implement `poli review`, targeted questions, temporary model selection, activity display and follow-up with refreshed evidence.
 - [x] 4D.4. Validate the complete experience and stabilize review behavior.
 - [x] 4D.4A. Exercise both five-criterion reports through the CLI with synthetic files, follow-up, rejected evidence and graded and assignment-only variants.
-- [x] 4D.4B. Prepare isolated, [opt-in provider review checks](../README.md#optional-live-review-checks).
+- [x] 4D.4B. Prepare isolated, [opt-in provider review checks](provider-testing.md#optional-live-review-checks).
 - [x] Validate proposal with DeepSeek in a separately authorized run (deepseek-flash, 0cee979, six requests including follow-up).
 - [x] Validate inventory with DeepSeek in a separately authorized run (deepseek-flash, 0cee979, three requests).
 - [x] 4D.4C. Stabilize offline reassessment scope, file diagnostics and partial evidence checks.
@@ -250,7 +250,7 @@ Require offline race tests, PTY acceptance, cross-compilation and green full-mat
 
 ### Phase 7 · P1 · Distribution
 
-See the [distribution runbook](distribution.md) for keyless tag signing, the unsigned manual rehearsal and pending release gates. Public release remains blocked. Target versioned GitHub Releases for Linux and macOS on amd64 and arm64. Verify signed checksums before installation. Test user-local installation without Go, administrator privileges or a managed environment file. Keep credentials separate from executable replacement and removal. Apple Developer ID and notarization are deferred. Test Gatekeeper on both Mac architectures before publication.
+See the [distribution runbook](distribution.md) for keyless tag signing, the unsigned manual rehearsal and pending release gates. RC1 is public for first installations. Stable release approval remains open. Target versioned GitHub Releases for Linux and macOS on amd64 and arm64. Verify signed checksums before installation. Test user-local installation without Go, administrator privileges or a managed environment file. Keep credentials separate from executable replacement and removal. Apple Developer ID and notarization are deferred. Test Gatekeeper on both Mac architectures before publication.
 
 Requires Phase 5 and checks for each enabled integration. A compromised installer can bypass application safeguards.
 

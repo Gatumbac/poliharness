@@ -58,7 +58,7 @@ Abandoning login drops the candidate reference without changing the working conn
 
 ## Native review tools
 
-Default tests use offline providers. The only live test exception requires the integration build tag and explicit opt-in for generated files, a synthetic assignment and scripted prompts. It isolates the home and config directories, stops after authentication or quota failures and never opens a student workspace. See the [live test limits](../README.md#optional-live-provider-check). Never log request or response bodies. The evidence recorder is not a disclosure gate. External generation requires a session grant even in synthetic integration tests.
+Default tests use offline providers. The only live test exception requires the integration build tag and explicit opt-in for generated files, a synthetic assignment and scripted prompts. It isolates the home and config directories, stops after authentication or quota failures and never opens a student workspace. See the [live test limits](provider-testing.md#optional-live-provider-check). Never log request or response bodies. The evidence recorder is not a disclosure gate. External generation requires a session grant even in synthetic integration tests.
 
 Tools reject unexpected fields, nulls, invalid ranges and attempts to change context. Successful payloads fit the smaller of 16 KiB and the configured output limit. Budgets below 128 bytes are rejected. Reduce lists by complete items and excerpts by complete lines. An indivisible oversized result returns a controlled limitation. Engine-level failures such as unknown tools remain controlled text.
 

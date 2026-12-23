@@ -1,6 +1,6 @@
 # Interactive terminal design
 
-Phase 5A records the approved design. Phase 5B.1 delivered the provider registry. Phase 5B.2 delivered shared review coordination. At the Phase 4D.4 baseline (`e29c405`), bare `poli` still prints help, `poli review` supports follow-up, and coursework is synthetic. Phase 5C.1 installed the TUI modules for headless tests. Phase 5C.2 starts the minimal inline or linear interface on terminals. Phase 5C.3 adds the responsive POLI header. Phase 5D delivers the welcome menu and guided example. Phase 5E adds connection management. Phase 5F provides the interactive academic home with demo coursework.
+For current controls, see the [illustrated walkthrough](getting-started.md) and [command reference](commands.md). This design document includes earlier phase specifications and proposed layouts.
 
 ## Student experience
 
