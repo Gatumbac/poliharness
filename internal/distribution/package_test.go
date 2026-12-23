@@ -123,11 +123,39 @@ func TestOfflineUpdate(t *testing.T) {
 		return &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader(b))}, nil
 	})
 	ctx := context.Background()
-	if latest(ctx) != v || verified(v, load(ctx, v, "")) == nil {
-		t.Fatal("download")
+	endpoint := "https://api.github.com/repos/" + repo + "/releases/latest"
+	for _, response := range []string{
+		`{"tag_name":"v0.3.0-rc.1"}`,
+		`{"tag_name":"v0.3.0","prerelease":true}`,
+		`{"tag_name":"v0.3.0","draft":true}`,
+	} {
+		replies[endpoint] = []byte(response)
+		if latest(ctx) != "" {
+			t.Fatal("accepted unstable release", response)
+		}
+	}
+	replies[endpoint] = []byte(`{"tag_name":"v0.2.0"}`)
+	l := layout{t.TempDir(), filepath.Join(t.TempDir(), "poli")}
+	if err := os.Mkdir(l.dir(""), 0700); err != nil {
+		t.Fatal(err)
+	}
+	oldVersion := "v0.1.0"
+	if err := os.Symlink(l.bin(oldVersion), l.link); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(l.dir(oldVersion), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(l.bin(oldVersion), []byte("original"), 0700); err != nil {
+		t.Fatal(err)
 	}
 	replies[prefix+asset(v)] = data[:8]
-	if verified(v, load(ctx, v, "")) != nil {
-		t.Fatal("truncation")
+	if l.install(ctx, v, "") == nil || l.active() != oldVersion || string(read(l.bin(oldVersion), 100)) != "original" {
+		t.Fatal("interrupted update changed active installation")
 	}
+	replies[prefix+asset(v)] = data
+	if latest(ctx) != v || !newer(v, oldVersion) || l.install(ctx, v, "") != nil || l.active() != v {
+		t.Fatal("download")
+	}
+
 }

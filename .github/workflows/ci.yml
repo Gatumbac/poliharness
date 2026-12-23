@@ -119,6 +119,10 @@ jobs:
           "$TMPDIR/static-poli" version
           "$TMPDIR/static-poli" --help
           python3 -B scripts/check-public-campus.py "$TMPDIR/static-poli"
+          sh scripts/check-bootstrap.sh scripts
+          if test "$(uname -s)-$(uname -m)" = Darwin-arm64; then
+            codesign --verify "$TMPDIR/static-poli"
+          fi
 
   cross:
     name: Cross compilation

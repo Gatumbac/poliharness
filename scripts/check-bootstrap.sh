@@ -16,3 +16,15 @@ chmod 700 "$tmp/curl"
 if sh "$1/install.sh" >"$tmp/output" 2>&1; then exit 1; fi
 grep -q 'No se pudo verificar Cosign' "$tmp/output"
 test ! -e "$HOME/.local"
+
+cat > "$tmp/uname" <<'SH'
+#!/bin/sh
+case "$1" in
+  -s) echo Linux ;;
+  -m) echo riscv64 ;;
+esac
+SH
+chmod 700 "$tmp/uname"
+if sh "$1/install.sh" >"$tmp/output" 2>&1; then exit 1; fi
+grep -q 'Arquitectura incompatible' "$tmp/output"
+test ! -e "$HOME/.local"

@@ -39,9 +39,11 @@ func fetch(ctx context.Context, url string, n int64) []byte {
 }
 func latest(ctx context.Context) string {
 	var rel struct {
-		Tag string `json:"tag_name"`
+		Tag        string `json:"tag_name"`
+		Draft      bool   `json:"draft"`
+		Prerelease bool   `json:"prerelease"`
 	}
-	if json.Unmarshal(fetch(ctx, "https://api.github.com/repos/"+repo+"/releases/latest", 1<<20), &rel) != nil || strings.Contains(rel.Tag, "-") {
+	if json.Unmarshal(fetch(ctx, "https://api.github.com/repos/"+repo+"/releases/latest", 1<<20), &rel) != nil || rel.Draft || rel.Prerelease || !versionPattern.MatchString(rel.Tag) || strings.Contains(rel.Tag, "-") {
 		return ""
 	}
 	return rel.Tag

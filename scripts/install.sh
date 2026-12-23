@@ -5,8 +5,8 @@ version='@VERSION@'
 for tool in curl tar openssl awk mktemp uname; do
   command -v "$tool" >/dev/null || { echo "Falta $tool." >&2; exit 1; }
 done
-case $(uname -s) in Linux) os=linux;; Darwin) os=darwin;; *) exit 1;; esac
-case $(uname -m) in x86_64|amd64) arch=amd64;; arm64|aarch64) arch=arm64;; *) exit 1;; esac
+case $(uname -s) in Linux) os=linux;; Darwin) os=darwin;; *) echo "Poli solo está disponible para Linux y macOS." >&2; exit 1;; esac
+case $(uname -m) in x86_64|amd64) arch=amd64;; arm64|aarch64) arch=arm64;; *) echo "Arquitectura incompatible. Poli requiere amd64 o arm64." >&2; exit 1;; esac
 name=poli_${version#v}_${os}_${arch}.tar.gz
 tmp=$(mktemp -d /tmp/poli.XXXXXXXX)
 trap 'rm -rf "$tmp"' EXIT

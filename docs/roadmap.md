@@ -264,6 +264,13 @@ Before the first public binary release, complete the [manual terminal checks](te
 
 Verify installation without Go or elevated privileges, tamper rejection, atomic update, rollback and removal on clean machines. Ship demo-only builds if integrations remain unavailable.
 
+#### Phase 7B readiness
+
+- [x] Implement keyless verification, tag automation, user-local bootstrap, stable updates and offline rollback.
+- [x] Add Apple Silicon signature checks and specify the stable website installer contract.
+- [ ] Rehearse Distribution on GitHub with approval and verify real signing separately.
+- [ ] Complete clean-machine checks, including Gatekeeper on both Mac architectures, and obtain manual MVP, integration, privacy and terms approval before publication.
+
 ### Phase 8 · P2 · Student beta
 
 Requires Phase 7. Volunteer feedback may contain private coursework.

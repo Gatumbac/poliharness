@@ -14,11 +14,20 @@ cp "$ASSETS/$2" "$2"
 SH
 chmod 700 "$tmp/curl"
 export PATH="$tmp:/usr/bin:/bin"
+if command -v go >/dev/null; then exit 1; fi
+test "$(id -u)" != 0
+mkdir -p "$HOME/.config/poliharness"
+marker="$HOME/.config/poliharness/student-fixture"
+echo synthetic > "$marker"
 sh "$ASSETS/install.sh"
 bin="$HOME/.local/bin/poli"
 "$bin" --help >/dev/null
+target=$(readlink "$bin")
+if test "$(uname -s)-$(uname -m)" = Darwin-arm64; then codesign --verify "$target"; fi
 if sh "$ASSETS/install.sh"; then exit 1; fi
+test "$(readlink "$bin")" = "$target"
 printf 'n\n' | "$bin" uninstall
 test -x "$bin"
 printf 's\n' | "$bin" uninstall
 test ! -L "$bin"
+test "$(cat "$marker")" = synthetic

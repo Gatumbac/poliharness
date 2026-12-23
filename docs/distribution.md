@@ -56,3 +56,15 @@ The Go verifier uses Apache-2.0 sigstore-go v1.3.0 for certificate identity, log
 ## Website contract
 
 The future static site should copy the verified install.sh from the latest approved stable GitHub Release to public/install.sh. Each script pins its version, avoiding mixed assets during upgrades. Resolve the latest stable release at website deployment, excluding prereleases. Until the site is deployed, the stable installer source will be https://github.com/Gatumbac/poliharness/releases/latest/download/install.sh. The planned shortcut is `curl -fsSL https://poliharness.dev/install.sh | sh`. No website deployment or DNS configuration is included. Keep the site, workflow and repository accounts protected. Changing the bootstrap script changes the trust boundary.
+
+### Deployment checks for poliharness-web
+
+The future .github/workflows/deploy.yml must resolve the stable tag once, reject drafts, prereleases and candidate tags, and download install.sh, SHA256SUMS and SHA256SUMS.sigstore.json from that exact release. Use the manual verification policy above with a separately trusted root. Require exactly one install.sh entry, verify its SHA-256 and match the tag and digest approved for deployment. Fail before replacing the current site on any mismatch or interrupted download.
+
+Copy the verified bytes unchanged to public/install.sh during staging. Keep application code in src/ and never generate a second installer there. Check the deployed HTTPS response against the approved digest before advertising the shortcut. Roll back by redeploying a previously approved stable pair.
+
+### Candidate acceptance
+
+Run the offline rehearsal above before requesting a signed run. Native CI checks unsupported architectures and a corrupted Cosign download. The Go tests simulate GitHub responses, including an interrupted archive, and exercise activation and offline recovery. Synthetic trust fixtures do not establish production signing.
+
+The signed tag job additionally runs scripts/check-distribution.sh with local release assets, a downloaded pinned verifier, a temporary home and no Go on PATH. It checks repeat installation, cancellation, personal file retention and Apple Silicon signature integrity. On a clean Mac, test the normal browser and terminal download paths separately on Intel and Apple Silicon. Record OS version, architecture, installation method, Gatekeeper outcome and launch result. An ad hoc signature check alone cannot establish Gatekeeper acceptance.
