@@ -78,8 +78,10 @@ func TestCampusOnboarding(t *testing.T) {
 	login := func(token string) {
 		m.syncAction(academic)
 		m.syncAction(tokenEntry)
-		if !strings.Contains(m.page().body, interaction.TokenGuide) {
-			t.Fatal("missing token instructions")
+		for _, text := range []string{interaction.TokenGuide, "solo lectura", "directamente desde tu equipo", "No lo envía a servidores de PoliHarness ni a proveedores de IA"} {
+			if !strings.Contains(m.page().body, text) {
+				t.Fatal("missing token instructions", text)
+			}
 		}
 		m.secret.add(token)
 		m.syncAction(verifyToken)
@@ -88,6 +90,10 @@ func TestCampusOnboarding(t *testing.T) {
 		}
 	}
 	login("sample-token")
+	choices := m.page().choices
+	if len(choices) != 3 || choices[0].target != keepToken || choices[1].target != tokenConsent || choices[2].target != academic {
+		t.Fatal("temporary access must be first and local storage must require confirmation")
+	}
 	m.syncAction(tokenConsent)
 	m.syncAction(previous)
 	m.syncAction(previous)

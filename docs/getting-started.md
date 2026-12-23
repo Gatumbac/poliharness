@@ -14,7 +14,7 @@ Use `poli --plain` for numbered menus. In the full-screen interface, press **Tab
 
 Open `/connections`. The two connections work independently.
 
-- **Aula Virtual Espol** loads your courses, assignments and rubrics. Enter a personal Canvas token at the hidden prompt. Never enter your institutional password.
+- **Aula Virtual Espol** loads your courses, assignments and rubrics. Poli sends your personal token directly to Aula Virtual Espol for read-only access. It does not send that credential to PoliHarness servers or AI providers. Enter it only at the hidden prompt. Never enter your institutional password.
 - **Proveedor de IA** lets you choose Gemini, OpenRouter or DeepSeek and a model. You need your own API key. External conversations may incur charges, even with sample coursework.
 
 <img src="screenshots/connections.png" width="480" alt="Connections menu showing separate controls for Aula Virtual Espol and DeepSeek">

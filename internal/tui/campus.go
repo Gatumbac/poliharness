@@ -113,7 +113,7 @@ func (m model) campusPage() page {
 		if m.campusStatus.Stored {
 			body += "\nLa opción temporal conserva el token anterior para el próximo inicio."
 		}
-		return page{body, []choice{{"Solo durante esta sesión", keepToken}, {"Guardar en este equipo", tokenConsent}, {"Cancelar", academic}}}
+		return page{body, []choice{{"Usar solo durante esta sesión", keepToken}, {"Guardar en este equipo", tokenConsent}, {"Cancelar", academic}}}
 	case tokenConsent:
 		return page{"Poli guardará el token en un archivo privado sin cifrar. Otros programas que se ejecuten con tu usuario podrían leerlo.\n\n¿Quieres guardar el token?", []choice{{"No, volver", tokenStorage}, {"Sí, guardar el token", saveToken}}}
 	case campusLogout:
