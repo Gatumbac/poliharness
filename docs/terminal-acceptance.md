@@ -74,7 +74,13 @@ All five PTYs and existing golden fixtures passed. The race-enabled coverage run
 
 ## Continuous integration
 
-[CI](https://github.com/Gatumbac/poliharness/actions/workflows/ci.yml) runs on main pushes, pull requests targeting main and manual dispatch. The public repository guard limits execution to standard public runners. The quality, vulnerability, native and cross-build jobs must all pass for CI result to succeed. No branch policy is changed.
+[CI](https://github.com/Gatumbac/poliharness/actions/workflows/ci.yml) runs on main pushes, pull requests targeting main, manual dispatch and a daily schedule at 08:17 UTC. The public repository guard applies to automatic runs. CI result checks the selection and requires every selected job to succeed. No branch policy is changed.
+
+- Changes confined to docs/, root Markdown or web/ skip Go jobs. Azure deployment listens only to web/ changes.
+- Academic, agent, demo, LMS, provider, review and tool changes run quality, vulnerability scanning, cross-builds and native Linux amd64 race and terminal checks. The quality job covers Linux amd64 build and vet.
+- Other changes, including platform code, Go module files, scripts and workflows, run all four native targets with coverage and repeated tests. Manual and scheduled runs always select this mode. Missing diff history falls back to the full matrix.
+
+Native jobs cache Go modules and build outputs using go.mod and go.sum. Run `python3 scripts/check-ci-scope.py` to check routing. Compare the separate race, repetition, fixture and terminal steps between cold and warm runs.
 
 Use the go.mod toolchain (Go 1.26.12) and Python 3.13 to reproduce CI. Each native job checks its host architecture, builds with the race detector for tests and runs the seven PTY suites. It separately smoke-tests version, help and the public campus boundary with CGO disabled. Cross builds use -trimpath and report binary sizes without uploading binaries. Benchmarks remain local.
 
@@ -136,7 +142,7 @@ The academic PTY drives the command dispatcher across processes. The onboarding 
 | ACC-36 | Disclosure revocation during 429 and 503 waits | TestRevisionBeforeRetry, TestRevokeBeforeRetry |
 | ACC-37 | Public review and link boundaries | check-public-campus.py |
 
-The native matrix repeats lifecycle and stale-result tests ten times. Manual device acceptance remains a distribution prerequisite. These checks do not establish live Canvas compatibility or institutional authorization.
+The full native matrix repeats lifecycle and stale-result tests ten times. Manual device acceptance remains a distribution prerequisite. These checks do not establish live Canvas compatibility or institutional authorization.
 
 ## Internal acceptance checks
 

@@ -4,6 +4,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: '17 8 * * *'
   workflow_dispatch:
 
 permissions:
@@ -17,9 +19,30 @@ env:
   POLI_LIVE_TESTS: '0'
 
 jobs:
+  scope:
+    name: Select checks
+    if: github.event.repository.visibility == 'public' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      mode: ${{ steps.select.outputs.mode }}
+      matrix: ${{ steps.select.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: select
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          python3 -B scripts/check-ci-scope.py
+          python3 -B scripts/ci-scope.py | tee -a "$GITHUB_OUTPUT"
+
   quality:
     name: Code quality
-    if: github.event.repository.visibility == 'public' || github.event_name == 'workflow_dispatch'
+    needs: scope
+    if: needs.scope.outputs.mode != 'skip'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -42,7 +65,8 @@ jobs:
 
   security:
     name: Security
-    if: github.event.repository.visibility == 'public' || github.event_name == 'workflow_dispatch'
+    needs: scope
+    if: needs.scope.outputs.mode != 'skip'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -61,13 +85,9 @@ jobs:
     name: Native validation (${{ matrix.os }}/${{ matrix.arch }})
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - {runner: ubuntu-24.04, os: linux, arch: amd64}
-          - {runner: ubuntu-24.04-arm, os: linux, arch: arm64}
-          - {runner: macos-15-intel, os: darwin, arch: amd64}
-          - {runner: macos-15, os: darwin, arch: arm64}
-    if: github.event.repository.visibility == 'public' || github.event_name == 'workflow_dispatch'
+      matrix: ${{ fromJSON(needs.scope.outputs.matrix) }}
+    needs: scope
+    if: needs.scope.outputs.mode != 'skip'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     steps:
@@ -77,7 +97,10 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-          cache: false
+          cache: true
+          cache-dependency-path: |
+            go.mod
+            go.sum
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
@@ -88,22 +111,29 @@ jobs:
           test "$(go env GOHOSTOS)" = "${{ matrix.os }}"
           test "$(go env GOHOSTARCH)" = "${{ matrix.arch }}"
           echo "TMPDIR=$(cd "$RUNNER_TEMP" && pwd -P)" >> "$GITHUB_ENV"
-      - name: Native tests and cancellation
+      - name: Native build and vet
+        if: matrix.runner != 'ubuntu-24.04'
         run: |
           go build ./...
           go vet ./...
-          go test -race -cover -count=1 ./...
+      - name: Native race tests
+        run: go test -race ${{ needs.scope.outputs.mode == 'full' && '-cover' || '' }} -count=1 ./...
+      - name: Repeat cancellation and lifecycle tests
+        if: needs.scope.outputs.mode == 'full'
+        run: |
           go test -race -count=10 ./internal/tui -run 'Cancellation|Interrupted|ResizePending|Grapheme'
           go test -race -count=10 ./internal/interaction ./internal/tui ./internal/cli ./internal/lms/canvas -run 'Lifecycle|AcademicSession|TemporaryRevision|UnreadableAcademic|CampusCachedRevision|CampusLatePanel|CanceledAndStalePanel|LastCourseConflict|OfflineAcademicJourney'
-      - name: Native terminal acceptance
+      - name: Build terminal fixtures
         run: |
           go build -o "$TMPDIR/poli" ./cmd/poli
           go test -c -o "$TMPDIR/tui.test" ./internal/tui
           go test -c -o "$TMPDIR/cli.test" ./cmd/poli
+          go test -tags acceptance -c -o "$TMPDIR/acceptance.test" ./cmd/poli
+      - name: Native terminal acceptance
+        run: |
           python3 -B scripts/check-public-campus.py "$TMPDIR/poli"
           python3 -B scripts/check-academic.py "$TMPDIR/cli.test"
           go test -race -tags acceptance -run '^Test(Personal|BatchOffline|UncertainEvidence|GradedPresentation)' ./cmd/poli ./internal/lms/canvas
-          go test -tags acceptance -c -o "$TMPDIR/acceptance.test" ./cmd/poli
           python3 -B scripts/check-academic.py "$TMPDIR/acceptance.test" campus-check
           for suite in terminal coursework onboarding conversation review; do
             echo "Testing $suite"
@@ -126,7 +156,8 @@ jobs:
 
   cross:
     name: Cross compilation
-    if: github.event.repository.visibility == 'public' || github.event_name == 'workflow_dispatch'
+    needs: scope
+    if: needs.scope.outputs.mode != 'skip'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -149,12 +180,21 @@ jobs:
   result:
     name: CI result
     if: always() && (github.event.repository.visibility == 'public' || github.event_name == 'workflow_dispatch')
-    needs: [quality, security, native, cross]
+    needs: [scope, quality, security, native, cross]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
-      - run: |
-          test "${{ needs.quality.result }}" = success
-          test "${{ needs.security.result }}" = success
-          test "${{ needs.native.result }}" = success
-          test "${{ needs.cross.result }}" = success
+      - name: Check selected jobs
+        env:
+          MODE: ${{ needs.scope.outputs.mode }}
+        run: |
+          test "${{ needs.scope.result }}" = success
+          case "$MODE" in
+            skip) expected=skipped ;;
+            fast|full) expected=success ;;
+            *) exit 1 ;;
+          esac
+          for status in "${{ needs.quality.result }}" "${{ needs.security.result }}" "${{ needs.native.result }}" "${{ needs.cross.result }}"; do
+            test "$status" = "$expected"
+          done
+          echo "CI scope: $MODE" >> "$GITHUB_STEP_SUMMARY"

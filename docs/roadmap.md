@@ -246,7 +246,7 @@ Implementation through 4.6 is on main. [MVP acceptance](qa/mvp-acceptance.md) re
 - [ ] Verify [context and navigation](terminal-acceptance.md#context-and-navigation-checks) manually.
 - [ ] Complete the manual conversation checks in [terminal acceptance](terminal-acceptance.md#pre-distribution-conversation-checks).
 
-Require offline race tests, PTY acceptance, cross-compilation and green CI before advancing to release work.
+Require offline race tests, PTY acceptance, cross-compilation and green full-matrix CI for the exact commit before advancing to release work.
 
 ### Phase 7 · P1 · Distribution
 

@@ -36,6 +36,14 @@ jobs:
           set -euo pipefail
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main
           gh run list --workflow ci.yml --commit "$GITHUB_SHA" --branch main --event push --json conclusion --jq '.[0].conclusion' | grep -x success
+          # A green documentation-only or fast push cannot qualify a release.
+          run_id=$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --branch main \
+            --json databaseId,event,conclusion --jq '[.[] | select(.event == "push" or .event == "workflow_dispatch" or .event == "schedule")][0] | select(.conclusion == "success") | .databaseId')
+          test -n "$run_id"
+          gh run view "$run_id" --json jobs | jq -e '
+            [.jobs[] | select(.conclusion == "success") | .name] |
+            contains(["Native validation (linux/amd64)", "Native validation (linux/arm64)",
+                      "Native validation (darwin/amd64)", "Native validation (darwin/arm64)", "CI result"])'
           python3 scripts/package.py "$VERSION" dist
           cd dist
           sha256sum -c SHA256SUMS
